@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291636">
+<meta name="amool-build" content="202612291638">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1747,6 +1747,7 @@ function taskRow(t, compact){
 function viewHome(){
   const order=(S.settings.cards.order||[]).filter(k=>!(S.settings.cards.hidden||[]).includes(k) && HOME_CARDS[k]);
   const html = `<div class="sec" style="display:flex;flex-direction:column;gap:12px">
+    ${typeof examCountdownHTML==='function'?examCountdownHTML():''}
     ${order.map(k=>`<div data-card="${k}">${HOME_CARDS[k]()}</div>`).join('')}
     <p class="tiny mut center" style="margin:8px 0 0">عالم أمووول — بياناتك على جهازك، بدون أي تسجيل دخول</p>
   </div>`;
@@ -3059,6 +3060,10 @@ function viewStudyHub(){
     <div class="row between"><div><b style="font-size:.95em">🧰 حاجات عملية</b>
       <div class="tiny mut" style="margin-top:4px">حاسبة درجات، مكتبة الكتب، حضور الدروس، ملخص قبل النوم، وطبع ملخص درس</div></div>
       <span class="neo-grad" style="font-weight:700">←</span></div></a>
+  <a class="neo-pan" href="#/personal" style="display:block;margin-top:10px;text-decoration:none;color:inherit">
+    <div class="row between"><div><b style="font-size:.95em">🌙 شخصي</b>
+      <div class="tiny mut" style="margin-top:4px">رمضان مع الامتحانات، أدعية وثقة، ودفتر «أول مرة»</div></div>
+      <span class="neo-grad" style="font-weight:700">←</span></div></a>
   <div style="height:20px"></div>`;
   after(()=>{});
   return html;
@@ -3568,7 +3573,23 @@ function bigGoal(){ if(!S.bigGoal) S.bigGoal={title:'',level:20,date:'',note:''}
 /* ---------- 41 reminder ---------- */
 function reminder(){ if(!S.reminder) S.reminder={on:false,time:'17:00',tone:'soft'}; return S.reminder; }
 let _audioCtx=null;
+const ADHAN_SRC='assets/adhan.mp3';   /* Ahmed will drop the adhan file here — replaces the tone automatically */
+let _adhanEl=null, _adhanOk=null;
+function adhanPlay(){
+  return new Promise(res=>{
+    try{
+      if(!_adhanEl){ _adhanEl=new Audio(ADHAN_SRC); _adhanEl.preload='auto'; }
+      _adhanEl.currentTime=0;
+      const pr=_adhanEl.play();
+      if(pr&&pr.then) pr.then(()=>{ _adhanOk=true; res(true); }).catch(()=>{ _adhanOk=false; res(false); });
+      else res(true);
+    }catch(e){ _adhanOk=false; res(false); }
+  });
+}
 function chime(){
+  adhanPlay().then(ok=>{ if(ok){ toast('وقت المذاكرة 🔔'); return; } chimeTone(); });
+}
+function chimeTone(){
   try{
     _audioCtx=_audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     const t0=_audioCtx.currentTime;
@@ -3651,7 +3672,7 @@ function viewBoost(){
       <input class="inp" type="time" value="${esc(r.time)}" data-remtime style="flex:1">
       <button class="neo-btn grow" data-remtest>جرّبي النغمة</button>
     </div>
-    <p class="tiny mut" style="margin:10px 0 0">النغمة هادية مولّدة جوه التطبيق (مش أذان حقيقي — مفيش ملف صوت مرخّص معانا). والمنبه بيرن والتطبيق مفتوح أو متثبّت.</p>
+    <p class="tiny mut" style="margin:10px 0 0">الصوت الافتراضي نغمة هادية مولّدة جوه التطبيق. أول ما ملف الأذان يتحط في التطبيق بيشتغل مكانها تلقائي — من غير أي نت. والمنبه بيرن والتطبيق مفتوح أو متثبّت.</p>
   </div>`;
   after(()=>{
     const root=q('#view');
@@ -3904,6 +3925,191 @@ function viewPractical(){
     };
   });
   return html;
+}
+
+/* ---- view-personal.js ---- */
+/* ================= شخصي (47-50) — «هالة نيون» ================= */
+function ramadan(){ S.ramadan = S.ramadan || {start:'', exam:''}; return S.ramadan; }
+function ramadanDone(){ S.ramadanDone = S.ramadanDone || {}; return S.ramadanDone; }
+function preExam(){ S.preExam = S.preExam || {}; return S.preExam; }
+function firstTimes(){ S.firstTimes = S.firstTimes || []; return S.firstTimes; }
+
+const RAM_BLOCKS=[
+  {k:'suhoor', t:'سحور ونية', d:'نية الصيام + سحور خفيف'},
+  {k:'study1', t:'مذاكرة الصبح', d:'ساعتين قبل ما الدنيا تزحم'},
+  {k:'worship', t:'صلاة وقرآن', d:'ورد بسيط بعد الفجر أو الظهر'},
+  {k:'iftar', t:'إفطار', d:'من غير ما تنسي نفسك'},
+  {k:'study2', t:'مراجعة بالليل', d:'ساعة واحدة بس — كفاية'}
+];
+
+function examDate(){
+  const r=ramadan();
+  const cands=[];
+  if(r.exam) cands.push(r.exam);
+  (S.exams2||[]).forEach(e=>{ if(e.date) cands.push(e.date); });
+  const t=todayISO();
+  const fut=cands.filter(d=>d>=t).sort();
+  return fut[0]||'';
+}
+function daysTo(d){ if(!d) return null; return Math.max(0, diffDays(todayISO(), d)); }
+
+/* ---------- 47 ---------- */
+function viewRamadanCard(){
+  const r=ramadan(), t=todayISO();
+  const dR=daysTo(r.start), dE=daysTo(r.exam);
+  const today=ramadanDone()[t]||{};
+  const inR = r.start && t>=r.start;
+  return `<div class="neo-pan">
+    ${neoTag('47 · رمضان والامتحانات')}
+    <div style="margin-top:8px"><b style="font-size:.95em">صيام ومذاكرة في نفس اليوم</b>
+      <div class="tiny mut" style="margin-top:4px">حددي بداية رمضان ويوم الامتحان، والتطبيق يحسبلك الأيام ويقسّم اليوم.</div></div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <div class="grow"><div class="tiny mut">بداية رمضان</div><input class="inp" type="date" data-ramstart value="${esc(r.start||'')}"></div>
+      <div class="grow"><div class="tiny mut">يوم الامتحان</div><input class="inp" type="date" data-ramexam value="${esc(r.exam||'')}"></div>
+    </div>
+    <div class="row" style="gap:8px;margin-top:12px">
+      <div class="grow center" style="padding:10px;border-radius:14px;background:rgba(124,107,255,.1);border:1px solid rgba(124,107,255,.25)">
+        <div class="neo-num neo-grad" style="font-size:1.3em">${dR!=null?arNum(dR):'—'}</div><div class="tiny mut">يوم لرمضان</div></div>
+      <div class="grow center" style="padding:10px;border-radius:14px;background:rgba(46,230,196,.1);border:1px solid rgba(46,230,196,.25)">
+        <div class="neo-num neo-grad" style="font-size:1.3em">${dE!=null?arNum(dE):'—'}</div><div class="tiny mut">يوم للامتحان</div></div>
+    </div>
+    <div class="neo-tag" style="margin-top:14px"><i></i>${inR?'روتين النهاردة':'روتين رمضان'}</div>
+    ${RAM_BLOCKS.map(b=>`<button class="row between" data-ram="${b.k}" style="width:100%;text-align:right;background:${today[b.k]?'rgba(46,230,196,.12)':'rgba(255,255,255,.03)'};border:1px solid ${today[b.k]?'rgba(46,230,196,.35)':'rgba(255,255,255,.08)'};border-radius:12px;padding:10px 12px;margin-top:8px;color:inherit">
+      <div><div class="tiny" style="font-weight:700">${b.t}</div><div class="tiny mut" style="font-size:.72em;margin-top:2px">${b.d}</div></div>
+      <span style="font-size:1em">${today[b.k]?'✓':'○'}</span></button>`).join('')}
+  </div>`;
+}
+
+/* ---------- 48 ---------- */
+const DUAS=[
+  {t:'قبل المذاكرة', s:'رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي', r:'طه ٢٥-٢٦'},
+  {t:'وانتي بتذاكري', s:'رَبِّ زِدْنِي عِلْمًا', r:'طه ١١٤'},
+  {t:'لما تحسي إنها صعبة', s:'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا', r:'دعاء مأثور'},
+  {t:'قبل ما تدخلي اللجنة', s:'حَسْبِيَ اللَّهُ وَنِعْمَ الْوَكِيلُ', r:'آل عمران ١٧٣'}
+];
+const PRE_EXAM=['البطاقة','قلمين ورصاص','مياه','ساعة','بسملة ونفس عميق'];
+function viewDuaCard(){
+  const pe=preExam();
+  return `<div class="neo-pan">
+    ${neoTag('48 · أدعية وثقة')}
+    <div style="margin-top:8px"><b style="font-size:.95em">قبل ما تدخلي</b>
+      <div class="tiny mut" style="margin-top:4px">دعاء قصير + نفس عميق ٤-٤-٤ يهدّي ضربات القلب.</div></div>
+    ${DUAS.map(d=>`<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)">
+      <div class="tiny mut" style="font-size:.72em">${esc(d.t)}</div>
+      <div style="font-size:.95em;font-weight:700;margin-top:4px;line-height:1.9">${esc(d.s)}</div>
+      <div class="tiny mut" style="font-size:.68em;margin-top:2px">${esc(d.r)}</div></div>`).join('')}
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="neo-btn ok grow" data-breathe>${icon('heart')} نفس عميق ٦٠ ثانية</button>
+    </div>
+    <div id="breatheBox" style="display:none;margin-top:12px;text-align:center">
+      <div style="margin:0 auto;width:110px;height:110px;border-radius:50%;border:2px solid rgba(46,230,196,.5);display:grid;place-items:center;transition:transform 1s ease,background 1s ease" id="breatheRing">
+        <b id="breatheLbl" style="font-size:.95em">شهيق</b></div>
+      <div class="tiny mut" style="margin-top:8px" id="breatheSub">٤ ثواني شهيق · ٤ حبس · ٤ زفير</div>
+    </div>
+    <div class="neo-tag" style="margin-top:14px"><i></i>شنطة اللجنة</div>
+    ${PRE_EXAM.map(x=>`<button class="row between" data-pre="${esc(x)}" style="width:100%;text-align:right;background:${pe[x]?'rgba(46,230,196,.12)':'rgba(255,255,255,.03)'};border:1px solid ${pe[x]?'rgba(46,230,196,.35)':'rgba(255,255,255,.08)'};border-radius:12px;padding:9px 12px;margin-top:8px;color:inherit">
+      <span class="tiny" style="font-weight:600">${esc(x)}</span><span>${pe[x]?'✓':'○'}</span></button>`).join('')}
+  </div>`;
+}
+
+/* ---------- 49 ---------- */
+function viewFirstTimesCard(){
+  const list=firstTimes().slice().reverse();
+  return `<div class="neo-pan">
+    ${neoTag('49 · دفتر أول مرة')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">لحظاتكو الأولى</b>
+        <div class="tiny mut" style="margin-top:4px">أول خروجة، أول هدية، أول مرة ضحكنا فيها كتير — محفوظة على جهازك بس.</div></div>
+      <b style="font-size:1.2em">📖</b>
+    </div>
+    ${list.length?list.map(f=>`<div class="row" style="gap:8px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)">
+      <span style="font-size:1.1em">${esc(f.emoji||'🤍')}</span>
+      <div class="grow"><div class="tiny" style="font-weight:700">${esc(f.title)}</div>
+        <div class="tiny mut" style="font-size:.7em;margin-top:2px">${esc(fmtD(f.date))}${f.note?' · '+esc(f.note):''}</div></div>
+      <button class="icon-btn" data-firstdel="${f.id}">${icon('trash')}</button></div>`).join('')
+      :`<div class="tiny mut" style="margin-top:10px;line-height:1.7">الدفتر فاضي — أول لحظة تستاهل تتكتب.</div>`}
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="neo-btn ok grow" data-firstadd>${icon('plus')} ضيفي لحظة</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- 50: home countdown strip ---------- */
+function examCountdownHTML(){
+  const d=examDate();
+  if(!d) return `<a class="neo-pan" href="#/personal" style="display:block;text-decoration:none;color:inherit">
+    <div class="row between"><div><b style="font-size:.9em">⏳ فاضل كام يوم للامتحان؟</b>
+      <div class="tiny mut" style="margin-top:4px">حددي يوم الامتحان وهتلاقي العدّاد هنا</div></div>
+      <span class="neo-grad" style="font-weight:700">←</span></div></a>`;
+  const n=daysTo(d);
+  return `<a class="neo-pan" href="#/personal" style="display:block;text-decoration:none;color:inherit">
+    <div class="row between">
+      <div><div class="neo-tag"><i></i>الامتحان</div>
+        <div class="tiny mut" style="margin-top:6px">${esc(fmtD(d))}</div></div>
+      <div style="text-align:center"><div class="neo-num neo-grad" style="font-size:1.9em;line-height:1">${arNum(n)}</div>
+        <div class="tiny mut">${n===1?'يوم فاضل':'يوم فاضل'}</div></div>
+    </div></a>`;
+}
+
+function viewPersonal(){
+  const html=`${neoHead('D · PERSONAL','شخصي','حاجات بينك وبين نفسك — رمضان، دعاء، ولحظاتكو.')}
+  ${viewRamadanCard()}
+  <div style="height:12px"></div>
+  ${viewDuaCard()}
+  <div style="height:12px"></div>
+  ${viewFirstTimesCard()}
+  <div style="height:20px"></div>`;
+  after(()=>{
+    const root=q('#view');
+    root.onclick=e=>{
+      const rb=e.target.closest('[data-ram]');
+      if(rb){ const t=todayISO(), d=ramadanDone(); d[t]=d[t]||{}; const k=rb.dataset.ram; d[t][k]=!d[t][k]; save(); render(); return; }
+      const pb=e.target.closest('[data-pre]');
+      if(pb){ const pe=preExam(); const k=pb.dataset.pre; pe[k]=!pe[k]; save(); render(); return; }
+      if(e.target.closest('[data-breathe]')){ startBreathing(); return; }
+      if(e.target.closest('[data-firstadd]')){
+        formModal({title:'لحظة أول مرة',submitLabel:'حفظ',
+          fields:[{k:'title',label:'اللحظة',ph:'أول خروجة لينا'},
+                  {k:'date',label:'التاريخ',type:'date',def:todayISO()},
+                  {k:'emoji',label:'إيموجي',type:'select',def:'🤍',options:[{v:'🤍',n:'🤍'},{v:'🎁',n:'🎁'},{v:'☕',n:'☕'},{v:'🌙',n:'🌙'},{v:'🎬',n:'🎬'},{v:'🎂',n:'🎂'}]},
+                  {k:'note',label:'تفصيلة صغيرة',type:'textarea',ph:'ريحة المكان، الضحكة، الكلام'}],
+          submit:d=>{ if(!(d.title||'').trim()){ toast('اكتبي اللحظة'); return false; }
+            firstTimes().push({id:uid(),title:d.title.trim(),date:d.date||todayISO(),emoji:d.emoji||'🤍',note:(d.note||'').trim()});
+            save(); render(); toast('اتحفظت في الدفتر 🤍'); }});
+        return;
+      }
+      const fd=e.target.closest('[data-firstdel]');
+      if(fd){ S.firstTimes=firstTimes().filter(x=>x.id!==fd.dataset.firstdel); save(); render(); return; }
+    };
+    root.onchange=e=>{
+      const s=e.target.closest('[data-ramstart]'); if(s){ ramadan().start=s.value; save(); render(); return; }
+      const x=e.target.closest('[data-ramexam]'); if(x){ ramadan().exam=x.value; save(); render(); return; }
+    };
+  });
+  return html;
+}
+
+/* ٤-٤-٤ box breathing, 60s */
+let _breatheTimer=null;
+function startBreathing(){
+  const box=q('#breatheBox'), ring=q('#breatheRing'), lbl=q('#breatheLbl'), sub=q('#breatheSub');
+  if(!box) return;
+  if(_breatheTimer){ clearInterval(_breatheTimer); _breatheTimer=null; box.style.display='none'; return; }
+  box.style.display='block';
+  const phases=[['شهيق',1.25,'rgba(46,230,196,.22)'],['احبسي',1.25,'rgba(124,107,255,.22)'],['زفير',.85,'rgba(255,95,162,.16)']];
+  let i=0, left=60, phaseLeft=4;
+  const tick=()=>{
+    if(phaseLeft<=0){ i=(i+1)%3; phaseLeft=4;
+      lbl.textContent=phases[i][0];
+      ring.style.transform='scale('+phases[i][1]+')';
+      ring.style.background=phases[i][2];
+    }
+    sub.textContent=phases[i][0]+' · فاضل '+arNum(phaseLeft)+' ثانية · '+arNum(left)+' ثانية للنهاية';
+    phaseLeft--; left--;
+    if(left<0){ clearInterval(_breatheTimer); _breatheTimer=null; box.style.display='none'; toast('خلصنا — خدي نفس وادخلي 🤍'); }
+  };
+  lbl.textContent=phases[0][0]; ring.style.transform='scale('+phases[0][1]+')'; ring.style.background=phases[0][2];
+  tick(); _breatheTimer=setInterval(tick,1000);
 }
 
 /* ---- view-life.js ---- */
@@ -6082,6 +6288,7 @@ function registerRoutes(){
   route('/study', viewStudyHub);
   route('/boost', viewBoost);
   route('/practical', viewPractical);
+  route('/personal', viewPersonal);
   route('/cards', viewCards);
   route('/exam', viewExam);
   route('/week', viewWeek);
