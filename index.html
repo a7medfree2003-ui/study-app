@@ -375,6 +375,60 @@ body.reduce-motion .grain{display:none}
 [data-theme="dark"] .nav{background:rgba(13,11,20,.72)}
 [data-theme="light"] .check{background:#fff;border-color:rgba(27,22,48,.18)}
 
+/* ================= AURORA v2 — exact tokens from the reference ================= */
+:root{--txt:#eef1fb;--mut:#98a8c6}
+[data-theme="dark"]{
+  --bg:#05060f; --bg-2:#080c1a; --card:rgba(255,255,255,.06); --card-2:rgba(255,255,255,.075); --card-3:rgba(255,255,255,.11);
+  --txt:#eef1fb; --txt-2:#c9d3e8; --mut:#98a8c6; --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+  --glass:rgba(5,6,15,.72);
+}
+body{
+  background:radial-gradient(120% 80% at 78% -12%,#12203d 0%,#080c1a 42%,#04050c 100%) fixed, #05060f;
+}
+[data-theme="light"] body{
+  background:radial-gradient(120% 80% at 78% -12%,#e6ecff 0%,#f5f3ff 45%,#fbf9ff 100%) fixed, #f7f5fc;
+}
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.aurora .blob{border-radius:50%;filter:blur(54px);animation:drift 20s ease-in-out infinite alternate;will-change:transform}
+.aurora .b1{width:380px;height:380px;top:-150px;inset-inline-end:-110px;background:radial-gradient(circle,#2ee6c4 0%,rgba(46,230,196,0) 68%);opacity:.62}
+.aurora .b2{width:340px;height:340px;top:90px;inset-inline-start:-150px;background:radial-gradient(circle,#6b5cff 0%,rgba(107,92,255,0) 70%);opacity:.55;animation-delay:-7s}
+.aurora .b3{width:320px;height:320px;bottom:-70px;inset-inline-end:-80px;background:radial-gradient(circle,#ff5fa2 0%,rgba(255,95,162,0) 70%);opacity:.30;animation-delay:-12s}
+.aurora .b4{width:280px;height:280px;bottom:170px;inset-inline-start:40px;background:radial-gradient(circle,#22d3ee 0%,rgba(34,211,238,0) 70%);opacity:.26;animation-delay:-4s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(20px,-26px,0) scale(1.1)}}
+.grain{opacity:.055}
+[data-theme="light"] .aurora .blob{opacity:.5}
+[data-theme="light"] .grain{opacity:.03}
+/* glass */
+.card{position:relative;border-radius:24px;
+  background:linear-gradient(158deg,rgba(255,255,255,.10),rgba(255,255,255,.032));
+  border:1px solid rgba(255,255,255,.115);
+  box-shadow:0 22px 44px -20px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.20),inset 0 -1px 0 rgba(255,255,255,.05);
+  backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(130% 70% at 18% 0%,rgba(46,230,196,.10),transparent 62%)}
+.card>*{position:relative;z-index:1}
+[data-theme="light"] .card{background:linear-gradient(158deg,rgba(255,255,255,.92),rgba(255,255,255,.7));
+  border-color:rgba(30,26,70,.09);box-shadow:0 18px 38px -24px rgba(60,40,110,.5),inset 0 1px 0 rgba(255,255,255,.9)}
+[data-theme="light"] .card::after{background:radial-gradient(130% 70% at 18% 0%,rgba(46,230,196,.10),transparent 62%)}
+.hero{border-radius:26px;
+  background:linear-gradient(150deg,rgba(46,230,196,.16),rgba(124,107,255,.14) 55%,rgba(255,95,162,.10)),rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 26px 50px -24px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.22);
+  backdrop-filter:blur(26px) saturate(150%);-webkit-backdrop-filter:blur(26px) saturate(150%)}
+[data-theme="light"] .hero{background:linear-gradient(150deg,rgba(46,230,196,.18),rgba(124,107,255,.14) 55%,rgba(255,95,162,.12)),rgba(255,255,255,.8)}
+.hero .greet b, .brand b{background:linear-gradient(100deg,#8ef7e4,#b3a6ff 58%,#ffb3d1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .clock{color:#eef1fb}
+[data-theme="light"] .hero .clock{color:#1b1630}
+/* palette touch on controls */
+[data-theme="dark"] .chip.on{background:rgba(46,230,196,.14);border-color:rgba(46,230,196,.4);color:#8ef7e4}
+[data-theme="dark"] .chip.pri{background:rgba(124,107,255,.18);color:#b3a6ff}
+[data-theme="dark"] .check.on{background:linear-gradient(140deg,#2ee6c4,#7c6bff);border-color:transparent}
+[data-theme="dark"] .btn.pri{background:linear-gradient(135deg,#7c6bff,#9b8cff);box-shadow:0 14px 30px -14px rgba(124,107,255,.9)}
+[data-theme="dark"] .logo{background:linear-gradient(140deg,#2ee6c4,#7c6bff 70%);box-shadow:0 8px 22px -8px rgba(124,107,255,.8)}
+[data-theme="dark"] .bar>i{background:linear-gradient(90deg,#2ee6c4,#7c6bff)}
+[data-theme="dark"] .ring{background:conic-gradient(#2ee6c4 calc(var(--p)*1%),rgba(255,255,255,.08) 0)}
+[data-theme="dark"] .ring:before{background:#0a0d1a}
+
 </style>
 </head>
 <body>
@@ -416,7 +470,7 @@ const hm = m => pad(Math.floor(((m%1440)+1440)%1440/60))+':'+pad(Math.round(((m%
 const DEFAULT_STATE = () => ({
   v: APP_V, created: Date.now(),
   settings: {
-    name:'', theme:'dark', accent:'#a78bfa', font:'tajawal', scale:1, dense:false,
+    name:'', theme:'dark', accent:'#7c6bff', font:'tajawal', scale:1, dense:false,
     pomodoro:{work:25,short:5,long:15,rounds:4,sound:true},
     city:'القاهرة', lat:30.0444, lng:31.2357, method:'egypt', reduceMotion:false,
     waterGoal:2000, sleepGoal:8, onboarded:false, lock:null,
@@ -1016,12 +1070,14 @@ function dowAr(d){ return DAYS[parseISO(d).getDay()]; }
 /* ================= Dashboard ================= */
 function greeting(){
   const h=new Date().getHours();
-  const n=S.settings.name? ', '+S.settings.name : '';
-  if(h<5) return 'سهرانة لسه'+n+'؟';
-  if(h<12) return 'صباح الخير'+n;
-  if(h<17) return 'نهارك سعيد'+n;
-  if(h<20) return 'مساء الخير'+n;
-  return 'مساء الخير'+n;
+  if(h<5) return 'سهرانة لسه';
+  if(h<12) return 'صباح الخير';
+  if(h<17) return 'نهارك سعيد';
+  return 'مساء الخير';
+}
+function greetHTML(){
+  const n=(S.settings.name||'').trim();
+  return `${esc(greeting())}${n? '، <b>'+esc(n)+'</b>':''}`;
 }
 function nextPrayer(){
   const t=todayPrayers(), now=nowMin();
@@ -1049,7 +1105,7 @@ function moneyMonth(){
 const HOME_CARDS = {
   hero: ()=>`<div class="hero">
       <div class="hero-top">
-        <div class="grow"><p class="greet">${esc(greeting())}</p>
+        <div class="grow"><p class="greet">${greetHTML()}</p>
         <p class="date">${esc(fmtFull(todayISO()))}</p>
         <p class="hij">${esc(hijri())}</p></div>
         <div class="hero-clock"><div class="clock" id="clockNow">${new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</div>
@@ -2501,7 +2557,7 @@ function pickFile(cb){
 
 /* ---- view-settings.js ---- */
 /* ================= Settings ================= */
-const ACCENTS=[['#a78bfa','لافندر'],['#8b5cf6','بنفسجي'],['#60a5fa','أزرق'],['#34d399','أخضر'],['#f472b6','وردي'],['#fbbf24','ذهبي'],['#22d3ee','فيروزي'],['#94a3b8','رمادي']];
+const ACCENTS=[['#7c6bff','بنفسجي أورورا'],['#2ee6c4','تركواز'],['#ff5fa2','وردي'],['#7dd3fc','سماوي'],['#9b8cff','لافندر'],['#5ff0d4','نعناعي'],['#fbbf24','ذهبي'],['#94a3b8','رمادي']];
 const CARD_NAMES={hero:'الترحيب والساعة',setup:'خطوات البداية',today:'مهام النهاردة',study:'المذاكرة',subjects:'تقدّم المواد',deadlines:'جاي قريب',habits:'العادات',spirit:'العبادات',money:'المصروفات',health:'الصحة',mood:'المزاج',xp:'المستوى',alerts:'التنبيهات',ai:'اقتراحات'};
 function viewSettings(){
   const s=S.settings;
