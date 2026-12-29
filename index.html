@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291446">
+<meta name="amool-build" content="202612291452">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -562,6 +562,10 @@ body{
 .q-opt{text-align:start;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--card-3);color:var(--txt);font:inherit;font-size:.86em}
 .q-opt.ok{border-color:#2ee6c4;background:rgba(46,230,196,.14)}
 .q-opt.bad{border-color:#ff5fa2;background:rgba(255,95,162,.14)}
+details.noor-wrap{display:block;margin:0 0 12px;background:var(--card);border:1px solid var(--line-2);border-radius:16px;padding:10px 14px}
+details.noor-wrap[open]{padding-bottom:12px}
+details.noor-wrap>summary{padding:2px 0}
+details.noor-wrap .noor-frame{height:calc(100vh - 260px);margin-top:10px}
 
 </style>
 </head>
@@ -2843,62 +2847,157 @@ function viewFitness(){
 /* ================= Spirituality ================= */
 let SPIRIT_TAB='today';
 const PRAYER_STATE=[['jamaa','جماعة'],['done','في وقتها'],['qada','قضاء'],['missed','فاتت']];
+const ADHKAR_SETS=[
+  {k:'morning',n:'أذكار الصباح',ic:'🌤️',items:[
+    {t:'آية الكرسي',c:1},{t:'سورة الإخلاص والمعوذتين',c:3},
+    {t:'أستغفر الله وأتوب إليه',c:100},{t:'سبحان الله وبحمده',c:100},
+    {t:'اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور',c:1},
+    {t:'اللهم صلِّ وسلم على نبينا محمد',c:10}]},
+  {k:'evening',n:'أذكار المساء',ic:'🌙',items:[
+    {t:'آية الكرسي',c:1},{t:'سورة الإخلاص والمعوذتين',c:3},
+    {t:'أستغفر الله وأتوب إليه',c:100},{t:'سبحان الله وبحمده',c:100},
+    {t:'اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير',c:1},
+    {t:'اللهم صلِّ وسلم على نبينا محمد',c:10}]},
+  {k:'sleep',n:'أذكار النوم',ic:'🛏️',items:[
+    {t:'آية الكرسي',c:1},{t:'سورة الإخلاص والمعوذتين',c:3},
+    {t:'سبحان الله ٣٣ · الحمد لله ٣٣ · الله أكبر ٣٤',c:1},
+    {t:'باسمك اللهم أموت وأحيا',c:1}]},
+  {k:'wake',n:'أذكار الاستيقاظ',ic:'☀️',items:[
+    {t:'الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور',c:1},
+    {t:'آية الكرسي',c:1}]}
+];
+const SUNAN=[
+  ['siwak','السواك','عند الوضوء والصلاة'],
+  ['witr','الوتر','قبل النوم'],
+  ['sadaqa','صدقة اليوم','ولو حاجة صغيرة'],
+  ['kursi','آية الكرسي بعد الصلاة',''],
+  ['tasbeeh','تسبيح بعد الصلاة','٣٣ / ٣٣ / ٣٤'],
+  ['salam','سلام وابتسامة','تبسمك في وجه أخيك صدقة'],
+  ['salah_nabi','الصلاة على النبي ١٠ مرات',''],
+  ['dua_sleep','دعاء قبل النوم',''],
+  ['istighfar','استغفار ١٠٠ مرة',''],
+  ['birr','بر / صلة رحم','مكالمة أو رسالة']
+];
+const DAILY_DUAS=[
+  {t:'اللهم إني أسألك الهدى والتقى والعفاف والغنى',s:'رواه مسلم'},
+  {t:'ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار',s:'البقرة ٢٠١'},
+  {t:'اللهم أعني على ذكرك وشكرك وحسن عبادتك',s:'رواه أبو داود والنسائي'},
+  {t:'يا مقلب القلوب ثبّت قلبي على دينك',s:'رواه الترمذي'},
+  {t:'اللهم إني أعوذ بك من الهم والحزن والعجز والكسل',s:'رواه البخاري'},
+  {t:'رب اشرح لي صدري ويسر لي أمري',s:'طه ٢٥-٢٦'},
+  {t:'اللهم اغفر لي ولوالديّ وارحمهما كما ربياني صغيرا',s:'الإسراء ٢٤'},
+  {t:'حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم',s:'التوبة ١٢٩'},
+  {t:'اللهم إني أسألك علما نافعا ورزقا طيبا وعملا متقبلا',s:'رواه ابن ماجه'},
+  {t:'اللهم اجعل خير عمري آخره وخير عملي خواتمه',s:'رواه مسلم بمعناه'}
+];
+function spiritInit(){
+  const s=S.spirit;
+  s.adh=s.adh||{}; s.sunan=s.sunan||{}; s.sadaqa=s.sadaqa||{}; s.jariya=s.jariya||[];
+  s.duaDone=s.duaDone||{}; s.qiyam=s.qiyam||[]; s.khatma=s.khatma||{pages:604,read:0,days:30};
+  return s;
+}
+function juzOf(page){ return clamp(Math.floor((page-1)/20.13)+1,1,30); }
+function adhState(d,k){ const s=spiritInit(); s.adh[d]=s.adh[d]||{}; s.adh[d][k]=s.adh[d][k]||{}; return s.adh[d][k]; }
+function adhDone(d,set){ const st=adhState(d,set.k); return set.items.every((it,i)=>(st[i]||0)>=it.c); }
+function sunanToday(d){ const s=spiritInit(); return s.sunan[d]=s.sunan[d]||[]; }
+function sadaqaToday(d){ const s=spiritInit(); return s.sadaqa[d]=s.sadaqa[d]||{n:0,amount:0}; }
+function qiyamStreak(){
+  let n=0; for(let i=0;i<400;i++){ const d=addDays(todayISO(),-i); if((S.spirit.qiyam||[]).includes(d)) n++; else if(i>0) break; }
+  return n;
+}
+function nightThird(){
+  const t=todayPrayers(); const fajr=(t.fajr||'05:00').split(':').map(Number), isha=(t.isha||'19:00').split(':').map(Number);
+  let a=isha[0]*60+isha[1], b=fajr[0]*60+fajr[1]; if(b<=a) b+=1440;
+  const third=a+Math.round((b-a)*2/3); const hh=Math.floor(third/60)%24, mm=third%60;
+  return arNum(hh)+':'+arNum(String(mm).padStart(2,'0'));
+}
 function viewSpirit(){
-  const d=todayISO(), pd=S.spirit.prayers[d]||{}, t=todayPrayers();
-  const tabs=[['today','النهاردة'],['wird','الورد'],['adhkar','الأذكار'],['duas','أدعية'],['times','المواقيت'],['stats','إحصائيات']];
+  const d=todayISO(), pd=S.spirit.prayers[d]||{}, t=todayPrayers(); spiritInit();
+  const tabs=[['today','النهاردة'],['wird','الورد'],['adhkar','الأذكار'],['sunan','سنن اليوم'],['duas','الأدعية'],['sadaqa','الصدقة'],['times','المواقيت'],['stats','إحصائيات']];
   let body='';
   if(SPIRIT_TAB==='today'){
     const st=(k)=>pd[k];
-    body=`<div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>الصلوات</h2><span class="tiny mut">${esc(hijri())}</span></div>
+    const khat=S.spirit.khatma, need=Math.ceil(Math.max(0,khat.pages-khat.read)/Math.max(1,khat.days));
+    const wirdDone=(S.spirit.wird||[]).length? (S.spirit.wird||[]).every(w=>(w.checks||{})[d]) : khat.read>=need;
+    const late = !wirdDone && new Date().getHours()>=20;
+    body=`${late?`<div class="card" style="margin-bottom:12px;border-color:rgba(255,95,162,.45)"><div class="row between"><div class="grow"><b class="small">وردك متأخر النهاردة</b><div class="tiny mut">لسه فاضل ${arNum(Math.max(0,khat.pages-khat.read))} صفحة · محتاجة ${arNum(need)} في اليوم</div></div><a class="btn sm" href="#/spirit">افتحي الورد</a></div></div>`:''}
+      <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>الصلوات</h2><span class="tiny mut">${esc(hijri())}</span></div>
       ${PRAYERS.map(p=>`<div class="row between" style="padding:10px 0;border-bottom:1px solid var(--line)">
         <div><b class="small">${p.n}</b><div class="tiny mut">${esc(t[p.k])}</div></div>
         <div class="chips">${PRAYER_STATE.map(([v,n])=>`<button class="chip ${st(p.k)===v?'on':''}" data-pray="${p.k}:${v}">${n}</button>`).join('')}</div></div>`).join('')}
       </div>
       <div class="grid g2" style="margin-bottom:12px">
-        <div class="card"><div class="row between"><div><b class="small">قيام الليل</b><div class="tiny mut">الليلة</div></div>
-          <button class="check ${(S.spirit.qiyam||[]).includes(d)?'on':''}" data-qi="${d}">${icon('check')}</button></div></div>
+        <div class="card"><div class="row between"><div><b class="small">قيام الليل</b><div class="tiny mut">${qiyamStreak()? 'متواصل '+arNum(qiyamStreak())+' ليلة':'الليلة'}</div></div>
+          <button class="check ${(S.spirit.qiyam||[]).includes(d)?'on':''}" data-qi="${d}">${icon('check')}</button></div>
+          <div class="tiny mut" style="margin-top:8px">الثلث الأخير يبدأ حوالي ${nightThird()}</div></div>
         <div class="card"><div class="row between"><div><b class="small">الضحى</b><div class="tiny mut">النهاردة</div></div>
           <button class="check ${(S.spirit.duha||[]).includes(d)?'on':''}" data-du="${d}">${icon('check')}</button></div></div>
       </div>
+      <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>صدقة النهاردة</h2><span class="chip">${arNum(sadaqaToday(d).n)} صدقة</span></div>
+        <div class="row" style="gap:8px"><button class="btn sm pri" data-sad="1">+ صدقة</button><button class="btn sm" data-sadamt>+ مبلغ</button></div>
+        <div class="kv" style="margin-top:10px"><span>إجمالي النهاردة</span><b>${arNum(sadaqaToday(d).amount)} ج</b></div></div>
       <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>الصيام</h2><button class="btn sm" data-fast>${icon('plus')} تسجيل صيام</button></div>
         <p class="small mut" style="margin:0">${(S.spirit.fast||[]).length? 'صمتِ '+arNum(S.spirit.fast.length)+' يوم · آخرها '+esc(relDay((S.spirit.fast||[]).slice().sort().pop())):'مفيش أيام مسجلة'}</p></div>
       <div class="card"><div class="sec-head"><h2>قضاء الصلوات</h2><button class="btn sm" data-qada>تعديل</button></div>
         <div class="row wrap" style="gap:6px">${PRAYERS.map(p=>`<span class="chip ${(S.spirit.qada[p.k]||0)>0?'warn':''}">${p.n}: ${arNum(S.spirit.qada[p.k]||0)}</span>`).join('')}</div></div>`;
   } else if(SPIRIT_TAB==='wird'){
-    const k=S.spirit.khatma||{pages:604,read:0,days:30};
-    const elapsed=k.start? diffDays(k.start,todayISO())+1 : 0;
-    const remain=Math.max(0,k.pages-k.read), leftDays=Math.max(1,(k.days||30)-elapsed+1);
-    const perDay=Math.ceil(remain/leftDays);
-    const hd=hijriNum();
-    const ramadan = hd.m===9;
+    const k=S.spirit.khatma, elapsed=k.start? diffDays(k.start,todayISO())+1 : 0;
+    const remain=Math.max(0,k.pages-k.read), leftDays=Math.max(1,(k.days||30)-elapsed+1), perDay=Math.ceil(remain/leftDays);
+    const doneToday=(S.spirit.readLog||{})[d]||0;
     body=`<div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>ختمة القرآن</h2><button class="btn sm" data-khatma>إعدادات</button></div>
       <div class="row between small" style="margin-bottom:6px"><span>${arNum(k.read)} صفحة</span><span class="mut">من ${arNum(k.pages)}</span></div>
       ${bar(pct(k.read,k.pages),'ok')}
-      <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm pri" data-read="5">+ ٥ صفحات</button><button class="btn sm" data-read="10">+ ١٠</button><button class="btn sm" data-read="20">+ ٢٠</button><button class="btn sm ghost" data-read="-5">−</button></div>
+      <div class="row between" style="margin-top:10px"><span class="chip">الجزء ${arNum(juzOf(k.read||1))}</span><span class="chip">صفحة ${arNum((k.read||0)+1)}</span><span class="chip ${doneToday>=perDay?'ok':''}">النهاردة ${arNum(doneToday)}</span></div>
+      <div class="row" style="gap:8px;margin-top:12px"><button class="btn sm pri" data-read="5">+ ٥</button><button class="btn sm" data-read="10">+ ١٠</button><button class="btn sm" data-read="20">+ ٢٠</button><button class="btn sm ghost" data-read="-5">−</button><button class="btn sm ghost" data-gopage>حددي صفحتك</button></div>
       <div class="kv" style="margin-top:12px"><span>محتاجة في اليوم</span><b>${arNum(perDay)} صفحة</b></div>
-      <div class="kv"><span>الأيام المتبقية</span><b>${arNum(leftDays)}</b></div></div>
+      <div class="kv"><span>الأيام المتبقية</span><b>${arNum(leftDays)}</b></div>
+      ${doneToday<perDay? `<p class="tiny" style="margin:10px 0 0;color:#ff5fa2">فاضل ${arNum(perDay-doneToday)} صفحة النهاردة — هيفكرك الساعة ٨:٣٠ لو لسه.</p>`: `<p class="tiny" style="margin:10px 0 0;color:#2ee6c4">ورد النهاردة خلص ✅</p>`}</div>
       <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>ورد اليوم</h2><button class="btn sm" data-addwird>${icon('plus')}</button></div>
       <div class="list">${(S.spirit.wird||[]).map(w=>`<div class="item"><button class="check ${(w.checks||{})[d]?'on':''}" data-wird="${w.id}">${icon('check')}</button>
         <div class="grow"><div class="t">${esc(w.name)}</div><div class="d">${esc(w.amount||'')}</div></div><button class="icon-btn" data-delwird="${w.id}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">ضيفي وردك (بقرة، تسبيح، صفحة يومية)</p>'}</div></div>
       <div class="card"><div class="sec-head"><h2>رمضان</h2></div>
-      ${ramadan? '<p class="small" style="margin:0">رمضان كريم 🌙 — خطتك للختمة شغالة فوق.</p>' : `<p class="small mut" style="margin:0">احنا في ${esc(hijri())}. خطة الختمة محسوبة على ${arNum(k.days)} يوم.</p>`}</div>`;
+      ${hijriNum().m===9? '<p class="small" style="margin:0">رمضان كريم 🌙 — خطتك للختمة شغالة فوق.</p>' : `<p class="small mut" style="margin:0">احنا في ${esc(hijri())}. خطة الختمة محسوبة على ${arNum(k.days)} يوم.</p>`}</div>`;
   } else if(SPIRIT_TAB==='adhkar'){
-    const A=[['morning','أذكار الصباح'],['evening','أذكار المساء'],['sleep','أذكار النوم'],['wake','أذكار الاستيقاظ']];
-    const day=S.spirit.adhkar[d]||{};
-    body=`<div class="card"><div class="sec-head"><h2>أذكار اليوم</h2></div>
-      ${A.map(([k,n])=>`<div class="item" style="padding-inline:0"><button class="check ${day[k]?'on':''}" data-adhkar="${k}">${icon('check')}</button>
-        <div class="grow"><div class="t">${n}</div><div class="d">${day[k]?'خلصتِ':'لسه'}</div></div></div>`).join('')}
-      <p class="tiny mut" style="margin:10px 0 0">العدّاد بيتصفّر كل يوم.</p></div>`;
+    body=ADHKAR_SETS.map(set=>{
+      const st=adhState(d,set.k); const done=set.items.filter((it,i)=>(st[i]||0)>=it.c).length;
+      return `<div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>${set.ic} ${set.n}</h2><span class="chip ${done===set.items.length?'ok':''}">${frac(arNum(done),arNum(set.items.length))}</span></div>
+        ${set.items.map((it,i)=>{ const cur=st[i]||0, on=cur>=it.c;
+          return `<div class="row between" style="padding:9px 0;border-bottom:1px solid var(--line)">
+            <div class="grow"><div class="small" style="font-size:.86em">${esc(it.t)}</div><div class="tiny mut">${on?'خلصت ✅':arNum(cur)+' / '+arNum(it.c)}</div></div>
+            <button class="btn sm ${on?'ghost':'pri'}" data-adh="${set.k}:${i}">${on?'✓':'+١'}</button></div>`;}).join('')}
+        ${done===set.items.length? `<p class="tiny" style="margin:10px 0 0;color:#2ee6c4">${set.n} خلصت ✅</p>`:`<button class="btn sm ghost" style="margin-top:10px" data-adhall="${set.k}">خلصتهم كلهم</button>`}</div>`;
+    }).join('');
+  } else if(SPIRIT_TAB==='sunan'){
+    const arr=sunanToday(d);
+    body=`<div class="card"><div class="sec-head"><h2>سنن اليوم</h2><span class="chip">${frac(arNum(arr.length),arNum(SUNAN.length))}</span></div>
+      ${SUNAN.map(([k,n,sub])=>`<div class="item" style="padding-inline:0"><button class="check ${arr.includes(k)?'on':''}" data-sun="${k}">${icon('check')}</button>
+        <div class="grow"><div class="t">${esc(n)}</div>${sub?`<div class="d">${esc(sub)}</div>`:''}</div></div>`).join('')}
+      <p class="tiny mut" style="margin:10px 0 0">القايمة بتتصفّر كل يوم.</p></div>`;
   } else if(SPIRIT_TAB==='duas'){
-    body=`<div class="card pad0"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">أدعية محفوظة</b><button class="btn sm" data-adddua>${icon('plus')}</button></div>
+    const dd=DAILY_DUAS[(Math.floor((parseISO(d)-new Date(2026,0,1))/86400000)+2400)%DAILY_DUAS.length];
+    const marked=(S.spirit.duaDone||{})[d];
+    body=`<div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>دعاء اليوم</h2><span class="tiny mut">${esc(dd.s)}</span></div>
+      <p class="small" style="line-height:1.9;margin:0 0 12px">${esc(dd.t)}</p>
+      <button class="btn sm ${marked?'ghost':'pri'}" data-duatoday>${marked?'دعيتِ بيها ✅':'دعيت بيها'}</button></div>
+      <div class="card pad0"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">أدعيتك</b><button class="btn sm" data-adddua>${icon('plus')}</button></div>
       <div class="list">${(S.spirit.duas||[]).map(x=>`<div class="item"><div class="grow"><div class="t">${esc(x.title)}</div><div class="d">${esc((x.text||'').slice(0,80))}</div></div><button class="icon-btn" data-deldua="${x.id}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">احفظي الأدعية اللي بتحبيها</p>'}</div></div>`;
+  } else if(SPIRIT_TAB==='sadaqa'){
+    const s=spiritInit(); const tot=Object.values(s.sadaqa).reduce((a,x)=>a+(x.amount||0),0); const cnt=Object.values(s.sadaqa).reduce((a,x)=>a+(x.n||0),0);
+    body=`<div class="grid g2" style="margin-bottom:12px">
+        ${statCard(arNum(sadaqaToday(d).n),'صدقة النهاردة')}
+        ${statCard(arNum(tot),'إجمالي المبالغ (ج)')}
+      </div>
+      <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>عدّاد الصدقة</h2><span class="chip">${arNum(cnt)} صدقة مسجلة</span></div>
+        <div class="row" style="gap:8px"><button class="btn pri" data-sad="1">+ صدقة</button><button class="btn" data-sadamt>+ مبلغ</button><button class="btn ghost" data-sad="-1">−</button></div></div>
+      <div class="card pad0"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">لوحة الصدقة الجارية</b><button class="btn sm" data-addjariya>${icon('plus')}</button></div>
+        <div class="list">${(s.jariya||[]).map(j=>`<div class="item"><div class="grow"><div class="t">${esc(j.name)}</div><div class="d">${esc(j.note||'')}${j.amount? ' · '+arNum(j.amount)+' ج':''}</div></div><button class="icon-btn" data-deljariya="${j.id}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">سجّلي صدقة جارية: سقيا ماء، تعليم، مصحف…</p>'}</div></div>`;
   } else if(SPIRIT_TAB==='times'){
-    const t2=todayPrayers();
     const mname=(METHODS[S.settings.method]||METHODS.egypt).name;
     body=`<div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>مواقيت اليوم</h2><button class="btn sm" data-loc>${icon('gear')} الموقع</button></div>
-      ${PRAYERS.map(p=>`<div class="kv"><span>${p.n}</span><b>${esc(t2[p.k])}</b></div>`).join('')}
-      <div class="kv"><span>الشروق</span><b>${esc(t2.sunrise)}</b></div>
-      <p class="tiny mut" style="margin:12px 0 0">مواقيت محسوبة على الجهاز بطريقة '+esc(mname)+' لمكانك ('+esc(S.settings.city)+') — الأفضل تتأكدي من المسجد أو تطبيق رسمي.</p></div>
+      ${PRAYERS.map(p=>`<div class="kv"><span>${p.n}</span><b>${esc(t[p.k])}</b></div>`).join('')}
+      <div class="kv"><span>الشروق</span><b>${esc(t.sunrise)}</b></div>
+      <div class="kv"><span>الثلث الأخير من الليل</span><b>${nightThird()}</b></div>
+      <p class="tiny mut" style="margin:12px 0 0">مواقيت محسوبة على الجهاز بطريقة ${esc(mname)} لمكانك (${esc(S.settings.city)}) — الأفضل تتأكدي من المسجد أو تطبيق رسمي.</p></div>
       <div class="card"><div class="sec-head"><h2>إذاعة القرآن</h2></div>
       <audio id="radio" controls style="width:100%;margin-bottom:8px" preload="none" src="https://qurango.net/radio/tarateel"></audio>
       <p class="tiny mut" style="margin:0">لو مشتغلتش، افتحيها من تطبيق إذاعة على تليفونك.</p></div>`;
@@ -2909,21 +3008,19 @@ function viewSpirit(){
     body=`<div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>الصلوات آخر ١٤ يوم</h2><span class="chip ${pct(done,total)>=80?'ok':''}">${arNum(pct(done,total))}%</span></div>${chartBars(days,{h:90})}</div>
     <div class="card"><div class="sec-head"><h2>الورد</h2></div>
       <div class="kv"><span>ختمة القرآن</span><b>${arNum((S.spirit.khatma||{}).read||0)} صفحة</b></div>
-      <div class="kv"><span>أيام الصيام</span><b>${arNum((S.spirit.fast||[]).length)}</b></div>
-      <div class="kv"><span>قيام الليل</span><b>${arNum((S.spirit.qiyam||[]).length)} ليلة</b></div></div>`;
+      <div class="kv"><span>قيام الليل</span><b>${arNum((S.spirit.qiyam||[]).length)} ليلة · متواصل ${arNum(qiyamStreak())}</b></div>
+      <div class="kv"><span>صدقات</span><b>${arNum(Object.values(spiritInit().sadaqa).reduce((a,x)=>a+(x.n||0),0))}</b></div>
+      <div class="kv"><span>أيام الصيام</span><b>${arNum((S.spirit.fast||[]).length)}</b></div></div>`;
   }
-  const html=`<div class="noor-wrap">
-  <div class="noor-bar"><b>🌙 عالم نور</b><a class="btn sm ghost" href="./noor.html" target="_blank" rel="noopener">فتح في تاب</a></div>
+  const html=`<details class="noor-wrap"><summary class="noor-bar"><b>🌙 عالم نور</b><span class="tiny mut">القرآن والتسبيح — افتحيها</span></summary>
   <iframe class="noor-frame" src="./noor.html" title="عالم نور" loading="lazy"></iframe>
-  </div>
-  <div style="display:none">
-  <div class="tabs">${tabs.map(([k,n])=>`<button class="${SPIRIT_TAB===k?'on':''}" data-st="${k}">${n}</button>`).join('')}</div>${body}
-  </div>`;
+  </details>
+  <div class="tabs">${tabs.map(([k,n])=>`<button class="${SPIRIT_TAB===k?'on':''}" data-st="${k}">${n}</button>`).join('')}</div>${body}`;
   after(()=>{ spiritHandlers(); });
   return html;
 }
 function spiritHandlers(){
-  const d=todayISO();
+  const d=todayISO(); spiritInit();
   q('#view').onchange=e=>{
     const sel=e.target.closest('[data-plead]'); if(!sel) return;
     S.settings.prayerLead=+sel.value; save(); syncNativeAlarms(); toast('اتحفظ');
@@ -2933,16 +3030,29 @@ function spiritHandlers(){
     const pt=e.target.closest('[data-ptoggle]'); if(pt){ S.settings.prayerNotify=!prayerNotifyOn(); save(); syncNativeAlarms(); render(); return; }
     const pr=e.target.closest('[data-pray]'); if(pr){ const [k,v]=pr.dataset.pray.split(':'); S.spirit.prayers[d]=S.spirit.prayers[d]||{};
       S.spirit.prayers[d][k]= S.spirit.prayers[d][k]===v? null : v; if(v!=='missed'&&S.spirit.prayers[d][k]) addXP(5,'صلاة'); save(); render(); return; }
-    const qi=e.target.closest('[data-qi]'); if(qi){ S.spirit.qiyam=toggleIn(S.spirit.qiyam,d); save(); render(); return; }
+    const qi=e.target.closest('[data-qi]'); if(qi){ S.spirit.qiyam=toggleIn(S.spirit.qiyam,d); save(); syncNativeAlarms(); render(); if(S.spirit.qiyam.includes(d)) toast('تقبل الله 🌙'); return; }
     const du=e.target.closest('[data-du]'); if(du){ S.spirit.duha=toggleIn(S.spirit.duha,d); save(); render(); return; }
+    const ad=e.target.closest('[data-adh]'); if(ad){ const [k,i]=ad.dataset.adh.split(':'); const set=ADHKAR_SETS.find(x=>x.k===k); const st=adhState(d,k);
+      const it=set.items[+i]; st[i]=clamp((st[i]||0)+1,0,it.c); if(st[i]>=it.c) addXP(2,'ذكر'); save(); render(); return; }
+    const ah=e.target.closest('[data-adhall]'); if(ah){ const k=ah.dataset.adhall; const set=ADHKAR_SETS.find(x=>x.k===k); const st=adhState(d,k);
+      set.items.forEach((it,i)=>st[i]=it.c); addXP(10,'أذكار'); save(); render(); toast('تقبل الله'); return; }
+    const sn=e.target.closest('[data-sun]'); if(sn){ const arr=sunanToday(d); const k=sn.dataset.sun;
+      S.spirit.sunan[d]= arr.includes(k)? arr.filter(x=>x!==k) : arr.concat(k); save(); render(); return; }
+    const sad=e.target.closest('[data-sad]'); if(sad){ const x=sadaqaToday(d); x.n=clamp((x.n||0)+(+sad.dataset.sad),0,999); if(+sad.dataset.sad>0) addXP(3,'صدقة'); save(); render(); return; }
+    if(e.target.closest('[data-sadamt]')){ formModal({title:'صدقة بمبلغ',fields:[{k:'amount',label:'المبلغ (جنيه)',type:'number',min:1},{k:'n',label:'عدد الصدقات',type:'number',def:1,min:1}],submit:v=>{ const x=sadaqaToday(d); x.amount=(x.amount||0)+(+v.amount||0); x.n=(x.n||0)+(+v.n||1); save(); render(); toast('اتسجلت'); }}); return; }
+    if(e.target.closest('[data-addjariya]')){ formModal({title:'صدقة جارية',fields:[{k:'name',label:'إيه هي',ph:'سقيا ماء / مصحف / تعليم'},{k:'note',label:'ملاحظة'},{k:'amount',label:'المبلغ (اختياري)',type:'number'}],submit:v=>{ if(!v.name) return false; spiritInit().jariya.push({id:uid(),name:v.name,note:v.note,amount:+v.amount||0}); save(); render(); }}); return; }
+    const dj=e.target.closest('[data-deljariya]'); if(dj){ S.spirit.jariya=S.spirit.jariya.filter(x=>x.id!==dj.dataset.deljariya); save(); render(); return; }
+    if(e.target.closest('[data-duatoday]')){ S.spirit.duaDone[d]=!S.spirit.duaDone[d]; save(); render(); return; }
     if(e.target.closest('[data-fast]')){ S.spirit.fast=S.spirit.fast||[]; if(!S.spirit.fast.includes(d)) S.spirit.fast.push(d); save(); render(); toast('اتسجل صيام النهاردة'); return; }
     if(e.target.closest('[data-qada]')){ formModal({title:'قضاء الصلوات',values:S.spirit.qada,fields:PRAYERS.map(p=>({k:p.k,label:p.n,type:'number',min:0})),submit:v=>{PRAYERS.forEach(p=>S.spirit.qada[p.k]=+v[p.k]||0);save();render();}}); return; }
     if(e.target.closest('[data-khatma]')){ const k=S.spirit.khatma; formModal({title:'إعدادات الختمة',values:k,fields:[{k:'pages',label:'عدد الصفحات',type:'number'},{k:'days',label:'عدد الأيام',type:'number'},{k:'read',label:'اللي قرأتيه',type:'number'}],submit:v=>{k.pages=+v.pages||604;k.days=+v.days||30;k.read=+v.read||0;if(!k.start)k.start=d;save();render();}}); return; }
-    const rd=e.target.closest('[data-read]'); if(rd){ const k=S.spirit.khatma; k.read=clamp((k.read||0)+(+rd.dataset.read),0,k.pages); if(!k.start) k.start=d; if(k.read>=k.pages) addXP(100,'ختمة'); save(); render(); return; }
+    if(e.target.closest('[data-gopage]')){ const k=S.spirit.khatma; formModal({title:'حددي صفحتك',values:{page:(k.read||0)+1},fields:[{k:'page',label:'وصلتِ لصفحة',type:'number',min:1,max:604}],submit:v=>{ const pg=clamp(+v.page||1,0,604); k.read=pg; if(!k.start) k.start=d; save(); render(); toast('الجزء '+arNum(juzOf(pg))); }}); return; }
+    const rd=e.target.closest('[data-read]'); if(rd){ const k=S.spirit.khatma, delta=+rd.dataset.read; k.read=clamp((k.read||0)+delta,0,k.pages); if(!k.start) k.start=d;
+      if(delta>0){ S.spirit.readLog=S.spirit.readLog||{}; S.spirit.readLog[d]=(S.spirit.readLog[d]||0)+delta; }
+      if(k.read>=k.pages) addXP(100,'ختمة'); save(); syncNativeAlarms(); render(); return; }
     if(e.target.closest('[data-addwird]')){ formModal({title:'ورد جديد',fields:[{k:'name',label:'الورد',ph:'سورة البقرة'},{k:'amount',label:'المقدار',ph:'صفحة / ١٠ دقايق'}],submit:v=>{if(!v.name)return false;S.spirit.wird=S.spirit.wird||[];S.spirit.wird.push({id:uid(),name:v.name,amount:v.amount,checks:{}});save();render();}}); return; }
     const wd=e.target.closest('[data-wird]'); if(wd){ const w=S.spirit.wird.find(x=>x.id===wd.dataset.wird); w.checks=w.checks||{}; w.checks[d]=!w.checks[d]; if(w.checks[d]) addXP(4,'ورد'); save(); render(); return; }
     const dw=e.target.closest('[data-delwird]'); if(dw){ S.spirit.wird=S.spirit.wird.filter(x=>x.id!==dw.dataset.delwird); save(); render(); return; }
-    const ad=e.target.closest('[data-adhkar]'); if(ad){ S.spirit.adhkar[d]=S.spirit.adhkar[d]||{}; S.spirit.adhkar[d][ad.dataset.adhkar]=!S.spirit.adhkar[d][ad.dataset.adhkar]; save(); render(); return; }
     if(e.target.closest('[data-adddua]')){ formModal({title:'دعاء',fields:[{k:'title',label:'العنوان'},{k:'text',label:'الدعاء',type:'textarea'}],submit:v=>{if(!v.title)return false;S.spirit.duas=S.spirit.duas||[];S.spirit.duas.push({id:uid(),...v});save();render();}}); return; }
     const dd=e.target.closest('[data-deldua]'); if(dd){ S.spirit.duas=S.spirit.duas.filter(x=>x.id!==dd.dataset.deldua); save(); render(); return; }
     if(e.target.closest('[data-loc]')){ locationForm(); return; }
