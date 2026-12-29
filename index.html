@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291440">
+<meta name="amool-build" content="202612291444">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -558,6 +558,10 @@ body{
 .ag-h{font-size:.78em;font-weight:700;color:var(--txt-2);margin-bottom:6px;display:flex;gap:6px;align-items:center}
 .ag-h .mut{font-weight:400;font-size:.9em}
 .ag-sec .item{padding:8px 0}
+.q-opts{display:flex;flex-direction:column;gap:8px}
+.q-opt{text-align:start;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--card-3);color:var(--txt);font:inherit;font-size:.86em}
+.q-opt.ok{border-color:#2ee6c4;background:rgba(46,230,196,.14)}
+.q-opt.bad{border-color:#ff5fa2;background:rgba(255,95,162,.14)}
 
 </style>
 </head>
@@ -1678,6 +1682,15 @@ function viewAcademy(){
   const tot=sum(S.sessions,s=>s.minutes), ls=allLessons();
   const html=`<div class="h1">الأكاديمية</div>
   <p class="sub">ثالثة ثانوي · ${arNum(S.subjects.length)} مواد · ${arNum(Math.floor(tot/60))} ساعة مذاكرة</p>
+  ${pomoCard()}
+  <a class="card tap" href="#/review" style="display:block;margin-bottom:10px"><div class="row between">
+    <div class="grow"><b style="font-size:.92em">📝 مراجعة قبل الامتحان</b>
+      <div class="tiny mut" style="margin-top:3px">أهم ٢٠ نقطة في كل باب</div></div>
+    <span class="mut">${icon('back')}</span></div></a>
+  <a class="card tap" href="#/mistakes" style="display:block;margin-bottom:12px"><div class="row between">
+    <div class="grow"><b style="font-size:.92em">📕 دفتر الأخطاء</b>
+      <div class="tiny mut" style="margin-top:3px">${arNum((S.mistakes||[]).filter(m=>!m.fixed).length)} سؤال مستني مراجعة</div></div>
+    <span class="mut">${icon('back')}</span></div></a>
   <div class="grid g2" style="margin-bottom:14px">
     ${statCard(frac(arNum(ls.filter(l=>l.status==='done').length),arNum(ls.length)),'دروس فهمتها')}
     ${statCard(arNum(ls.filter(l=>l.status==='review').length),'محتاجة مراجعة')}
@@ -1724,6 +1737,9 @@ function viewAcademy(){
   <button class="fab" data-newsubj>${icon('plus')}</button>`;
   after(()=>{
     q('#view').onclick=e=>{
+      const pst=e.target.closest('[data-pomostart]');
+      if(pst){ const sel=q('#pomoSubj'); startPomo(sel? sel.value : '', 25); render(); toast('يلا نبدأ ٢٥ دقيقة ⏱️'); return; }
+      const psp=e.target.closest('[data-pomostop]'); if(psp){ stopPomo(); render(); toast('اتوقف'); return; }
       const s=e.target.closest('[data-subj]'); if(s){ go('/academy/'+s.dataset.subj); return; }
       const n=e.target.closest('[data-newsubj]'); if(n){ subjectForm(); return; }
       const l=e.target.closest('[data-logsession]'); if(l){ sessionForm(); return; }
@@ -2259,11 +2275,14 @@ function viewCourse(s){
       <div class="grow small">الفيزياء أوفلاين — مش هنزل محاضراتها هنا. تقدر تضيف باب ودروس يدوي لو حبيت تتابعها.</div>
     </div></div>`:''}
 
+  ${planCard(s)}
+
   <div class="card" style="margin-bottom:12px">
     <div class="row between" style="gap:14px">
       <div class="grow"><div class="tiny mut">مستوى التقدم · من علاماتك انتي</div>
         <div style="font-size:1.55em;font-weight:800;margin:4px 0 0;letter-spacing:-.5px">${arNum(overall)}٪</div>
-        <div class="tiny mut" style="margin-top:4px">${arNum(doneManual)} من ${arNum(items.length)} عنصر علّمتيهم خلصتوا</div></div>
+        <div class="tiny mut" style="margin-top:4px">${arNum(doneManual)} من ${arNum(items.length)} عنصر علّمتيهم خلصتوا</div>
+        <div class="tiny mut" style="margin-top:4px">👁️ المنهج اللي اتشاف: ${arNum(seenCount(s))} من ${arNum(lects.length)} محاضرة</div></div>
       ${ring(overall)}
     </div>
     <div class="bar" style="margin-top:12px"><i data-w="${overall}" style="width:0%"></i></div>
@@ -2317,6 +2336,7 @@ function viewCourse(s){
           <span class="lec-n">${arNum(l.n||'•')}</span>
           <span class="grow"><span class="lec-t">${esc(l.title)}</span>
             <span class="lec-meta">${arNum((l.items||[]).length)} عنصر${rn?` · <span style="color:#ffb020">${arNum(rn)} للمراجعة</span>`:''}</span></span>
+          <button class="tbtn ${l.seen?'on':''}" data-seen="${l.id}" style="font-size:.68em">${l.seen?'اتشاف':'اتشاف؟'}</button>
           <span class="lec-p"><span class="bar sm"><i data-w="${lp}" style="width:0%"></i></span></span>
           <span class="mut" style="display:flex">${icon('back')}</span>
         </a>`;}).join('')||`<p class="small mut" style="padding:8px 14px 10px;margin:0">مفيش محاضرات في الباب ده</p>`}</div>
@@ -2333,6 +2353,10 @@ function viewCourse(s){
       const al=e.target.closest('[data-addlec]'); if(al){ const u=(s.units||[]).find(x=>x.id===al.dataset.addlec); if(u) courseLectureForm(s,u); return; }
       const sy=e.target.closest('[data-sync]'); if(sy){ syncProgress(); return; }
       const nt=e.target.closest('[data-notify]'); if(nt){ askNotify(); return; }
+      const pl=e.target.closest('[data-plan]'); if(pl){ const n=makeTodayPlan(s); toast(n? 'جاهزة — '+arNum(n)+' حاجات':'مفيش حاجات فاضلة'); render(); return; }
+      const po=e.target.closest('[data-planoff]'); if(po){ clearTodayPlan(); render(); toast('اتمسحت'); return; }
+      const tg=e.target.closest('[data-toggle]'); if(tg){ toggleTask(tg.dataset.toggle); return; }
+      const sn=e.target.closest('[data-seen]'); if(sn){ const f=findLecture(s,sn.dataset.seen); if(f){ f.l.seen=!f.l.seen; save(); render(); toast(f.l.seen?'اتعلّمت اتشاف':'اتشالت'); } return; }
     };
   });
   return html;
@@ -2365,7 +2389,11 @@ function viewLecture(id, lid){
   <div class="card pad0" style="margin-bottom:14px">
     <div class="row between" style="padding:13px 16px 4px">
       <span class="tiny mut">ترتيب العناصر زي المنصة بالظبط</span>
-      <button class="btn sm ghost" data-additem>${icon('plus')} عنصر</button></div>
+      <div class="row" style="gap:6px">
+        <button class="btn sm" data-quiz>اختبري نفسك</button>
+        <button class="btn sm ghost" data-addq>${icon('plus')} سؤال</button>
+        <button class="btn sm ghost" data-additem>${icon('plus')} عنصر</button>
+      </div></div>
     ${(l.items||[]).length? (l.items||[]).map(it=>{
       const vw = it.k==='video' ? videoWatch(l, it.t) : null;
       const plat = l.url || (s.platformUrl||'https://magacademy.co/attachments');
@@ -2395,6 +2423,8 @@ function viewLecture(id, lid){
   </div>`;
   after(()=>{
     q('#view').onclick = e=>{
+      const qz=e.target.closest('[data-quiz]'); if(qz){ quizModal(l); return; }
+      const aq=e.target.closest('[data-addq]'); if(aq){ questionForm(l); return; }
       const d=e.target.closest('[data-done]'), h=e.target.closest('[data-hard]'), ai=e.target.closest('[data-additem]');
       if(ai){ courseItemForm(s,l); return; }
       if(d){ toggleCourseItem(l, d.dataset.done, 'd'); return; }
@@ -2439,6 +2469,76 @@ function shortDate(v){
   }
   if(isNaN(d)) return String(v||'');
   return arNum(d.getDate())+' '+MONTHS[d.getMonth()]+' '+arNum(d.getHours())+':'+arNum(pad(d.getMinutes()));
+}
+
+/* ================= خطة النهاردة + بومودورو + علامة اتشاف ================= */
+function seenCount(s){ return courseLectures(s).filter(({l})=>l.seen).length; }
+function todayPlan(){
+  const pl=S.studyPlan;
+  if(!pl || pl.date!==todayISO()) return null;
+  const tasks=(pl.ids||[]).map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean);
+  return tasks.length? tasks : null;
+}
+function makeTodayPlan(s){
+  const picks=[];
+  revisionItems(s).slice(0,1).forEach(r=>picks.push({l:r.l,it:r.it,rev:true}));
+  courseLectures(s).forEach(({l})=>{
+    if(l.seen) return;
+    (l.items||[]).filter(i=>i.k==='video'&&!i.d).slice(0,2).forEach(it=>{ if(picks.length<3) picks.push({l,it}); });
+  });
+  if(!picks.length) return 0;
+  const ids=[];
+  picks.forEach(({l,it,rev})=>{
+    const t={id:uid(), title:(rev?'مراجعة: ':'مشاهدة: ')+it.t, notes:l.title, prio:rev?'mid':'high',
+      due:todayISO(), rec:'none', list:'', subjectId:s.id, lectureId:l.id, done:false};
+    S.tasks.push(t); ids.push(t.id);
+  });
+  S.studyPlan={date:todayISO(), ids};
+  save();
+  return ids.length;
+}
+function clearTodayPlan(){
+  const pl=S.studyPlan; if(!pl) return;
+  (pl.ids||[]).forEach(id=>{ const t=S.tasks.find(x=>x.id===id); if(t && !t.done) S.tasks=S.tasks.filter(x=>x.id!==id); });
+  S.studyPlan=null; save();
+}
+function planCard(s){
+  const plan=todayPlan();
+  return `<div class="card" style="margin-bottom:12px">
+    <div class="row between" style="gap:10px">
+      <div class="grow"><b style="font-size:.95em">📌 خطة النهاردة</b>
+        <div class="tiny mut" style="margin-top:4px">${plan? 'جاهزة — '+arNum(plan.length)+' حاجات مذاكرة' : 'بضغطة واحدة أختارلك اللي تذاكريه النهاردة من المنهج'}</div></div>
+      ${plan? `<button class="btn sm ghost" data-planoff>مسح</button>` : `<button class="btn sm pri" data-plan>اعملي خطة</button>`}
+    </div>
+    ${plan? `<div class="list" style="margin-top:10px">${plan.map(t=>`<div class="item ${t.done?'done':''}">
+        <button class="check ${t.done?'on':''}" data-toggle="${t.id}">${icon('check')}</button>
+        <div class="grow"><div class="t">${esc(t.title)}</div><div class="d">${esc(t.notes||'')}</div></div></div>`).join('')}</div>`:''}
+  </div>`;
+}
+function pomoState(){ return S.pomo && S.pomo.endAt? S.pomo : null; }
+function pomoLeft(){ const p=pomoState(); return p? Math.max(0, Math.round((p.endAt-Date.now())/1000)) : 0; }
+function startPomo(subjectId, min){ S.pomo={endAt:Date.now()+(min||25)*60000, min:min||25, subjectId:subjectId||''}; save(); syncNativeAlarms(); }
+function stopPomo(){ S.pomo=null; save(); syncNativeAlarms(); }
+function finishPomo(){
+  const p=pomoState(); if(!p) return false;
+  S.sessions.push({date:todayISO(), subjectId:p.subjectId, minutes:p.min});
+  S.pomo=null; addXP(15,'جلسة مذاكرة'); save();
+  toast('خلصت جلسة '+arNum(p.min)+' دقيقة 👏');
+  return true;
+}
+function pomoCard(){
+  const p=pomoState();
+  const subjOpts=(S.subjects||[]).map(x=>`<option value="${x.id}" ${p&&p.subjectId===x.id?'selected':''}>${esc(x.name)}</option>`).join('');
+  const left=pomoLeft();
+  const mm=String(Math.floor(left/60)).padStart(2,'0'), ss=String(left%60).padStart(2,'0');
+  return `<div class="card" style="margin-bottom:12px">
+    <div class="row between" style="gap:10px">
+      <div class="grow"><b style="font-size:.95em">⏱️ بومودورو</b>
+        <div class="tiny mut" style="margin-top:4px">${p? 'شغال على '+esc((subj(p.subjectId)||{}).name||'مذاكرة')+' — الباقي '+arNum(mm)+':'+arNum(ss) : '٢٥ دقيقة تركيز والمكسب بيتسجل لوحده'}</div></div>
+      ${p? `<button class="btn sm ghost" data-pomostop>إيقاف</button>` : `<button class="btn sm pri" data-pomostart>ابدأ</button>`}
+    </div>
+    ${!p? `<div class="row" style="margin-top:10px;gap:8px"><select class="inp" id="pomoSubj" style="font-size:.82em">${subjOpts}</select></div>`:''}
+  </div>`;
 }
 
 /* ---- view-life.js ---- */
@@ -3977,6 +4077,18 @@ function syncNativeAlarms(){
       if(list.filter(x=>x.id.startsWith('slot-'+sl.id)).length>=8) break;
     }
   });
+  // homework / task reminders by due date
+  (S.tasks||[]).filter(t=>!t.done && t.due).slice(0,60).forEach(t=>{
+    const p=String(t.due).split('-').map(Number); if(p.length!==3) return;
+    const at9=new Date(p[0],p[1]-1,p[2],9,0,0).getTime();
+    const at20=new Date(p[0],p[1]-1,p[2]-1,20,0,0).getTime();
+    const sn=t.subjectId? ((subj(t.subjectId)||{}).name||'') : '';
+    if(at20>now) list.push({id:'taskpre-'+t.id, at:at20, title:'فاكرة؟ '+t.title, body:'الميعاد بكرة'+(sn? ' · '+sn:''), lead:0});
+    if(at9>now) list.push({id:'task-'+t.id, at:at9, title:'ميعاد النهاردة: '+t.title, body:sn||'من عالم أمووول', lead:0});
+  });
+  // pomodoro end
+  if(S.pomo && S.pomo.endAt && S.pomo.endAt>now) list.push({id:'pomo', at:S.pomo.endAt, title:'خلصت جلسة التركيز ⏱️', body:'سجّلي اللي خلصتيه', lead:0});
+
   // prayers: next 7 days
   if(prayerNotifyOn()){
     const lead=prayerLeadMin();
@@ -4008,6 +4120,126 @@ function armBrowserAlarms(list){
   list.forEach(x=>{ const ms=x.at-now; if(ms>0 && ms<7*24*3600*1000) _bTimers.push(setTimeout(()=>fireNotify(x.title,x.body,x.id), ms)); });
 }
 
+/* ---- view-quiz.js ---- */
+/* ================= بنك الأسئلة + دفتر الأخطاء ================= */
+function quizBank(){ if(!S.quizBank) S.quizBank={}; return S.quizBank; }
+function bankOf(lid){ const b=quizBank(); return b[lid]||[]; }
+function addQuestion(lid, q){ const b=quizBank(); b[lid]=b[lid]||[]; b[lid].push(q); save(); }
+function mistakes(){ if(!Array.isArray(S.mistakes)) S.mistakes=[]; return S.mistakes; }
+function logMistake(l, q){
+  const m=mistakes();
+  if(m.some(x=>x.q===q.q && x.lid===l.id)) return;
+  m.push({id:uid(), lid:l.id, lt:l.title, q:q.q, opts:q.opts, a:q.a, at:Date.now(), fixed:false});
+  save();
+}
+function questionForm(l){
+  formModal({title:'سؤال جديد', submitLabel:'إضافة السؤال',
+    fields:[
+      {k:'q',label:'السؤال',ph:'نص السؤال'},
+      {k:'o1',label:'اختيار ١'},{k:'o2',label:'اختيار ٢'},{k:'o3',label:'اختيار ٣'},{k:'o4',label:'اختيار ٤'},
+      {k:'a',label:'رقم الاختيار الصح',type:'number',def:1,min:1,max:4}
+    ],
+    submit:d=>{
+      const q=(d.q||'').trim(); if(!q){ toast('اكتبي السؤال'); return false; }
+      const opts=[d.o1,d.o2,d.o3,d.o4].map(x=>(x||'').trim()).filter(Boolean);
+      if(opts.length<2){ toast('محتاجة اختيارين على الأقل'); return false; }
+      const a=Math.min(opts.length, Math.max(1, +(d.a||1))) - 1;
+      addQuestion(l.id, {q, opts, a});
+      toast('اتضاف السؤال'); render();
+    }});
+}
+function quizModal(l){
+  const bank=bankOf(l.id);
+  if(!bank.length){ toast('مفيش أسئلة في المحاضرة دي — ضيفي سؤال'); questionForm(l); return; }
+  const pick=bank.slice().sort(()=>Math.random()-.5).slice(0,5);
+  const body=pick.map((q,qi)=>`<div class="q-block" data-qb="${qi}" style="margin-bottom:16px">
+      <div style="font-weight:700;font-size:.92em;margin-bottom:8px">${arNum(qi+1)}. ${esc(q.q)}</div>
+      <div class="q-opts">${q.opts.map((o,oi)=>`<button class="q-opt" data-qo="${qi}:${oi}">${esc(o)}</button>`).join('')}</div>
+    </div>`).join('');
+  const m=modal({title:'اختبري نفسك — '+esc(l.title), body,
+    footer:`<button class="btn" data-close>قفل</button>`});
+  q('[data-close]',m).onclick=()=>closeModal(m);
+  m.addEventListener('click', e=>{
+    const b=e.target.closest('[data-qo]'); if(!b) return;
+    const [qi,oi]=b.dataset.qo.split(':').map(Number);
+    const q=pick[qi]; const block=b.closest('[data-qb]');
+    if(block.dataset.answered) return;
+    block.dataset.answered='1';
+    qq('.q-opt',block).forEach((el,i)=>{ if(i===q.a) el.classList.add('ok'); });
+    if(oi!==q.a){ b.classList.add('bad'); logMistake(l,q); toast('غلط — اتسجل في دفتر الأخطاء'); }
+    else { addXP(3,'إجابة صح'); toast('صح ✅'); }
+  });
+}
+function viewMistakes(){
+  const list=mistakes().filter(m=>!m.fixed);
+  const html=`<div class="h1">دفتر الأخطاء</div>
+  <p class="sub">كل سؤال غلطتي فيه بيرجعلك هنا قبل الامتحان · ${arNum(list.length)} سؤال</p>
+  ${list.length? `<div class="card pad0">${list.map(m=>`<div class="card pad0" style="margin:0;border-radius:0;border-bottom:1px solid var(--line)">
+      <div style="padding:12px 16px"><div style="font-size:.88em;font-weight:600">${esc(m.q)}</div>
+        <div class="tiny mut" style="margin-top:4px">${esc(m.lt)}</div>
+        <div class="row" style="margin-top:8px;gap:8px"><button class="btn sm ghost" data-showans="${m.id}">شوفي الإجابة</button>
+        <button class="btn sm" data-fix="${m.id}">فهمتها</button></div>
+        <div class="tiny" style="margin-top:6px;color:#2ee6c4;display:none" data-ans="${m.id}">${esc(m.opts[m.a]||'')}</div></div></div>`).join('')}</div>`
+    : `<div class="card"><p class="small mut" style="margin:0">مفيش أخطاء مسجلة. اعملي اختبار من أي محاضرة والأخطاء هتتجمع هنا لوحدها.</p></div>`}
+  <div class="row" style="margin:14px 0 22px"><a class="btn ghost grow" href="#/academy">رجوع للأكاديمية</a></div>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      const sh=e.target.closest('[data-showans]'); if(sh){ const el=q(`[data-ans="${sh.dataset.showans}"]`); if(el) el.style.display='block'; return; }
+      const fx=e.target.closest('[data-fix]'); if(fx){ const m=mistakes().find(x=>x.id===fx.dataset.fix); if(m){ m.fixed=true; save(); render(); toast('برافو 👏'); } return; }
+    };
+  });
+  return html;
+}
+
+/* ---- view-review.js ---- */
+/* ================= مراجعة قبل الامتحان ================= */
+function reviewPoints(sid){
+  const s=subj(sid); if(!s) return [];
+  const out=[];
+  const mst=(S.mistakes||[]).filter(m=>!m.fixed);
+  (s.units||[]).forEach(u=>{
+    const pts=[];
+    (u.lectures||[]).forEach(l=>{
+      let score=0, why=[];
+      const wrong=mst.filter(m=>m.lid===l.id).length;
+      if(wrong){ score+=3*wrong; why.push(arNum(wrong)+' سؤال غلط'); }
+      const hard=(l.items||[]).filter(it=>it.h).length;
+      if(hard){ score+=2*hard; why.push(arNum(hard)+' عنصر مش مفهوم'); }
+      const items=(l.items||[]).length;
+      if(items && !(l.seen)){ score+=1; why.push('لسه ماتشافتش'); }
+      pts.push({l,score,why});
+    });
+    pts.sort((a,b)=>b.score-a.score || (a.l.n||0)-(b.l.n||0));
+    const top=pts.filter(p=>p.score>0).concat(pts.filter(p=>p.score===0)).slice(0,20);
+    if(top.length) out.push({u,pts:top});
+  });
+  return out;
+}
+function viewReview(sid){
+  if(!sid){
+    const subs=(S.subjects||[]).filter(s=>s.id==='chem'||(s.units||[]).length);
+    return `<div class="h1">مراجعة قبل الامتحان</div>
+    <p class="sub">اختاري المادة، وهنجهزلك أهم ٢٠ نقطة في كل باب</p>
+    ${subs.map(s=>`<a class="card tap" href="#/review/${s.id}" style="display:block;margin-bottom:10px"><div class="row between">
+      <b style="font-size:.92em">${esc(s.name||'')}</b><span class="mut">${icon('back')}</span></div></a>`).join('')||'<div class="card"><p class="small mut" style="margin:0">مفيش مواد لسه.</p></div>'}
+    <div class="row" style="margin:14px 0 22px"><a class="btn ghost grow" href="#/academy">رجوع</a></div>`;
+  }
+  const s=subj(sid);
+  const groups=reviewPoints(sid);
+  const html=`<div class="h1">مراجعة قبل الامتحان</div>
+  <p class="sub">${esc(s?s.name:'')} · أهم ٢٠ نقطة في كل باب، مرتبة بالأهم</p>
+  ${groups.length? groups.map(g=>`<div class="card" style="margin-bottom:12px">
+    <div class="row between" style="margin-bottom:8px"><b style="font-size:.92em">${esc(g.u.name||'باب')}</b>
+      <span class="tiny mut">${arNum(g.pts.length)} نقطة</span></div>
+    ${g.pts.map((p,i)=>`<a href="#/academy/${sid}/${p.l.id}" class="row" style="gap:8px;padding:7px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit">
+      <span class="tiny mut" style="min-width:18px">${arNum(i+1)}</span>
+      <span class="grow" style="font-size:.86em">${esc(p.l.title)}</span>
+      ${p.why.length? `<span class="tiny" style="color:#ff5fa2">${esc(p.why[0])}</span>`:''}</a>`).join('')}
+  </div>`).join('') : '<div class="card"><p class="small mut" style="margin:0">مفيش محاضرات مضافة في المادة دي لسه.</p></div>'}
+  <div class="row" style="margin:14px 0 22px"><a class="btn ghost grow" href="#/academy">رجوع للأكاديمية</a></div>`;
+  return html;
+}
+
 /* ---- boot.js ---- */
 /* ================= boot ================= */
 function registerRoutes(){
@@ -4016,6 +4248,9 @@ function registerRoutes(){
   route('/academy/:id', viewSubject);
   route('/academy/:id/:lid', viewLecture);
   route('/schedule', viewSchedule);
+  route('/mistakes', viewMistakes);
+  route('/review/:sid', viewReview);
+  route('/review', viewReview);
   route('/tasks', viewTasks);
   route('/calendar', viewCalendar);
   route('/life', viewLife);
@@ -4089,6 +4324,7 @@ async function boot(){
   window.addEventListener('resize', ()=>{});
   // periodic clock refresh on home
   setInterval(()=>{
+    try{ if(typeof pomoState==='function' && pomoState() && pomoLeft()<=0){ if(finishPomo()) render(); } }catch(e){}
     const c=q('#clockNow'); if(c) c.textContent = new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
     const pi=q('#prayIn');
     if(pi){ try{ const nx=nextPrayerInfo();
