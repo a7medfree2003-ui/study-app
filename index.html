@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291844">
+<meta name="amool-build" content="202612291906">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3060,6 +3060,10 @@ function viewStudyHub(){
     <div class="row between"><div><b style="font-size:.95em">🧰 حاجات عملية</b>
       <div class="tiny mut" style="margin-top:4px">حاسبة درجات، مكتبة الكتب، حضور الدروس، ملخص قبل النوم، وطبع ملخص درس</div></div>
       <span class="neo-grad" style="font-weight:700">←</span></div></a>
+  <a class="neo-pan" href="#/tools" style="display:block;margin-top:10px;text-decoration:none;color:inherit">
+    <div class="row between"><div><b style="font-size:.95em">⚡ أدوات</b>
+      <div class="tiny mut" style="margin-top:4px">ملخص صوتي، أولويات النهاردة، دروس خصوصية، آخر ساعة، أخطاء بالصور</div></div>
+      <span class="neo-grad" style="font-weight:700">←</span></div></a>
   <a class="neo-pan" href="#/plan" style="display:block;margin-top:10px;text-decoration:none;color:inherit">
     <div class="row between"><div><b style="font-size:.95em">🎯 خطتي</b>
       <div class="tiny mut" style="margin-top:4px">خطة النهاردة، اللي فات، أقوى وقت، تحدي ٢١ يوم، وتقرير أسبوعي</div></div>
@@ -4348,6 +4352,8 @@ function viewExamsHub(){
   ${viewMyExams()}
   <div style="height:12px"></div>
   ${viewRealScores()}
+  <div style="height:12px"></div>
+  ${typeof viewImportCard==='function'? viewImportCard():''}
   <div class="row" style="gap:8px;margin-top:12px">
     <a class="neo-btn grow" href="#/examnight" style="text-decoration:none;text-align:center">ليلة الامتحان</a>
     <a class="neo-btn grow" href="#/quickreview" style="text-decoration:none;text-align:center">مراجعة ٥ دقايق</a>
@@ -4382,6 +4388,21 @@ function viewExamsHub(){
         return;
       }
       const ds=e.target.closest('[data-delscore]'); if(ds){ S.realScores=realScores().filter(x=>x.id!==ds.dataset.delscore); save(); render(); return; }
+      if(e.target.closest('[data-importgo]')){
+        const ta=q('[data-importtext]'); const txt=ta? ta.value : '';
+        try{ const r=importBankText(txt);
+          S.settings._importRes='اتضاف '+arNum(r.added)+' سؤال في '+arNum(r.lectures)+' محاضرة'+(r.skipped?' · '+arNum(r.skipped)+' مكرر اتشال':'')+(r.missing.length?' · مش لاقي محاضرة: '+r.missing.slice(0,4).map(esc).join(' / '):'');
+          save(); render(); toast(r.added? 'تم الاستيراد':'مفيش أسئلة اتضافت');
+        }catch(err){ toast(err.message||'الملف مش سليم'); }
+        return; }
+      if(e.target.closest('[data-importpick]')){
+        const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,.csv,text/plain,application/json';
+        inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const r=new FileReader();
+          r.onload=()=>{ try{ const res=importBankText(String(r.result));
+              S.settings._importRes='اتضاف '+arNum(res.added)+' سؤال في '+arNum(res.lectures)+' محاضرة'+(res.skipped?' · '+arNum(res.skipped)+' مكرر':'')+(res.missing.length?' · مش لاقي محاضرة: '+res.missing.slice(0,4).map(esc).join(' / '):'');
+              save(); render(); toast(res.added? 'تم الاستيراد':'مفيش أسئلة اتضافت'); }catch(err){ toast(err.message||'الملف مش سليم'); } };
+          r.readAsText(f); };
+        inp.click(); return; }
     };
   });
   return html;
@@ -4700,6 +4721,328 @@ function viewPlan(){
     };
     root.oninput=e=>{
       const mt=e.target.closest('[data-mytotal]'); if(mt){ S.settings.myTotal=+mt.value||0; save(); return; }
+    };
+  });
+  return html;
+}
+
+/* ---- view-extra2.js ---- */
+/* ===== أدوات إضافية: 4 ملخص صوتي · 5 أولويات · 6 دروس خصوصية ===== */
+function tutors(){ if(!Array.isArray(S.tutors)) S.tutors=[]; return S.tutors; }
+function photoFixes(){ if(!Array.isArray(S.photoFixes)) S.photoFixes=[]; return S.photoFixes; }
+function lastHourDone(){ S.lastHour = S.lastHour || {}; return S.lastHour; }
+function readTextOf(lid){
+  const sm=lessonSum()[lid];
+  if(sm && sm.points) return sm.points;
+  return cards().filter(c=>c.lid===lid).map(c=>c.front).join('\n');
+}
+let _tts={on:false, rate:1, lid:''};
+function ttsStop(){ try{ speechSynthesis.cancel(); }catch(e){} _tts.on=false; }
+function ttsPlay(text, rate){
+  try{
+    if(!('speechSynthesis' in window)){ toast('المتصفح مش بيدعم القراءة الصوتية'); return; }
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='ar-EG'; u.rate=rate||1;
+    u.onend=()=>{ _tts.on=false; const b=q('#ttsBtn'); if(b) b.textContent='شغّلي القراءة'; };
+    speechSynthesis.speak(u); _tts.on=true;
+  }catch(e){ toast('الصوت مش متاح دلوقتي'); }
+}
+function viewReadAloud(){
+  const all=printTargets(), sel=S.settings.ttsLid||(all[0]||{}).id;
+  const l=all.find(x=>x.id===sel), txt=readTextOf(sel);
+  return `<div class="neo-pan">
+    ${neoTag('4 · ملخص صوتي')}
+    <div style="margin-top:8px"><b style="font-size:.95em">اسمّعك الدرس</b>
+      <div class="tiny mut" style="margin-top:4px">بصوت الموبايل نفسه (Web Speech) — من غير إنترنت ولا أي خدمة برة.</div></div>
+    <select class="inp" style="margin-top:10px" data-ttssel>${all.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.sname+' · '+x.title)}</option>`).join('')||'<option value="">مفيش دروس</option>'}</select>
+    <div class="tiny mut" style="margin-top:8px;max-height:120px;overflow:auto;line-height:1.7">${txt? esc(txt.slice(0,600)) : 'مفيش نقاط للدرس ده — اكتبي نقاطه في «ملخص درس PDF» الأول.'}</div>
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="neo-btn ok grow" id="ttsBtn" data-tts ${txt?'':'disabled'}>${_tts.on?'وقفي':'شغّلي القراءة'}</button>
+      <button class="neo-btn grow" data-ttsrate="0.8">بطيء</button>
+      <button class="neo-btn grow" data-ttsrate="1.15">سريع</button>
+    </div>
+    <div class="tiny mut" style="margin-top:8px">السرعة الحالية: ${arNum(Math.round(_tts.rate*10)/10)}×</div>
+  </div>`;
+}
+function viewPriorityCard(){
+  const t=todayISO(), d=examDate();
+  const mst=(S.mistakes||[]).filter(m=>!m.fixed).length;
+  const over=overdueTasks().length;
+  const cardsDueN=cardsDue().length;
+  const daysLeft=d? Math.max(0,diffDays(t,d)):null;
+  const items=[];
+  if(daysLeft!=null && daysLeft<=14) items.push({w: 100-daysLeft*3, t:'الامتحان قريب', s:'فاضل '+arNum(daysLeft)+' يوم · راجعي الأخطاء الأول', href:'#/examnight'});
+  if(mst) items.push({w: 60+Math.min(30,mst*3), t:'أخطاء مستنية', s:arNum(mst)+' سؤال غلط في دفترك', href:'#/examnight'});
+  if(over) items.push({w: 40+Math.min(30,over*5), t:'مهام متأخرة', s:arNum(over)+' مهمة عدّت ميعادها', href:'#/tasks'});
+  if(cardsDueN) items.push({w: 30+Math.min(30,cardsDueN), t:'بطاقات مستنية', s:arNum(cardsDueN)+' بطاقة جاهزة للمراجعة', href:'#/cards'});
+  items.sort((a,b)=>b.w-a.w);
+  const top=items[0];
+  return `<div class="neo-pan">
+    ${neoTag('5 · إيه اللي يهم أكتر دلوقتي')}
+    ${top? `<div style="margin-top:10px;padding:14px;border-radius:16px;background:linear-gradient(140deg,rgba(46,230,196,.14),rgba(124,107,255,.14));border:1px solid rgba(46,230,196,.3)">
+        <div class="tiny mut">أعلى أولوية</div>
+        <div style="font-size:1.05em;font-weight:800;margin-top:4px">${esc(top.t)}</div>
+        <div class="tiny mut" style="margin-top:4px">${esc(top.s)}</div>
+        <a class="neo-btn ok block" href="${top.href}" style="margin-top:10px;text-decoration:none;text-align:center">يلا نبدأ</a></div>`
+      : `<div class="tiny mut" style="margin-top:10px">مفيش حاجة مستعجلة — كله تمام.</div>`}
+    ${items.slice(1).map(x=>`<a href="${x.href}" style="display:block;text-decoration:none;color:inherit">
+      <div class="row between" style="margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)">
+        <div class="grow"><div class="tiny" style="font-weight:600">${esc(x.t)}</div>
+          <div class="tiny mut" style="font-size:.7em">${esc(x.s)}</div></div>
+        <span class="neo-grad">←</span></div></a>`).join('')}
+  </div>`;
+}
+function viewTutors(){
+  const list=tutors();
+  return `<div class="neo-pan">
+    ${neoTag('6 · دروس خصوصية')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">المدرسين والمواعيد</b>
+        <div class="tiny mut" style="margin-top:4px">اسم، مادة، موعد، رقم، ومصاريف — محفوظين على جهازك بس.</div></div>
+      <button class="neo-btn ok" data-addtutor>${icon('plus')}</button>
+    </div>
+    ${list.length? list.map(t=>`<div class="row" style="gap:8px;align-items:flex-start;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)">
+        <div class="grow"><div class="tiny" style="font-weight:700">${esc(t.name)} <span class="mut" style="font-weight:400">· ${esc(t.subject||'')}</span></div>
+          <div class="tiny mut" style="font-size:.7em;margin-top:3px">${esc(t.when||'مفيش موعد')}${t.fee?' · '+esc(String(t.fee))+' جنيه':''}</div></div>
+        ${t.phone?`<a class="icon-btn" href="tel:${esc(t.phone)}">${icon('bell')}</a>`:''}
+        <button class="icon-btn" data-deltutor="${t.id}">${icon('trash')}</button></div>`).join('')
+      : `<div class="tiny mut" style="margin-top:10px">مفيش مدرسين متسجلين.</div>`}
+  </div>`;
+}
+
+/* ===== 7 قبل الامتحان بساعة · 8 دفتر أخطاء بالصور · 10 امتحان زي المدرسة ===== */
+const HOUR7=['اقرأي ملخص آخر درس بسرعة','راجعي الأخطاء المتكررة','حلّي ٥ أسئلة سريعة','راجعي القوانين/التعريفات','رتّبي شنطة اللجنة','بطاقة + مياه + ساعة','نفس عميق ودعاء'];
+let _lh={left:60*60, tm:null, run:false};
+function lhStop(){ if(_lh.tm){ clearInterval(_lh.tm); _lh.tm=null; } _lh.run=false; }
+function lhFmt(s){ const m=Math.floor(Math.max(0,s)/60), x=Math.max(0,s)%60; return pad(m)+':'+pad(x); }
+function viewLastHour(){
+  const done=lastHourDone(), t=todayISO(), st=done[t]||{};
+  return `<div class="neo-pan">
+    ${neoTag('7 · قبل الامتحان بساعة')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">٧ حاجات في ٦٠ دقيقة</b>
+        <div class="tiny mut" style="margin-top:4px">مش مراجعة جديدة — تثبيت وتهدية.</div></div>
+      <b id="lhLeft" class="neo-num neo-grad" style="font-size:1.4em">${lhFmt(_lh.left)}</b>
+    </div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="neo-btn ok grow" data-lhrun>${_lh.run?'وقفة':'ابدئي الساعة'}</button>
+      <button class="neo-btn grow" data-lhreset>تصفير</button>
+    </div>
+    ${HOUR7.map((x,i)=>`<button class="row between" data-lh="${i}" style="width:100%;text-align:right;background:${st[i]?'rgba(46,230,196,.12)':'rgba(255,255,255,.03)'};border:1px solid ${st[i]?'rgba(46,230,196,.35)':'rgba(255,255,255,.08)'};border-radius:12px;padding:9px 12px;margin-top:8px;color:inherit">
+      <span class="tiny" style="font-weight:600">${esc(x)}</span><span>${st[i]?'✓':'○'}</span></button>`).join('')}
+  </div>`;
+}
+function viewPhotoFix(){
+  const list=photoFixes().slice().reverse();
+  return `<div class="neo-pan">
+    ${neoTag('8 · دفتر أخطاء بالصور')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">صوّري السؤال</b>
+        <div class="tiny mut" style="margin-top:4px">كاميرا الموبايل، والصورة تتحفظ مع الإجابة — على الجهاز بس.</div></div>
+      <button class="neo-btn ok" data-photo>${icon('plus')}</button>
+    </div>
+    ${list.length? list.map(p=>`<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)">
+        <div class="row" style="gap:10px;align-items:flex-start">
+          <img src="${esc(p.data)}" style="width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.12)">
+          <div class="grow"><div class="tiny" style="font-weight:700">${esc(p.title||'سؤال')}</div>
+            <div class="tiny mut" style="font-size:.7em;margin-top:3px">${esc(p.answer||'')}</div>
+            <div class="tiny mut" style="font-size:.66em;margin-top:2px">${esc(fmtD(p.date))}</div></div>
+          <button class="icon-btn" data-delphoto="${p.id}">${icon('trash')}</button></div></div>`).join('')
+      : `<div class="tiny mut" style="margin-top:10px">مفيش صور لسه — صوّري أول سؤال غلطتي فيه.</div>`}
+  </div>`;
+}
+let _se={on:false, qs:[], i:0, left:0, tm:null, answers:[], sid:''};
+function seStop(){ if(_se.tm){ clearInterval(_se.tm); _se.tm=null; } _se.on=false; }
+function viewSchoolExam(){
+  if(!_se.on) return viewSchoolExamStart();
+  const cur=_se.qs[_se.i];
+  if(!cur) return viewSchoolExamSheet();
+  return `${neoHead('10 · SCHOOL EXAM','سؤال '+arNum(_se.i+1)+' من '+arNum(_se.qs.length),'من غير رجوع — زي المدرسة بالظبط.')}
+  <div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>الوقت</span><b id="seLeft" class="neo-num neo-grad" style="font-size:1.3em">${lhFmt(_se.left)}</b></div>
+    <div class="neo-q" style="margin:14px 0">${esc(cur.q.q)}</div>
+    ${cur.q.opts.map((o,oi)=>`<button class="q-opt" data-seo="${oi}" style="margin-bottom:8px;width:100%">${esc(o)}</button>`).join('')}
+    <div class="tiny mut" style="margin-top:8px">مش هترجعي للسؤال ده تاني — اختاري وبس.</div>
+  </div>`;
+}
+function viewSchoolExamStart(){
+  const subs=(S.subjects||[]).filter(isCourseSubject);
+  return `${neoHead('10 · SCHOOL EXAM','امتحان زي المدرسة','وقت محدد، مفيش رجوع، وورقة إجابة في الآخر.')}
+  <div class="neo-pan">
+    <div class="tiny mut">اختاري المادة وعدد الأسئلة والوقت</div>
+    <div class="chips" style="margin-top:10px">${subs.map(x=>`<button class="chip ${x.id===(S.settings.seSid||(subs[0]||{}).id)?'ok':''}" data-sesubj="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="neo-btn ok grow" data-sestart="10">١٠ أسئلة · ١٠ د</button>
+      <button class="neo-btn grow" data-sestart="20">٢٠ سؤال · ٢٠ د</button>
+    </div>
+    <div class="tiny mut" style="margin-top:10px">الأسئلة من بنكك — لو البنك فاضي مش هيشتغل.</div>
+  </div>`;
+}
+function viewSchoolExamSheet(){
+  const total=_se.qs.length, right=_se.answers.filter(a=>a.ok).length;
+  return `${neoHead('10 · SCHOOL EXAM','ورقة الإجابة','')}
+  <div class="neo-pan center">
+    <div class="neo-orb" style="margin:6px auto 10px"><div class="core"></div><div class="lbl"><b class="neo-num">${arNum(Math.round(right/Math.max(1,total)*100))}٪</b><s>${arNum(right)} من ${arNum(total)}</s></div></div>
+    <div class="tiny mut">خلص الوقت أو خلصتِ الأسئلة.</div>
+  </div>
+  <div class="neo-pan" style="margin-top:12px">
+    <div class="neo-tag"><i></i>ورقة الإجابة</div>
+    ${_se.answers.map((a,i)=>`<div class="row between" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)">
+      <div class="grow tiny">${arNum(i+1)}. ${esc((a.q||'').slice(0,44))}</div>
+      <span style="color:${a.ok?'#2ee6c4':'#ff9dc4'};font-size:.8em">${a.ok?'صح':'غلط'}</span></div>`).join('')}
+    <button class="neo-btn ok block" style="margin-top:12px" data-seclose>تمام</button>
+  </div>`;
+}
+
+/* ===== استيراد بنك الأسئلة ===== */
+function splitCSV(line){
+  const out=[]; let cur='', q=false;
+  for(let i=0;i<line.length;i++){ const c=line[i];
+    if(c==='"'){ if(q && line[i+1]==='"'){ cur+='"'; i++; } else q=!q; }
+    else if(c===',' && !q){ out.push(cur); cur=''; }
+    else cur+=c; }
+  out.push(cur); return out.map(x=>x.trim());
+}
+function resolveLecture(subject, lid, ltitle){
+  const all=printTargets();
+  if(lid){ const hit=all.find(x=>x.id===lid); if(hit) return hit; }
+  if(ltitle){ const norm=s=>String(s||'').replace(/[\s\-–—:،.,]/g,'').toLowerCase();
+    const t=norm(ltitle);
+    return all.find(x=>norm(x.title)===t) || all.find(x=>norm(x.title).includes(t)||t.includes(norm(x.title))) || null; }
+  return null;
+}
+function importBankText(text){
+  const res={added:0, lectures:0, skipped:0, missing:[], bad:0};
+  const t=(text||'').trim(); if(!t) return res;
+  let rows=[];
+  if(t[0]==='{'||t[0]==='['){
+    let data; try{ data=JSON.parse(t); }catch(e){ throw new Error('ملف JSON مش سليم'); }
+    const list=Array.isArray(data)? data : (data.questions||[]);
+    rows=list.map(x=>({subject:x.subject||x.sid||'', lid:x.lectureId||x.lid||'', ltitle:x.lectureTitle||x.lecture||'', q:x.q||x.question||'', opts:x.opts||x.options||[], ans:x.answer, a:x.a, explain:x.explain||x.explanation||''}));
+  } else {
+    const lines=t.split(/\r?\n/).filter(l=>l.trim());
+    const first=lines[0].toLowerCase();
+    const start=/subject|مادة|lecture/.test(first)?1:0;
+    for(let i=start;i<lines.length;i++){
+      const c=splitCSV(lines[i]);
+      rows.push({subject:c[0]||'', lid:c[1]||'', ltitle:c[2]||'', q:c[3]||'', opts:[c[4],c[5],c[6],c[7],c[8]].filter(x=>x&&x.length), ans:null, a:(+c[8]?+c[8]-1:0), explain:c[9]||''});
+    }
+  }
+  const touched=new Set();
+  rows.forEach(r=>{
+    const q=String(r.q||'').trim(); const opts=(r.opts||[]).map(o=>String(o||'').trim()).filter(Boolean);
+    if(!q || opts.length<2){ res.bad++; return; }
+    const lec=resolveLecture(r.subject, r.lid, r.ltitle);
+    if(!lec){ if(!res.missing.includes(r.ltitle||r.lid||'—')) res.missing.push(r.ltitle||r.lid||'—'); return; }
+    let a=0;
+    if(r.ans!=null && r.ans!==''){ const idx=opts.findIndex(o=>o===String(r.ans).trim()); a=idx>=0?idx:(parseInt(r.ans,10)||0); }
+    else a=Math.max(0,Math.min(opts.length-1, +r.a||0));
+    const bank=quizBank(); bank[lec.id]=bank[lec.id]||[];
+    if(bank[lec.id].some(z=>String(z.q).trim()===q)){ res.skipped++; return; }
+    bank[lec.id].push({q, opts, a, explain:r.explain||''});
+    res.added++; touched.add(lec.id);
+  });
+  res.lectures=touched.size;
+  if(res.added) save();
+  return res;
+}
+function viewImportCard(){
+  const total=(S.subjects||[]).reduce((n,s)=>(n+(typeof isCourseSubject==='function'&&isCourseSubject(s)? courseLectures(s).reduce((m,{l})=>m+bankOf(l.id).length,0):0)),0);
+  return `<div class="neo-pan">
+    ${neoTag('بنك الأسئلة · استيراد')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">حمّلي أسئلة من المنصة</b>
+        <div class="tiny mut" style="margin-top:4px">ملف JSON أو CSV — بيضيف على الموجود ومش بيمسح حاجة.</div></div>
+      <b class="neo-num neo-grad" style="font-size:1.1em">${arNum(total)}</b>
+    </div>
+    <textarea class="inp" style="margin-top:10px;min-height:80px" data-importtext placeholder='الصقي الـJSON هنا أو اختاري الملف من تحت'></textarea>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="neo-btn ok grow" data-importpick>${icon('upload')} اختاري ملف</button>
+      <button class="neo-btn grow" data-importgo>استيراد</button>
+    </div>
+    <div class="tiny mut" style="margin-top:8px" id="importRes">${S.settings._importRes||''}</div>
+  </div>`;
+}
+
+/* ===== صفحة الأدوات ===== */
+function viewTools(){
+  const html=`${neoHead('TOOLS','أدوات','صوت، أولويات، دروس خصوصية، آخر ساعة، أخطاء بالصور، وامتحان زي المدرسة.')}
+  ${viewPriorityCard()}
+  <div style="height:12px"></div>
+  ${viewLastHour()}
+  <div style="height:12px"></div>
+  ${viewReadAloud()}
+  <div style="height:12px"></div>
+  ${viewTutors()}
+  <div style="height:12px"></div>
+  ${viewPhotoFix()}
+  <div style="height:12px"></div>
+  <a class="neo-pan" href="#/schoolexam" style="display:block;text-decoration:none;color:inherit">
+    <div class="row between"><div><b style="font-size:.95em">🏫 امتحان زي المدرسة</b>
+      <div class="tiny mut" style="margin-top:4px">وقت محدد · مفيش رجوع · ورقة إجابة</div></div>
+      <span class="neo-grad" style="font-weight:700">←</span></div></a>
+  <div style="height:20px"></div>`;
+  after(()=>{
+    const root=q('#view');
+    root.onclick=e=>{
+      if(e.target.closest('[data-lhrun]')){ if(_lh.run){ lhStop(); render(); return; } _lh.run=true;
+        _lh.tm=setInterval(()=>{ _lh.left--; const el=q('#lhLeft'); if(el) el.textContent=lhFmt(_lh.left); if(_lh.left<=0){ lhStop(); toast('خلصت الساعة — يلا بينا'); render(); } },1000); render(); return; }
+      if(e.target.closest('[data-lhreset]')){ lhStop(); _lh.left=60*60; render(); return; }
+      const lh=e.target.closest('[data-lh]'); if(lh){ const t=todayISO(), d=lastHourDone(); d[t]=d[t]||{}; d[t][lh.dataset.lh]=!d[t][lh.dataset.lh]; save(); render(); return; }
+      if(e.target.closest('[data-tts]')){ if(_tts.on){ ttsStop(); render(); return; } const lid=S.settings.ttsLid||(printTargets()[0]||{}).id; const txt=readTextOf(lid); if(!txt){ toast('مفيش نقاط'); return; } ttsPlay(txt, _tts.rate); render(); return; }
+      const rt=e.target.closest('[data-ttsrate]'); if(rt){ _tts.rate=+rt.dataset.ttsrate; if(_tts.on){ ttsStop(); const lid=S.settings.ttsLid||(printTargets()[0]||{}).id; ttsPlay(readTextOf(lid), _tts.rate); } render(); return; }
+      if(e.target.closest('[data-addtutor]')){
+        formModal({title:'مدرس',submitLabel:'حفظ',fields:[{k:'name',label:'الاسم'},{k:'subject',label:'المادة'},{k:'when',label:'الموعد',ph:'السبت ٤ العصر'},{k:'phone',label:'الرقم',type:'tel'},{k:'fee',label:'المصاريف',ph:'200'}],
+          submit:d=>{ if(!(d.name||'').trim()){ toast('اكتبي الاسم'); return false; } tutors().push({id:uid(),name:d.name.trim(),subject:d.subject||'',when:d.when||'',phone:d.phone||'',fee:d.fee||''}); save(); render(); toast('اتحفظ'); }}); return; }
+      const dt=e.target.closest('[data-deltutor]'); if(dt){ S.tutors=tutors().filter(x=>x.id!==dt.dataset.deltutor); save(); render(); return; }
+      if(e.target.closest('[data-photo]')){
+        const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.setAttribute('capture','environment');
+        inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; if(f.size>4*1024*1024){ toast('الحد ٤ م.ب'); return; }
+          const r=new FileReader(); r.onload=()=>{ const data=r.result;
+            formModal({title:'سؤال غلط',submitLabel:'حفظ',fields:[{k:'title',label:'الموضوع',ph:'مسألة الاتزان'},{k:'answer',label:'الإجابة الصح',type:'textarea'}],
+              submit:d=>{ photoFixes().push({id:uid(),title:(d.title||'').trim()||'سؤال',answer:(d.answer||'').trim(),data,date:todayISO()}); save(); render(); toast('اتحفظ في الدفتر'); }}); };
+          r.readAsDataURL(f); };
+        inp.click(); return; }
+      const dp=e.target.closest('[data-delphoto]'); if(dp){ S.photoFixes=photoFixes().filter(x=>x.id!==dp.dataset.delphoto); save(); render(); return; }
+      const ss=e.target.closest('[data-sesubj]'); if(ss){ S.settings.seSid=ss.dataset.sesubj; save(); render(); return; }
+      const st=e.target.closest('[data-sestart]'); if(st){
+        const sid=S.settings.seSid||((S.subjects||[]).filter(isCourseSubject)[0]||{}).id;
+        const pool=(typeof examPool==='function'? examPool(sid):[]);
+        if(!pool.length){ toast('بنك الأسئلة فاضي'); return; }
+        const n=+st.dataset.sestart||10;
+        _se={on:true, qs:pool.slice().sort(()=>Math.random()-.5).slice(0,n), i:0, left:n*60, tm:null, answers:[], sid};
+        _se.tm=setInterval(()=>{ _se.left--; const el=q('#seLeft'); if(el) el.textContent=lhFmt(_se.left); if(_se.left<=0){ seStop(); render(); } },1000);
+        render(); return; }
+      const so=e.target.closest('[data-seo]'); if(so){ const oi=+so.dataset.seo, cur=_se.qs[_se.i];
+        const ok=oi===cur.q.a; if(!ok) logMistake(cur.l, cur.q);
+        _se.answers.push({q:cur.q.q, ok}); _se.i++; save(); render(); return; }
+      if(e.target.closest('[data-seclose]')){ seStop(); go('/tools'); return; }
+    };
+    root.onchange=e=>{
+      const s=e.target.closest('[data-ttssel]'); if(s){ S.settings.ttsLid=s.value; ttsStop(); save(); render(); return; }
+    };
+  });
+  return html;
+}
+function viewSchoolExamPage(){
+  const html=viewSchoolExam();
+  after(()=>{
+    const root=q('#view');
+    root.onclick=e=>{
+      const ss=e.target.closest('[data-sesubj]'); if(ss){ S.settings.seSid=ss.dataset.sesubj; save(); render(); return; }
+      const st=e.target.closest('[data-sestart]'); if(st){
+        const sid=S.settings.seSid||((S.subjects||[]).filter(isCourseSubject)[0]||{}).id;
+        const pool=(typeof examPool==='function'? examPool(sid):[]);
+        if(!pool.length){ toast('بنك الأسئلة فاضي'); return; }
+        const n=+st.dataset.sestart||10;
+        _se={on:true, qs:pool.slice().sort(()=>Math.random()-.5).slice(0,n), i:0, left:n*60, tm:null, answers:[], sid};
+        _se.tm=setInterval(()=>{ _se.left--; const el=q('#seLeft'); if(el) el.textContent=lhFmt(_se.left); if(_se.left<=0){ seStop(); render(); } },1000);
+        render(); return; }
+      const so=e.target.closest('[data-seo]'); if(so){ const oi=+so.dataset.seo, cur=_se.qs[_se.i];
+        const ok=oi===cur.q.a; if(!ok) logMistake(cur.l, cur.q);
+        _se.answers.push({q:cur.q.q, ok}); _se.i++; save(); render(); return; }
+      if(e.target.closest('[data-seclose]')){ seStop(); go('/tools'); return; }
     };
   });
   return html;
@@ -6887,6 +7230,8 @@ function registerRoutes(){
   route('/quickreview', viewQuickReview);
   route('/plan', viewPlan);
   route('/college', viewCollege);
+  route('/tools', viewTools);
+  route('/schoolexam', viewSchoolExamPage);
   route('/cards', viewCards);
   route('/exam', viewExam);
   route('/week', viewWeek);
