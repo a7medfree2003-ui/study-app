@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291458">
+<meta name="amool-build" content="202612291501">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2639,7 +2639,7 @@ function viewJournal(){
     last14.push({l:arNum(parseISO(d).getDate()), v:j? (5-(j.mood||2)) : 0, c:'var(--pri)'}); }
   const avg=list.length? (sum(list,x=>5-(x.mood||2))/list.length).toFixed(1):'—';
   const html=`<div class="h1">اليوميات والمشاعر</div>
-  <p class="sub">${arNum(list.length)} تدوينة · متوسط المزاج ${avg}/٥</p>
+  <p class="sub">${arNum(list.length)} تدوينة · متوسط المزاج ${arNum(avg)}/٥</p>
   ${priv}
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>مزاجك آخر أسبوعين</h2></div>
     ${chartBars(last14,{h:80})}</div>
