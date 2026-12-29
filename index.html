@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291511">
+<meta name="amool-build" content="202612291604">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -643,7 +643,7 @@ const DEFAULT_STATE = () => ({
   spirit:{prayers:{},wird:[],khatma:{pages:604,read:0,start:null,days:30},adhkar:{},qiyam:[],duha:[],fast:[],duas:[],qada:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}},
   finance:{accounts:[],tx:[],budgets:[],savings:[],debts:[]},
   goals:[], dreams:[], rewards:{xp:0,log:[],badges:[],challenges:[],hobbies:[],watch:[],reading:[],activities:[],capsule:[],redeemed:[]},
-  library:[], ai:{saved:[]}
+  library:[], ai:{saved:[]}, currDel:{u:[],s:[],i:[]}
 });
 
 let S = DEFAULT_STATE();
@@ -1869,6 +1869,7 @@ function viewAcademy(){
     const online = S.subjects.filter(s=>s.mode!=='offline');
     const offline = S.subjects.filter(s=>s.mode==='offline');
     return `<div class="sec-head"><h2>مواد أونلاين</h2><span class="tiny mut">${arNum(online.length)} مواد</span></div>
+      <a class="btn sm ghost block" href="#/curriculum" style="margin-bottom:12px">${icon('edit')} أضيفي منهجك بنفسك — باب وفصل ودروس</a>
       <div class="grid g2m" style="gap:12px;margin-bottom:14px">${online.map(card).join('')||'<p class="small mut">مفيش مواد</p>'}</div>
       ${offline.length?`<div class="sec-head"><h2>أوفلاين</h2></div>
       <div class="grid g2m" style="gap:12px">${offline.map(card).join('')}</div>`:''}`;
@@ -2309,6 +2310,11 @@ function ensureCurriculum(){
         merged.units.push(unit);
       });
       (cur.units||[]).filter(u=>u.custom).forEach(u=>merged.units.push(u));
+      const del = S.currDel||{};
+      merged.units = merged.units
+        .filter(u=>!(del.u||[]).includes(u.id))
+        .map(u=>Object.assign({},u,{lectures:(u.lectures||[]).filter(l=>!(del.s||[]).includes(l.id))
+          .map(l=>Object.assign({},l,{items:(l.items||[]).filter(i=>!(del.i||[]).includes(i.id))}))}));
       out.push(merged);
     });
     const extras = S.subjects.filter(x=>!used.has(x.id) && !isPlaceholderSubject(x));
@@ -2469,8 +2475,10 @@ function viewCourse(s){
   </div>`:''}
 
   <div class="sec-head"><h2>الأبواب</h2>
-
-    <button class="btn sm" data-addchapter>${icon('plus')} باب</button></div>
+    <div class="row" style="gap:6px">
+      <a class="btn sm ghost" href="#/curriculum/${s.id}">${icon('edit')} عدّلي المنهج</a>
+      <button class="btn sm" data-addchapter>${icon('plus')} باب</button>
+    </div></div>
   ${(s.units||[]).length? (s.units||[]).map(u=>{
     const up=unitPct(u);
     return `<div class="card pad0" style="margin-bottom:12px">
@@ -2548,7 +2556,7 @@ function viewLecture(id, lid){
       </div></div>
     ${(l.items||[]).length? (l.items||[]).map(it=>{
       const vw = it.k==='video' ? videoWatch(l, it.t) : null;
-      const plat = l.url || (s.platformUrl||'https://magacademy.co/attachments');
+      const plat = it.url || l.url || (s.platformUrl||'https://magacademy.co/attachments');
       return `<div class="item-row ${it.d?'is-done':''} ${it.h?'is-hard':''}" data-item="${it.id}">
         <span class="ir-kind">${CHEM_KIND[it.k]?CHEM_KIND[it.k].emo:'•'}</span>
         <a class="grow" style="min-width:0;text-decoration:none;color:inherit" href="${esc(plat)}" target="_blank" rel="noopener" data-plat="${it.id}">
@@ -2559,7 +2567,7 @@ function viewLecture(id, lid){
             ${it.s?`<span class="mini-chip">${fmtSize(it.s)}</span>`:''}
             ${vw!=null && vw>0 && vw<70?`<span class="mini-chip warn">🔁 مراجعة · ${arNum(vw)}٪</span>`:''}
             <span class="mini-chip">${CHEM_KIND[it.k]?CHEM_KIND[it.k].label:'عنصر'}</span>
-            <span class="mini-chip plat">↗ على المنصة</span>
+            <span class="mini-chip plat">${it.url?'↗ افتحي اللينك':'↗ على المنصة'}</span>
           </span>
         </a>
         <span class="ir-btns">
@@ -2692,6 +2700,233 @@ function pomoCard(){
     </div>
     ${!p? `<div class="row" style="margin-top:10px;gap:8px"><select class="inp" id="pomoSubj" style="font-size:.82em">${subjOpts}</select></div>`:''}
   </div>`;
+}
+
+/* ---- view-curriculum.js ---- */
+/* ================= منهجي — باب / فصل / درس: إضافة وتعديل وحذف ================= */
+/* unit = باب · lecture = فصل · item = درس */
+
+function currDel(){ if(!S.currDel || typeof S.currDel!=='object') S.currDel={u:[],s:[],i:[]}; return S.currDel; }
+function currAdd(arr,k){ const d=currDel(); d[k]=d[k]||[]; return d[k]; }
+function currTomb(k,id){ const a=currAdd(null,k); if(id && !a.includes(id)) a.push(id); }
+function currUntomb(k,id){ const d=currDel(); d[k]=(d[k]||[]).filter(x=>x!==id); }
+function currSubj(){ const subs=S.subjects||[]; const id=S.settings.currSubj;
+  return subs.find(x=>x.id===id) || subs[0] || null; }
+function currOpen(k){ _currOpen[k]=!_currOpen[k]; render(); }
+let _currOpen={};
+
+/* ---------- confirm ---------- */
+function currConfirm(title, body, label, onYes){
+  const m = modal({title, body:`<p class="small" style="margin:0 0 6px;line-height:1.8">${body}</p>`,
+    footer:`<button class="btn" data-cancel>إلغاء</button><button class="btn danger" data-yes>${esc(label||'احذف')}</button>`});
+  q('[data-cancel]',m).onclick=()=>closeModal(m);
+  q('[data-yes]',m).onclick=()=>{ closeModal(m); onYes(); };
+  return m;
+}
+
+/* ---------- 1) باب ---------- */
+function unitForm(s, u, chain){
+  const isNew=!u;
+  const vals=isNew?{name:''}:{name:u.name};
+  formModal({title:isNew?'باب جديد':'تعديل الباب', values:vals, submitLabel:isNew?'أضيفي الباب':'حفظ',
+    fields:[{k:'name',label:'اسم الباب',ph:'الباب الأول — ...'}],
+    submit:d=>{
+      const name=(d.name||'').trim();
+      if(!name){ toast('اكتبي اسم الباب'); return false; }
+      s.units=s.units||[];
+      let target=u;
+      if(isNew){ target={id:uid(),name,lectures:[],custom:true}; s.units.push(target); currUntomb('u',target.id); }
+      else { target.name=name; }
+      save(); _currOpen[target.id]=true;
+      if(isNew && chain!==false){ setTimeout(()=>sectionForm(s,target,null,true),260); }
+      else { toast(isNew?'اتضاف الباب':'اتحفظ'); render(); }
+    }});
+}
+
+/* ---------- 2) فصل ---------- */
+function sectionForm(s, u, l, chain){
+  const isNew=!l;
+  const nums=(u.lectures||[]).map(x=>+x.n||0);
+  const nextN=(nums.length?Math.max.apply(null,nums):0)+1;
+  const vals=isNew?{title:'',n:nextN,url:''}:{title:l.title,n:l.n||nextN,url:l.url||''};
+  formModal({title:isNew?('فصل جديد في «'+u.name+'»'):'تعديل الفصل', values:vals, submitLabel:isNew?'أضيفي الفصل':'حفظ',
+    fields:[{k:'title',label:'اسم الفصل',ph:'مثلاً: النحو — الممنوع من الصرف'},
+            {k:'n',label:'ترتيبه',type:'number',def:nextN,min:1},
+            {k:'url',label:'لينك الفصل (اختياري)',ph:'https://...',hint:'لو الدروس على منصة أو درايف، حطي اللينك هنا'}],
+    submit:d=>{
+      const title=(d.title||'').trim();
+      if(!title){ toast('اكتبي اسم الفصل'); return false; }
+      u.lectures=u.lectures||[];
+      let target=l;
+      if(isNew){ target={id:uid(),n:+(d.n||nextN),title,url:(d.url||'').trim(),items:[],custom:true}; u.lectures.push(target); currUntomb('s',target.id); }
+      else { target.title=title; target.n=+(d.n||nextN); target.url=(d.url||'').trim(); }
+      save(); _currOpen[target.id]=true;
+      if(isNew && chain!==false){ setTimeout(()=>lessonForm(s,u,target,null,true),260); }
+      else { toast(isNew?'اتضاف الفصل':'اتحفظ'); render(); }
+    }});
+}
+
+/* ---------- 3) درس ---------- */
+function lessonForm(s, u, l, it, chain){
+  const isNew=!it; let again=false;
+  const kinds=Object.keys(CHEM_KIND).map(k=>({v:k,n:CHEM_KIND[k].label}));
+  const vals=isNew?{k:'video',t:'',m:'',q:'',url:'',d:false,h:false}
+    :{k:it.k||'video',t:it.t||'',m:it.m==null?'':it.m,q:it.q==null?'':it.q,url:it.url||'',d:!!it.d,h:!!it.h};
+  const m = formModal({title:isNew?('درس جديد في «'+l.title+'»'):'تعديل الدرس', values:vals, submitLabel:isNew?'أضيفي الدرس':'حفظ',
+    fields:[{k:'k',label:'النوع',type:'select',options:kinds},
+            {k:'t',label:'اسم الدرس',ph:'مثلاً: شرح الممنوع من الصرف'},
+            {k:'m',label:'المدة بالدقايق',type:'number',min:0,hint:'اختياري'},
+            {k:'q',label:'عدد الأسئلة',type:'number',min:0,hint:'اختياري'},
+            {k:'url',label:'لينك الدرس',ph:'https://...',hint:'اختياري — بيفتح على اليوتيوب أو المنصة أو الملف'},
+            {k:'d',label:'علّميه «خلصته»',type:'check'},
+            {k:'h',label:'علّميه «مش فاهم»',type:'check'}],
+    extra:`<div class="row" style="gap:8px;margin-top:4px"><button type="button" class="btn sm ghost grow" data-chain>أضيفي درس كمان ورا بعض</button></div>`,
+    submit:d=>{
+      const t=(d.t||'').trim();
+      if(!t){ toast('اكتبي اسم الدرس'); return false; }
+      l.items=l.items||[];
+      let target=it;
+      const obj={k:d.k||'video',t,url:(d.url||'').trim(),d:!!d.d,h:!!d.h};
+      if(d.m!=='' && d.m!=null) obj.m=+d.m;
+      if(d.q!=='' && d.q!=null) obj.q=+d.q;
+      if(isNew){ target=Object.assign({id:uid()},obj); l.items.push(target); currUntomb('i',target.id); }
+      else Object.assign(target,obj);
+      save();
+      toast(isNew?'اتضاف الدرس':'اتحفظ');
+      if(again){ setTimeout(()=>lessonForm(s,u,l,null,true),200); }
+      else render();
+    }});
+  const ch=q('[data-chain]',m);
+  if(ch) ch.onclick=()=>{ again=true; const ok=q('[data-ok]',m); if(ok) ok.click(); };
+  return m;
+}
+
+/* ---------- editor page ---------- */
+function viewCurriculum(sid){
+  const subs=S.subjects||[];
+  const s = subs.find(x=>x.id===sid) || currSubj();
+  if(!s) return `<div class="h1">مفيش مواد</div>`;
+  S.settings.currSubj=s.id;
+  const units=s.units||[];
+  const nSec=units.reduce((a,u)=>a+(u.lectures||[]).length,0);
+  const nLes=units.reduce((a,u)=>a+(u.lectures||[]).reduce((b,l)=>b+(l.items||[]).length,0),0);
+  const html=`
+  <div class="row between" style="margin:16px 0 0"><a class="btn sm ghost" href="#/academy/${s.id}">${icon('back')} ${esc(s.name)}</a>
+    <button class="btn sm" data-newsubj>${icon('plus')} مادة</button></div>
+  <div class="h1" style="margin-top:10px">منهجي</div>
+  <p class="sub">أضيفي أبوابك وفصولك ودروسك بنفسك — كل حاجة بتتحفظ على جهازك بس.</p>
+
+  <div class="chips" style="margin:12px 0 4px;overflow:auto;flex-wrap:nowrap;padding-bottom:4px">
+    ${subs.map(x=>`<button class="chip ${x.id===s.id?'ok':''}" data-pick="${x.id}" style="white-space:nowrap">${esc(x.name)}</button>`).join('')}
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="row between" style="gap:10px">
+      <div class="grow"><b style="font-size:1em">${esc(s.name)}</b>
+        <div class="tiny mut" style="margin-top:4px">${arNum(units.length)} باب · ${arNum(nSec)} فصل · ${arNum(nLes)} درس</div></div>
+      <div class="row" style="gap:6px">
+        <button class="btn sm ghost" data-editsubj>${icon('edit')}</button>
+        <button class="btn sm danger" data-delsubj>${icon('trash')}</button>
+      </div>
+    </div>
+    <button class="btn pri block" data-addunit style="margin-top:12px">${icon('plus')} باب جديد</button>
+    <div class="tiny mut" style="margin-top:8px;line-height:1.7">الترتيب: باب ← جواه فصول ← جواه دروس. تقدر تعدّل أو تحذف أي حاجة في أي وقت.</div>
+  </div>
+
+  ${units.length? units.map(u=>{
+    const open=!!_currOpen[u.id];
+    const secs=u.lectures||[];
+    const uc=secs.reduce((a,l)=>a+(l.items||[]).filter(i=>i.d).length,0);
+    const ut=secs.reduce((a,l)=>a+(l.items||[]).length,0);
+    return `<div class="card pad0" style="margin-bottom:12px">
+      <div class="row between" style="padding:13px 14px 10px;gap:8px">
+        <button class="grow" data-toggle="${u.id}" style="background:none;border:0;text-align:start;color:inherit;padding:0">
+          <b style="font-size:.95em;display:block">${esc(u.name)}</b>
+          <span class="tiny mut" style="display:block;margin-top:3px">${arNum(secs.length)} فصل · ${arNum(ut)} درس · ${arNum(uc)} خلصوا${u.custom?' · مضافة منك':''}</span>
+        </button>
+        <div class="row" style="gap:5px">
+          <button class="icon-btn" data-addsec="${u.id}">${icon('plus')}</button>
+          <button class="icon-btn" data-editu="${u.id}">${icon('edit')}</button>
+          <button class="icon-btn" data-delu="${u.id}">${icon('trash')}</button>
+        </div>
+      </div>
+      ${open?`<div style="border-top:1px solid var(--line);padding:8px 12px 12px">
+        ${secs.length? secs.map(l=>{
+          const lop=!!_currOpen[l.id];
+          const its=l.items||[];
+          const dc=its.filter(i=>i.d).length;
+          return `<div style="border:1px solid var(--line);border-radius:14px;padding:9px 10px;margin-bottom:8px">
+            <div class="row between" style="gap:8px">
+              <button class="grow" data-toggle="${l.id}" style="background:none;border:0;text-align:start;color:inherit;padding:0">
+                <b style="font-size:.88em;display:block">${esc(l.n? arNum(l.n)+' · ':'')}${esc(l.title)}</b>
+                <span class="tiny mut" style="display:block;margin-top:2px">${arNum(its.length)} درس · ${arNum(dc)} خلصوا${l.url?' · فيه لينك':''}</span>
+              </button>
+              <div class="row" style="gap:4px">
+                <button class="icon-btn" data-addles="${l.id}">${icon('plus')}</button>
+                <button class="icon-btn" data-edits="${l.id}">${icon('edit')}</button>
+                <button class="icon-btn" data-dels="${l.id}">${icon('trash')}</button>
+              </div>
+            </div>
+            ${lop? `<div style="margin-top:8px">
+              ${its.length? its.map(it=>`<div class="row" style="gap:8px;padding:7px 0;border-top:1px dashed var(--line);align-items:flex-start">
+                <span style="font-size:15px;line-height:1.6">${CHEM_KIND[it.k]?CHEM_KIND[it.k].emo:'•'}</span>
+                <span class="grow" style="min-width:0">
+                  <span style="display:block;font-size:.82em;font-weight:600;line-height:1.5">${esc(it.t)}</span>
+                  <span class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">
+                    <span class="mini-chip">${CHEM_KIND[it.k]?CHEM_KIND[it.k].label:'درس'}</span>
+                    ${it.m!=null?`<span class="mini-chip">${arNum(it.m)} دقيقة</span>`:''}
+                    ${it.q!=null?`<span class="mini-chip">${arNum(it.q)} سؤال</span>`:''}
+                    ${it.url?'<span class="mini-chip plat">لينك</span>':''}
+                  </span>
+                </span>
+                <span class="row" style="gap:4px">
+                  <button class="icon-btn" data-editl="${l.id}:${it.id}">${icon('edit')}</button>
+                  <button class="icon-btn" data-dell="${l.id}:${it.id}">${icon('trash')}</button>
+                </span>
+              </div>`).join('') : `<p class="tiny mut" style="margin:6px 0">مفيش دروس في الفصل ده — اضغطي «+».</p>`}
+              <button class="btn sm ghost block" data-addles="${l.id}" style="margin-top:8px">${icon('plus')} درس جديد</button>
+            </div>`:''}
+          </div>`;}).join('') : `<p class="tiny mut" style="margin:6px 2px 8px">مفيش فصول في الباب ده.</p>`}
+        <button class="btn sm ghost block" data-addsec="${u.id}">${icon('plus')} فصل جديد</button>
+      </div>`:''}
+    </div>`;}).join('') : `<div class="card"><p class="small mut" style="margin:0;line-height:1.9">لسه مفيش أبواب في ${esc(s.name)}.<br>اضغطي «باب جديد» وهنسألك على اسمه، وبعدها الفصل، وبعدها الدروس — واحدة ورا التانية.</p></div>`}
+
+  <p class="tiny mut" style="text-align:center;margin:8px 0 20px;line-height:1.7">كل ده محلي على جهازك — من غير حساب ولا إنترنت.</p>`;
+
+  after(()=>{
+    q('#view').onclick=e=>{
+      const pick=e.target.closest('[data-pick]'); if(pick){ S.settings.currSubj=pick.dataset.pick; save(); go('/curriculum/'+pick.dataset.pick); return; }
+      const ns=e.target.closest('[data-newsubj]'); if(ns){ subjectForm(); return; }
+      const es=e.target.closest('[data-editsubj]'); if(es){ subjectForm(s); return; }
+      const ds=e.target.closest('[data-delsubj]'); if(ds){
+        currConfirm('حذف المادة','هتتشال «'+esc(s.name)+'» بكل أبوابها ودروسها من التطبيق. مش هينفع نرجّعها.','احذف المادة',()=>{
+          S.subjects=(S.subjects||[]).filter(x=>x.id!==s.id); S.settings.currSubj=(S.subjects[0]||{}).id||''; save(); toast('اتشالت'); go('/curriculum');
+        }); return; }
+      const au=e.target.closest('[data-addunit]'); if(au){ unitForm(s,null); return; }
+      const tg=e.target.closest('[data-toggle]'); if(tg){ currOpen(tg.dataset.toggle); return; }
+      const eu=e.target.closest('[data-editu]'); if(eu){ const u=(s.units||[]).find(x=>x.id===eu.dataset.editu); if(u) unitForm(s,u); return; }
+      const du=e.target.closest('[data-delu]'); if(du){ const u=(s.units||[]).find(x=>x.id===du.dataset.delu); if(!u) return;
+        const n=(u.lectures||[]).reduce((a,l)=>a+(l.items||[]).length,0);
+        currConfirm('حذف الباب','هيتشال «'+esc(u.name)+'» ومعاه '+arNum((u.lectures||[]).length)+' فصل و'+arNum(n)+' درس.', 'احذف الباب',()=>{
+          s.units=(s.units||[]).filter(x=>x.id!==u.id); currTomb('u',u.id); save(); toast('اتشال الباب'); render();
+        }); return; }
+      const as=e.target.closest('[data-addsec]'); if(as){ const u=(s.units||[]).find(x=>x.id===as.dataset.addsec); if(u){ _currOpen[u.id]=true; sectionForm(s,u,null); } return; }
+      const el2=e.target.closest('[data-edits]'); if(el2){ const f=findLecture(s,el2.dataset.edits); if(f) sectionForm(s,f.u,f.l); return; }
+      const dl=e.target.closest('[data-dels]'); if(dl){ const f=findLecture(s,dl.dataset.dels); if(!f) return;
+        currConfirm('حذف الفصل','هيتشال «'+esc(f.l.title)+'» ومعاه '+arNum((f.l.items||[]).length)+' درس.', 'احذف الفصل',()=>{
+          f.u.lectures=(f.u.lectures||[]).filter(x=>x.id!==f.l.id); currTomb('s',f.l.id); save(); toast('اتشال الفصل'); render();
+        }); return; }
+      const al=e.target.closest('[data-addles]'); if(al){ const f=findLecture(s,al.dataset.addles); if(f){ _currOpen[f.l.id]=true; lessonForm(s,f.u,f.l,null); } return; }
+      const el3=e.target.closest('[data-editl]'); if(el3){ const [lid,iid]=el3.dataset.editl.split(':'); const f=findLecture(s,lid); if(!f) return;
+        const it=(f.l.items||[]).find(x=>x.id===iid); if(it) lessonForm(s,f.u,f.l,it); return; }
+      const dll=e.target.closest('[data-dell]'); if(dll){ const [lid,iid]=dll.dataset.dell.split(':'); const f=findLecture(s,lid); if(!f) return;
+        const it=(f.l.items||[]).find(x=>x.id===iid); if(!it) return;
+        currConfirm('حذف الدرس','هيتشال «'+esc(it.t)+'» من الفصل.', 'احذف الدرس',()=>{
+          f.l.items=(f.l.items||[]).filter(x=>x.id!==iid); currTomb('i',iid); save(); toast('اتشال الدرس'); render();
+        }); return; }
+    };
+  });
+  return html;
 }
 
 /* ---- view-life.js ---- */
@@ -4867,6 +5102,8 @@ function registerRoutes(){
   route('/academy', viewAcademy);
   route('/academy/:id', viewSubject);
   route('/academy/:id/:lid', viewLecture);
+  route('/curriculum', viewCurriculum);
+  route('/curriculum/:id', viewCurriculum);
   route('/schedule', viewSchedule);
   route('/mistakes', viewMistakes);
   route('/review/:sid', viewReview);
