@@ -307,6 +307,74 @@ select.inp{background-image:none}
 .v-bottom{padding:12px 14px calc(16px + env(safe-area-inset-bottom));background:rgba(20,16,32,.9);border-top:1px solid rgba(255,255,255,.1)}
 .v-bottom .inp{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#fff}
 
+/* ================= AURORA ================= */
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.aurora .blob{position:absolute;border-radius:50%;filter:blur(80px);opacity:.55;will-change:transform;animation:drift 20s ease-in-out infinite alternate}
+.aurora .b1{width:340px;height:340px;background:radial-gradient(circle,#8b6cf6,transparent 70%);top:-90px;inset-inline-end:-70px}
+.aurora .b2{width:300px;height:300px;background:radial-gradient(circle,#22d3ee,transparent 70%);top:38%;inset-inline-start:-110px;animation-duration:26s;opacity:.35}
+.aurora .b3{width:260px;height:260px;background:radial-gradient(circle,#f472b6,transparent 70%);bottom:-80px;inset-inline-end:20%;animation-duration:32s;opacity:.3}
+.aurora .b4{width:220px;height:220px;background:radial-gradient(circle,#34d399,transparent 72%);top:12%;inset-inline-start:30%;animation-duration:24s;opacity:.22}
+@keyframes drift{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(-24px,28px,0) scale(1.08)}
+  100%{transform:translate3d(18px,-22px,0) scale(.96)}
+}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-theme="light"] .grain{opacity:.035}
+/* glass cards */
+.card{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  border:1px solid rgba(255,255,255,.09);
+  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+  box-shadow:0 12px 34px -18px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.07)}
+[data-theme="light"] .card{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(255,255,255,.72));
+  border-color:rgba(27,22,48,.08);box-shadow:0 12px 30px -20px rgba(60,40,110,.45),inset 0 1px 0 rgba(255,255,255,.9)}
+.hero{background:linear-gradient(135deg,rgba(139,108,246,.30),rgba(96,165,250,.10) 55%,transparent),rgba(255,255,255,.04);
+  backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%)}
+[data-theme="light"] .hero{background:linear-gradient(135deg,rgba(139,108,246,.16),rgba(96,165,250,.07) 55%,transparent),rgba(255,255,255,.75)}
+/* stagger entry */
+.page > .sec > [data-card], .page .stagger > *{opacity:0;transform:translateY(10px);animation:cardIn .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0) * 60ms)}
+@keyframes cardIn{to{opacity:1;transform:none}}
+/* press feedback */
+.card.tap:active{transform:translateY(1px) scale(.995);box-shadow:0 0 0 1px var(--pri-soft),0 6px 18px -12px rgba(0,0,0,.6)}
+.card.tap{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+/* bars grow from 0 */
+.bar>i{transition:width .8s cubic-bezier(.2,.8,.2,1)}
+/* ring draws */
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+.ring{transition:--p 1s cubic-bezier(.2,.8,.2,1)}
+/* page transition */
+.page{animation:pageIn .34s cubic-bezier(.2,.8,.2,1)}
+#view.leaving{opacity:0;transform:translateY(-6px);transition:opacity .14s ease,transform .14s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* reduce motion */
+body.reduce-motion .aurora .blob{animation:none}
+body.reduce-motion .page,body.reduce-motion .page .stagger>*,body.reduce-motion .page>[data-card]{animation:none!important;opacity:1!important;transform:none!important}
+body.reduce-motion .card,body.reduce-motion .btn,body.reduce-motion .item{transition:none!important}
+body.reduce-motion .bar>i,body.reduce-motion .ring{transition:none!important}
+body.reduce-motion #view.leaving{opacity:1;transform:none}
+body.reduce-motion .grain{display:none}
+
+/* controls on glass */
+[data-theme="dark"] .check{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2)}
+[data-theme="dark"] .check.on{background:var(--pri);border-color:var(--pri)}
+[data-theme="dark"] .inp,[data-theme="dark"] .stat,[data-theme="dark"] .chip,[data-theme="dark"] .seg,
+[data-theme="dark"] .tabs button,[data-theme="dark"] .icon-btn{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.1)}
+[data-theme="dark"] .inp:focus{background:rgba(255,255,255,.08)}
+[data-theme="dark"] .chip.on{background:var(--pri-soft);border-color:rgba(167,139,250,.45)}
+[data-theme="dark"] .item:hover{background:rgba(255,255,255,.03)}
+[data-theme="dark"] .tabs button.on,[data-theme="dark"] .seg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+[data-theme="dark"] .seg button.on{background:rgba(255,255,255,.1);color:var(--txt)}
+[data-theme="dark"] .bar{background:rgba(255,255,255,.07)}
+[data-theme="dark"] .ring:before{background:#141020}
+[data-theme="dark"] .switch{background:rgba(255,255,255,.08)}
+[data-theme="dark"] .btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+[data-theme="dark"] .btn.pri{background:linear-gradient(135deg,var(--pri),var(--pri-2));border-color:transparent}
+[data-theme="dark"] .acc{background:rgba(255,255,255,.04)}
+[data-theme="dark"] .sheet{background:#181328;border-color:rgba(255,255,255,.12)}
+[data-theme="dark"] .nav{background:rgba(13,11,20,.72)}
+[data-theme="light"] .check{background:#fff;border-color:rgba(27,22,48,.18)}
+
 </style>
 </head>
 <body>
@@ -350,7 +418,7 @@ const DEFAULT_STATE = () => ({
   settings: {
     name:'', theme:'dark', accent:'#a78bfa', font:'tajawal', scale:1, dense:false,
     pomodoro:{work:25,short:5,long:15,rounds:4,sound:true},
-    city:'القاهرة', lat:30.0444, lng:31.2357, method:'egypt',
+    city:'القاهرة', lat:30.0444, lng:31.2357, method:'egypt', reduceMotion:false,
     waterGoal:2000, sleepGoal:8, onboarded:false, lock:null,
     cards:{order:['hero','setup','today','study','subjects','deadlines','habits','spirit','money','health','xp','alerts','ai'],hidden:['mood']}
   },
@@ -829,7 +897,10 @@ function shell(){
   document.documentElement.style.setProperty('--fs', s.scale||1);
   document.documentElement.style.setProperty('--font', s.font==='naskh'? "'Noto Naskh Arabic','Traditional Arabic',serif" : "'Tajawal','Noto Kufi Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif");
   document.body.classList.toggle('dense', !!s.dense);
+  document.body.classList.toggle('reduce-motion', !!s.reduceMotion);
   q('#app').innerHTML = `
+  <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+  <div class="grain"></div>
   <header class="top"><div class="top-in">
     <div class="brand"><div class="logo">${LOGO_SVG}</div>
       <div><b>عالم أمووول</b><span>AMOOL WORLD</span></div></div>
@@ -908,19 +979,31 @@ function render(){
   closeDrawer();
   renderNav();
   if(!view){ v.innerHTML = `<div class="empty" style="margin-top:60px"><div class="ic">${icon('search')}</div><b>الصفحة مش موجودة</b><p>الرابط ده مش صح</p><a class="btn pri" href="#/">الرئيسية</a></div>`; return; }
+  v.classList.remove('leaving');
   try{ v.innerHTML = `<div class="page">${view.apply(null,params)||''}</div>`; }
   catch(err){ v.innerHTML = `<div class="card" style="margin-top:20px"><b>حصل خطأ في العرض</b><p class="small mut">${esc(err.message)}</p></div>`; console.error(err); }
   window.scrollTo({top:0,behavior:'instant'});
   if(typeof v._after==='function'){ const f=v._after; v._after=null; f(); }
+  animateMount(v);
 }
 window.addEventListener('hashchange', render);
 
+function animateMount(root){
+  const reduce=!!S.settings.reduceMotion;
+  qq('[data-card]',root).forEach((el,i)=>el.style.setProperty('--i',i));
+  const bars=qq('.bar > i',root), rings=qq('.ring',root);
+  const go=()=>{
+    bars.forEach(b=>{ b.style.width=(b.dataset.w||0)+'%'; });
+    rings.forEach(r=>{ r.style.setProperty('--p', r.dataset.p||0); });
+  };
+  if(reduce) go(); else requestAnimationFrame(()=>requestAnimationFrame(go));
+}
 /* after-render hook */
 function after(fn){ q('#view')._after = fn; }
 
 /* ---------- small builders ---------- */
-function bar(p, cls){ return `<div class="bar ${cls||''}"><i style="width:${clamp(p,0,100)}%"></i></div>`; }
-function ring(p, label){ return `<div class="ring" style="--p:${clamp(p,0,100)}"><b>${label!=null?label:p+'%'}</b></div>`; }
+function bar(p, cls){ return `<div class="bar ${cls||''}"><i data-w="${clamp(p,0,100)}" style="width:0%"></i></div>`; }
+function ring(p, label){ return `<div class="ring" data-p="${clamp(p,0,100)}" style="--p:0"><b>${label!=null?label:p+'%'}</b></div>`; }
 function statCard(n,l,cls){ return `<div class="stat"><div class="n ${cls||''}">${n}</div><div class="l">${esc(l)}</div></div>`; }
 function emptyBox(ic, title, text, btn){
   return `<div class="empty"><div class="ic">${icon(ic)}</div><b>${esc(title)}</b><p>${esc(text||'')}</p>${btn||''}</div>`;
@@ -2434,7 +2517,9 @@ function viewSettings(){
       <div class="seg"><button class="${s.font!=='naskh'?'on':''}" data-font="tajawal">حديث</button><button class="${s.font==='naskh'?'on':''}" data-font="naskh">نسخ</button></div></div>
     <div class="row between" style="margin-bottom:12px"><span class="small">حجم الخط</span>
       <div class="seg"><button class="${s.scale<0.95?'on':''}" data-scale="0.92">صغير</button><button class="${s.scale>=0.95&&s.scale<=1.05?'on':''}" data-scale="1">عادي</button><button class="${s.scale>1.05?'on':''}" data-scale="1.12">كبير</button></div></div>
-    <div class="row between"><span class="small">عرض مضغوط</span><button class="switch ${s.dense?'on':''}" data-dense></button></div>
+    <div class="row between" style="margin-bottom:12px"><span class="small">عرض مضغوط</span><button class="switch ${s.dense?'on':''}" data-dense></button></div>
+    <div class="row between"><div><div class="small">تقليل الحركة</div><div class="tiny mut">يوقف البلوبات والانتقالات لو الموبايل بطيء</div></div>
+      <button class="switch ${s.reduceMotion?'on':''}" data-reduce></button></div>
   </div>
 
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>أنتِ</h2></div>
@@ -2487,6 +2572,7 @@ function settingsHandlers(){
     const fo=e.target.closest('[data-font]'); if(fo){ S.settings.font=fo.dataset.font; save(); shell(); render(); return; }
     const sc=e.target.closest('[data-scale]'); if(sc){ S.settings.scale=+sc.dataset.scale; save(); shell(); render(); return; }
     if(e.target.closest('[data-dense]')){ S.settings.dense=!S.settings.dense; save(); shell(); render(); return; }
+    if(e.target.closest('[data-reduce]')){ S.settings.reduceMotion=!S.settings.reduceMotion; save(); shell(); render(); return; }
     if(e.target.closest('[data-saveme]')){ S.settings.name=$('#setName').value.trim(); save(); render(); toast('اتحفظ'); return; }
     if(e.target.closest('[data-city]')){ locationForm(); return; }
     const mv=e.target.closest('[data-mvcard]'); if(mv){ const [k,d]=mv.dataset.mvcard.split(':'); const o=S.settings.cards.order.slice(); const i=o.indexOf(k), j=i+ +d;
