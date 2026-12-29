@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291841">
+<meta name="amool-build" content="202612291844">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3060,6 +3060,10 @@ function viewStudyHub(){
     <div class="row between"><div><b style="font-size:.95em">🧰 حاجات عملية</b>
       <div class="tiny mut" style="margin-top:4px">حاسبة درجات، مكتبة الكتب، حضور الدروس، ملخص قبل النوم، وطبع ملخص درس</div></div>
       <span class="neo-grad" style="font-weight:700">←</span></div></a>
+  <a class="neo-pan" href="#/plan" style="display:block;margin-top:10px;text-decoration:none;color:inherit">
+    <div class="row between"><div><b style="font-size:.95em">🎯 خطتي</b>
+      <div class="tiny mut" style="margin-top:4px">خطة النهاردة، اللي فات، أقوى وقت، تحدي ٢١ يوم، وتقرير أسبوعي</div></div>
+      <span class="neo-grad" style="font-weight:700">←</span></div></a>
   <a class="neo-pan" href="#/exams" style="display:block;margin-top:10px;text-decoration:none;color:inherit">
     <div class="row between"><div><b style="font-size:.95em">📝 امتحاناتي</b>
       <div class="tiny mut" style="margin-top:4px">ليلة الامتحان، تقويم الامتحانات، الدرجات الحقيقية، ومراجعة ٥ دقايق</div></div>
@@ -4378,6 +4382,324 @@ function viewExamsHub(){
         return;
       }
       const ds=e.target.closest('[data-delscore]'); if(ds){ S.realScores=realScores().filter(x=>x.id!==ds.dataset.delscore); save(); render(); return; }
+    };
+  });
+  return html;
+}
+
+/* ---- view-plan.js ---- */
+/* ============ خطة وتحليلات (2، 4، 6، 7، 8، 9) — «هالة نيون» ============ */
+function catchUp(){ S.catchUp = S.catchUp || {}; return S.catchUp; }
+function challenge(){ if(!S.challenge) S.challenge={start:'', reward:'', days:{}}; return S.challenge; }
+function colleges(){ if(!Array.isArray(S.colleges)) S.colleges=[]; return S.colleges; }
+
+/* ---------- 4: خطة النهاردة ---------- */
+function todayBlocks(){
+  const wd=new Date().getDay(), out=[];
+  (S.schedule||[]).filter(sl=>+sl.day===wd).sort((a,b)=>String(a.from).localeCompare(String(b.from))).forEach(sl=>{
+    const s=(S.subjects||[]).find(x=>x.id===sl.subjectId);
+    out.push({kind:'حصة', title:(s?s.name:'مادة')+(sl.note?' · '+sl.note:''), when:(sl.from||'')+'-'+(sl.to||''), sid:sl.subjectId});
+  });
+  todaySlots().forEach(sl=>out.push({kind:'منصة', title:subjName(sl.subject)+(sl.topic?' · '+sl.topic:''), when:hmAr(sl.time), sid:sl.subject}));
+  return out;
+}
+function overdueTasks(){
+  const t=todayISO();
+  return (S.tasks||[]).filter(x=>!x.done && x.due && x.due<t);
+}
+function planPreview(){
+  const blocks=todayBlocks(), over=overdueTasks(), due=cardsDue().length;
+  return {blocks, over, due};
+}
+function makeTodayPlan(){
+  const {blocks, over, due}=planPreview();
+  const t=todayISO(), made=[];
+  blocks.forEach(b=>{
+    if((S.tasks||[]).some(x=>x.title===b.kind+': '+b.title && x.due===t)) return;
+    S.tasks.push({id:uid(), title:b.kind+': '+b.title, notes:b.when, prio:'mid', due:t, rec:'', list:'', subtasks:[], done:false});
+    made.push(b.title);
+  });
+  over.slice(0,5).forEach(x=>{
+    if((S.tasks||[]).some(y=>y.title===x.title && y.due===t)) return;
+    S.tasks.push({id:uid(), title:x.title, notes:'كانت متأخرة من '+fmtD(x.due), prio:'hi', due:t, rec:'', list:'', subtasks:[], done:false});
+    made.push(x.title);
+  });
+  if(due){ S.tasks.push({id:uid(), title:'مراجعة '+arNum(due)+' بطاقة', notes:'فلاش كاردس', prio:'mid', due:t, rec:'', list:'', subtasks:[], done:false}); made.push('بطاقات'); }
+  save();
+  toast(made.length? 'اتعملت '+arNum(made.length)+' مهمة النهاردة' : 'كل حاجة معمولة أصلاً');
+}
+function viewTodayCard(){
+  const {blocks, over, due}=planPreview();
+  const t=todayISO();
+  const madeToday=(S.tasks||[]).filter(x=>x.due===t).length;
+  return `<div class="neo-pan">
+    ${neoTag('4 · خطة النهاردة')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">خطة تتولد لوحدها</b>
+        <div class="tiny mut" style="margin-top:4px">من جدولك + اللي اتأخر + البطاقات المستنية.</div></div>
+      <b class="neo-num neo-grad" style="font-size:1.2em">${arNum(madeToday)}</b>
+    </div>
+    ${blocks.length? blocks.map(b=>`<div class="row between" style="margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)">
+        <div class="grow"><div class="tiny" style="font-weight:600">${esc(b.title)}</div>
+          <div class="tiny mut" style="font-size:.7em">${esc(b.kind)} · ${esc(b.when)}</div></div>
+        <span class="neo-tag" style="font-size:.6em"><i></i>${esc(b.kind)}</span></div>`).join('')
+      : `<div class="tiny mut" style="margin-top:10px">مفيش حصص ولا مواعيد منصة النهاردة — الخطة هتبقى من المتأخرات والبطاقات.</div>`}
+    <div class="row" style="gap:8px;margin-top:12px">
+      <div class="grow center" style="padding:8px;border-radius:12px;background:rgba(255,95,162,.1);border:1px solid rgba(255,95,162,.25)">
+        <b class="neo-num" style="font-size:1.05em">${arNum(over.length)}</b><div class="tiny mut">متأخر</div></div>
+      <div class="grow center" style="padding:8px;border-radius:12px;background:rgba(124,107,255,.1);border:1px solid rgba(124,107,255,.25)">
+        <b class="neo-num" style="font-size:1.05em">${arNum(due)}</b><div class="tiny mut">بطاقة</div></div>
+    </div>
+    <button class="neo-btn ok block" style="margin-top:12px" data-makeplan>${icon('sparkle')} اعملي خطة النهاردة</button>
+  </div>`;
+}
+
+/* ---------- 6: فاتك ---------- */
+function passedSlots(){
+  const now=new Date(), mins=now.getHours()*60+now.getMinutes(), t=todayISO();
+  return todaySlots().filter(sl=>{
+    const p=(sl.time||'00:00').split(':'); const m=+p[0]*60 + +p[1];
+    return m < mins-30 && !(catchUp()[sl.id+'|'+t]);
+  });
+}
+function viewMissedCard(){
+  const list=passedSlots();
+  return `<div class="neo-pan">
+    ${neoTag('6 · فاتك')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">اللي عدّى بيتحرك لوحده</b>
+        <div class="tiny mut" style="margin-top:4px">أي موعد منصة فات النهاردة، بيتعملها مهمة لبكرة تلقائي.</div></div>
+      <b style="font-size:1.15em">${list.length?'⏭️':'✓'}</b>
+    </div>
+    ${list.length? list.map(sl=>`<div class="row between" style="margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)">
+        <div class="grow"><div class="tiny" style="font-weight:600">${esc(subjName(sl.subject))}${sl.topic?' · '+esc(sl.topic):''}</div>
+          <div class="tiny mut" style="font-size:.7em">كان ${esc(hmAr(sl.time))}</div></div>
+        <button class="btn sm ghost" data-move="${sl.id}">لبكرة</button></div>`).join('')
+      : `<div class="tiny mut" style="margin-top:10px">مفيش حاجة فاتت النهاردة.</div>`}
+    <button class="neo-btn block" style="margin-top:12px" data-moveall>حوّلي الفايت كله لبكرة</button>
+  </div>`;
+}
+function moveSlotToTomorrow(sl){
+  const t=todayISO(), tom=addDays(t,1);
+  catchUp()[sl.id+'|'+t]=true;
+  if(!(S.tasks||[]).some(x=>x.title==='فاتك: '+subjName(sl.subject) && x.due===tom)){
+    S.tasks.push({id:uid(), title:'فاتك: '+subjName(sl.subject), notes:'كان '+hmAr(sl.time)+' — اتعوّض بكرة', prio:'hi', due:tom, rec:'', list:'', subtasks:[], done:false});
+  }
+  save();
+}
+
+/* ---------- 7: أقوى وقت ---------- */
+function bestHours(){
+  const buckets={};
+  focusSessions().forEach(s=>{
+    if(!s.at) return;
+    const h=new Date(s.at).getHours();
+    buckets[h]=(buckets[h]||0)+(+s.min||0);
+  });
+  const rows=Object.keys(buckets).map(h=>({h:+h,min:buckets[h]})).sort((a,b)=>b.min-a.min);
+  return rows;
+}
+function viewBestTimeCard(){
+  const rows=bestHours(), total=sum(rows,r=>r.min);
+  const top=rows.slice(0,3);
+  const max=rows.length? rows[0].min:1;
+  const label=h=>{ const ap=h<12?'الصبح':h<17?'بعد الضهر':h<21?'بالليل':'بالليل جداً'; const hh=h%12===0?12:h%12; return arNum(hh)+' '+(h<12?'ص':'م')+' · '+ap; };
+  return `<div class="neo-pan">
+    ${neoTag('7 · أقوى وقت عندك')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">إمتى بتركّزي أكتر؟</b>
+        <div class="tiny mut" style="margin-top:4px">${rows.length? 'محسوبة من جلسات وضع التركيز الحقيقية بتاعتك.' : 'لسه مفيش جلسات تركيز — أول جلسة وهتبدأ البيانات.'}</div></div>
+      ${top[0]?`<b class="neo-num neo-grad" style="font-size:1.15em">${arNum(top[0].h%12===0?12:top[0].h%12)}${top[0].h<12?'ص':'م'}</b>`:''}
+    </div>
+    ${rows.length? `<div style="display:flex;align-items:flex-end;gap:5px;height:78px;margin-top:14px">
+        ${Array.from({length:24},(_,h)=>{
+          const v=(rows.find(r=>r.h===h)||{min:0}).min;
+          const hh=Math.max(3, Math.round(v/max*70));
+          return `<div style="flex:1;text-align:center"><div style="height:${hh}px;border-radius:5px;background:${v? 'linear-gradient(180deg,#2ee6c4,#7c6bff)':'rgba(255,255,255,.07)'}"></div>
+            ${h%6===0?`<div class="tiny mut" style="font-size:.55em;margin-top:3px">${arNum(h)}</div>`:'<div style="height:11px"></div>'}</div>`;
+        }).join('')}
+      </div>
+      <div class="tiny mut" style="margin-top:10px;line-height:1.7">${top.length? 'أقوى أوقاتك: '+top.map(x=>label(x.h)+' ('+arNum(x.min)+' د)').join(' · ') : ''}
+        ${total? `<br>إجمالي التركيز: ${arNum(total)} دقيقة في ${arNum(focusSessions().length)} جلسة.`:''}</div>`
+      : `<button class="neo-btn block" style="margin-top:12px" onclick="location.hash='#/focus'">${icon('target')} ابدأي جلسة تركيز</button>`}
+  </div>`;
+}
+
+/* ---------- 9: تحدي ٢١ يوم ---------- */
+function challengeActive(){
+  const c=challenge();
+  const days=[];
+  for(let i=0;i<21;i++){
+    const d=addDays(c.start||todayISO(), i);
+    const did=(S.sessions||[]).some(x=>x.date===d) || (S.tasks||[]).some(x=>x.done && x.due===d) || (S.focus||[]).some(x=>x.date===d);
+    days.push({d, did, future: d>todayISO()});
+  }
+  return days;
+}
+function viewChallengeCard(){
+  const c=challenge(), days=challengeActive();
+  const doneCount=days.filter(x=>x.did).length;
+  return `<div class="neo-pan">
+    ${neoTag('9 · تحدي ٢١ يوم')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">٢١ يوم متواصلين</b>
+        <div class="tiny mut" style="margin-top:4px">${c.start? 'بدأتي '+esc(fmtD(c.start))+' · '+arNum(doneCount)+' من ٢١' : 'اختاري مكافأة وابدئي — أي يوم فيه مذاكرة بيتلوّن.'}</div></div>
+      <b class="neo-num neo-grad" style="font-size:1.2em">${arNum(doneCount)}/٢١</b>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px">
+      ${days.map((x,i)=>`<div title="${esc(x.d)}" style="height:30px;border-radius:9px;display:grid;place-items:center;font-size:.62em;
+        background:${x.did?'linear-gradient(140deg,#2ee6c4,#7c6bff)':x.future?'rgba(255,255,255,.04)':'rgba(255,95,162,.14)'};
+        border:1px solid ${x.did?'transparent':'rgba(255,255,255,.08)'};color:${x.did?'#04121a':'inherit'}">${arNum(i+1)}</div>`).join('')}
+    </div>
+    ${c.reward?`<div class="tiny" style="margin-top:10px">🎁 مكافأتك: <b>${esc(c.reward)}</b></div>`:''}
+    <button class="neo-btn block" style="margin-top:12px" data-challenge>${c.start? 'تعديل التحدي':'ابدئي التحدي'}</button>
+  </div>`;
+}
+
+/* ---------- 8: تقرير أسبوعي صورة ---------- */
+function weeklyStats(){
+  const t=todayISO();
+  const inWeek=d=>{ const n=diffDays(d,t); return n>=0 && n<7; };
+  const sess=(S.sessions||[]).filter(x=>inWeek(x.date));
+  const mins=sum(sess,x=>+(x.minutes!=null?x.minutes:x.min)||0);
+  const focus=(S.focus||[]).filter(x=>inWeek(x.date));
+  const focusMin=sum(focus,x=>+(x.minutes!=null?x.minutes:x.min)||0);
+  const tasksDone=(S.tasks||[]).filter(x=>x.done && inWeek(x.due||x.doneAt||'')).length;
+  const cardsDone=(S.cards||[]).filter(c=>(c.box||0)>0).length;
+  const streak=(function(){ const set=new Set((S.sessions||[]).map(x=>x.date)); let n=0,d=t; while(set.has(d)){n++;d=addDays(d,-1);} return n; })();
+  return {mins, focusMin, tasksDone, cardsDone, streak, sessions:sess.length};
+}
+function weeklyCanvas(){
+  const W=1080,H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,'#070a1a'); g.addColorStop(.55,'#120e2e'); g.addColorStop(1,'#1b0f2b');
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  const blob=(cx,cy,r,c)=>{ const rg=x.createRadialGradient(cx,cy,0,cx,cy,r); rg.addColorStop(0,c); rg.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=rg; x.beginPath(); x.arc(cx,cy,r,0,7); x.fill(); };
+  blob(W*.15,H*.12,420,'rgba(46,230,196,.22)'); blob(W*.85,H*.3,380,'rgba(124,107,255,.22)'); blob(W*.5,H*.95,420,'rgba(255,95,162,.16)');
+  x.textAlign='center'; x.fillStyle='rgba(255,255,255,.65)'; x.font='500 34px Tajawal, system-ui, sans-serif';
+  x.fillText('عالم أمووول · AMOOL WORLD', W/2, 110);
+  x.fillStyle='#fff'; x.font='800 76px Tajawal, system-ui, sans-serif'; x.fillText('أسبوعي مع أمووول', W/2, 250);
+  const st=weeklyStats();
+  const cells=[['ساعات المذاكرة', arNum(Math.round(st.mins/6)/10)],['جلسات تركيز', arNum(st.focusMin)+' د'],['مهام خلصت', arNum(st.tasksDone)],['سلسلة', arNum(st.streak)+' يوم']];
+  const bw=430, bh=210, gx=(W-2*bw-60)/2;
+  cells.forEach((c,i)=>{
+    const cx=gx+(i%2)*(bw+60)+bw/2, cy=430+Math.floor(i/2)*(bh+50)+bh/2;
+    x.fillStyle='rgba(255,255,255,.055)'; x.strokeStyle='rgba(255,255,255,.12)'; x.lineWidth=2;
+    const r=32; x.beginPath(); x.moveTo(cx-bw/2+r,cy-bh/2); x.arcTo(cx+bw/2,cy-bh/2,cx+bw/2,cy+bh/2,r); x.arcTo(cx+bw/2,cy+bh/2,cx-bw/2,cy+bh/2,r); x.arcTo(cx-bw/2,cy+bh/2,cx-bw/2,cy-bh/2,r); x.arcTo(cx-bw/2,cy-bh/2,cx+bw/2,cy-bh/2,r); x.closePath(); x.fill(); x.stroke();
+    const lg=x.createLinearGradient(cx-100,cy,cx+100,cy); lg.addColorStop(0,'#2ee6c4'); lg.addColorStop(1,'#7c6bff');
+    x.fillStyle=lg; x.font='800 66px Tajawal, system-ui, sans-serif'; x.fillText(String(c[1]), cx, cy+10);
+    x.fillStyle='rgba(255,255,255,.6)'; x.font='500 28px Tajawal, system-ui, sans-serif'; x.fillText(c[0], cx, cy+62);
+  });
+  x.fillStyle='rgba(255,255,255,.75)'; x.font='500 30px Tajawal, system-ui, sans-serif';
+  x.fillText('أسبوعي في المذاكرة', W/2, H-190);
+  x.fillStyle='rgba(255,255,255,.4)'; x.font='400 26px Tajawal, system-ui, sans-serif';
+  x.fillText('a7medfree2003-ui.github.io/study-app', W/2, H-80);
+  return cv;
+}
+function shareWeekly(){
+  const cv=weeklyCanvas();
+  const name='amool-week.png';
+  cv.toBlob(async blob=>{
+    if(!blob) return;
+    try{
+      const file=new File([blob], name, {type:'image/png'});
+      if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'أسبوعي مع أمووول'}); return; }
+    }catch(e){}
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast('الصورة اتحفظت على جهازك');
+  },'image/png');
+}
+function viewWeeklyCard(){
+  const st=weeklyStats();
+  return `<div class="neo-pan">
+    ${neoTag('8 · تقرير أسبوعي')}
+    <div style="margin-top:8px"><b style="font-size:.95em">صورة تبعتيها لأهلك</b>
+      <div class="tiny mut" style="margin-top:4px">ملخص آخر ٧ أيام في صورة جاهزة — تتشارك أو تتحفظ على الجهاز.</div></div>
+    <div class="row" style="gap:8px;margin-top:12px">
+      <div class="grow center" style="padding:9px;border-radius:12px;background:rgba(46,230,196,.1);border:1px solid rgba(46,230,196,.22)"><b class="neo-num neo-grad">${arNum(Math.round(st.mins/6)/10)}</b><div class="tiny mut">ساعة مذاكرة</div></div>
+      <div class="grow center" style="padding:9px;border-radius:12px;background:rgba(124,107,255,.1);border:1px solid rgba(124,107,255,.22)"><b class="neo-num neo-grad">${arNum(st.tasksDone)}</b><div class="tiny mut">مهمة</div></div>
+      <div class="grow center" style="padding:9px;border-radius:12px;background:rgba(255,95,162,.1);border:1px solid rgba(255,95,162,.22)"><b class="neo-num neo-grad">${arNum(st.streak)}</b><div class="tiny mut">سلسلة</div></div>
+    </div>
+    <button class="neo-btn ok block" style="margin-top:12px" data-weekly>${icon('image')} اعمللي صورة الأسبوع</button>
+  </div>`;
+}
+
+/* ---------- 2: حاسبة الكلية ---------- */
+const COLLEGE_SEED=['الطب','طب الأسنان','الصيدلة','الهندسة','العلوم','الحاسبات والمعلومات','التجارة','الآداب','التمريض','الإعلام'];
+function viewCollege(){
+  const list=colleges();
+  const total=+((S.settings||{}).myTotal||0);
+  const ranked=list.filter(c=>+c.cut>0).map(c=>({...c, diff: total-(+c.cut)})).sort((a,b)=>Math.abs(a.diff)-Math.abs(b.diff));
+  return `${neoHead('2 · COLLEGE','حاسبة الكلية','حطي مجموعك المتوقع وحدود الكليات اللي معاكي — والتطبيق يرتبهم بالأقرب ليكي.')}
+  <div class="neo-pan">
+    <div class="row" style="gap:8px;align-items:center">
+      <div class="tiny" style="font-weight:600">مجموعي المتوقع</div>
+      <input class="inp grow" type="number" inputmode="decimal" data-mytotal value="${total?esc(String(total)):''}" placeholder="مثلاً ٣٢٠">
+    </div>
+    <div class="tiny mut" style="margin-top:8px;line-height:1.7">الأرقام اللي بتكتبيها إنتي (من التنسيق أو من المدرسة) — التطبيق مش بيجيب حدود الكليات من النت، والتنسيق بيتغير كل سنة.</div>
+    ${ranked.length? ranked.map(c=>`<div class="row between" style="margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.07)">
+        <div class="grow"><div class="tiny" style="font-weight:700">${esc(c.name)}</div>
+          <div class="tiny mut" style="font-size:.7em">حدها ${arNum(+c.cut)}</div></div>
+        <span class="chip" style="color:${c.diff>=0?'#2ee6c4':'#ff9dc4'};border-color:${c.diff>=0?'rgba(46,230,196,.4)':'rgba(255,95,162,.4)'}">${c.diff>=0?'فوقها بـ ':'ناقصها '}${arNum(Math.abs(c.diff))}</span>
+        <button class="icon-btn" data-delcol="${c.id}">${icon('trash')}</button></div>`).join('')
+      : `<div class="tiny mut" style="margin-top:12px">ضيفي الكليات اللي بتفكري فيها وحدودها.</div>`}
+    <button class="neo-btn ok block" style="margin-top:12px" data-addcol>${icon('plus')} ضيفي كلية</button>
+  </div>
+  <div style="height:16px"></div>`;
+  after(()=>{
+    const root=q('#view');
+    root.onclick=e=>{
+      if(e.target.closest('[data-addcol]')){
+        formModal({title:'كلية',submitLabel:'حفظ',
+          fields:[{k:'name',label:'اسم الكلية',type:'select',options:COLLEGE_SEED.map(n=>({v:n,n}))},
+                  {k:'cut',label:'حدها من كام',type:'number',def:0,min:0}],
+          submit:d=>{ const cut=+d.cut||0; if(!cut){ toast('اكتبي الحد'); return false; }
+            colleges().push({id:uid(),name:d.name||'كلية',cut}); save(); render(); toast('اتضافت'); }});
+        return;
+      }
+      const dc=e.target.closest('[data-delcol]'); if(dc){ S.colleges=colleges().filter(x=>x.id!==dc.dataset.delcol); save(); render(); return; }
+    };
+    root.oninput=e=>{
+      const mt=e.target.closest('[data-mytotal]'); if(mt){ S.settings.myTotal=+mt.value||0; save(); return; }
+    };
+  });
+}
+
+function viewPlan(){
+  const html=`${neoHead('PLAN','خطتي','خطة النهاردة، اللي فات، أقوى وقت عندك، وتحدي ٢١ يوم.')}
+  ${viewTodayCard()}
+  <div style="height:12px"></div>
+  ${viewMissedCard()}
+  <div style="height:12px"></div>
+  ${viewBestTimeCard()}
+  <div style="height:12px"></div>
+  ${viewChallengeCard()}
+  <div style="height:12px"></div>
+  ${viewWeeklyCard()}
+  <a class="neo-pan" href="#/college" style="display:block;margin-top:12px;text-decoration:none;color:inherit">
+    <div class="row between"><div><b style="font-size:.95em">🎓 حاسبة الكلية</b>
+      <div class="tiny mut" style="margin-top:4px">مجموعك المتوقع وأقرب الكليات</div></div>
+      <span class="neo-grad" style="font-weight:700">←</span></div></a>
+  <div style="height:20px"></div>`;
+  after(()=>{
+    const root=q('#view');
+    root.onclick=e=>{
+      if(e.target.closest('[data-makeplan]')){ makeTodayPlan(); render(); return; }
+      const mv=e.target.closest('[data-move]');
+      if(mv){ const sl=todaySlots().find(s=>s.id===mv.dataset.move); if(sl){ moveSlotToTomorrow(sl); toast('اتنقلت لبكرة'); render(); } return; }
+      if(e.target.closest('[data-moveall]')){ passedSlots().forEach(moveSlotToTomorrow); toast('الفايت كله اتنقل لبكرة'); render(); return; }
+      if(e.target.closest('[data-challenge]')){
+        const c=challenge();
+        formModal({title:'تحدي ٢١ يوم',submitLabel:'حفظ',values:{start:c.start||todayISO(),reward:c.reward},
+          fields:[{k:'start',label:'البداية',type:'date',def:todayISO()},{k:'reward',label:'المكافأة',ph:'حاجة نفسك فيها'}],
+          submit:d=>{ c.start=d.start||todayISO(); c.reward=(d.reward||'').trim(); save(); render(); toast('يلا بينا 🔥'); }});
+        return;
+      }
+      if(e.target.closest('[data-weekly]')){ shareWeekly(); return; }
+    };
+    root.oninput=e=>{
+      const mt=e.target.closest('[data-mytotal]'); if(mt){ S.settings.myTotal=+mt.value||0; save(); return; }
     };
   });
   return html;
@@ -6563,6 +6885,8 @@ function registerRoutes(){
   route('/exams', viewExamsHub);
   route('/examnight', viewExamNight);
   route('/quickreview', viewQuickReview);
+  route('/plan', viewPlan);
+  route('/college', viewCollege);
   route('/cards', viewCards);
   route('/exam', viewExam);
   route('/week', viewWeek);
