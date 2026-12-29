@@ -1784,7 +1784,8 @@ document.addEventListener('DOMContentLoaded',boot);
       parent.postMessage({type:'noor-stats', pct:pct, khatma: kh? kh.pct : null, date:key}, '*');
     }catch(e){}
   }
-  setTimeout(rep,900); setTimeout(rep,2500); setInterval(rep,6000);
+  [600,1500,3000,5000,8000,12000,18000].forEach(function(t){ setTimeout(rep,t); });
+  setInterval(rep, 7000);
   document.addEventListener('visibilitychange', rep);
 })();
 </script>
