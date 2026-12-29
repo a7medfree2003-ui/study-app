@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612292140">
+<meta name="amool-build" content="202612292320">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -4396,7 +4396,13 @@ function viewExamsHub(){
         }catch(err){ toast(err.message||'الملف مش سليم'); }
         return; }
       if(e.target.closest('[data-importclear]')){
-        confirmBox('هتمسحي كل الأسئلة المستوردة من جهازك؟', ()=>{ S.quizBank={}; S.settings._importRes='اتمسح'; save(); render(); toast('بنك الأسئلة اتمسح'); }, {danger:true});
+        confirmBox('هتمسحي كل الأسئلة من جهازك؟ (الافتراضية مش هترجع لوحدها)', ()=>{ S.quizBank={}; S.settings._seedOff=true; S.settings._seedSig=null; S.settings._seedAt=null; S.settings._importRes='اتمسح'; save(); render(); toast('بنك الأسئلة اتمسح'); }, {danger:true});
+        return; }
+      if(e.target.closest('[data-seednow]')){
+        const b=e.target.closest('[data-seednow]'); b.textContent='بيحدّث…';
+        seedBank(true).then(r=>{ if(r&&r.err){ toast('مش لاقي ملف الأسئلة'); b.textContent='مش لاقي الملف'; return; }
+          S.settings._seedOff=false; save(); render();
+          toast(r&&r.added? 'اتضاف '+arNum(r.added)+' سؤال' : 'الأسئلة محدّثة'); }).catch(()=>{ toast('حصلت مشكلة'); });
         return; }
       if(e.target.closest('[data-importpick]')){
         const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,.csv,text/plain,application/json';
@@ -4950,6 +4956,41 @@ function importBankText(text){
   if(res.added) save();
   return res;
 }
+/* ===== بنك الأسئلة الافتراضي (seed) =====
+   القناة الوحيدة لتحديث البنك: بدّلي SEED_FILE بس.
+   بيقبل اسم ملف جوه الموقع (questions-seed.json) أو لينك كامل.
+   بيضيف الجديد ومش بيمسح أي حاجة موجودة. */
+const SEED_FILE = 'questions-seed.json';
+let _seedBusy=false;
+async function seedBank(force){
+  if(_seedBusy || !SEED_FILE) return {added:0};
+  if(S.settings._seedOff && !force) return {added:0, off:true};
+  if(!location.protocol.startsWith('http')) return {added:0, offline:true};
+  _seedBusy=true;
+  try{
+    const u = SEED_FILE + (SEED_FILE.indexOf('?')>=0?'&':'?') + 'v=' + Math.floor(Date.now()/60000);
+    const r = await fetch(u, {cache:'no-store'});
+    if(!r.ok) return {err:'مفيش ملف ('+r.status+')'};
+    const txt = await r.text();
+    if(!txt || txt.trim().length<10) return {err:'الملف فاضي'};
+    try{ if(typeof ensureCurriculum==='function') await ensureCurriculum(); }catch(e){}
+    if(typeof printTargets!=='function' || !printTargets().length) return {added:0, retry:true};
+    let sig=0; for(let i=0;i<txt.length;i++) sig=(sig*31+txt.charCodeAt(i))|0;
+    if(S.settings._seedSig===sig && !force) return {added:0, same:true};
+    const res = importBankText(txt);
+    if(!res.missing.length) S.settings._seedSig=sig;
+    S.settings._seedAt=Date.now();
+    S.settings._seedRes = res.added? ('+'+arNum(res.added)+' سؤال جديد') : 'مفيش جديد';
+    save();
+    return res;
+  }catch(e){ return {err:'مش قادر أجيب الملف'}; }
+  finally{ _seedBusy=false; }
+}
+function seedLine(){
+  if(S.settings._seedOff) return 'الأسئلة الافتراضية متوقفة على الجهاز ده.';
+  if(S.settings._seedAt) return 'آخر تحديث للأسئلة الافتراضية: '+new Date(S.settings._seedAt).toLocaleDateString('ar-EG')+(S.settings._seedRes? ' · '+S.settings._seedRes : '');
+  return 'الأسئلة الافتراضية بتتنزّل لوحدها أول ما تفتحي وأنتِ على النت.';
+}
 function viewImportCard(){
   const total=(S.subjects||[]).reduce((n,s)=>(n+(typeof isCourseSubject==='function'&&isCourseSubject(s)? courseLectures(s).reduce((m,{l})=>m+bankOf(l.id).length,0):0)),0);
   return `<div class="neo-pan">
@@ -4966,7 +5007,11 @@ function viewImportCard(){
     </div>
     <div class="tiny mut" style="margin-top:8px" id="importRes">${S.settings._importRes||''}</div>
     <div class="tiny" style="margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(124,107,255,.1);border:1px solid rgba(124,107,255,.25);line-height:1.7">
-      الأسئلة بتتحفظ على جهازك بس — مفيش أي سؤال بيترفع للسيرفر ولا بيتحط في كود الموقع. لو مسحتِ بيانات التطبيق، بتروح معاها.</div>
+      الأسئلة بتتحفظ على جهازك بس — مفيش أي سؤال بيترفع للسيرفر. لو مسحتِ بيانات التطبيق، بتروح معاها.</div>
+    <div class="row between" style="margin-top:10px;gap:8px">
+      <div class="tiny mut grow" id="seedLine">${seedLine()}</div>
+      <button class="neo-btn sm" data-seednow>${icon('download')} حدّثي الافتراضي</button>
+    </div>
     <button class="neo-btn block" style="margin-top:10px" data-importclear>${icon('trash')} امسحي بنك الأسئلة كله</button>
   </div>`;
 }
@@ -7323,6 +7368,7 @@ async function boot(){
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     navigator.serviceWorker.register('sw.js').catch(()=>{});
   }
+  setTimeout(()=>{ try{ seedBank(); }catch(e){} }, 2500);
   window.addEventListener('resize', ()=>{});
   // periodic clock refresh on home
   setInterval(()=>{
