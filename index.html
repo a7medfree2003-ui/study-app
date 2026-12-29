@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291220">
+<meta name="amool-build" content="202612291422">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -547,6 +547,11 @@ body{
 .pray-cell b{font-size:.8em}
 .pray-cell.on{background:rgba(46,230,196,.14);box-shadow:inset 0 0 0 1px rgba(46,230,196,.35)}
 .pray-cell.on b{color:#2ee6c4}
+/* NOOR inside spirituality */
+.noor-wrap{margin:-4px 0 0;display:flex;flex-direction:column;gap:8px}
+.noor-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px}
+.noor-bar b{font-size:.95em}
+.noor-frame{width:100%;height:calc(100vh - 210px);min-height:520px;border:0;border-radius:20px;background:#0b2a24;display:block;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 
 </style>
 </head>
@@ -1257,6 +1262,25 @@ function moneyMonth(){
   return {inc,out,budget};
 }
 const HOME_CARDS = {
+  noor: ()=>{
+    const sn=S.noorSnap||{};
+    const today=todayISO();
+    const fresh = sn.date===today && sn.at && (Date.now()-sn.at < 36*3600*1000);
+    const nx=nextPrayerInfo();
+    const pctv = fresh && sn.pct!=null ? arNum(sn.pct)+'٪' : '—';
+    return `<a class="card tap" href="#/spirit" style="display:block;border-color:rgba(212,175,55,.35)">
+      <div class="row between" style="gap:10px">
+        <div class="grow"><div class="tiny mut">🌙 عالم نور · النهاردة</div>
+          <div class="row" style="gap:14px;margin-top:6px;align-items:flex-end">
+            <div><div class="tiny mut">نسبة الإنجاز</div><b style="font-size:1.25em;color:#e8c979">${pctv}</b></div>
+            <div><div class="tiny mut">الجاية</div><b style="font-size:.92em">${esc(nx.n)} ${esc(nx.time)}</b></div>
+            ${fresh && sn.khatma!=null? `<div><div class="tiny mut">الختمة</div><b style="font-size:.92em">${arNum(sn.khatma)}٪</b></div>`:''}
+          </div>
+          <div class="tiny mut" style="margin-top:8px">${fresh? 'آخر تحديث من نور '+esc(shortDate(new Date(sn.at).toISOString())) : 'افتحي نور وسجّلي وردك النهاردة'}</div>
+        </div>
+        <span class="mut">${icon('back')}</span>
+      </div></a>`;
+  },
   platform: ()=>{
     const t=todaySlots();
     if(t.length){
@@ -2741,9 +2765,13 @@ function viewSpirit(){
       <div class="kv"><span>أيام الصيام</span><b>${arNum((S.spirit.fast||[]).length)}</b></div>
       <div class="kv"><span>قيام الليل</span><b>${arNum((S.spirit.qiyam||[]).length)} ليلة</b></div></div>`;
   }
-  const html=`<div class="h1">الروحانيات والعبادات</div><p class="sub">بينك وبين ربنا — بيانات خاصة على جهازك</p>
-  ${prayerCard()}
-  <div class="tabs">${tabs.map(([k,n])=>`<button class="${SPIRIT_TAB===k?'on':''}" data-st="${k}">${n}</button>`).join('')}</div>${body}`;
+  const html=`<div class="noor-wrap">
+  <div class="noor-bar"><b>🌙 عالم نور</b><a class="btn sm ghost" href="./noor.html" target="_blank" rel="noopener">فتح في تاب</a></div>
+  <iframe class="noor-frame" src="./noor.html" title="عالم نور" loading="lazy"></iframe>
+  </div>
+  <div style="display:none">
+  <div class="tabs">${tabs.map(([k,n])=>`<button class="${SPIRIT_TAB===k?'on':''}" data-st="${k}">${n}</button>`).join('')}</div>${body}
+  </div>`;
   after(()=>{ spiritHandlers(); });
   return html;
 }
@@ -3794,6 +3822,8 @@ function viewSchedule(){
     </div>
   </div>`:`<div class="card" style="margin-bottom:12px"><p class="small mut" style="margin:0">لسه مفيش مواعيد. اضغطي «+ موعد» وتضيفي أول واحد — اليوم والساعة والمادة.</p></div>`}
 
+  ${prayerCard()}
+
   <div class="card pad0" style="margin-bottom:12px">
     ${byDay.filter(d=>d.list.length).map(d=>`
       <div class="slot-day">
@@ -3981,6 +4011,8 @@ async function boot(){
   try{
     const co=S.settings.cards.order||[];
     if(!co.includes('platform')){ S.settings.cards.order=['hero','platform'].concat(co.filter(k=>k!=='hero')); save(); }
+    const co2=S.settings.cards.order||[];
+    if(!co2.includes('noor')){ S.settings.cards.order=['hero','platform','noor'].concat(co2.filter(k=>k!=='hero'&&k!=='platform')); save(); }
   }catch(e){}
   registerRoutes();
   if(!S.settings.onboarded && !location.hash.includes('onboard')) { render(); openOnboarding(); }
@@ -3988,6 +4020,14 @@ async function boot(){
   checkLock();
   setTimeout(()=>{ try{ maybeNotifyRevision(); }catch(e){} }, 2500);
   setTimeout(()=>{ try{ armReminders(); syncNativeAlarms(); }catch(e){} }, 3000);
+
+  window.addEventListener('message', ev=>{
+    const d=ev.data;
+    if(!d || d.type!=='noor-stats') return;
+    S.noorSnap={pct:d.pct, khatma:d.khatma, date:d.date, at:Date.now()};
+    save();
+    if((location.hash||'#/').replace('#','')==='/') render();
+  });
   const okStore = await storageWorks();
   if(!okStore){
     const b=document.createElement('div');
