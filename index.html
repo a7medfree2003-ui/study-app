@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291501">
+<meta name="amool-build" content="202612291506">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -92,7 +92,7 @@ button{cursor:pointer;border:0;background:none}
 @media(max-width:520px){.g3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .row{display:flex;align-items:center;gap:10px}
 .row.between{justify-content:space-between}
-.row.wrap{flex-wrap:wrap}
+.row.wrap{flex-wrap:wrap;max-width:none;margin:0;padding:0}
 .grow{flex:1;min-width:0}
 .mut{color:var(--mut)}
 .small{font-size:.82em}
@@ -576,6 +576,17 @@ details.noor-wrap .noor-frame{height:calc(100vh - 260px);margin-top:10px}
 .cdot.period{background:rgba(255,95,162,.7)}
 .cdot.pred{border:1px dashed #ff5fa2}
 
+/* ---- achievement tree ---- */
+.growtree .treesvg{width:100%;max-width:230px;height:auto;display:block;margin:4px auto 0;overflow:visible}
+.growtree .treesvg circle{transform-box:fill-box;transform-origin:center;animation:treesway 5.5s ease-in-out infinite alternate}
+.growtree .treesvg circle:nth-child(odd){animation-duration:7s}
+@keyframes treesway{from{transform:translateY(0) scale(1)}to{transform:translateY(-2.5px) scale(1.03)}}
+body.reduce-motion .growtree .treesvg circle{animation:none}
+
+/* ---- inline icons inside chips / kv rows must never blow up ---- */
+.chip svg,.kv svg,.stat .n svg{width:13px;height:13px;flex:none;vertical-align:-2px}
+.chip{display:inline-flex;align-items:center;gap:4px}
+
 </style>
 </head>
 <body>
@@ -693,6 +704,9 @@ function mergeDeep(base, over){
 }
 function migrate(){
   if(!S.subjects || !S.subjects.length) S.subjects = seedSubjects();
+  const co=S.settings.cards && S.settings.cards.order;
+  if(co && !co.includes('tree')){ const i=co.indexOf('hero'); co.splice(i<0?0:i+1,0,'tree'); }
+  S.rewards=S.rewards||{};
   if(!S.lists || !S.lists.length) S.lists = [{id:'l-home',name:'البيت'},{id:'l-study',name:'المذاكرة'},{id:'l-me',name:'شخصي'}];
 }
 function seedSubjects(){
@@ -754,13 +768,45 @@ function fmtBytes(b){ if(!b) return '٠'; if(b<1024*1024) return arNum(Math.roun
 const LEVELS = [0,60,150,300,520,820,1220,1740,2400,3200,4200,5400,6800,8500,10500];
 function levelOf(xp){ let l=1; for(let i=0;i<LEVELS.length;i++) if(xp>=LEVELS[i]) l=i+1; return l; }
 function levelSpan(xp){ const l=levelOf(xp), a=LEVELS[l-1]||0, b=LEVELS[l]||a+1200; return {l,a,b,p:pct(xp-a,b-a)}; }
+const LEVEL_NAMES=['بداية','خطوة','تقدّم','مثابرة','نجمة','إصرار','إنجاز','تألّق','إتقان','ريادة','تميّز','أيقونة','أسطورة','نجمة أمووول','أميرة عالم أمووول'];
+const LEVEL_REWARDS=[
+  {n:'ساعة مسلسل من غير ذنب',e:'🍿'},{n:'خروجة مع صحابي',e:'☕'},
+  {n:'حاجة حلوة من الفرن',e:'🍰'},{n:'كتاب جديد',e:'📚'},
+  {n:'يوم راحة كامل من غير مذاكرة',e:'🌿'}
+];
 function addXP(n,reason){
+  const before=levelOf(S.rewards.xp||0);
   S.rewards.xp = Math.max(0,(S.rewards.xp||0)+n);
   S.rewards.log.unshift({id:uid(),n,reason,at:Date.now()});
   S.rewards.log = S.rewards.log.slice(0,300);
+  const after=levelOf(S.rewards.xp);
+  if(after>before){ S.rewards.pendingLevel=after; setTimeout(()=>{ try{ toast('وصلتِ للمستوى '+arNum(after)+' — اختاري مكافأتك 🎁'); }catch(e){} },400); }
   checkBadges();
   save();
 }
+/* ---------- achievement tree ---------- */
+function activeDays(){
+  const set=new Set();
+  (S.sessions||[]).forEach(x=>{ if(x.date) set.add(x.date); });
+  (S.tasks||[]).forEach(t=>{ if(t.doneAt) set.add(String(t.doneAt).slice(0,10)); });
+  Object.keys(S.spirit.prayers||{}).forEach(d=>{ const p=S.spirit.prayers[d]||{}; if(Object.keys(p).some(k=>p[k]&&p[k]!=='missed')) set.add(d); });
+  (S.journal||[]).forEach(j=>{ if(j.date) set.add(j.date); });
+  (S.habits||[]).forEach(h=>{ Object.keys(h.checks||{}).forEach(d=>{ if(h.checks[d]) set.add(d); }); });
+  (S.finance.tx||[]).forEach(t=>{ if(t.date) set.add(t.date); });
+  (S.fitness.logs||[]).forEach(l=>{ if(l.date) set.add(l.date); });
+  return set;
+}
+function treeDays(){ return activeDays().size; }
+function treeStreak(){
+  const set=activeDays(); let d=todayISO(), n=0;
+  if(!set.has(d)) d=addDays(d,-1);
+  while(set.has(d)){ n++; d=addDays(d,-1); }
+  return n;
+}
+const TREE_STEPS=[0,3,7,14,30,60];
+function treeStage(){ const d=treeDays(); let st=0; TREE_STEPS.forEach((x,i)=>{ if(d>=x) st=i; }); return clamp(st,0,5); }
+function treeNext(){ const d=treeDays(), st=treeStage(), nx=TREE_STEPS[Math.min(st+1,TREE_STEPS.length-1)];
+  return {need:nx, left:Math.max(0,nx-d), p: st>=5?100:pct(d-TREE_STEPS[st], nx-TREE_STEPS[st])}; }
 function checkBadges(){
   const got = new Set(S.rewards.badges||[]);
   BADGES.forEach(b=>{ if(!got.has(b.id) && b.test()) { got.add(b.id); toast('شارة جديدة: '+b.name); } });
@@ -1249,6 +1295,30 @@ function prioChip(p){ return `<span class="chip ${p==='high'?'bad':p==='low'?'':
 function dowAr(d){ return DAYS[parseISO(d).getDay()]; }
 
 /* ---- view-home.js ---- */
+function treeSVG(stage){
+  const st=clamp(stage,0,5), k=0.5+st*0.135;            // overall growth
+  const cx=120, base=136, trunkH=(26+st*9)*1;
+  const blobs=[[0,-30,26],[-22,-16,20],[22,-16,20],[-13,-42,17],[13,-42,17],[0,-52,13]];
+  const dots=[]; for(let i=0;i<Math.min(10,1+st*2);i++){
+    const a=i*2.1+0.6, rr=26*k+ (i%3)*7;
+    dots.push(`<circle cx="${(cx+Math.cos(a)*rr).toFixed(1)}" cy="${(base-trunkH-24+Math.sin(a)*rr*0.8).toFixed(1)}" r="${(2.2+(i%2)*0.7).toFixed(1)}" fill="#ffe08a" opacity=".9"/>`);
+  }
+  const can = blobs.slice(0, Math.min(6, 2+st)).map(([dx,dy,r])=>
+    `<circle cx="${(cx+dx*k).toFixed(1)}" cy="${(base-trunkH+dy*k).toFixed(1)}" r="${(r*k).toFixed(1)}" fill="url(#tgc)"/>`).join('');
+  return `<svg viewBox="0 0 240 160" class="treesvg" aria-hidden="true">
+    <defs>
+      <radialGradient id="tgc" cx="34%" cy="26%"><stop offset="0" stop-color="#b6f7da"/><stop offset=".55" stop-color="#4fd18b"/><stop offset="1" stop-color="#158a52"/></radialGradient>
+      <linearGradient id="tgt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a8f5f"/><stop offset="1" stop-color="#7a5230"/></linearGradient>
+      <radialGradient id="tgg" cx="50%" cy="50%"><stop offset="0" stop-color="#2ee6c4" stop-opacity=".28"/><stop offset="1" stop-color="#2ee6c4" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="${cx}" cy="${base-trunkH*0.45}" rx="${(58*k).toFixed(1)}" ry="${(46*k).toFixed(1)}" fill="url(#tgg)"/>
+    <ellipse cx="${cx}" cy="${base+5}" rx="${(34+st*5)}" ry="7" fill="#000" opacity=".22"/>
+    <path d="M${cx-5} ${base} L${cx-3} ${base-trunkH} L${cx+3} ${base-trunkH} L${cx+5} ${base} Z" fill="url(#tgt)"/>
+    <path d="M${cx} ${base-trunkH*0.55} l${-12*k} ${-7*k}" stroke="url(#tgt)" stroke-width="${(4*k).toFixed(1)}" stroke-linecap="round" fill="none"/>
+    <path d="M${cx} ${base-trunkH*0.7} l${12*k} ${-7*k}" stroke="url(#tgt)" stroke-width="${(3.4*k).toFixed(1)}" stroke-linecap="round" fill="none"/>
+    ${can}${dots.join('')}
+  </svg>`;
+}
 /* ================= Dashboard ================= */
 function greeting(){
   const h=new Date().getHours();
@@ -1285,6 +1355,16 @@ function moneyMonth(){
   return {inc,out,budget};
 }
 const HOME_CARDS = {
+  tree: ()=>{
+    const st=treeStage(), nx=treeNext(), days=treeDays(), streak=treeStreak();
+    return `<div class="card growtree"><div class="sec-head"><h2>شجرة إنجازك</h2><span class="chip">مرحلة ${arNum(st+1)}</span></div>
+      ${treeSVG(st)}
+      <p class="tiny mut center" style="margin:6px 0 0">${days? 'كبرت من '+arNum(days)+' يوم إنجاز' : 'لسه صغيرة — أي إنجاز النهاردة يكبّرها'}</p>
+      ${st<5? `<div style="margin-top:10px">${bar(nx.p,'sm ok')}<div class="tiny mut" style="margin-top:5px;text-align:center">فاضل ${arNum(nx.left)} يوم إنجاز وتكبر مرحلة</div></div>`
+             : `<p class="tiny center" style="margin:8px 0 0;color:#ffd166">شجرتك كاملة 🌳</p>`}
+      ${streak>1? `<p class="tiny mut center" style="margin:6px 0 0">🔥 ${arNum(streak)} أيام على التوالي</p>`:''}
+    </div>`;
+  },
   agenda: ()=>{
     const d=todayISO();
     const open=S.tasks.filter(t=>!t.done);
@@ -3557,14 +3637,30 @@ function viewRewards(){
   const tabs=[['xp','نقاطي'],['badges','الشارات'],['challenges','تحديات'],['fun','ترفيه']];
   let body='';
   if(REW_TAB==='xp'){
-    const stage=clamp(Math.floor(ls.l/3),0,4);
-    body=`<div class="card" style="margin-bottom:12px"><div class="row between"><div><div class="tiny mut">المستوى</div><b style="font-size:1.8em">${arNum(ls.l)}</b></div>
+    const st=treeStage(), nx=treeNext();
+    const lvName=LEVEL_NAMES[clamp(ls.l-1,0,LEVEL_NAMES.length-1)];
+    const gotBadges=(R.badges||[]).length;
+    const pend=R.pendingLevel;
+    const rewards=(R.levelRewards||[]);
+    const pending=rewards.filter(r=>!r.used);
+    body=`<div class="card" style="margin-bottom:12px"><div class="row between"><div><div class="tiny mut">المستوى ${arNum(ls.l)}</div><b style="font-size:1.5em">${esc(lvName)}</b></div>
       <div style="text-align:end"><div class="tiny mut">نقاطك</div><b style="font-size:1.2em">${arNum(R.xp||0)}</b></div></div>
       <div style="margin-top:12px">${bar(ls.p)}</div>
-      <div class="tiny mut" style="margin-top:6px">${arNum((R.xp||0)-ls.a)} من ${arNum(ls.b-ls.a)} للمستوى ${arNum(ls.l+1)}</div></div>
-      <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>شجرتك</h2><span class="chip ok">مرحلة ${arNum(stage+1)}</span></div>
-        <div class="tree"><div class="leaf s${stage}"></div><div class="trunk"></div></div>
-        <p class="tiny mut center" style="margin:0">بتكبر مع كل إنجاز حقيقي</p></div>
+      <div class="tiny mut" style="margin-top:6px">${arNum((R.xp||0)-ls.a)} من ${arNum(ls.b-ls.a)} للمستوى ${arNum(ls.l+1)}</div>
+      <div class="row wrap" style="gap:6px;margin-top:12px"><span class="chip">${icon('star')} ${arNum(gotBadges)} من ${arNum(BADGES.length)} شارة</span>
+        <span class="chip ok">🔥 ${arNum(treeStreak())} أيام متواصلة</span></div></div>
+      ${pend? `<div class="card" style="margin-bottom:12px;border-color:rgba(255,209,102,.45)"><b class="small">🎁 وصلتِ للمستوى ${arNum(pend)} — اختاري مكافأتك</b>
+        <p class="tiny mut" style="margin:6px 0 10px">اختاري حاجة تفرحك، وهنفضل فاكرينها ليكي</p>
+        <div class="chips">${LEVEL_REWARDS.map((r,i)=>`<button class="chip" data-pickrew="${i}">${r.e} ${esc(r.n)}</button>`).join('')}</div>
+        <button class="btn ghost block sm" data-customrew style="margin-top:10px">✍️ اكتبي مكافأتك بنفسك</button></div>`:''}
+      <div class="card growtree" style="margin-bottom:12px"><div class="sec-head"><h2>شجرتك</h2><span class="chip">مرحلة ${arNum(st+1)}</span></div>
+        ${treeSVG(st)}
+        <p class="tiny mut center" style="margin:6px 0 0">${treeDays()? 'كبرت من '+arNum(treeDays())+' يوم إنجاز' : 'بتكبر مع كل إنجاز حقيقي'}</p>
+        ${st<5? `<div style="margin-top:8px">${bar(nx.p,'sm ok')}</div><div class="tiny mut center" style="margin-top:5px">فاضل ${arNum(nx.left)} يوم وتكبر مرحلة</div>`:''}</div>
+      ${rewards.length? `<div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>مكافآت مستحقة</h2>${pending.length?`<span class="chip ok">${arNum(pending.length)} لسه</span>`:''}</div>
+        <div class="list">${rewards.slice().reverse().map(r=>`<div class="item" style="padding-inline:0"><span class="chip">مستوى ${arNum(r.level)}</span>
+          <div class="grow"><div class="t" style="${r.used?'opacity:.55':''}">${esc(r.name)}</div><div class="d">${esc(fmtD(r.at))}</div></div>
+          ${r.used? '<span class="chip">اتاخدت ✓</span>' : `<button class="btn sm" data-takerew="${r.id}">خديها</button>`}</div>`).join('')}</div></div>`:''}
       <div class="card"><div class="sec-head"><h2>آخر الأنشطة</h2></div>
         <div class="list">${(R.log||[]).slice(0,8).map(l=>`<div class="item" style="padding-inline:0"><span class="chip ok">+${arNum(l.n)}</span><div class="grow small">${esc(l.reason)}</div></div>`).join('')||'<p class="small mut" style="margin:0">لسه مفيش نشاط</p>'}</div></div>`;
   } else if(REW_TAB==='badges'){
@@ -3572,9 +3668,14 @@ function viewRewards(){
       return `<div class="card center" style="opacity:${got?1:.5}"><div class="ic" style="width:44px;height:44px;border-radius:14px;background:var(--card-2);display:grid;place-items:center;margin:0 auto 8px;color:${got?'var(--pri)':'var(--mut)'}">${icon(got?'star':'lock')}</div>
       <b class="small">${esc(b.name)}</b><div class="tiny mut">${got?'اتفتحت':'لسه'}</div></div>`; }).join('')}</div>`;
   } else if(REW_TAB==='challenges'){
-    const ch=challenges();
-    body=`<div class="card pad0"><div class="list">${ch.map(c=>`<div class="item"><div class="grow"><div class="row between"><span class="t">${esc(c.name)}</span><span class="tiny mut">${frac(arNum(c.have),arNum(c.need))}</span></div>
-      <div style="margin-top:6px">${bar(pct(c.have,c.need), c.have>=c.need?'ok':'')}</div></div>${c.have>=c.need?`<span class="chip ok">تم</span>`:''}</div>`).join('')}</div></div>
+    const ch=challenges(), ws=weekStart();
+    const doneN=ch.filter(c=>c.done).length;
+    body=`<div class="card" style="margin-bottom:12px"><div class="row between"><b class="small">تحديات الأسبوع</b><span class="chip ok">${arNum(doneN)} من ${arNum(ch.length)}</span></div>
+      <div class="tiny mut" style="margin-top:6px">من ${esc(fmtD(ws))} — بتتصفّر كل أسبوع لوحدها</div>
+      <div style="margin-top:10px">${bar(pct(doneN,ch.length),'ok')}</div></div>
+      <div class="card pad0"><div class="list">${ch.map(c=>`<div class="item"><div class="grow"><div class="row between"><span class="t">${c.ic} ${esc(c.name)}</span><span class="tiny mut">${frac(arNum(c.have),arNum(c.need))}</span></div>
+      <div style="margin-top:6px">${bar(pct(c.have,c.need), c.done?'ok':'')}</div></div>
+      ${c.done? `<span class="chip ok">تم +${arNum(c.xp)}</span>` : `<span class="chip">${arNum(c.xp)} نقطة</span>`}</div>`).join('')}</div></div>
       <div class="card" style="margin-top:12px"><div class="sec-head"><h2>مكافآتي</h2><button class="btn sm" data-addrew>${icon('plus')}</button></div>
       <div class="list">${(S.rewards.redeemed||[]).map(r=>`<div class="item"><span class="chip">${arNum(r.cost)} نقطة</span><div class="grow"><div class="t">${esc(r.name)}</div><div class="d">${r.used?'اتاخدت':'متاحة لو النقاط كفاية'}</div></div>
         ${!r.used?`<button class="btn sm" data-userew="${r.id}">استخدمي</button>`:''}</div>`).join('')||'<p class="small mut" style="margin:0">حددي مكافأة (فيلم، خروجة) بنقاط</p>'}</div></div>`;
@@ -3588,8 +3689,20 @@ function viewRewards(){
   const html=`<div class="h1">الترفيه والمكافآت</div><p class="sub">نقاطك من إنجازك الحقيقي — مش أرقام</p>
   <div class="tabs">${tabs.map(([k,n])=>`<button class="${REW_TAB===k?'on':''}" data-rt="${k}">${n}</button>`).join('')}</div>${body}`;
   after(()=>{
+    if(REW_TAB==='challenges'){ setTimeout(()=>{ if(checkChallenges()) render(); },60); }
     q('#view').onclick=e=>{
       const rt=e.target.closest('[data-rt]'); if(rt){ REW_TAB=rt.dataset.rt; render(); return; }
+      const pr=e.target.closest('[data-pickrew]'); if(pr){ const r=LEVEL_REWARDS[+pr.dataset.pickrew]; const lv=S.rewards.pendingLevel||levelSpan(S.rewards.xp||0).l;
+        S.rewards.levelRewards=S.rewards.levelRewards||[];
+        S.rewards.levelRewards.push({id:uid(),level:lv,name:r.n,at:todayISO(),used:false});
+        delete S.rewards.pendingLevel; save(); render(); toast('اتسجلت مكافأتك 🎁'); return; }
+      if(e.target.closest('[data-customrew]')){ const lv=S.rewards.pendingLevel||levelSpan(S.rewards.xp||0).l;
+        formModal({title:'مكافأتك',fields:[{k:'name',label:'اكتبي المكافأة',ph:'مثلًا: يوم كامل من غير مذاكرة'}],submit:d=>{ if(!d.name) return false;
+          S.rewards.levelRewards=S.rewards.levelRewards||[];
+          S.rewards.levelRewards.push({id:uid(),level:lv,name:d.name,at:todayISO(),used:false});
+          delete S.rewards.pendingLevel; save(); render(); toast('اتسجلت مكافأتك 🎁'); return true; }}); return; }
+      const tr=e.target.closest('[data-takerew]'); if(tr){ const r=(S.rewards.levelRewards||[]).find(x=>x.id===tr.dataset.takerew);
+        if(r){ r.used=true; save(); render(); toast('استحقيها — خديها وافرحي 🎉'); } return; }
       if(e.target.closest('[data-addrew]')){ formModal({title:'مكافأة',fields:[{k:'name',label:'المكافأة'},{k:'cost',label:'تكلفتها بالنقاط',type:'number',def:50}],submit:d=>{if(!d.name)return false;S.rewards.redeemed=S.rewards.redeemed||[];S.rewards.redeemed.push({id:uid(),name:d.name,cost:+d.cost||50,used:false});save();render();}}); return; }
       const ur=e.target.closest('[data-userew]'); if(ur){ const r=S.rewards.redeemed.find(x=>x.id===ur.dataset.userew);
         if((S.rewards.xp||0)<r.cost){ toast('نقاطك مش كفاية'); return; }
@@ -3602,15 +3715,43 @@ function viewRewards(){
   });
   return html;
 }
+function weekStart(){
+  const d=parseISO(todayISO()); const wd=(d.getDay()+6)%7; d.setDate(d.getDate()-wd); return isoOf(d);
+}
+function chWeek(){
+  const k=weekStart();
+  if(!S.rewards.chWeekly || S.rewards.chWeekly.week!==k) S.rewards.chWeekly={week:k,done:{}};
+  return S.rewards.chWeekly;
+}
 function challenges(){
-  const t=todayISO(), wk=[]; for(let i=0;i<7;i++) wk.push(addDays(t,-i));
+  const t=todayISO(), ws=weekStart(), days=[];
+  for(let i=0;i<7;i++){ const d=addDays(ws,i); if(d<=t) days.push(d); }
+  const lessons=allLessons().filter(l=>l.status==='done').length;
+  const mins=sum(S.sessions.filter(x=>x.date>=ws&&x.date<=t),x=>x.minutes);
+  const prayDays=days.filter(d=>{ const p=S.spirit.prayers[d]||{};
+    return PRAYERS.filter(x=>p[x.k]&&p[x.k]!=='missed').length===5; }).length;
+  const tasksDone=S.tasks.filter(x=>x.done&&String(x.doneAt||'').slice(0,10)>=ws).length;
+  const journals=(S.journal||[]).filter(j=>j.date>=ws).length;
+  const habitDays=S.habits.filter(h=>Object.keys(h.checks||{}).some(d=>d>=ws&&h.checks[d])).length;
+  const waterDays=days.filter(d=>(S.health.water[d]||0)>=(S.settings.waterGoal||2000)).length;
+  const moneyTx=S.finance.tx.filter(x=>x.type==='out'&&x.date>=ws).length;
+  const cw=chWeek();
   return [
-    {name:'٥ دروس النهاردة', have:allLessons().filter(l=>l.status==='done').length, need:5},
-    {name:'ساعة مذاكرة في الأسبوع', have:Math.round(sum(S.sessions.filter(s=>wk.includes(s.date)),s=>s.minutes)/60), need:1},
-    {name:'٥ صلوات النهاردة', have:PRAYERS.filter(p=>(S.spirit.prayers[t]||{})[p.k]&&(S.spirit.prayers[t]||{})[p.k]!=='missed').length, need:5},
-    {name:'٣ مهام النهاردة', have:S.tasks.filter(x=>x.done&&(x.doneAt||'').slice(0,10)===t).length, need:3},
-    {name:'٧ أيام متواصلة على عادة', have:Math.max(0,...S.habits.map(habitStreak)), need:7}
+    {id:'l5',  ic:'📚', name:'٥ دروس مذاكرة',        have:lessons,   need:5, xp:20, done:!!cw.done.l5},
+    {id:'h3',  ic:'⏱️', name:'٣ ساعات مذاكرة',        have:Math.floor(mins/60), need:3, xp:25, done:!!cw.done.h3},
+    {id:'p5',  ic:'🕌', name:'٥ أيام صلوات كاملة',    have:prayDays,  need:5, xp:30, done:!!cw.done.p5},
+    {id:'t10', ic:'✅', name:'١٠ مهام تخلصيها',        have:tasksDone, need:10, xp:20, done:!!cw.done.t10},
+    {id:'j3',  ic:'📝', name:'٣ تدوينات',             have:journals,  need:3, xp:15, done:!!cw.done.j3},
+    {id:'hb',  ic:'🌱', name:'٥ عادات تلتزمي بيها',    have:habitDays, need:5, xp:20, done:!!cw.done.hb},
+    {id:'w4',  ic:'💧', name:'٤ أيام مياه كاملة',      have:waterDays, need:4, xp:15, done:!!cw.done.w4},
+    {id:'m5',  ic:'🧾', name:'٥ مصاريف متسجلة',        have:moneyTx,   need:5, xp:10, done:!!cw.done.m5}
   ];
+}
+function checkChallenges(){
+  const cw=chWeek(); let gained=0;
+  challenges().forEach(c=>{ if(c.have>=c.need && !cw.done[c.id]){ cw.done[c.id]=true; gained+=c.xp; } });
+  if(gained){ addXP(gained,'تحديات الأسبوع'); return true; }
+  return false;
 }
 /* ================= Library ================= */
 function viewLibrary(){
@@ -3645,7 +3786,7 @@ function pickFile(cb){
 /* ---- view-settings.js ---- */
 /* ================= Settings ================= */
 const ACCENTS=[['#7c6bff','بنفسجي أورورا'],['#2ee6c4','تركواز'],['#ff5fa2','وردي'],['#7dd3fc','سماوي'],['#9b8cff','لافندر'],['#5ff0d4','نعناعي'],['#fbbf24','ذهبي'],['#94a3b8','رمادي']];
-const CARD_NAMES={hero:'الترحيب والساعة',setup:'خطوات البداية',today:'مهام النهاردة',study:'المذاكرة',subjects:'تقدّم المواد',deadlines:'جاي قريب',habits:'العادات',spirit:'العبادات',money:'المصروفات',health:'الصحة',mood:'المزاج',xp:'المستوى',alerts:'التنبيهات',ai:'اقتراحات'};
+const CARD_NAMES={hero:'الترحيب والساعة',tree:'شجرة الإنجاز',setup:'خطوات البداية',today:'مهام النهاردة',study:'المذاكرة',subjects:'تقدّم المواد',deadlines:'جاي قريب',habits:'العادات',spirit:'العبادات',money:'المصروفات',health:'الصحة',mood:'المزاج',xp:'المستوى',alerts:'التنبيهات',ai:'اقتراحات'};
 function viewSettings(){
   const s=S.settings;
   const order=(s.cards.order||Object.keys(CARD_NAMES));
@@ -4595,7 +4736,9 @@ async function boot(){
     if(!co0.includes('agenda')){ const nx=co0.filter(k=>k!=='today'&&k!=='agenda'); const hi=nx.indexOf('hero'); nx.splice(hi>=0?hi+1:0,0,'agenda'); S.settings.cards.order=nx; save(); }
     else { const co3=S.settings.cards.order||[]; if(co3.includes('today')){ S.settings.cards.order=co3.filter(k=>k!=='today'); save(); } }
     const co2=S.settings.cards.order||[];
-    if(!co2.includes('noor')){ S.settings.cards.order=['hero','platform','noor'].concat(co2.filter(k=>k!=='hero'&&k!=='platform')); save(); }
+    if(!co2.includes('noor')){ S.settings.cards.order=['hero','tree','platform','noor'].concat(co2.filter(k=>k!=='hero'&&k!=='platform'&&k!=='tree')); save(); }
+    else { const co4=S.settings.cards.order||[]; const ti=co4.indexOf('tree'), hi2=co4.indexOf('hero');
+      if(ti>hi2+1 || ti<0){ const nx4=co4.filter(k=>k!=='tree'); nx4.splice(hi2+1,0,'tree'); S.settings.cards.order=nx4; save(); } }
   }catch(e){}
   registerRoutes();
   if(!S.settings.onboarded && !location.hash.includes('onboard')) { render(); openOnboarding(); }
