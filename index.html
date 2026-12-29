@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291629">
+<meta name="amool-build" content="202612291632">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3029,6 +3029,10 @@ function viewStudyHub(){
   ];
   const html=`${neoHead('STUDY LAB','مذاكرة أقوى','ست أدوات بتخلي المذاكرة أسرع — كلها على جهازك.')}
   <div class="neo-hub">${tiles.map(t=>`<a class="neo-tile" href="#${t[0]}"><i>${t[1]}</i><div><b>${t[2]}</b><em style="display:block;margin-top:3px">${t[3]}</em></div></a>`).join('')}</div>
+  <a class="neo-pan" href="#/boost" style="display:block;margin-top:12px;text-decoration:none;color:inherit">
+    <div class="row between"><div><b style="font-size:.95em">🔥 تحفيز</b>
+      <div class="tiny mut" style="margin-top:4px">شاركي تقدمك، لوحة امتنان، هدف كبير، ومنبه مذاكرة</div></div>
+      <span class="neo-grad" style="font-weight:700">←</span></div></a>
   <div style="height:20px"></div>`;
   after(()=>{});
   return html;
@@ -3443,6 +3447,205 @@ function viewVoice(){
       const pl=e.target.closest('[data-vplay]'); if(pl){ await voicePlay(pl.dataset.vplay); return; }
       const dl=e.target.closest('[data-vdel]'); if(dl){ const id=dl.dataset.vdel;
         S.voices=voices().filter(v=>v.id!==id); try{ await dbSet('voice:'+id,null); }catch(err){} save(); render(); toast('اتشال'); return; }
+    };
+  });
+  return html;
+}
+
+/* ---- view-boost.js ---- */
+/* ================= تحفيز (37-41) — «هالة نيون» ================= */
+function xpInfo(){
+  const xp=(S.rewards&&S.rewards.xp)||0;
+  const lvl=Math.floor(xp/100)+1, inLvl=xp%100;
+  return {xp, lvl, inLvl, pct:inLvl, need:100-inLvl};
+}
+function streakDays(){
+  const set=new Set((S.sessions||[]).map(x=>x.date).filter(Boolean));
+  let n=0, d=todayISO();
+  while(set.has(d)){ n++; d=addDays(d,-1); }
+  return n;
+}
+/* ---------- canvas share cards ---------- */
+function shareCanvas(kind){
+  const W=1080, H=kind==='story'?1920:1350;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,'#070a1a'); g.addColorStop(.55,'#120e2e'); g.addColorStop(1,'#1b0f2b');
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  // aurora blobs
+  const blob=(cx,cy,r,c)=>{ const rg=x.createRadialGradient(cx,cy,0,cx,cy,r); rg.addColorStop(0,c); rg.addColorStop(1,'rgba(0,0,0,0)'); x.fillStyle=rg; x.fillRect(0,0,W,H); };
+  blob(W*0.85,H*0.12,520,'rgba(46,230,196,.22)');
+  blob(W*0.12,H*0.3,480,'rgba(124,107,255,.26)');
+  blob(W*0.6,H*0.9,520,'rgba(255,95,162,.18)');
+  const name=(S.settings.name||'أمووول').trim()||'أمووول';
+  x.direction='rtl'; x.textAlign='right';
+  // top brand
+  x.fillStyle='rgba(255,255,255,.55)'; x.font='400 30px Tajawal, sans-serif';
+  x.fillText('عالم أمووول · AMOOL WORLD', W-72, 96);
+  if(kind==='streak'||kind==='story'){
+    const st=streakDays();
+    x.fillStyle='#5ff0d4'; x.font='800 300px Tajawal, sans-serif'; x.textAlign='center';
+    x.fillText(arNum(st), W/2, H*0.46);
+    x.fillStyle='#eef0ff'; x.font='700 74px Tajawal, sans-serif';
+    x.fillText('يوم مذاكرة على التوالي', W/2, H*0.56);
+    x.fillStyle='rgba(200,205,240,.75)'; x.font='400 40px Tajawal, sans-serif';
+    x.fillText(name+' · '+fmtFull(todayISO()), W/2, H*0.62);
+  } else if(kind==='exam'){
+    const last=(S.exams2||[]).slice(-1)[0];
+    const pc=last? Math.round(last.score/last.total*100) : 0;
+    x.textAlign='center';
+    x.fillStyle='#9b8cff'; x.font='800 260px Tajawal, sans-serif';
+    x.fillText(arNum(pc)+'٪', W/2, H*0.44);
+    x.fillStyle='#eef0ff'; x.font='700 66px Tajawal, sans-serif';
+    x.fillText('نتيجة الامتحان التجريبي', W/2, H*0.53);
+    x.fillStyle='rgba(200,205,240,.75)'; x.font='400 38px Tajawal, sans-serif';
+    x.fillText((last? arNum(last.score)+' من '+arNum(last.total)+' · ' : '')+(subj((last||{}).sid)||{}).name||'', W/2, H*0.585);
+  } else {
+    const info=xpInfo();
+    // ring
+    const cx=W/2, cy=H*0.42, r=230;
+    x.beginPath(); x.arc(cx,cy,r,0,Math.PI*2); x.strokeStyle='rgba(255,255,255,.10)'; x.lineWidth=34; x.stroke();
+    x.beginPath(); x.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*(info.pct/100));
+    const rg=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r); rg.addColorStop(0,'#2ee6c4'); rg.addColorStop(1,'#7c6bff');
+    x.strokeStyle=rg; x.lineWidth=34; x.lineCap='round'; x.stroke();
+    x.textAlign='center';
+    x.fillStyle='#eef0ff'; x.font='800 150px Tajawal, sans-serif'; x.fillText(arNum(info.lvl), cx, cy+50);
+    x.fillStyle='rgba(200,205,240,.8)'; x.font='400 34px Tajawal, sans-serif'; x.fillText('المستوى', cx, cy+110);
+    x.fillStyle='#5ff0d4'; x.font='700 60px Tajawal, sans-serif'; x.fillText(arNum(info.pct)+'٪ من المستوى', W/2, H*0.72);
+    x.fillStyle='rgba(200,205,240,.7)'; x.font='400 36px Tajawal, sans-serif';
+    x.fillText(name+' · '+arNum(info.xp)+' نقطة', W/2, H*0.77);
+  }
+  x.textAlign='center'; x.fillStyle='rgba(255,255,255,.35)'; x.font='400 28px Tajawal, sans-serif';
+  x.fillText('a7medfree2003-ui.github.io/study-app', W/2, H-56);
+  return cv;
+}
+async function shareImage(kind){
+  const cv=shareCanvas(kind);
+  cv.toBlob(async b=>{
+    const file=new File([b],'amool.png',{type:'image/png'});
+    try{
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({files:[file], title:'عالم أمووول'});
+        toast('اتفتحت المشاركة'); return;
+      }
+    }catch(e){}
+    const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='amool-'+kind+'.png'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(u),4000); toast('نزلت الصورة — شاركيها من المعرض');
+  },'image/png');
+}
+/* ---------- 39 gratitude ---------- */
+function grat(){ if(!S.gratitude3 || typeof S.gratitude3!=='object') S.gratitude3={}; return S.gratitude3; }
+function gratToday(){ const g=grat(); return g[todayISO()]||['','','']; }
+function gratSave(i,v){ const g=grat(); const arr=gratToday().slice(); arr[i]=v; g[todayISO()]=arr; save(); }
+/* ---------- 40 big reward ---------- */
+function bigGoal(){ if(!S.bigGoal) S.bigGoal={title:'',level:20,date:'',note:''}; return S.bigGoal; }
+/* ---------- 41 reminder ---------- */
+function reminder(){ if(!S.reminder) S.reminder={on:false,time:'17:00',tone:'soft'}; return S.reminder; }
+let _audioCtx=null;
+function chime(){
+  try{
+    _audioCtx=_audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const t0=_audioCtx.currentTime;
+    [[523.25,0],[659.25,.28],[783.99,.56]].forEach(([f,d])=>{
+      const o=_audioCtx.createOscillator(), g=_audioCtx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0,t0+d); g.gain.linearRampToValueAtTime(.22,t0+d+.05); g.gain.exponentialRampToValueAtTime(.001,t0+d+1.4);
+      o.connect(g); g.connect(_audioCtx.destination); o.start(t0+d); o.stop(t0+d+1.5);
+    });
+    toast('نغمة المذاكرة 🔔');
+  }catch(e){ toast('المتصفح مش مسموح له بالصوت'); }
+}
+function reminderTick(){
+  const r=reminder(); if(!r.on) return;
+  const now=new Date(); const cur=pad(now.getHours())+':'+pad(now.getMinutes());
+  if(cur!==r.time) return;
+  const key='amool_rem_'+todayISO()+'_'+r.time;
+  try{ if(localStorage.getItem(key)) return; localStorage.setItem(key,'1'); }catch(e){}
+  chime();
+  try{ if('Notification' in window && Notification.permission==='granted') new Notification('أمووول · وقت المذاكرة', {body:'يلا نبدأ جلسة مذاكرة ٢٥ دقيقة 💪'}); }catch(e){}
+}
+/* ---------- page ---------- */
+function viewBoost(){
+  const info=xpInfo(), st=streakDays(), gt=gratToday(), bg=bigGoal(), r=reminder();
+  const doneG=gt.filter(x=>x&&x.trim()).length;
+  const daysLeft=bg.date? Math.max(0, diffDays(todayISO(), bg.date)) : null;
+  const lvlLeft=Math.max(0, (bg.level||1)-info.lvl);
+  const html=`${neoHead('B · MOTIVATION','تحفيز','حاجات تخلّي المذاكرة لعبة — نقاط، صور تشاركيها، امتنان، وهدف كبير.')}
+
+  <div class="neo-pan" style="margin-bottom:12px">
+    ${neoTag('37 · تحدي مع صاحبتك')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">شاركي تقدمك صورة</b>
+        <div class="tiny mut" style="margin-top:4px">صورة جاهزة بحجم الستوري — تبعتيها لصاحبتك على واتساب.</div></div>
+      <b class="neo-num neo-grad" style="font-size:1.4em">${arNum(info.pct)}٪</b>
+    </div>
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="neo-btn ok grow" data-share="story">صورة ستوري</button>
+      <button class="neo-btn grow" data-share="progress">صورة مربعة</button>
+    </div>
+    <p class="tiny mut" style="margin:10px 0 0">مفيش أي حاجة بتترفع على نت — الصورة بتتولد على جهازك وانتِ اللي بتبعتيها.</p>
+  </div>
+
+  <div class="neo-pan" style="margin-bottom:12px">
+    ${neoTag('38 · صور إنجاز')}
+    <div class="neo-hub" style="margin-top:10px">
+      <button class="neo-tile" data-share="progress"><i>${icon('target')}</i><div><b>تقدمي</b><em style="display:block;margin-top:3px">المستوى والنسبة</em></div></button>
+      <button class="neo-tile" data-share="streak"><i>${icon('flame')}</i><div><b>سلسلتي</b><em style="display:block;margin-top:3px">${arNum(st)} يوم على التوالي</em></div></button>
+      <button class="neo-tile" data-share="exam"><i>${icon('chart')}</i><div><b>نتيجة امتحان</b><em style="display:block;margin-top:3px">آخر امتحان تجريبي</em></div></button>
+      <a class="neo-tile" href="#/rewards"><i>${icon('gift')}</i><div><b>المكافآت</b><em style="display:block;margin-top:3px">اللي جمعتيه</em></div></a>
+    </div>
+  </div>
+
+  <div class="neo-pan" style="margin-bottom:12px">
+    ${neoTag('39 · لوحة امتنان')}
+    <div class="row between" style="margin-top:6px"><b style="font-size:.95em">٣ حاجات شاكرة عليهم النهاردة</b>
+      <span class="neo-num tiny mut">${arNum(doneG)} / ٣</span></div>
+    ${[0,1,2].map(i=>`<input class="inp" style="margin-top:8px" data-grat="${i}" placeholder="${['حاجة حلوة حصلت','حاجة شاكرة عليها','حاجة صغيرة بسطتك'][i]}" value="${esc(gt[i]||'')}">`).join('')}
+    <p class="tiny mut" style="margin:10px 0 0">بتتحفظ لوحدها على جهازك — مفيش حد بيشوفها.</p>
+  </div>
+
+  <div class="neo-pan" style="margin-bottom:12px">
+    ${neoTag('40 · المكافأة الكبيرة')}
+    ${bg.title? `<div class="row between" style="margin-top:8px"><b style="font-size:.95em">${esc(bg.title)}</b>
+        <button class="btn sm ghost" data-goalform>${icon('edit')}</button></div>
+      <div class="bar" style="margin-top:10px"><i style="width:${Math.min(100,Math.round(info.lvl/(bg.level||20)*100))}%"></i></div>
+      <div class="row between tiny mut" style="margin-top:8px">
+        <span>مستوى ${arNum(info.lvl)} من ${arNum(bg.level||20)}</span>
+        <span>${lvlLeft? 'فاضل '+arNum(lvlLeft)+' مستوى' : 'وصلتي! 🎉'}${daysLeft!=null? ' · فاضل '+arNum(daysLeft)+' يوم':''}</span>
+      </div>`
+      : `<p class="small mut" style="margin:8px 0 10px">حددي حاجة كبيرة نفسك فيها (رحلة، موبايل، أي حاجة) وربطيها بمستوى — والعداد بيقربك منها.</p>
+        <button class="neo-btn ok block" data-goalform>حددي هدفك الكبير</button>`}
+  </div>
+
+  <div class="neo-pan" style="margin-bottom:20px">
+    ${neoTag('41 · منبه مذاكرة')}
+    <div class="row between" style="margin-top:8px"><b style="font-size:.95em">نغمة مذاكرة كل يوم</b>
+      <button class="switch ${r.on?'on':''}" data-remtog></button></div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <input class="inp" type="time" value="${esc(r.time)}" data-remtime style="flex:1">
+      <button class="neo-btn grow" data-remtest>جرّبي النغمة</button>
+    </div>
+    <p class="tiny mut" style="margin:10px 0 0">النغمة هادية مولّدة جوه التطبيق (مش أذان حقيقي — مفيش ملف صوت مرخّص معانا). والمنبه بيرن والتطبيق مفتوح أو متثبّت.</p>
+  </div>`;
+  after(()=>{
+    const root=q('#view');
+    root.onclick=e=>{
+      const sh=e.target.closest('[data-share]'); if(sh){ shareImage(sh.dataset.share); return; }
+      if(e.target.closest('[data-goalform]')){
+        const g=bigGoal();
+        formModal({title:'الهدف الكبير',values:{title:g.title,level:g.level,date:g.date},submitLabel:'حفظ',
+          fields:[{k:'title',label:'الهدف',ph:'رحلة إسكندرية'},{k:'level',label:'عند مستوى',type:'number',def:g.level||20,min:2},
+                  {k:'date',label:'تاريخ تقريبي',type:'date',def:g.date}],
+          submit:d=>{ if(!(d.title||'').trim()){ toast('اكتبي الهدف'); return false; }
+            S.bigGoal={title:d.title.trim(),level:+d.level||20,date:d.date||''}; save(); render(); toast('اتحفظ'); }});
+        return;
+      }
+      if(e.target.closest('[data-remtog]')){ const rr=reminder(); rr.on=!rr.on; save(); render(); return; }
+      if(e.target.closest('[data-remtest]')){ chime(); return; }
+    };
+    root.oninput=e=>{
+      const g=e.target.closest('[data-grat]'); if(g){ gratSave(+g.dataset.grat, g.value); return; }
+      const t=e.target.closest('[data-remtime]'); if(t){ reminder().time=t.value; save(); return; }
     };
   });
   return html;
@@ -5622,6 +5825,7 @@ function registerRoutes(){
   route('/academy/:id', viewSubject);
   route('/academy/:id/:lid', viewLecture);
   route('/study', viewStudyHub);
+  route('/boost', viewBoost);
   route('/cards', viewCards);
   route('/exam', viewExam);
   route('/week', viewWeek);
