@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612292335">
+<meta name="amool-build" content="202612292337">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1172,13 +1172,14 @@ const SECTIONS = [
   {k:'library',n:'المكتبة والملفات',      ic:'library',  r:'/library'},
   {k:'ai',    n:'المساعد الذكي',          ic:'ai',       r:'/ai'},
   {k:'journey',n:'رحلة أمل والتقدم',     ic:'chart',    r:'/journey'},
+  {k:'smart',  n:'المذاكرة الذكية',       ic:'target',   r:'/smart'},
   {k:'reports',n:'التقارير والإحصائيات',  ic:'chart',    r:'/reports'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
 const NV_EMO = {home:'🏠',academy:'🎓',tasks:'✓',calendar:'📅',gallery:'🖼️',life:'🌷',journal:'📖',
   health:'🩺',fitness:'💪',spirit:'🌙',finance:'💰',goals:'🎯',rewards:'🎁',library:'📚',ai:'✨',
-  reports:'📊',journey:'🚀',settings:'⚙️'};
+  reports:'📊',journey:'🚀',smart:'🧠',settings:'⚙️'};
 const CROWN_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 7.9c.9 0 1.7.5 2.1 1.3L7.4 12l2.5-4.6a1.3 1.3 0 0 1 2.2 0L14.6 12l1.7-2.8c.4-.8 1.2-1.3 2.1-1.3 1.4 0 2.4 1.3 2.1 2.7l-1.6 6.9c-.2.7-.8 1.2-1.6 1.2H5.7c-.8 0-1.4-.5-1.6-1.2L2.5 10.6C2.2 9.2 3.2 7.9 4.6 7.9Z"/></svg>';
 
 /* ---------- toast / modal ---------- */
@@ -7523,6 +7524,396 @@ function viewJourney(){
   return html;
 }
 
+/* ---- view-smart.js ---- */
+/* ================= المذاكرة الذكية (٤١-٦٠) ================= */
+function sm(){ S.smart = S.smart || {}; return S.smart; }
+function smDay(){ const d=sm(); d.days=d.days||{}; return d.days; }
+function smToday(){ const t=todayISO(); const d=smDay(); d[t]=d[t]||{q20:0,q20done:false,hard:false,solved:0,mixed:0,recall:0}; return d[t]; }
+function smSolved(n){
+  const t=smToday(); t.solved=(t.solved||0)+(n||1);
+  const all=sm(); all.total=all.total||{}; all.total[todayISO()]=(all.total[todayISO()]||0)+(n||1);
+  save();
+}
+function smSolvedWeek(){ const t=todayISO(); let n=0; for(let i=0;i<7;i++) n+=(sm().total||{})[addDays(t,-i)]||0; return n; }
+function smPool(sid){
+  const subs = sid? [subj(sid)].filter(Boolean) : jrCourses();
+  const out=[];
+  subs.forEach(s=>{
+    (s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>{
+      (bankOf(l.id)||[]).forEach(q=>out.push({q, lid:l.id, lt:l.title||'', sid:s.id, sn:s.name}));
+    }));
+  });
+  return out;
+}
+function smShuffle(a){ return a.slice().sort(()=>Math.random()-.5); }
+/* ---- عدّاد الأسئلة اليومي ---- */
+let _sq={on:false, qs:[], i:0, right:0, title:'', left:0, tm:null, t0:0, done:false};
+function sqStop(){ if(_sq.tm){ clearInterval(_sq.tm); _sq.tm=null; } _sq.on=false; }
+function sqStart(n, sid, title, kind){
+  const pool=smShuffle(smPool(sid)).slice(0,n);
+  if(!pool.length){ toast('بنك الأسئلة فاضي'); return false; }
+  _sq={on:true, qs:pool, i:0, right:0, title:title||'تحدي', left:pool.length*45, tm:null, t0:Date.now(), done:false, kind:kind||''};
+  _sq.tm=setInterval(()=>{ _sq.left--; const el=q('#sqLeft'); if(el) el.textContent=lhFmt(_sq.left);
+    if(_sq.left<=0){ sqFinish(); render(); } },1000);
+  return true;
+}
+function sqAnswer(oi){
+  const cur=_sq.qs[_sq.i]; if(!cur) return;
+  const ok = oi===cur.q.a;
+  if(ok) _sq.right++; else logMistake({id:cur.lid,title:cur.lt}, cur.q);
+  smSolved(1);
+  _sq.i++;
+  if(_sq.i>=_sq.qs.length){ sqFinish(); }
+  save(); render();
+}
+function sqFinish(){
+  if(_sq.done) return;
+  _sq.done=true; sqStop();
+  const n=_sq.qs.length, r=_sq.right, sec=Math.round((Date.now()-_sq.t0)/1000);
+  const t=smToday();
+  if(_sq.kind==='q20'){ t.q20=Math.max(t.q20||0,r); t.q20done=true; }
+  if(_sq.kind==='hard'){ t.hard=true; }
+  if(_sq.kind==='mixed'){ t.mixed=(t.mixed||0)+1; }
+  if(!Array.isArray(S.speedLog)) S.speedLog=[];
+  S.speedLog.push({at:Date.now(), n, sec:Math.max(1,sec)}); S.speedLog=S.speedLog.slice(-200);
+  addXP(Math.max(3, r*2), _sq.title||'تحدي أسئلة');
+  _sq.score=r; _sq.total=n; _sq.sec=sec;
+  save();
+}
+/* ---- مراجعة الصباح / نقاط النسيان ---- */
+function smForgetting(){
+  const t=todayISO(), out=[];
+  (S.subjects||[]).forEach(s=>(s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>{
+    if(!l.reviewAt) return;
+    const late=diffDays(l.reviewAt,t);
+    if(late>2) out.push({l, s, late});
+  })));
+  return out.sort((a,b)=>b.late-a.late).slice(0,8);
+}
+function smMorning(){
+  const t=todayISO();
+  const due=reviewDue().slice(0,6);
+  const hard=(S.mistakes||[]).filter(m=>!m.fixed).slice(0,5);
+  const stale=smForgetting().slice(0,4);
+  return {due, hard, stale};
+}
+
+/* ---------- مشغّل الأسئلة ---------- */
+function sqRunner(){
+  if(!_sq.on && !_sq.score) return '';
+  if(_sq.on){
+    const cur=_sq.qs[_sq.i];
+    if(!cur){ return ''; }
+    return `<div class="neo-pan">
+      <div class="row between"><span class="neo-tag"><i></i>${esc(_sq.title)}</span><b id="sqLeft" class="neo-num neo-grad">${lhFmt(_sq.left)}</b></div>
+      <div class="jr-muted" style="margin-top:6px">سؤال ${arNum(_sq.i+1)} من ${arNum(_sq.qs.length)} · صح ${arNum(_sq.right)}</div>
+      <div class="neo-q" style="margin:12px 0">${esc(cur.q.q)}</div>
+      ${cur.q.opts.map((o,oi)=>`<button class="q-opt" data-sqo="${oi}" style="margin-bottom:8px;width:100%">${esc(o)}</button>`).join('')}
+      <div class="jr-muted" style="margin-top:8px">${esc(cur.sn||'')} · ${esc(String(cur.lt||'').slice(0,28))}</div>
+      <button class="neo-btn block" style="margin-top:10px" data-sqstop>قفلي التحدي</button>
+    </div>`;
+  }
+  const pctv=_sq.total? Math.round(_sq.score/_sq.total*100):0;
+  return `<div class="neo-pan">
+    <span class="neo-tag"><i></i>نتيجة التحدي</span>
+    <div class="row between" style="margin-top:10px">
+      <b class="neo-grad" style="font-size:1.4em">${arNum(_sq.score)}/${arNum(_sq.total)}</b>
+      <span class="jr-pill">${arNum(pctv)}٪</span>
+    </div>
+    <div class="jr-muted" style="margin-top:6px">${arNum(Math.round(_sq.sec/Math.max(1,_sq.total)))} ثانية للسؤال · الأخطاء اتسجلت في دفتر الأخطاء</div>
+    <button class="neo-btn block" style="margin-top:10px" data-sqclose>تمام</button>
+  </div>`;
+}
+/* ---------- تحدي إنهاء درس بوقت ---------- */
+let _lt={on:false, lid:'', title:'', left:0, tm:null, total:0};
+function ltStop(){ if(_lt.tm){ clearInterval(_lt.tm); _lt.tm=null; } _lt.on=false; }
+function ltStart(lid, title, min){
+  ltStop();
+  _lt={on:true, lid, title, left:min*60, total:min*60, tm:null};
+  _lt.tm=setInterval(()=>{ _lt.left--; const el=q('#ltLeft'); if(el) el.textContent=lhFmt(_lt.left);
+    if(_lt.left<=0){ ltStop(); try{ toast('خلص الوقت — لو خلصتي الدرس علّميه خلص'); }catch(e){} render(); } },1000);
+}
+function smLectures(){
+  const out=[];
+  jrCourses().forEach(s=>(s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>{
+    if(lecturePct(l).p<100) out.push({l, s});
+  })));
+  return out;
+}
+function smTimerCard(){
+  if(_lt.on){
+    return `<div class="neo-pan">
+      <div class="row between"><span class="neo-tag"><i></i>تحدي الدرس</span><b id="ltLeft" class="neo-num neo-grad">${lhFmt(_lt.left)}</b></div>
+      <div style="margin-top:8px;font-size:.9em">${esc(_lt.title)}</div>
+      <div class="jr-bar" style="margin-top:10px"><i data-jrbar="${Math.round((1-_lt.left/_lt.total)*100)}"></i></div>
+      <div class="row" style="gap:8px;margin-top:10px">
+        <button class="neo-btn ok grow" data-ltdone>خلصت الدرس</button>
+        <button class="neo-btn grow" data-ltstop>إلغاء</button>
+      </div>
+    </div>`;
+  }
+  const ls=smLectures().slice(0,30);
+  if(!ls.length) return `<div class="neo-pan"><div class="jr-muted">كل المحاضرات خلصت 🎉</div></div>`;
+  const sel=sm().ltPick||ls[0].l.id;
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>تحدي إنهاء درس</span><span class="jr-muted">اختاري وقت</span></div>
+    <select class="inp" style="margin-top:10px" data-ltpick>
+      ${ls.map(x=>`<option value="${x.l.id}" ${sel===x.l.id?'selected':''}>${esc(x.s.name)} — ${esc(String(x.l.title||'درس').slice(0,30))}</option>`).join('')}
+    </select>
+    <div class="row" style="gap:8px;margin-top:10px">
+      ${[15,25,45].map(m=>`<button class="neo-btn grow" data-ltstart="${m}">${arNum(m)} د</button>`).join('')}
+    </div>
+  </div>`;
+}
+/* ---------- بطاقات المذاكرة ---------- */
+function smCards(){
+  const t=smToday();
+  const pool=smPool().length;
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>تحديات النهاردة</span><span class="jr-muted">${arNum(pool)} سؤال متاح</span></div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <div class="jr-tile grow"><div class="jr-muted">٢٠ سؤال</div><b>${t.q20done? 'خلص ✓' : 'لسه'}</b></div>
+      <div class="jr-tile grow"><div class="jr-muted">سؤال صعب</div><b>${t.hard? 'خلص ✓' : 'لسه'}</b></div>
+      <div class="jr-tile grow"><div class="jr-muted">محلولة</div><b>${arNum(t.solved||0)}</b></div>
+    </div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="neo-btn ok grow" data-sq20>٢٠ سؤال</button>
+      <button class="neo-btn grow" data-sqhard>سؤال صعب</button>
+    </div>
+    <div class="row" style="gap:8px;margin-top:8px">
+      <button class="neo-btn grow" data-sqmixed>مراجعة مختلطة</button>
+      <a class="neo-btn grow" href="#/schoolexam" style="text-align:center;text-decoration:none">امتحان مدرسي</a>
+    </div>
+  </div>`;
+}
+function smMorningCard(){
+  const m=smMorning();
+  const empty=!m.due.length&&!m.hard.length&&!m.stale.length;
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>مراجعة الصباح</span><span class="jr-muted">٥ دقايق</span></div>
+    ${empty? `<div class="jr-muted" style="margin-top:8px">مفيش حاجة مستحقة — يومك نضيف.</div>` :
+      `${m.due.length?`<div class="jr-muted" style="margin-top:8px">مستحق مراجعة:</div>${m.due.map(x=>`<div style="margin-top:6px;font-size:.84em">• ${esc(String(x.l.title||'درس').slice(0,34))}</div>`).join('')}`:''}
+       ${m.hard.length?`<div class="jr-muted" style="margin-top:8px">أخطاء مفتوحة: ${arNum(m.hard.length)}</div>`:''}`}
+    <a class="neo-btn block" style="margin-top:10px;text-align:center;text-decoration:none" href="#/quickreview">ابدئي المراجعة السريعة</a>
+  </div>`;
+}
+function smForgetCard(){
+  const f=smForgetting();
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>نقاط النسيان</span><span class="jr-muted">محاضرات فاتت مراجعتها</span></div>
+    ${f.length? f.map(x=>`<div class="row between" style="margin-top:9px">
+        <div class="grow"><div style="font-size:.85em">${esc(String(x.l.title||'درس').slice(0,32))}</div>
+        <div class="jr-muted">${esc(x.s.name)} · متأخرة ${arNum(x.late)} يوم</div></div>
+        <a class="jr-pill" href="#/academy/${x.s.id}/${x.l.id}">راجعي</a></div>`).join('')
+      : `<div class="jr-muted" style="margin-top:8px">مفيش محاضرة متأخرة — تمام.</div>`}
+  </div>`;
+}
+
+/* ---------- استرجاع + شرح لنفسك ---------- */
+function smRecall(){
+  const d=sm(); d.recall=d.recall||[]; return d.recall;
+}
+function smRecallCard(){
+  const last=smRecall().slice(-3).reverse();
+  const ls=smLectures().slice(0,30);
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>اختبار الاسترجاع</span><span class="jr-muted">اكتبي اللي فاكره</span></div>
+    <div class="jr-muted" style="margin-top:8px">اختاري درس، اكتبي كل اللي فاكره من غير ما تفتحي حاجة، وبعدها قارني.</div>
+    <select class="inp" style="margin-top:10px" data-rlpick>
+      ${ls.map(x=>`<option value="${x.l.id}">${esc(x.s.name)} — ${esc(String(x.l.title||'درس').slice(0,28))}</option>`).join('')}
+    </select>
+    <textarea class="inp" style="margin-top:8px;min-height:70px" data-rltext placeholder="اكتبي هنا بذاكرتك..."></textarea>
+    <div class="row" style="gap:8px;margin-top:8px">
+      <button class="neo-btn ok grow" data-rlsave>احفظي المحاولة</button>
+      <button class="neo-btn grow" data-rlopen>افتحي الدرس وقارني</button>
+    </div>
+    ${last.length?`<div class="jr-muted" style="margin-top:10px">آخر محاولات:</div>${last.map(r=>`<div style="margin-top:6px;font-size:.8em">• ${esc(String(r.t||'').slice(0,40))} <span class="jr-muted">${fmtD(r.date)}</span></div>`).join('')}`:''}
+  </div>`;
+}
+function smExplainCard(){
+  const d=sm(); d.exp=d.exp||[];
+  const last=d.exp.slice(-3).reverse();
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>اشرحي الدرس لنفسك</span><span class="jr-muted">أحسن طريقة تثبيت</span></div>
+    <input class="inp" style="margin-top:10px" data-expq placeholder="عنوان الدرس أو السؤال">
+    <textarea class="inp" style="margin-top:8px;min-height:80px" data-expt placeholder="اشرحيه بأسلوبك، كأنك بتشرحيه لحد مش فاهم"></textarea>
+    <div class="row" style="gap:8px;margin-top:8px">
+      <button class="neo-btn ok grow" data-expsave>احفظي الشرح</button>
+      <button class="neo-btn grow" data-expai>خلي الـAI يراجعه</button>
+    </div>
+    ${last.length?`<div class="jr-muted" style="margin-top:10px">آخر شروحاتك:</div>${last.map(r=>`<div style="margin-top:6px;font-size:.8em">• ${esc(String(r.q||'').slice(0,40))}</div>`).join('')}`:''}
+  </div>`;
+}
+/* ---------- تقسيم درس لمهام ---------- */
+function smSplitCard(){
+  const ls=smLectures().slice(0,30);
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>قسّمي الدرس لمهام</span><span class="jr-muted">خطوات صغيرة</span></div>
+    <select class="inp" style="margin-top:10px" data-sppick>
+      ${ls.map(x=>`<option value="${x.l.id}">${esc(x.s.name)} — ${esc(String(x.l.title||'درس').slice(0,26))}</option>`).join('')}
+    </select>
+    <div class="row" style="gap:8px;margin-top:8px">
+      ${[3,4,5].map(n=>`<button class="neo-btn grow" data-spgo="${n}">${arNum(n)} مهام</button>`).join('')}
+    </div>
+    <div class="jr-muted" style="margin-top:8px">بتتضاف في المهام على النهاردة — تقدر تعدليها من هناك.</div>
+  </div>`;
+}
+/* ---------- خطة مكثفة قبل الامتحان ---------- */
+function smIntensiveCard(){
+  const ex=jrExamsSorted().filter(e=>diffDays(todayISO(),e.date)>=0).slice(0,1)[0];
+  if(!ex) return `<div class="neo-pan"><div class="jr-muted">ضيفي امتحان بتاريخه وأنا أعملك خطة مكثفة له.</div></div>`;
+  const days=Math.max(1,Math.min(14,diffDays(todayISO(),ex.date)));
+  const s=subj(ex.sid);
+  const left=s? smLectures().filter(x=>x.s.id===s.id).length : smLectures().length;
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>خطة مكثفة</span><span class="jr-muted">${esc(ex.title||'امتحان')}</span></div>
+    <div class="jr-muted" style="margin-top:8px">فاضل ${arNum(days)} يوم · ${arNum(left)} محاضرة لسه</div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="neo-btn ok grow" data-intgo>اعملي خطة الأيام دي</button>
+      <button class="neo-btn grow" data-intai>خطة بالـAI</button>
+    </div>
+  </div>`;
+}
+/* ---------- إنجازات الشهر ---------- */
+function smMonthCard(){
+  const now=new Date(), y=now.getFullYear(), m=now.getMonth();
+  const inMonth=iso=>{ const d=parseISO(iso); return d.getFullYear()===y&&d.getMonth()===m; };
+  let mins=0, days=0;
+  for(let i=1;i<=31;i++){
+    const d=new Date(y,m,i); if(d.getMonth()!==m) break;
+    const iso=isoOf(d), v=jrMin(iso); mins+=v; if(v>0) days++;
+  }
+  const tasks=(S.tasks||[]).filter(t=>t.doneAt&&inMonth(String(t.doneAt).slice(0,10))).length;
+  const exams=realScores().filter(x=>inMonth(x.date)).length;
+  const badges=(S.rewards.badges||[]).length;
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>إنجازات الشهر</span><span class="jr-muted">${MONTHS[m]}</span></div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <div class="jr-tile grow"><div class="jr-muted">ساعات</div><b>${arNum(Math.round(mins/60))}</b></div>
+      <div class="jr-tile grow"><div class="jr-muted">أيام مذاكرة</div><b>${arNum(days)}</b></div>
+      <div class="jr-tile grow"><div class="jr-muted">مهام</div><b>${arNum(tasks)}</b></div>
+    </div>
+    <div class="row" style="gap:8px;margin-top:8px">
+      <div class="jr-tile grow"><div class="jr-muted">امتحانات</div><b>${arNum(exams)}</b></div>
+      <div class="jr-tile grow"><div class="jr-muted">شارات</div><b>${arNum(badges)}</b></div>
+      <div class="jr-tile grow"><div class="jr-muted">مسائل محلولة</div><b>${arNum(smSolvedWeek())}</b></div>
+    </div>
+  </div>`;
+}
+function smAICard(){
+  const tools=[['plan','خطة اليوم'],['errors','تحليل الأخطاء'],['revision','خطة مراجعة'],['explain','شرح درس'],['quiz','أسئلة تدريب']];
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>مساعد المذاكرة</span><span class="jr-muted">${aiReady()?'متصل':'بدون مفتاح · بيجهز برومت'}</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+      ${tools.map(t=>`<button class="neo-btn" data-aitool="${t[0]}">${t[1]}</button>`).join('')}
+    </div>
+    <div class="jr-muted" style="margin-top:10px">من غير مفتاح: البرومت بيتجهز وينسخ، وانت تحطه في أي مساعد.</div>
+  </div>`;
+}
+
+/* ---------- view ---------- */
+function findLecture(id){
+  let out=null;
+  (S.subjects||[]).forEach(s=>(s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>{ if(l.id===id) out={s,u,l}; })));
+  return out;
+}
+function viewSmart(){
+  const html=`${JR_CSS}
+  ${neoHead('SMART STUDY · المذاكرة الذكية','المذاكرة الذكية','تحديات يومية، مراجعة صباحية، نقاط نسيان، استرجاع، شرح لنفسك، تقسيم الدروس، وخطة مكثفة قبل الامتحان — كله على بياناتك.')}
+  ${_sq.on||_sq.score? sqRunner() : ''}
+  ${_sq.on||_sq.score? '<div style="height:12px"></div>':''}
+  ${smCards()}
+  <div style="height:12px"></div>
+  ${smTimerCard()}
+  <div style="height:12px"></div>
+  ${smMorningCard()}
+  <div style="height:12px"></div>
+  ${smForgetCard()}
+  <div style="height:12px"></div>
+  ${smRecallCard()}
+  <div style="height:12px"></div>
+  ${smExplainCard()}
+  <div style="height:12px"></div>
+  ${smSplitCard()}
+  <div style="height:12px"></div>
+  ${smIntensiveCard()}
+  <div style="height:12px"></div>
+  ${smMonthCard()}
+  <div style="height:12px"></div>
+  ${smAICard()}
+  <div style="height:24px"></div>`;
+  after(()=>{
+    qq('[data-jrbar]').forEach(el=>{ const v=clamp(+el.dataset.jrbar||0,0,100); setTimeout(()=>{ el.style.width=v+'%'; },80); });
+    const root=q('#view');
+    root.onclick=e=>{
+      const t=e.target;
+      if(t.closest('[data-sq20]')){ if(sqStart(20,null,'٢٠ سؤال','q20')) render(); return; }
+      if(t.closest('[data-sqhard]')){ if(sqStart(1,null,'سؤال صعب','hard')) render(); return; }
+      if(t.closest('[data-sqmixed]')){ if(sqStart(12,null,'مراجعة مختلطة','mixed')) render(); return; }
+      const so=t.closest('[data-sqo]'); if(so){ sqAnswer(+so.dataset.sqo); return; }
+      if(t.closest('[data-sqstop]')){ sqStop(); _sq.score=null; render(); return; }
+      if(t.closest('[data-sqclose]')){ _sq.score=null; render(); return; }
+      const st=t.closest('[data-ltstart]');
+      if(st){ const sel=q('[data-ltpick]'); const f=sel? findLecture(sel.value):null;
+        if(!f){ toast('اختاري درس'); return; }
+        ltStart(f.l.id, (f.s.name+' — '+(f.l.title||'')), +st.dataset.ltstart); render(); return; }
+      if(t.closest('[data-ltstop]')){ ltStop(); render(); return; }
+      if(t.closest('[data-ltdone]')){
+        const f=findLecture(_lt.lid);
+        if(f){ (f.l.items||[]).forEach(it=>{ it.d=true; }); f.l.status='done'; f.l.reviewAt=addDays(todayISO(),1); }
+        ltStop(); addXP(10,'خلّصت درس'); save(); render(); toast('تمام — الدرس اتعلّم'); return; }
+      if(t.closest('[data-rlsave]')){
+        const sel=q('[data-rlpick]'), ta=q('[data-rltext]');
+        const txt=(ta&&ta.value||'').trim(); if(!txt){ toast('اكتبي اللي فاكره'); return; }
+        const f=sel? findLecture(sel.value):null;
+        smRecall().push({id:uid(), lid:sel?sel.value:'', t:(f?f.l.title:'')+' — '+txt.slice(0,80), txt, date:todayISO()});
+        addXP(5,'استرجاع'); save(); render(); toast('اتحفظت المحاولة'); return; }
+      if(t.closest('[data-rlopen]')){
+        const sel=q('[data-rlpick]'); const f=sel? findLecture(sel.value):null;
+        if(f) go('/academy/'+f.s.id+'/'+f.l.id); return; }
+      if(t.closest('[data-expsave]')){
+        const qEl=q('[data-expq]'), tEl=q('[data-expt]');
+        const title=(qEl&&qEl.value||'').trim(), body=(tEl&&tEl.value||'').trim();
+        if(!title||!body){ toast('اكتبي العنوان والشرح'); return; }
+        const d=sm(); d.exp=d.exp||[];
+        d.exp.push({id:uid(), q:title, t:body, date:todayISO()});
+        addXP(6,'شرحت لنفسي'); save(); render(); toast('اتحفظ'); return; }
+      if(t.closest('[data-expai]')){
+        const qEl=q('[data-expq]'), tEl=q('[data-expt]');
+        const title=(qEl&&qEl.value||'').trim(), body=(tEl&&tEl.value||'').trim();
+        if(!title){ toast('اكتبي عنوان الدرس'); return; }
+        aiTool('explain',{lesson:title+(body? ' — ده شرحي: '+body.slice(0,600):'')}); return; }
+      if(t.closest('[data-spgo]')){
+        const sel=q('[data-sppick]'); const f=sel? findLecture(sel.value):null;
+        if(!f){ toast('اختاري درس'); return; }
+        const n=+t.dataset.spgo||3;
+        const steps=['قراءة سريعة','فهم الأمثلة','حل أسئلة','تلخيص','مراجعة'];
+        for(let i=0;i<n;i++){
+          S.tasks.push({id:uid(), title:(steps[i]||('خطوة '+(i+1)))+' — '+(f.l.title||'').slice(0,24), due:todayISO(), done:false, sid:f.s.id});
+        }
+        save(); render(); toast('اتضافت '+arNum(n)+' مهام'); return; }
+      if(t.closest('[data-intgo]')){
+        const ex=jrExamsSorted().filter(x=>diffDays(todayISO(),x.date)>=0)[0];
+        if(!ex){ toast('مفيش امتحان'); return; }
+        const days=Math.max(1,Math.min(14,diffDays(todayISO(),ex.date)));
+        const left=smLectures();
+        if(!left.length){ toast('مفيش محاضرات ناقصة'); return; }
+        const per=Math.max(1,Math.ceil(left.length/days));
+        left.slice(0,days*per).forEach((x,i)=>{
+          const d=addDays(todayISO(), Math.floor(i/per));
+          S.tasks.push({id:uid(), title:'مراجعة: '+(x.l.title||'').slice(0,26), due:d, done:false, sid:x.s.id});
+        });
+        save(); render(); toast('اتعملت خطة '+arNum(days)+' يوم'); return; }
+      if(t.closest('[data-intai]')){ aiTool('revision',{days:Math.max(1,diffDays(todayISO(),(jrExamsSorted()[0]||{}).date||todayISO()))}); return; }
+      const ai=t.closest('[data-aitool]'); if(ai){ aiTool(ai.dataset.aitool,{}); return; }
+    };
+    root.onchange=e=>{
+      const s=e.target.closest('[data-ltpick]'); if(s){ sm().ltPick=s.value; save(); return; }
+    };
+  });
+  return html;
+}
+
 /* ---- view-quiz.js ---- */
 /* ================= بنك الأسئلة + دفتر الأخطاء ================= */
 function quizBank(){ if(!S.quizBank) S.quizBank={}; return S.quizBank; }
@@ -7688,6 +8079,7 @@ function registerRoutes(){
   route('/ai', viewAI);
   route('/reports', viewReports);
   route('/journey', viewJourney);
+  route('/smart', viewSmart);
   route('/settings', viewSettings);
   route('/search', viewSearch);
 }
