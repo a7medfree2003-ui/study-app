@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291427">
+<meta name="amool-build" content="202612291440">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1595,7 +1595,8 @@ function viewTasks(){
   const f=TASK_FILTER;
   let list=S.tasks.slice();
   if(f==='today') list=list.filter(t=>!t.done && (t.due===todayISO() || (t.due && t.due<todayISO())));
-  else if(f==='week') list=list.filter(t=>!t.done && t.due && diffDays(todayISO(),t.due)>=0 && diffDays(todayISO(),t.due)<=7);
+  else if(f==='week') list=list.filter(t=>!t.done && t.due && diffDays(todayISO(),t.due)<=7);
+  else if(f==='month') list=list.filter(t=>!t.done && (t.rec==='monthly' || (t.due && diffDays(todayISO(),t.due)<=31)));
   else if(f==='done') list=list.filter(t=>t.done);
   else if(f==='all') list=list.filter(t=>!t.done);
   if(f!=='done') list.sort((a,b)=>({high:0,mid:1,low:2}[a.prio||'mid']-({high:0,mid:1,low:2}[b.prio||'mid'])) || String(a.due||'z').localeCompare(String(b.due||'z')));
@@ -1607,7 +1608,7 @@ function viewTasks(){
   <div class="h1">المهام والتخطيط</div>
   <p class="sub">خلصتِ ${arNum(done)} من ${arNum(total)} مهمة · ${arNum(S.tasks.filter(taskOverdue).length)} متأخرة</p>
   <div class="tabs">
-    ${[['today','النهاردة'],['week','الأسبوع'],['all','كل المفتوح'],['done','خلصت']].map(([k,n])=>`<button class="${f===k?'on':''}" data-f="${k}">${n}</button>`).join('')}
+    ${[['today','يومي'],['week','أسبوعي'],['month','شهري'],['done','خلصت']].map(([k,n])=>`<button class="${f===k?'on':''}" data-f="${k}">${n}</button>`).join('')}
   </div>
   <div class="seg" style="margin-bottom:14px">
     <button class="${TASK_VIEW==='list'?'on':''}" data-tv="list">بالقوائم</button>
