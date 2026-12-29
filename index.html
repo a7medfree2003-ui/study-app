@@ -2400,8 +2400,16 @@ function viewCourse(s){
   const fullDone = lects.filter(({l})=>{ const x=lectureDone(l); return x.total>0 && x.done===x.total; });
   const anyDone  = lects.filter(({l})=>lectureDone(l).done>0);
   const lastDoneL = fullDone.length? fullDone[fullDone.length-1].l : (anyDone.length? anyDone[anyDone.length-1].l : null);
-  const pmax = s.id==='chem' ? (Object.keys(platformLectures()).reduce((a,k)=>Math.max(a, +String(k).replace(/\D/g,'')||0), 0) || lects.length) : lects.length;
-  const lastPub = (lects.find(({l})=>+l.n===pmax)||{}).l || (lects.length? lects[lects.length-1].l : null);
+  const isChem = s.id==='chem';
+  let pmax, lastPub;
+  if(isChem){
+    pmax = Object.keys(platformLectures()).reduce((a,k)=>Math.max(a, +String(k).replace(/\D/g,'')||0), 0) || lects.length;
+    lastPub = (lects.find(({l})=>+l.n===pmax)||{}).l || (lects.length? lects[lects.length-1].l : null);
+  }else{
+    const fu = (s.units||[])[0];
+    const fl = (fu && (fu.lectures||[]).length) ? fu.lectures[fu.lectures.length-1] : (lects.length? lects[lects.length-1].l : null);
+    lastPub = fl; pmax = fl ? (+fl.n||0) : lects.length;
+  }
   const gap = (lastPub && lastDoneL) ? Math.max(0, (+lastPub.n||0)-(+lastDoneL.n||0)) : 0;
   const rev = revisionItems(s);
   const revLects = new Set(rev.map(r=>r.l.id)).size;
