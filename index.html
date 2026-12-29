@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612292325">
+<meta name="amool-build" content="202612292335">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1171,13 +1171,14 @@ const SECTIONS = [
   {k:'rewards',n:'الترفيه والمكافآت',     ic:'gift',     r:'/rewards'},
   {k:'library',n:'المكتبة والملفات',      ic:'library',  r:'/library'},
   {k:'ai',    n:'المساعد الذكي',          ic:'ai',       r:'/ai'},
+  {k:'journey',n:'رحلة أمل والتقدم',     ic:'chart',    r:'/journey'},
   {k:'reports',n:'التقارير والإحصائيات',  ic:'chart',    r:'/reports'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
 const NV_EMO = {home:'🏠',academy:'🎓',tasks:'✓',calendar:'📅',gallery:'🖼️',life:'🌷',journal:'📖',
   health:'🩺',fitness:'💪',spirit:'🌙',finance:'💰',goals:'🎯',rewards:'🎁',library:'📚',ai:'✨',
-  reports:'📊',settings:'⚙️'};
+  reports:'📊',journey:'🚀',settings:'⚙️'};
 const CROWN_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 7.9c.9 0 1.7.5 2.1 1.3L7.4 12l2.5-4.6a1.3 1.3 0 0 1 2.2 0L14.6 12l1.7-2.8c.4-.8 1.2-1.3 2.1-1.3 1.4 0 2.4 1.3 2.1 2.7l-1.6 6.9c-.2.7-.8 1.2-1.6 1.2H5.7c-.8 0-1.4-.5-1.6-1.2L2.5 10.6C2.2 9.2 3.2 7.9 4.6 7.9Z"/></svg>';
 
 /* ---------- toast / modal ---------- */
@@ -4862,7 +4863,15 @@ function viewPhotoFix(){
   </div>`;
 }
 let _se={on:false, qs:[], i:0, left:0, tm:null, answers:[], sid:''};
-function seStop(){ if(_se.tm){ clearInterval(_se.tm); _se.tm=null; } _se.on=false; }
+function seStop(){
+  if(_se.tm){ clearInterval(_se.tm); _se.tm=null; }
+  if(_se.on && _se.t0 && (_se.answers||[]).length){
+    if(!Array.isArray(S.speedLog)) S.speedLog=[];
+    S.speedLog.push({at:Date.now(), n:_se.answers.length, sec:Math.max(1,Math.round((Date.now()-_se.t0)/1000))});
+    S.speedLog=S.speedLog.slice(-200); save();
+  }
+  _se.on=false;
+}
 function viewSchoolExam(){
   if(!_se.on) return viewSchoolExamStart();
   const cur=_se.qs[_se.i];
@@ -5063,7 +5072,7 @@ function viewTools(){
         const pool=(typeof examPool==='function'? examPool(sid):[]);
         if(!pool.length){ toast('بنك الأسئلة فاضي'); return; }
         const n=+st.dataset.sestart||10;
-        _se={on:true, qs:pool.slice().sort(()=>Math.random()-.5).slice(0,n), i:0, left:n*60, tm:null, answers:[], sid};
+        _se={on:true, qs:pool.slice().sort(()=>Math.random()-.5).slice(0,n), i:0, left:n*60, tm:null, answers:[], sid, t0:Date.now()};
         _se.tm=setInterval(()=>{ _se.left--; const el=q('#seLeft'); if(el) el.textContent=lhFmt(_se.left); if(_se.left<=0){ seStop(); render(); } },1000);
         render(); return; }
       const so=e.target.closest('[data-seo]'); if(so){ const oi=+so.dataset.seo, cur=_se.qs[_se.i];
@@ -5088,7 +5097,7 @@ function viewSchoolExamPage(){
         const pool=(typeof examPool==='function'? examPool(sid):[]);
         if(!pool.length){ toast('بنك الأسئلة فاضي'); return; }
         const n=+st.dataset.sestart||10;
-        _se={on:true, qs:pool.slice().sort(()=>Math.random()-.5).slice(0,n), i:0, left:n*60, tm:null, answers:[], sid};
+        _se={on:true, qs:pool.slice().sort(()=>Math.random()-.5).slice(0,n), i:0, left:n*60, tm:null, answers:[], sid, t0:Date.now()};
         _se.tm=setInterval(()=>{ _se.left--; const el=q('#seLeft'); if(el) el.textContent=lhFmt(_se.left); if(_se.left<=0){ seStop(); render(); } },1000);
         render(); return; }
       const so=e.target.closest('[data-seo]'); if(so){ const oi=+so.dataset.seo, cur=_se.qs[_se.i];
@@ -7146,6 +7155,374 @@ function armBrowserAlarms(list){
   list.forEach(x=>{ const ms=x.at-now; if(ms>0 && ms<7*24*3600*1000) _bTimers.push(setTimeout(()=>fireNotify(x.title,x.body,x.id), ms)); });
 }
 
+/* ---- view-journey.js ---- */
+/* ================= رحلة أمل — التقدم والتحليلات (١-١٥ · ٧٦-٩٠) ================= */
+function jrMin(iso){
+  return sum((S.sessions||[]).filter(x=>x.date===iso),x=>+x.minutes||0)
+       + sum(focusSessions().filter(x=>x.date===iso),x=>+x.min||0);
+}
+function jrTotal(){ return sum(S.sessions||[],x=>+x.minutes||0) + sum(focusSessions(),x=>+x.min||0); }
+function jrSubjMin(sid){
+  return sum((S.sessions||[]).filter(x=>x.subjectId===sid),x=>+x.minutes||0)
+       + sum(focusSessions().filter(x=>x.sid===sid),x=>+x.min||0);
+}
+function jrRange(fromIso,toIso){ let t=0,d=fromIso,n=0; while(diffDays(d,toIso)>=0 && n<400){ t+=jrMin(d); d=addDays(d,1); n++; } return t; }
+function jrCourses(){ return (S.subjects||[]).filter(s=>typeof isCourseSubject==='function'&&isCourseSubject(s)); }
+function jrExamsSorted(){ return myExams().slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))); }
+function jrNextExam(){
+  const t=todayISO();
+  return jrExamsSorted().filter(e=>diffDays(t,e.date)>=0)[0] || null;
+}
+function jrSpeedLog(){ if(!Array.isArray(S.speedLog)) S.speedLog=[]; return S.speedLog; }
+function jrCardsMastery(){
+  const c=cards(); if(!c.length) return null;
+  return Math.round(sum(c,x=>clamp((x.box||0)/5,0,1))*100/c.length);
+}
+function jrIndicators(){
+  const cs=jrCourses();
+  // استيعاب: حالة المحاضرات + نسبة الإنجاز
+  let comp=null;
+  if(cs.length){ const ps=cs.map(s=>subjectPct(s)); comp=Math.round(sum(ps)/ps.length); }
+  // حفظ: صناديق الفلاش كاردز + المراجعات المستحقة
+  const mast=jrCardsMastery();
+  const revDone=(S.subjects||[]).reduce((n,s)=>n+(s.units||[]).reduce((m,u)=>m+(u.lessons||[]).filter(l=>l.reviewAt&&l.status==='done').length,0),0);
+  const mem = mast!=null? Math.round(mast*0.75 + clamp(revDone*4,0,25)) : (revDone? clamp(revDone*6,10,70) : null);
+  // سرعة الحل: من سجل الامتحانات (ثانية/سؤال)
+  const sl=jrSpeedLog();
+  let speed=null, spq=null;
+  if(sl.length){ spq = Math.round(sum(sl,x=>x.sec)/Math.max(1,sum(sl,x=>x.n))); speed = clamp(Math.round(100 - (spq-25)*1.2),0,100); }
+  // التزام: سلسلة الأيام + المهام
+  const st=treeStreak(), tasks=(S.tasks||[]);
+  const doneRate = tasks.length? pct(tasks.filter(t=>t.done).length, tasks.length) : 0;
+  const commit = clamp(Math.round(clamp(st*8,0,56) + doneRate*0.44),0,100);
+  return {comp, mem, speed, spq, commit, streak:st, doneRate};
+}
+function jrReadiness(s){
+  const p=subjectPct(s);
+  const ex=realScores().filter(x=>x.sid===s.id);
+  const avg = ex.length? Math.round(sum(ex,x=>x.score/Math.max(1,x.total))*100/ex.length) : null;
+  const due=(s.units||[]).reduce((n,u)=>n+(u.lectures||[]).filter(l=>l.reviewAt&&l.reviewAt<=todayISO()).length,0);
+  const base = avg!=null? (p*0.45+avg*0.55) : p*0.8;
+  return clamp(Math.round(base - Math.min(12,due*3)),0,100);
+}
+function jrExpectedFinish(s){
+  const cs=courseLectures(s);
+  if(!cs.length) return null;
+  const done=cs.filter(l=>lecturePct(l).p>=100).length, left=cs.length-done;
+  if(!left) return {done:true, date:null, left:0};
+  const mins=jrSubjMin(s.id);
+  const span=Math.max(1, Math.floor((Date.now()-(S.created||Date.now()))/864e5)+1);
+  const perDay = mins/span;
+  if(!isFinite(perDay) || perDay<1) return {done:false,date:null,left,perDay:0};
+  const avgMin = done? Math.max(20, Math.round(mins/Math.max(1,done))) : 45;
+  const days = Math.ceil(left*avgMin/perDay);
+  if(!isFinite(days)) return {done:false,date:null,left,perDay:Math.round(perDay)};
+  return {done:false, date:addDays(todayISO(), clamp(days,1,400)), left, perDay:Math.round(perDay)};
+}
+function jrMilestones(){
+  const ex=jrExamsSorted().filter(e=>diffDays(todayISO(),e.date)>=-14).slice(0,6);
+  const t=todayISO();
+  const out=[{kind:'today', label:'النهاردة', date:t, p:null}];
+  ex.forEach(e=>{
+    const s=subj(e.sid);
+    out.push({kind:'exam', label:e.title||'امتحان', date:e.date, sid:e.sid, p:s?jrReadiness(s):null, days:diffDays(t,e.date)});
+  });
+  return out.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+}
+function jrHeat(weeks){
+  weeks=weeks||14;
+  const t=todayISO(); const end=addDays(t, 6-parseISO(t).getDay());
+  const cells=[]; const start=addDays(end, -(weeks*7-1));
+  for(let i=0;i<weeks*7;i++){ const d=addDays(start,i); cells.push({d, v:jrMin(d), future:diffDays(t,d)<0}); }
+  return {cells, start, end};
+}
+
+/* ---------- UI pieces ---------- */
+const JR_CSS = `<style>
+.jr-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}
+.jr-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2ee6c4,#7c6bff 55%,#ff5fa2);box-shadow:0 0 14px rgba(124,107,255,.55);width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.jr-gauge{width:78px;height:78px;flex:0 0 auto}
+.jr-heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);gap:3px;overflow-x:auto;padding-bottom:4px}
+.jr-heat b{width:11px;height:11px;border-radius:3px;background:rgba(255,255,255,.06);display:block}
+.jr-ms{display:flex;gap:0;overflow-x:auto;padding:4px 2px 8px}
+.jr-ms>div{min-width:104px;text-align:center;position:relative}
+.jr-ms .dot{width:14px;height:14px;border-radius:99px;margin:0 auto 8px;background:rgba(255,255,255,.14);position:relative;z-index:2}
+.jr-ms .dot.on{background:linear-gradient(135deg,#2ee6c4,#7c6bff);box-shadow:0 0 12px rgba(46,230,196,.7)}
+.jr-ms .ln{position:absolute;top:7px;inset-inline:0;height:2px;background:rgba(255,255,255,.1);z-index:1}
+.jr-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:.72em;background:rgba(124,107,255,.14);border:1px solid rgba(124,107,255,.3)}
+.jr-tile{border-radius:16px;padding:11px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.jr-tile b{font-size:1.05em}
+.jr-muted{color:var(--mut);font-size:.74em}
+</style>`;
+function jrGauge(pctv,label,color,sub){
+  const p=pctv==null?null:clamp(Math.round(pctv),0,100);
+  const r=32, c=2*Math.PI*r, off=p==null?c:c*(1-p/100);
+  return `<div style="text-align:center;flex:1;min-width:74px">
+    <svg class="jr-gauge" viewBox="0 0 80 80">
+      <circle cx="40" cy="40" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/>
+      ${p==null?'':`<circle cx="40" cy="40" r="${r}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round"
+        stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 40 40)"
+        style="filter:drop-shadow(0 0 6px ${color}88);transition:stroke-dashoffset 1s ease"/>`}
+      <text x="40" y="45" text-anchor="middle" style="font-size:16px;font-weight:700;fill:var(--txt)">${p==null?'—':arNum(p)}</text>
+    </svg>
+    <div style="font-size:.78em;margin-top:2px">${label}</div>
+    <div class="jr-muted">${sub||''}</div>
+  </div>`;
+}
+function jrHero(){
+  const xp=S.rewards.xp||0, sp=levelSpan(xp), lvl=levelOf(xp), name=LEVEL_NAMES[lvl-1]||'';
+  const st=treeStreak(), total=jrTotal(), nx=jrNextExam();
+  const minsT=jrMin(todayISO()), yest=jrMin(addDays(todayISO(),-1));
+  const delta = minsT-yest;
+  return `<div class="neo-pan" style="position:relative;overflow:hidden">
+    <div class="row between">
+      <div class="grow">
+        ${neoTag('رحلة أمل')}
+        <div class="h1" style="margin:6px 0 2px;font-size:1.5em">المستوى ${arNum(lvl)} · ${esc(name)}</div>
+        <div class="jr-muted">${arNum(xp)} نقطة خبرة · ${arNum(total)} دقيقة مذاكرة مسجّلة</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:1.6em;font-weight:800" class="neo-grad">${arNum(st)}</div>
+        <div class="jr-muted">يوم متتابع</div>
+      </div>
+    </div>
+    <div class="jr-bar" style="margin-top:14px"><i data-jrbar="${sp.p}"></i></div>
+    <div class="row between" style="margin-top:6px">
+      <span class="jr-muted">${arNum(xp-sp.a)} / ${arNum(sp.b-sp.a)} للمستوى ${arNum(lvl+1)}</span>
+      <span class="jr-muted">${delta>=0?'+':''}${arNum(Math.abs(delta))} د النهاردة ${delta>=0?'عن إمبارح':'أقل من إمبارح'}</span>
+    </div>
+    ${nx?`<div class="jr-pill" style="margin-top:12px">📌 أقرب امتحان: ${esc(nx.title||'امتحان')} · فاضل ${arNum(Math.max(0,diffDays(todayISO(),nx.date)))} يوم</div>`:''}
+  </div>`;
+}
+function jrMap(){
+  const ms=jrMilestones();
+  if(ms.length<2) return `<div class="neo-pan"><div class="jr-muted">ضيفي امتحاناتك من «امتحاناتي» وأنا أرسم خريطة الرحلة بالتواريخ والاستعداد.</div></div>`;
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>خريطة الرحلة</span><a href="#/exams" class="jr-muted">امتحاناتي ←</a></div>
+    <div class="jr-ms">${ms.map((m,i)=>`<div>
+      ${i?'<span class="ln"></span>':''}
+      <div class="dot ${m.kind==='today'?'on':(m.p!=null&&m.p>=70?'on':'')}"></div>
+      <div style="font-size:.78em;font-weight:700">${esc(m.label)}</div>
+      <div class="jr-muted">${m.kind==='today'?'اليوم':fmtD(m.date)}</div>
+      ${m.p!=null?`<div class="jr-pill" style="margin-top:5px">${arNum(m.p)}٪ جاهزة</div>`:''}
+    </div>`).join('')}</div>
+  </div>`;
+}
+function jrSubjects(){
+  const cs=jrCourses();
+  if(!cs.length) return `<div class="neo-pan"><div class="jr-muted">لسه مفيش مواد دراسية.</div></div>`;
+  return cs.map(s=>{
+    const p=subjectPct(s), lv=levelOf(p*4+S.rewards.xp*0), mins=jrSubjMin(s.id), fin=jrExpectedFinish(s);
+    return `<div class="neo-pan" style="margin-bottom:10px">
+      <div class="row between">
+        <div class="grow"><b style="font-size:.98em">${esc(s.name)}</b>
+          <div class="jr-muted">${arNum(mins)} دقيقة · ${arNum(p)}٪ من المنهج</div></div>
+        <span class="jr-pill">مستوى ${arNum(Math.max(1,lv))}</span>
+      </div>
+      <div class="jr-bar" style="margin-top:10px"><i data-jrbar="${p}"></i></div>
+      <div class="row between" style="margin-top:6px">
+        <span class="jr-muted">${fin&&fin.done? 'خلصتي المنهج 🎉' : fin&&fin.date? 'متوقع تخلصي: '+fmtD(fin.date) : 'محتاجة مذاكرة أكتر للتوقع'}</span>
+        <a href="#/academy/${s.id}" class="jr-muted">افتحي ←</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+function jrIndicatorsCard(){
+  const i=jrIndicators();
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>مؤشراتك</span><span class="jr-muted">تتحدث من بياناتك الحقيقية</span></div>
+    <div class="row" style="gap:4px;margin-top:10px;flex-wrap:nowrap">
+      ${jrGauge(i.comp,'الاستيعاب','#2ee6c4','حالة الدروس')}
+      ${jrGauge(i.mem,'الحفظ','#7c6bff',i.mem==null?'بطاقات ومراجعة':'بطاقات ومراجعة')}
+      ${jrGauge(i.speed,'سرعة الحل','#ff5fa2',i.spq?arNum(i.spq)+' ث/سؤال':'امتحن مرة')}
+      ${jrGauge(i.commit,'الالتزام','#7dd3fc',arNum(i.streak)+' يوم')}
+    </div>
+  </div>`;
+}
+function jrHeatCard(){
+  const {cells}=jrHeat(14);
+  const max=Math.max(1,...cells.map(c=>c.v));
+  const col=v=> v<=0?'rgba(255,255,255,.09)' : v<max*0.25?'rgba(46,230,196,.28)' : v<max*0.5?'rgba(46,230,196,.5)' : v<max*0.75?'rgba(124,107,255,.65)' : 'rgba(255,95,162,.85)';
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>خريطة الإنجاز</span><span class="jr-muted">آخر ١٤ أسبوع · أغمق = مذاكرة أكتر</span></div>
+    <div class="jr-heat" style="margin-top:10px">${cells.map(c=>`<b title="${fmtD(c.d)} · ${arNum(c.v)}د" style="background:${c.future?'rgba(255,255,255,.03)':col(c.v)}"></b>`).join('')}</div>
+    <div class="row between" style="margin-top:8px"><span class="jr-muted">${arNum(sum(cells,c=>c.v))} دقيقة في الفترة</span><span class="jr-muted">أطول سلسلة: ${arNum(treeStreak())} يوم</span></div>
+    ${sum(cells,c=>c.v)===0?`<div class="jr-muted" style="margin-top:6px">لسه مفيش مذاكرة مسجّلة — سجّلي أول جلسة وأنا ألوّن الخريطة.</div>`:''}
+  </div>`;
+}
+
+function jrCompareCard(){
+  const t=todayISO(), y=addDays(t,-1);
+  const today=jrMin(t), yest=jrMin(y);
+  const wk=jrRange(addDays(t,-6),t), prev=jrRange(addDays(t,-13),addDays(t,-7));
+  const arrow=(a,b)=> a===b? '=' : a>b? '▲' : '▼';
+  const colr=(a,b)=> a===b? 'var(--mut)' : a>b? '#2ee6c4' : '#ff5fa2';
+  const row=(lab,a,b)=>`<div class="row between" style="margin-top:8px">
+      <span class="jr-muted">${lab}</span>
+      <span style="font-size:.85em"><b>${arNum(a)}</b> <span style="color:${colr(a,b)}">${arrow(a,b)}</span> <span class="jr-muted">${arNum(b)}</span></span>
+    </div>`;
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>مقارنات</span><span class="jr-muted">الجديد ← القديم</span></div>
+    ${row('النهاردة / إمبارح (دقيقة)', today, yest)}
+    ${row('الأسبوع / اللي فات (دقيقة)', wk, prev)}
+    <div class="jr-bar" style="margin-top:12px"><i data-jrbar="${prev?clamp(Math.round(wk/prev*100),0,100):(wk?100:0)}"></i></div>
+    <div class="jr-muted" style="margin-top:6px">${prev? (wk>=prev? 'أحسن من الأسبوع اللي فات بـ'+arNum(wk-prev)+' دقيقة':'أقل من الأسبوع اللي فات بـ'+arNum(prev-wk)+' دقيقة') : 'لسه محتاجة أسبوعين بيانات للمقارنة'}</div>
+  </div>`;
+}
+function jrPredictCard(){
+  const cs=jrCourses();
+  if(!cs.length) return '';
+  const rows=cs.map(s=>({s, r:jrReadiness(s)}));
+  const weak=rows.slice().sort((a,b)=>a.r-b.r)[0];
+  const nx=jrNextExam();
+  const t=todayISO();
+  const weekLoad=[0,1,2,3,4,5,6].map(i=>{ const d=addDays(t,i);
+    return {l:DAYS[parseISO(d).getDay()].slice(0,3), v:(S.tasks||[]).filter(x=>x.due===d&&!x.done).length + myExams().filter(e=>e.date===d).length*3};
+  });
+  const pressure=sum(weekLoad,x=>x.v);
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>توقعات</span><span class="jr-muted">${pressure>8?'أسبوع مضغوط':'أسبوع متوازن'}</span></div>
+    ${nx?`<div class="jr-muted" style="margin-top:8px">جاهزيتك لـ«${esc(nx.title||'الامتحان')}»: <b style="color:${(rows.find(x=>x.s.id===nx.sid)||{r:0}).r>=70?'#2ee6c4':'#ff5fa2'}">${arNum((rows.find(x=>x.s.id===nx.sid)||{r:0}).r)}٪</b></div>`:''}
+    ${rows.map(x=>`<div class="row between" style="margin-top:8px">
+        <span style="font-size:.82em">${esc(x.s.name)}</span>
+        <span class="jr-pill">${arNum(x.r)}٪ جاهزة</span></div>
+      <div class="jr-bar" style="margin-top:5px;height:6px"><i data-jrbar="${x.r}"></i></div>`).join('')}
+    <div class="jr-muted" style="margin-top:10px">${weak? 'أولوية المراجعة: '+esc(weak.s.name) : ''}</div>
+    <div style="margin-top:10px">${chartBars(weekLoad,{h:70,vals:false})}</div>
+    <div class="jr-muted">ضغط الأسبوع الجاي (مهام + امتحانات)</div>
+  </div>`;
+}
+function jrAnalytics(){
+  const t=todayISO();
+  const cs=jrCourses();
+  const bySubj=cs.map(s=>({l:s.name.slice(0,6), v:Math.round(jrSubjMin(s.id))}));
+  const days=[6,5,4,3,2,1,0].map(i=>{ const d=addDays(t,-i); return {l:DAYS[parseISO(d).getDay()].slice(0,3), v:jrMin(d)}; });
+  const scores=realScores().slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(-8)
+    .map(x=>({l:'', v:Math.round(x.score/Math.max(1,x.total)*100)}));
+  const hours={};
+  focusSessions().forEach(x=>{ if(!x.at) return; const h=new Date(x.at).getHours(); hours[h]=(hours[h]||0)+(+x.min||0); });
+  const hourData=[8,10,12,14,16,18,20,22].map(h=>({l:arNum(h), v:Math.round(hours[h]||0)}));
+  const wkday={};
+  (S.sessions||[]).forEach(x=>{ if(!x.date) return; const w=parseISO(x.date).getDay(); wkday[w]=(wkday[w]||0)+(+x.minutes||0); });
+  const wkData=[0,1,2,3,4,5,6].map(i=>({l:DAYS[i].slice(0,3), v:Math.round(wkday[i]||0)}));
+  const bestDay=wkData.slice().sort((a,b)=>b.v-a.v)[0];
+  const mst=(S.mistakes||[]);
+  const byLec={}; mst.forEach(m=>{ byLec[m.lt||m.lid||'—']=(byLec[m.lt||m.lid||'—']||0)+1; });
+  const topMist=Object.keys(byLec).map(k=>({k,v:byLec[k]})).sort((a,b)=>b.v-a.v).slice(0,4);
+  const tasks=(S.tasks||[]);
+  const rate=tasks.length? pct(tasks.filter(x=>x.done).length,tasks.length):0;
+  const planned=sum((S.schedule||[]).filter(x=>x.day===new Date().getDay()),x=>Math.max(0,(+x.to||0)-(+x.from||0)));
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>تحليلات</span><span class="jr-muted">من بياناتك</span></div>
+    <div class="jr-muted" style="margin-top:10px">دقايق آخر ٧ أيام</div>${chartBars(days,{h:80,vals:true})}
+    ${sum(days,x=>x.v)===0?`<div class="jr-muted">مفيش دقايق مسجّلة الأسبوع ده — الجلسات من الأكاديمية ووضع التركيز بتتسجل هنا لوحدها.</div>`:''}
+    ${bySubj.length?`<div class="jr-muted" style="margin-top:12px">الوقت لكل مادة</div>${chartBars(bySubj,{h:70,vals:true})}`:''}
+    ${scores.length>1?`<div class="jr-muted" style="margin-top:12px">تطور الدرجات</div>${chartLine(scores,{h:80})}`:''}
+    <div class="jr-muted" style="margin-top:12px">أحسن ساعات التركيز</div>${chartBars(hourData,{h:70})}
+    <div class="jr-muted" style="margin-top:12px">أكتر أيام إنجاز</div>${chartBars(wkData,{h:70})}
+    <div class="row" style="gap:8px;margin-top:12px">
+      <div class="jr-tile grow"><div class="jr-muted">أكتر يوم</div><b>${bestDay&&bestDay.v?bestDay.l:'—'}</b></div>
+      <div class="jr-tile grow"><div class="jr-muted">إنجاز المهام</div><b>${arNum(rate)}٪</b></div>
+      <div class="jr-tile grow"><div class="jr-muted">مخطط النهاردة</div><b>${arNum(planned)}د</b></div>
+    </div>
+    ${topMist.length?`<div style="margin-top:12px"><div class="jr-muted">أخطاء متكررة</div>
+      ${topMist.map(x=>`<div class="row between" style="margin-top:6px"><span style="font-size:.8em">${esc(String(x.k).slice(0,34))}</span><span class="jr-pill">${arNum(x.v)}</span></div>`).join('')}</div>`:''}
+  </div>`;
+}
+function jrSkills(){
+  const cs=jrCourses();
+  if(!cs.length) return '';
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>شجرة المهارات</span><span class="jr-muted">أخضر = متقنة</span></div>
+    ${cs.map(s=>`<div style="margin-top:12px">
+      <div class="row between"><b style="font-size:.9em">${esc(s.name)}</b><span class="jr-muted">${arNum(subjectPct(s))}٪</span></div>
+      ${(s.units||[]).map(u=>{
+        const ls=u.lectures||[]; if(!ls.length) return '';
+        return `<div style="margin-top:8px;padding-inline-start:8px;border-inline-start:2px solid rgba(124,107,255,.25)">
+          <div class="jr-muted">${esc(u.name||'وحدة')}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px">
+            ${ls.map(l=>{ const p=lecturePct(l).p;
+              const bg = p>=100?'rgba(46,230,196,.22)':p>0?'rgba(124,107,255,.22)':'rgba(255,255,255,.05)';
+              const bd = p>=100?'rgba(46,230,196,.5)':p>0?'rgba(124,107,255,.4)':'rgba(255,255,255,.09)';
+              return `<span title="${esc(l.title||'')}" style="font-size:.72em;padding:4px 8px;border-radius:9px;background:${bg};border:1px solid ${bd}">${esc(String(l.title||'درس').slice(0,18))}</span>`;
+            }).join('')}
+          </div></div>`;
+      }).join('')}
+    </div>`).join('')}
+  </div>`;
+}
+function jrLog(){
+  const t=todayISO();
+  const rows=[0,1,2,3,4,5,6].map(i=>{ const d=addDays(t,-i);
+    const mins=jrMin(d);
+    const tsk=(S.tasks||[]).filter(x=>String(x.doneAt||'').slice(0,10)===d).length;
+    const les=(S.sessions||[]).filter(x=>x.date===d).length;
+    return {d,mins,tsk,les};
+  });
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>سجل الإنجازات اليومية</span><span class="jr-muted">آخر ٧ أيام</span></div>
+    ${rows.map(r=>`<div class="row between" style="margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.06)">
+      <div><div style="font-size:.85em">${relDay(r.d)}</div><div class="jr-muted">${arNum(r.les)} جلسة · ${arNum(r.tsk)} مهمة</div></div>
+      <b class="neo-grad" style="font-size:.95em">${arNum(r.mins)} د</b></div>`).join('')}
+  </div>`;
+}
+function jrInsights(){
+  const i=jrIndicators(), cs=jrCourses();
+  const out=[];
+  const bh=bestHours()[0];
+  if(bh){ const h=bh.h; out.push(`أكتر وقت بتنجزي فيه: ${arNum(h%12===0?12:h%12)} ${h<12?'ص':'م'} — حاولي تحطي أصعب مادة فيه.`); }
+  const weak=cs.map(s=>({s,p:subjectPct(s)})).sort((a,b)=>a.p-b.p)[0];
+  if(weak && weak.p<70) out.push(`أضعف مادة دلوقتي: ${weak.s.name} (${arNum(weak.p)}٪) — ابدئي بيها بكرة.`);
+  if(i.streak>=3) out.push(`سلسلة ${arNum(i.streak)} يوم — لو كمّلتِ بكرة تكسبي XP إضافي.`);
+  if(i.mem!=null && i.mem<50) out.push('الحفظ محتاج شغل: راجعي البطاقات المستحقة قبل النوم.');
+  const due=(S.subjects||[]).reduce((n,s)=>n+(s.units||[]).reduce((m,u)=>m+(u.lectures||[]).filter(l=>l.reviewAt&&l.reviewAt<=todayISO()).length,0),0);
+  if(due) out.push(`فيه ${arNum(due)} محاضرة مستحقة للمراجعة — ${due>5?'ابدئي بأقرب امتحان':'خلّصيها في ٢٠ دقيقة'}.`);
+  if(!out.length) out.push('لسه البيانات قليلة — سجّلي مذاكرة يومين وأنا أبدأ أطلعلك تحليل حقيقي.');
+  return `<div class="neo-pan">
+    <span class="neo-tag"><i></i>قراءة سريعة</span>
+    ${out.slice(0,4).map(x=>`<div style="margin-top:9px;font-size:.84em;line-height:1.6">• ${esc(x)}</div>`).join('')}
+  </div>`;
+}
+
+/* ---------- view ---------- */
+function viewJourney(){
+  const html=`${JR_CSS}
+  ${neoHead('JOURNEY · رحلة أمل','رحلة أمل','كل تقدّمك في شاشة واحدة: مستويات، مؤشرات، خريطة حرارية، توقعات، وتحليلات من بياناتك الحقيقية.')}
+  ${jrHero()}
+  <div style="height:12px"></div>
+  ${jrInsights()}
+  <div style="height:12px"></div>
+  ${jrMap()}
+  <div style="height:12px"></div>
+  ${jrIndicatorsCard()}
+  <div style="height:12px"></div>
+  <div style="margin:0 2px 8px"><span class="neo-tag"><i></i>مستويات المواد</span></div>
+  ${jrSubjects()}
+  <div style="height:12px"></div>
+  ${jrCompareCard()}
+  <div style="height:12px"></div>
+  ${jrPredictCard()}
+  <div style="height:12px"></div>
+  ${jrHeatCard()}
+  <div style="height:12px"></div>
+  ${jrAnalytics()}
+  <div style="height:12px"></div>
+  ${jrSkills()}
+  <div style="height:12px"></div>
+  ${jrLog()}
+  <div style="height:24px"></div>`;
+  after(()=>{
+    const bars=qq('[data-jrbar]');
+    bars.forEach(el=>{ const v=clamp(+el.dataset.jrbar||0,0,100);
+      setTimeout(()=>{ el.style.width=v+'%'; }, 80); });
+    const root=q('#view');
+    root.onclick=e=>{
+      const r=e.target.closest('[data-jrrefresh]'); if(r){ render(); toast('اتحدّث'); return; }
+    };
+  });
+  return html;
+}
+
 /* ---- view-quiz.js ---- */
 /* ================= بنك الأسئلة + دفتر الأخطاء ================= */
 function quizBank(){ if(!S.quizBank) S.quizBank={}; return S.quizBank; }
@@ -7310,6 +7687,7 @@ function registerRoutes(){
   route('/library', viewLibrary);
   route('/ai', viewAI);
   route('/reports', viewReports);
+  route('/journey', viewJourney);
   route('/settings', viewSettings);
   route('/search', viewSearch);
 }
