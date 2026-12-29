@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612292320">
+<meta name="amool-build" content="202612292325">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -4982,6 +4982,7 @@ async function seedBank(force){
     S.settings._seedAt=Date.now();
     S.settings._seedRes = res.added? ('+'+arNum(res.added)+' سؤال جديد') : 'مفيش جديد';
     save();
+    if(res.added){ try{ render(); }catch(e){} }
     return res;
   }catch(e){ return {err:'مش قادر أجيب الملف'}; }
   finally{ _seedBusy=false; }
