@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291906">
+<meta name="amool-build" content="202612292140">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -4395,6 +4395,9 @@ function viewExamsHub(){
           save(); render(); toast(r.added? 'تم الاستيراد':'مفيش أسئلة اتضافت');
         }catch(err){ toast(err.message||'الملف مش سليم'); }
         return; }
+      if(e.target.closest('[data-importclear]')){
+        confirmBox('هتمسحي كل الأسئلة المستوردة من جهازك؟', ()=>{ S.quizBank={}; S.settings._importRes='اتمسح'; save(); render(); toast('بنك الأسئلة اتمسح'); }, {danger:true});
+        return; }
       if(e.target.closest('[data-importpick]')){
         const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,.csv,text/plain,application/json';
         inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const r=new FileReader();
@@ -4962,6 +4965,9 @@ function viewImportCard(){
       <button class="neo-btn grow" data-importgo>استيراد</button>
     </div>
     <div class="tiny mut" style="margin-top:8px" id="importRes">${S.settings._importRes||''}</div>
+    <div class="tiny" style="margin-top:10px;padding:9px 11px;border-radius:12px;background:rgba(124,107,255,.1);border:1px solid rgba(124,107,255,.25);line-height:1.7">
+      الأسئلة بتتحفظ على جهازك بس — مفيش أي سؤال بيترفع للسيرفر ولا بيتحط في كود الموقع. لو مسحتِ بيانات التطبيق، بتروح معاها.</div>
+    <button class="neo-btn block" style="margin-top:10px" data-importclear>${icon('trash')} امسحي بنك الأسئلة كله</button>
   </div>`;
 }
 
