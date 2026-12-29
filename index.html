@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612290952">
+<meta name="amool-build" content="202612291002">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -497,6 +497,31 @@ body{
 .item-row.is-done .ir-name{opacity:.5;text-decoration:line-through}
 .item-row.is-hard{background:rgba(255,95,162,.08)}
 
+/* ---------- progress vs platform, plans ---------- */
+.gap-track{position:relative;height:10px;border-radius:99px;background:var(--card-3);margin-top:4px}
+.gap-track>i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#2ee6c4,#7c6bff);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.gap-mark{position:absolute;top:-3px;bottom:-3px;width:2px;border-radius:2px;background:rgba(255,255,255,.5)}
+.plan-day{display:flex;flex-direction:column;gap:7px;padding:12px 16px;border-top:1px solid var(--line)}
+.plan-day:first-child{border-top:0}
+.pd-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pd-h b{font-size:.85em}
+.plan-day .chip{font-size:.7em;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* progress gap view */
+.segbar{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--card-3);margin:6px 0 10px}
+.segbar i{display:block;height:100%}
+.sg-fin{background:#2ee6c4}.sg-sta{background:#7c6bff}.sg-zero{background:#ffb020}
+.seglegen{display:flex;flex-wrap:wrap;gap:12px;font-size:.72em;color:var(--mut)}
+.seglegen span{display:inline-flex;align-items:center}
+.seglegen b{color:var(--txt);margin-inline-start:4px}
+.seglegen .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-inline-end:5px}
+.dot.fin{background:#2ee6c4}.dot.sta{background:#7c6bff}.dot.zero{background:#ffb020}.dot.un{background:rgba(255,255,255,.22)}
+.gap2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.gap2 b{font-size:1.05em}
+.gap2 b.ok{color:#2ee6c4}
+.bar.ok>i{background:linear-gradient(90deg,#2ee6c4,#5ff0d4)}
+.gap-note{font-size:.78em;line-height:1.8;margin:12px 0 0;color:var(--txt-2);background:rgba(124,107,255,.13);border:1px solid rgba(124,107,255,.28);border-radius:14px;padding:10px 12px}
+
 </style>
 </head>
 <body>
@@ -709,6 +734,11 @@ function allLessons(){
   return out;
 }
 function subjectPct(s){
+  if(typeof isCourseSubject==='function' && isCourseSubject(s)){
+    const cl=[]; (s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>cl.push(l)));
+    if(!cl.length) return 0;
+    return Math.round(sum(cl,l=>lecturePct(l).p)/cl.length);
+  }
   const ls=[]; (s.units||[]).forEach(u=>{
     if(Array.isArray(u.lectures)) u.lectures.forEach(l=>(l.items||[]).forEach(i=>ls.push(i)));
     else (u.lessons||[]).forEach(l=>ls.push(l));
@@ -855,6 +885,16 @@ function chartDonut(data, opts){
 
 /* ---- chem-data.js ---- */
 const CHEM_SUBJECT = {"id":"chem","name":"الكيمياء","teacher":"مستر محمد عبد الجواد","color":"#2ee6c4","source":"MAG Academy | مستر محمد عبد الجواد","course":"منهج الكيمياء | 3 ثانوي 2027 💎","units":[{"id":"ch1","name":"الباب الأول — العناصر الانتقالية","lectures":[{"id":"L1","n":1,"title":"المحاضره [1] - العناصر الإنتقالية 🧋","items":[{"id":"c1-1-exam","k":"exam","t":"امتحان [1] - الحصة الاولى ✨","q":15},{"id":"c1-3-video","k":"video","t":"المحاضره - الجزء الأول 🧋"},{"id":"c1-4-exam","k":"exam","t":"سؤال التركيز #1 🧠","q":1},{"id":"c1-5-video","k":"video","t":"المحاضره - الجزء الثانـي 🧋"},{"id":"c1-6-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c1-7-video","k":"video","t":"أسئلة مستر عبدالجواد 🔥"},{"id":"c1-8-video","k":"video","t":"عصير الكتـب 🍋"},{"id":"c1-9-homework","k":"homework","t":"الواجب [1] - الدرس الاول ❤️","q":53},{"id":"c1-10-video","k":"video","t":"يلا نحل الواجـب 😍"},{"id":"c1-11-video","k":"video","t":"يلا نحل واجـب الأزهـر 🌙"},{"id":"c1-f-10","k":"file","t":"مذككره الواجـب | الدرس الأول 🌚","s":681167},{"id":"c1-f-11","k":"file","t":"عصير الكتب 🍋","s":1104377},{"id":"c1-f-12","k":"file","t":"واجب الأزهر ع الدرس الأول 🌙","s":32511538},{"id":"c1-f-13","k":"file","t":"السبوره 🧪","s":42642342},{"id":"c1-f-14","k":"file","t":"شرح الدرس الأول 🌟","s":4579301}]},{"id":"L2","n":2,"title":"المحاضره [2] - أعداد التاكسد 🧪","items":[{"id":"c2-1-exam","k":"exam","t":"امتحان [2] - الحصة الثانية  ✨","q":15,"m":40},{"id":"c2-2-video","k":"video","t":"حل إمتحان المحاضره الأولـي 🌀"},{"id":"c2-3-video","k":"video","t":"أعداد التاكسد - الجزء الأول 🧪"},{"id":"c2-4-exam","k":"exam","t":"سؤال التركيز #2 🧠","q":1},{"id":"c2-5-video","k":"video","t":"أعداد التاكسد - الجزء الثانـي 🧪"},{"id":"c2-6-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c2-7-video","k":"video","t":"أسئلة مستر عبدالجواد 🔥"},{"id":"c2-8-video","k":"video","t":"عصير الكتب 🍋"},{"id":"c2-9-homework","k":"homework","t":"الواجب [2] - الدرس الثاني  ❤️","q":60},{"id":"c2-10-video","k":"video","t":"يلا بينا نحل الواجـب 🧩"},{"id":"c2-11-video","k":"video","t":"حل واجـب الأزهـر 🌙"},{"id":"c2-f-11","k":"file","t":"شرح الدرس الثاني من المذكره 📚","s":1081498},{"id":"c2-f-12","k":"file","t":"السبوره 🔥","s":17621625},{"id":"c2-f-13","k":"file","t":"عصير الكتب 🍋‍🟩","s":1075952},{"id":"c2-f-14","k":"file","t":"واجـب الدرس الثاني من المذكره 🧠","s":685178}]},{"id":"L3","n":3,"title":"03 | الخواص العامة للعناصر الإنتقالية 🔥","items":[{"id":"c3-1-exam","k":"exam","t":"امتحان [3] - الحصة الثالثة ✨","q":15,"m":40},{"id":"c3-2-video","k":"video","t":"حل إمتحان المحاضره الثانية 🌀"},{"id":"c3-3-video","k":"video","t":"01 | الخواص العامة للعناصر الإنتقالية 🔥"},{"id":"c3-4-exam","k":"exam","t":"سؤال التركيز #3🧠","q":1,"m":15},{"id":"c3-5-video","k":"video","t":"02 | الخواص العامة للعناصر الإنتقالية 🔥"},{"id":"c3-6-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c3-7-video","k":"video","t":"أسئلة مستر عبدالجواد 🔥"},{"id":"c3-8-video","k":"video","t":"عصير الكتب 🍋"},{"id":"c3-9-homework","k":"homework","t":"الواجب [3] - الدرس الثالث❤️","q":60},{"id":"c3-10-video","k":"video","t":"يلا بينا نحل الواجـب 🧩"},{"id":"c3-11-video","k":"video","t":"حل واجـب الأزهـر 🌙"},{"id":"c3-f-11","k":"file","t":"عصير الكتب 🍋‍🟩","s":941171},{"id":"c3-f-12","k":"file","t":"السبوره 🧠","s":11757231}]},{"id":"L4","n":4,"title":"ورشة الباب الأول كاملاً 🪵","items":[{"id":"c4-1-video","k":"video","t":"01 | ورشة نص الباب الأول 🪵"},{"id":"c4-2-video","k":"video","t":"02 | ورشة نص الباب الأول 🪵"},{"id":"c4-3-video","k":"video","t":"ورشة نص الباب الأول - الجزء الثانـي 🪵"},{"id":"c4-4-video","k":"video","t":"مصنع عبدالجواد ( المخطط ) 🪨"}]},{"id":"L5","n":5,"title":"04 | فلز الحديد 🔗","items":[{"id":"c5-1-exam","k":"exam","t":"امتحان [4] - الشامل ✨","q":15,"m":40},{"id":"c5-2-video","k":"video","t":"حل إمتحان المحاضره الثالثة 🌀"},{"id":"c5-3-video","k":"video","t":"01 | فلز الحديد 🔗"},{"id":"c5-4-exam","k":"exam","t":"سؤال التركيز #4🧠","q":1},{"id":"c5-5-video","k":"video","t":"02 | فلز الحديد 🔗"},{"id":"c5-6-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c5-7-video","k":"video","t":"أسئلة مستر عبدالجواد 🔥"},{"id":"c5-8-video","k":"video","t":"عصير الكتب 🍋"},{"id":"c5-9-homework","k":"homework","t":"الواجب [4] - الدرس الرابع ❤️","q":72},{"id":"c5-10-video","k":"video","t":"يلا بينا نحل الواجـب 🧩"},{"id":"c5-11-video","k":"video","t":"حل واجـب الأزهـر 🌙"},{"id":"c5-f-11","k":"file","t":"عصير الكتب 🍋‍🟩","s":998536},{"id":"c5-f-12","k":"file","t":"السبوره 🍿","s":17390617}]},{"id":"L6","n":6,"title":"05| أكاسيد الحديد ⛓️‍💥","items":[{"id":"c6-1-exam","k":"exam","t":"امتحان [5] -  على الحصة الرابعة ✨","q":15,"m":40},{"id":"c6-2-video","k":"video","t":"حل أهم أسئلة النماذج مجمعة 🌀"},{"id":"c6-3-video","k":"video","t":"01| أكاسيد الحديد ⛓️‍💥"},{"id":"c6-4-exam","k":"exam","t":"سؤال التركيز #5🧠","q":1},{"id":"c6-5-video","k":"video","t":"02| أكاسيد الحديد ⛓️‍💥"},{"id":"c6-6-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c6-7-video","k":"video","t":"أسئلة مستر عبدالجواد 🔥"},{"id":"c6-8-video","k":"video","t":"عصير الكتب 🍋"},{"id":"c6-9-homework","k":"homework","t":"الواجب [5] - الدرس الخامس ❤️","q":60},{"id":"c6-10-video","k":"video","t":"يلا بينا نحل الواجـب 🧩"},{"id":"c6-11-video","k":"video","t":"واجـب الأزهـر 🌙"},{"id":"c6-12-exam","k":"exam","t":"الامتحان الشامل الباب #1الواجب اللى فى المذكرة 🤯","q":40},{"id":"c6-13-video","k":"video","t":"حل شامل الباب الأول من المذكره 🗝️"},{"id":"c6-f-13","k":"file","t":"السبوره 🪵","s":5393609},{"id":"c6-f-14","k":"file","t":"عصير الكتب 🍋‍🟩","s":1055942}]}]},{"id":"ch2","name":"الباب الثاني — التحليل الكيميائي","lectures":[{"id":"L7","n":7,"title":"06| التحليل الكيميائي 🧪","items":[{"id":"c7-3-video","k":"video","t":"01| التحليل الكيميائي 🧪"},{"id":"c7-4-exam","k":"exam","t":"سؤال التركيز #6🧠","q":1},{"id":"c7-5-video","k":"video","t":"02| التحليل الكيميائي 🧪"},{"id":"c7-6-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c7-7-video","k":"video","t":"أسئلة مستر عبدالجواد 🔥"},{"id":"c7-8-video","k":"video","t":"عصير الكتب 🍋"},{"id":"c7-9-homework","k":"homework","t":"الواجب [6] - الدرس الاول ❤️","q":60},{"id":"c7-10-video","k":"video","t":"يلا بينا نحل الواجـب 🧩"},{"id":"c7-11-video","k":"video","t":"واجـب الأزهـر 🌙"},{"id":"c7-12-video","k":"video","t":"ملخص الدرس الأول الباب الأول 🧠"},{"id":"c7-f-10","k":"file","t":"السبوره 🔥","s":9775240},{"id":"c7-f-11","k":"file","t":"عصير الكتب 🍋‍🟩","s":922873}]},{"id":"L8","n":8,"title":"07| مجموعة حمض الكبريتيك 🪖","items":[{"id":"c8-1-video","k":"video","t":"ملخص الدرس الأول الباب الثاني 🧠"},{"id":"c8-2-exam","k":"exam","t":"امتحان [7] - على الحصة السادسة✨","q":15,"m":40},{"id":"c8-3-video","k":"video","t":"حل أهم أفكار الإمتحان 🌀"},{"id":"c8-4-video","k":"video","t":"01| مجموعة حمض الكبريتيك 🪖"},{"id":"c8-5-exam","k":"exam","t":"سؤال التركيز #7🧠","q":1},{"id":"c8-6-video","k":"video","t":"02| مجموعة حمض الكبريتيك 🪖"},{"id":"c8-7-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c8-8-video","k":"video","t":"أسئلة مستر عبدالجواد 🔥"},{"id":"c8-9-video","k":"video","t":"عصير الكتب 🍋"},{"id":"c8-10-homework","k":"homework","t":"الواجب [7] - الدرس الثانى❤️","q":60},{"id":"c8-11-video","k":"video","t":"يلا بينا نحل الواجـب 🧩"},{"id":"c8-12-video","k":"video","t":"واجـب الأزهـر 🌙"},{"id":"c8-13-video","k":"video","t":"ملخص الدرس الثانـي الباب الأول 🧠"},{"id":"c8-f-13","k":"file","t":"السبوره 🍉","s":39941791},{"id":"c8-f-14","k":"file","t":"عصير الكتب 🍋‍🟩","s":1025026}]},{"id":"L9","n":9,"title":"08| الكشف عن الكاتيونات 🧪","items":[{"id":"c9-1-video","k":"video","t":"ملخص الدرس الثاني الباب الثاني 🧠"},{"id":"c9-2-exam","k":"exam","t":"امتحان [8] - على الحصة السابعة ✨","q":15,"m":40},{"id":"c9-3-video","k":"video","t":"حل أهم أفكار الإمتحان 🌀"},{"id":"c9-4-video","k":"video","t":"01| الكشف عن الكاتيونات 🧪"},{"id":"c9-5-exam","k":"exam","t":"سؤال التركيز #8🧠","q":1},{"id":"c9-6-video","k":"video","t":"02| الكشف عن الكاتيونات 🧪"},{"id":"c9-7-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c9-8-video","k":"video","t":"أسئلة مستر عبدالجواد 🔥"},{"id":"c9-9-video","k":"video","t":"عصير الكتب 🍋"},{"id":"c9-10-homework","k":"homework","t":"الواجب [8] - الدرس الثالث❤️","q":60},{"id":"c9-11-video","k":"video","t":"يلا بينا نحل الواجـب 🧩"},{"id":"c9-12-video","k":"video","t":"واجـب الأزهـر 🌙"},{"id":"c9-13-video","k":"video","t":"ملخص الدرس الثالث الباب الأول 🧠"},{"id":"c9-f-13","k":"file","t":"عصير الكتب  🍋","s":1158505},{"id":"c9-f-14","k":"file","t":"السبوره 🧠","s":57050281}]},{"id":"L10","n":10,"title":"ورشة الباب الثانـي كاملاً 🔥","items":[{"id":"c10-1-video","k":"video","t":"ورشة نص الباب الثانـي 🔥"},{"id":"c10-2-video","k":"video","t":"ورشة نص الباب الثانـي - الجزء الثانـي 🪵"}]},{"id":"L11","n":11,"title":"09| التحليل الكمى و المعايره 💦","items":[{"id":"c11-1-video","k":"video","t":"ملخص الدرس الثالث الباب الثاني 🧠"},{"id":"c11-2-exam","k":"exam","t":"امتحان [9] - على الحصة الثامنة✨","q":15,"m":40},{"id":"c11-3-video","k":"video","t":"حل أهم أفكار الإمتحان 🌀"},{"id":"c11-4-video","k":"video","t":"01| التحليل الكمى و المعايره 💦"},{"id":"c11-5-exam","k":"exam","t":"سؤال التركيز #9🧠","q":1},{"id":"c11-6-video","k":"video","t":"02| التحليل الكمى و المعايره 💦"},{"id":"c11-7-video","k":"video","t":"أسئلة مستر عبدالجواد 🌶️"},{"id":"c11-8-video","k":"video","t":"عصير الكتب 🍋‍🟩"},{"id":"c11-9-homework","k":"homework","t":"الواجب [9] - الدرس الرابع❤️","q":28},{"id":"c11-10-video","k":"video","t":"واجـب المحاضره 🧪"},{"id":"c11-11-video","k":"video","t":"ملخص الدرس الرابع الباب الأول 🧠"},{"id":"c11-f-11","k":"file","t":"السبوره 🚧","s":15907908},{"id":"c11-f-12","k":"file","t":"عصير الكتب 🍋‍🟩","s":978350}]},{"id":"L12","n":12,"title":"10| التحليل الكمـى ( الجزء الثانـى ) 👻","items":[{"id":"c12-1-video","k":"video","t":"ملخص الدرس الرابع الباب الثانـي 🧠"},{"id":"c12-2-exam","k":"exam","t":"امتحان [10] - على الحصة التاسع✨","q":10,"m":40},{"id":"c12-3-video","k":"video","t":"01| التحليل الكمـي 🧪"},{"id":"c12-4-exam","k":"exam","t":"سؤال التركيز #10🧠","q":1},{"id":"c12-5-video","k":"video","t":"02| التحليل الكمـي 🧪"},{"id":"c12-6-video","k":"video","t":"أسئلة مستر عبدالجواد 🌶️"},{"id":"c12-7-video","k":"video","t":"عصير الكتب 🍋‍🟩"},{"id":"c12-8-exam","k":"exam","t":"الواجب [10] - الدرس الخامس❤️","q":34},{"id":"c12-9-video","k":"video","t":"واجـب المحاضره 🧪"},{"id":"c12-10-video","k":"video","t":"ملخص الدرس الخامس الباب الأول 🧠"},{"id":"c12-14-homework","k":"homework","t":"[10] - الامتحان الشامل الباب #2الواجب اللى فى المذكرة 🤯","q":40},{"id":"c12-15-video","k":"video","t":"حل شامل الباب الثانـي 🧠"},{"id":"c12-f-12","k":"file","t":"السبوره ✨","s":8912120},{"id":"c12-f-13","k":"file","t":"عصير الكتب 🍋‍🟩","s":1012144}]}]},{"id":"ch3","name":"الباب الثالث — الاتزان الكيميائي","lectures":[{"id":"L13","n":13,"title":"11| الاتزان الكيميائي 🍋‍🟩","items":[{"id":"c13-3-video","k":"video","t":"01| الاتزان الكيميائي 🍋‍🟩"},{"id":"c13-4-exam","k":"exam","t":"سؤال التركيز #11🧠","q":1},{"id":"c13-5-video","k":"video","t":"02| الاتزان الكيميائي 🍋‍🟩"},{"id":"c13-6-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c13-7-video","k":"video","t":"أسئلة مستر عبدالجواد 🌶️"},{"id":"c13-7-video","k":"video","t":"عصير الكتب 🍋‍🟩"},{"id":"c13-8-homework","k":"homework","t":"الواجب [11] - الدرس الاول❤️","q":65},{"id":"c13-9-video","k":"video","t":"واجـب المحاضره 🧪"},{"id":"c13-f-8","k":"file","t":"عصير الكتب 🍋‍🟩","s":913546},{"id":"c13-f-9","k":"file","t":"شغل مخك 🧠","s":190302},{"id":"c13-f-10","k":"file","t":"السبوره 🔥","s":12290026}]},{"id":"L14","n":14,"title":"12| طبيعة المواد المتفاعلة - التركيز  💀","items":[{"id":"c14-1-video","k":"video","t":"ملخص الاتزان الكيميائي 🧠"},{"id":"c14-2-video","k":"video","t":"حل أهم أفكار الإمتحان 🧊"},{"id":"c14-3-exam","k":"exam","t":"امتحان [12] - على الحصة #11✨","q":12,"m":40},{"id":"c14-4-video","k":"video","t":"01| طبيعة المواد المتفاعلة - التركيز 💀"},{"id":"c14-5-exam","k":"exam","t":"سؤال التركيز #12🧠","q":1},{"id":"c14-6-video","k":"video","t":"02| طبيعة المواد المتفاعلة - التركيز 💀"},{"id":"c14-7-video","k":"video","t":"محاضره السنتر | هدية 🎁"},{"id":"c14-8-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c14-9-video","k":"video","t":"أسئلة مستر عبدالجواد 🌶️"},{"id":"c14-10-video","k":"video","t":"عصير الكتب 🍋‍🟩"},{"id":"c14-11-exam","k":"exam","t":"الواجب [12] - الدرس الثانى🥰🥰","q":70},{"id":"c14-12-video","k":"video","t":"واجـب المحاضره 🧪"},{"id":"c14-13-video","k":"video","t":"ملخص الدرس الأول الباب الثانـي 🧠"},{"id":"c14-14-video","k":"video","t":"ملخص الدرس الثانـي الباب الثانـي 🧠"},{"id":"c14-f-14","k":"file","t":"عصير الكتب 🍋‍🟩","s":1088794},{"id":"c14-f-15","k":"file","t":"شغل مخك 🧠","s":175748},{"id":"c14-f-16","k":"file","t":"ملخص الدرس الأول و الثاني ✨","s":948203},{"id":"c14-f-17","k":"file","t":"السبوره 🔥","s":12977400}]},{"id":"L15","n":15,"title":"13| باقي العوامل المؤثرة علي معدل التفاعل  ⌛","items":[{"id":"c15-1-video","k":"video","t":"ملخص الدرس الثانـي الباب الثالث 🧠"},{"id":"c15-3-exam","k":"exam","t":"امتحان [13] - على الحصة #12✨","q":12,"m":40},{"id":"c15-4-video","k":"video","t":"01 | باقي العوامل المؤثرة علي معدل التفاعل ⌛"},{"id":"c15-5-exam","k":"exam","t":"سؤال التركيز 13","q":1,"m":30},{"id":"c15-6-video","k":"video","t":"02 | باقي العوامل المؤثرة علي معدل التفاعل ⌛"},{"id":"c15-7-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c15-8-video","k":"video","t":"أسئلة مستر عبدالجواد 🌶️"},{"id":"c15-9-video","k":"video","t":"عصير الكتب 🍋‍🟩"},{"id":"c15-10-homework","k":"homework","t":"الواجب [13] - الدرس الثالث❤️","q":70},{"id":"c15-11-video","k":"video","t":"واجـب المحاضره 🧪"},{"id":"c15-12-video","k":"video","t":"ملخص الدرس الثالث الباب الثانـي 🧠"},{"id":"c15-f-11","k":"file","t":"شغل مخك 🧠","s":155747},{"id":"c15-f-12","k":"file","t":"عصير الكتب 💊","s":1179733},{"id":"c15-f-13","k":"file","t":"20 مسألة على المعايرة وتفسيرهم كامل 💉","s":960223},{"id":"c15-f-14","k":"file","t":"السبوره 🍿","s":59789958},{"id":"c15-f-15","k":"file","t":"ملخص الدرس الثالث باب ثانى 💡","s":689942}]},{"id":"L16","n":16,"title":"14| الاتزان الأيوني وقانون استفالد 📃","items":[{"id":"c16-1-video","k":"video","t":"ملخص الدرس الثالث الباب الثالث 🧠"},{"id":"c16-2-video","k":"video","t":"حل أهم أفكار الإمتحان 🌀"},{"id":"c16-3-exam","k":"exam","t":"امتحان [14] - على الحصة #13✨","q":12,"m":40},{"id":"c16-4-video","k":"video","t":"01| الاتزان الأيوني وقانون استفالد 📃"},{"id":"c16-5-exam","k":"exam","t":"سؤال التركيز (14)","q":1,"m":30},{"id":"c16-6-video","k":"video","t":"02| الاتزان الأيوني وقانون استفالد 📃"},{"id":"c16-7-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c16-8-video","k":"video","t":"أسئلة مستر عبدالجواد 🌶️"},{"id":"c16-9-video","k":"video","t":"عصير الكتب 🍋‍🟩"},{"id":"c16-10-exam","k":"exam","t":"[14] - واجب الدرس الرابع الباب الثالث","q":46,"m":300},{"id":"c16-11-video","k":"video","t":"01| واجـب المحاضره 🧪"},{"id":"c16-12-video","k":"video","t":"02| واجـب المحاضره ( المقالــي ) 🧪"},{"id":"c16-13-video","k":"video","t":"ملخص الدرس الرابع الباب الثانـي 🧠"},{"id":"c16-f-13","k":"file","t":"شغل مخك 🧠","s":162065},{"id":"c16-f-14","k":"file","t":"20 مسألة على المعايرة وتفسيرهم كامل ✅","s":960223},{"id":"c16-f-15","k":"file","t":"السبوره 🔥","s":59496803},{"id":"c16-f-16","k":"file","t":"واجب الازهر مجمع اول أربع دروس الباب الثالث 🌙","s":639327}]},{"id":"L17","n":17,"title":"ورشة الباب الثالث الجزء الأول والثاني💊","items":[{"id":"c17-1-video","k":"video","t":"ورشة الباب الثالث الجزء الأول 💊"},{"id":"c17-2-video","k":"video","t":"ورشه الباب الثالت الجزء التاني 💊"},{"id":"c17-f-2","k":"file","t":"الورشه ✍️","s":63993046}]},{"id":"L18","n":18,"title":"15| الحاصل الأيوني للماء 💧","items":[{"id":"c18-1-video","k":"video","t":"ملخص الدرس الرابع الباب الثالث 🧠"},{"id":"c18-2-exam","k":"exam","t":"امتحان (15) - الدرس الرابع الباب الثالث","q":12,"m":30},{"id":"c18-3-video","k":"video","t":"حل أهم أفكار الإمتحان 🌀"},{"id":"c18-4-video","k":"video","t":"01| الجزء الأول من المحاضـره"},{"id":"c18-5-exam","k":"exam","t":"سؤال التركيز -(15)","q":1,"m":30},{"id":"c18-6-video","k":"video","t":"02| الجزء الثاني من المحاضـره"},{"id":"c18-7-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c18-8-video","k":"video","t":"أسئلة مستر عبدالجواد 🌶️"},{"id":"c18-9-video","k":"video","t":"عصير الكتب 🍋‍🟩"},{"id":"c18-10-homework","k":"homework","t":"الواجب [15] - الدرس الخامس❤️","q":50},{"id":"c18-11-video","k":"video","t":"01| واجـب المحاضره 🧪"},{"id":"c18-12-video","k":"video","t":"02| واجـب المحاضره ( المقالــي ) 🧪"},{"id":"c18-13-video","k":"video","t":"واجـب الأزهر 🌙"},{"id":"c18-f-13","k":"file","t":"شغل مخك 🧠","s":175447},{"id":"c18-f-14","k":"file","t":"السبوره ✅","s":50051905},{"id":"c18-f-15","k":"file","t":"عصير الكتب 🍋","s":1002379},{"id":"c18-f-16","k":"file","t":"واجب الأزهـر 🔥","s":1010171}]}]},{"id":"ch4","name":"الباب الرابع — الكيمياء الكهربية","lectures":[{"id":"L19","n":19,"title":"16| حاصل الإذابة 🧊","items":[{"id":"c19-3-video","k":"video","t":"المحاضـرة 💯"},{"id":"c19-5-video","k":"video","t":"أسئلة مستر عبدالجواد 🌶️"},{"id":"c19-6-video","k":"video","t":"عصير الكتب 🍋‍🟩"},{"id":"c19-7-homework","k":"homework","t":"الواجب [16] - الدرس السادس❤️","q":50},{"id":"c19-8-video","k":"video","t":"01| واجـب المحاضره 🧪"},{"id":"c19-9-video","k":"video","t":"02| واجـب المحاضره ( المقالــي ) 🧪"},{"id":"c19-10-video","k":"video","t":"واجـب الأزهر 🌙"},{"id":"c19-11-exam","k":"exam","t":"الامتحان الشامل الي في المذكرة الباب الثالث","q":40,"m":30},{"id":"c19-12-video","k":"video","t":"حل واجب شامل الباب التالت"},{"id":"c19-f-9","k":"file","t":"حل واجب الازهر 👳‍♂️","s":952594},{"id":"c19-f-10","k":"file","t":"عصر الكتب 🍉","s":1036782},{"id":"c19-f-11","k":"file","t":"اجابات شغل مخك 🧠","s":200150},{"id":"c19-f-12","k":"file","t":"سبوره ✍️","s":7303616},{"id":"c19-f-13","k":"file","t":"الورشه ✍️","s":63993046}]},{"id":"L20","n":20,"title":"17|خليه دانيال 🔋","items":[{"id":"c20-1-exam","k":"exam","t":"امتحان 17 ( علي الدرس السادس الباب الثالث ) للاونلاين 🧪🧪❤️","q":10,"m":30},{"id":"c20-2-exam","k":"exam","t":"امتحان 17 ( علي الدرس السادس الباب الثالث ) للاونلاين (ريدو) 🧪🧪❤️","q":10,"m":30},{"id":"c20-3-video","k":"video","t":"المحاضـرة الجزء الأول 💯"},{"id":"c20-4-video","k":"video","t":"المحاضـرة الجزء الثاني 💯"},{"id":"c20-5-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c20-6-video","k":"video","t":"أسئلة مستر عبدالجواد 🌶️"},{"id":"c20-7-video","k":"video","t":"عصير الكتب 🍋‍🟩"},{"id":"c20-8-exam","k":"exam","t":"الواجب 17- (الدرس الاول الباب الرابع ) 🧪❤️","q":50,"m":300},{"id":"c20-9-video","k":"video","t":"01| واجـب المحاضره 🧪"},{"id":"c20-10-video","k":"video","t":"02| واجـب المحاضره ( المقالــي ) 🧪"},{"id":"c20-11-video","k":"video","t":"واجـب الأزهر 🌙"},{"id":"c20-12-video","k":"video","t":"ورشة الباب الاول الجزء الاول 🛠️"},{"id":"c20-13-exam","k":"exam","t":"شامل (1) الابواب الثلاثة الاولى🌷🌺","q":30,"m":90},{"id":"c20-f-13","k":"file","t":"السبوره ❤️","s":7533947},{"id":"c20-f-14","k":"file","t":"عصير الكتب 🍉","s":2612893},{"id":"c20-f-15","k":"file","t":"حل واجب الازهر 👳‍♂️","s":658914},{"id":"c20-f-16","k":"file","t":"اجابات شغل مخك 🧠","s":164706}]},{"id":"L21","n":21,"title":"18| قطب الهيدروجين القياسي 🫧","items":[{"id":"c21-1-video","k":"video","t":"ملخص الدرس الاول الباب الرابع 🧠"},{"id":"c21-2-exam","k":"exam","t":"امتحان (18) - علي الدرس الاول باب رابع وباب اول❤️🧪","q":11,"m":30},{"id":"c21-3-video","k":"video","t":"المحاضـرة الجزء الأول 💯"},{"id":"c21-4-exam","k":"exam","t":"سؤال التركيز (18)-😂😂🧪","q":1,"m":30},{"id":"c21-5-video","k":"video","t":"المحاضـرة الجزء الثاني 💯"},{"id":"c21-6-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c21-7-video","k":"video","t":"أسئلة مستر عبدالجواد 🌶️"},{"id":"c21-8-video","k":"video","t":"عصير الكتب 🍋‍🟩"},{"id":"c21-9-exam","k":"exam","t":"واجب (18)- قياس جهود الاقطاب ❤️❤️","q":54,"m":300},{"id":"c21-10-video","k":"video","t":"01| واجـب المحاضره 🧪"},{"id":"c21-11-video","k":"video","t":"02| واجـب المحاضره ( المقالــي ) 🧪"},{"id":"c21-12-video","k":"video","t":"واجـب الأزهر 🌙"},{"id":"c21-13-video","k":"video","t":"ملخص الدرس الرابع الباب الأول 🧠"},{"id":"c21-14-exam","k":"exam","t":"شامل (2) الابواب الثلاثة الاولى🌷🌺","q":30,"m":90},{"id":"c21-f-14","k":"file","t":"عصير الكتب 🍉","s":3092055},{"id":"c21-f-15","k":"file","t":"واجب الازهر 👳","s":859629},{"id":"c21-f-16","k":"file","t":"اجابات شغل مخك🧠","s":217076},{"id":"c21-f-17","k":"file","t":"اجابات الشامل (1)علي 3 ابواب 🌸","s":2853195},{"id":"c21-f-18","k":"file","t":"السبوره ❤️","s":7495469}]},{"id":"L22","n":22,"title":"19| الخلايا الجلفانيه وصدا الحديد 🧲","items":[{"id":"c22-1-video","k":"video","t":"ملخص الدرس الثاني الباب الرابع 🧠"},{"id":"c22-2-exam","k":"exam","t":"امتحان(19)- اونلاين","q":13,"m":30},{"id":"c22-3-video","k":"video","t":"المحاضـرة الجزء الأول  💯"},{"id":"c22-4-exam","k":"exam","t":"سؤال التركيز (19)🧪🧪","q":1,"m":30},{"id":"c22-5-video","k":"video","t":"المحاضـرة الجزء الثاني  💯"},{"id":"c22-6-video","k":"video","t":"المحاضـرة الجزء الثالث شرح عالمي لصدأ الحديد 💯"},{"id":"c22-7-video","k":"video","t":"مفاتيح الحل 🗝️"},{"id":"c22-8-video","k":"video","t":"أسئلة مستر عبدالجواد 🌶️"},{"id":"c22-9-video","k":"video","t":"عصير الكتب 🍋‍🟩"},{"id":"c22-10-exam","k":"exam","t":"واجب (19)- الخلايا الجلفانية وتاكل المعادن","q":68,"m":300},{"id":"c22-11-video","k":"video","t":"01| واجـب المحاضره 🧪"},{"id":"c22-12-video","k":"video","t":"02| واجـب المحاضره ( المقالــي ) 🧪"},{"id":"c22-13-video","k":"video","t":"واجـب الأزهر 🌙"},{"id":"c22-14-exam","k":"exam","t":"شامل (3) الابواب الثلاثة الاولى🌷🌺","q":30,"m":90},{"id":"c22-f-14","k":"file","t":"اجابات شغل مخك 🧠","s":214142},{"id":"c22-f-15","k":"file","t":"اجابات الشامل (2)علي 3 ابواب 🌸","s":807935},{"id":"c22-f-16","k":"file","t":"عصير الكتب 🍉","s":1139215},{"id":"c22-f-17","k":"file","t":"واجب الازهر 👳","s":552586},{"id":"c22-f-18","k":"file","t":"السبوره 🤍","s":8510869},{"id":"c22-f-19","k":"file","t":"سبوره صدا الحديد ❤️","s":6944306}]}]}]};
+
+/* ---- subjects-seed.js ---- */
+/* subjects for 3rd secondary: chemistry is filled, three more online, physics offline */
+const SUBJECT_SEED = [
+  CHEM_SUBJECT,
+  {id:'bio',     name:'الأحياء',       teacher:'', color:'#2ee6c4', course:true, mode:'online', units:[]},
+  {id:'math',    name:'الرياضيات',     teacher:'', color:'#7c6bff', course:true, mode:'online', units:[]},
+  {id:'arabic',  name:'اللغة العربية', teacher:'', color:'#ff5fa2', course:true, mode:'online', units:[]},
+  {id:'physics', name:'الفيزياء',      teacher:'', color:'#7dd3fc', course:true, mode:'offline', units:[]}
+];
 
 /* ---- ui.js ---- */
 /* ================= UI kit ================= */
@@ -1530,27 +1570,35 @@ function viewAcademy(){
       <button class="btn sm" data-revok="${l.id}">راجعتها</button>
       <button class="btn sm ghost" data-revhard="${l.id}">صعبة</button></div>`).join('')}</div>
     <p class="tiny mut" style="margin:8px 0 0">المراجعة بتتباعد: ١ ← ٣ ← ٧ ← ١٤ ← ٣٠ يوم.</p></div>`; })()}
-  <div class="grid g2m" style="gap:12px">
-  ${S.subjects.map(s=>{
-    const p=subjectPct(s), l=[]; (s.units||[]).forEach(u=>(u.lessons||[]).forEach(x=>l.push(x)));
-    const course = isCourseSubject(s);
-    const nCount = course ? courseLectures(s).length : l.length;
-    const nLabel = course ? arNum(nCount)+' محاضرة' : arNum(nCount)+' درس';
-    const hw=(s.homework||[]).filter(h=>!h.done).length;
-    return `<div class="card tap" data-subj="${s.id}">
-      <div class="row" style="gap:14px">
-        ${ring(p)}
-        <div class="grow">
-          <div class="row between"><b style="font-size:1.02em">${esc(s.name)}</b><span class="tiny mut">${nLabel}</span></div>
-          <div class="tiny mut" style="margin-bottom:6px">${esc(s.teacher||'مفيش مدرس مسجّل')}${/^مادة\s*[٠-٩\d]/.test(s.name)?' · اضغطي لتسميتها':''}</div>
-          <div class="chips">${hw?`<span class="chip warn">${arNum(hw)} واجب</span>`:''}
-          ${(s.exams||[]).filter(e=>e.date&&e.date>=todayISO()).length?`<span class="chip bad">امتحان ${esc(relDay((s.exams.filter(e=>e.date&&e.date>=todayISO())[0]).date))}</span>`:''}
-          ${l.filter(x=>x.status==='review').length?`<span class="chip">${arNum(l.filter(x=>x.status==='review').length)} للمراجعة</span>`:''}</div>
-        </div>
-        <span class="mut">${icon('back')}</span>
-      </div></div>`;
-  }).join('')}
-  </div>
+  ${(()=>{
+    const card = s=>{
+      const p=subjectPct(s), l=[]; (s.units||[]).forEach(u=>(u.lessons||[]).forEach(x=>l.push(x)));
+      const course = isCourseSubject(s);
+      const nCount = course ? courseLectures(s).length : l.length;
+      const nLabel = course ? arNum(nCount)+' محاضرة' : arNum(nCount)+' درس';
+      const hw=(s.homework||[]).filter(h=>!h.done).length;
+      const off = s.mode==='offline';
+      return `<div class="card tap" data-subj="${s.id}">
+        <div class="row" style="gap:14px">
+          ${ring(p)}
+          <div class="grow">
+            <div class="row between"><b style="font-size:1.02em">${esc(s.name)}</b><span class="tiny mut">${nCount? nLabel : 'فاضية'}</span></div>
+            <div class="tiny mut" style="margin-bottom:6px">${esc(s.teacher||(off?'أوفلاين':(course?'لسه مفيش محتوى':'مفيش مدرس مسجّل')))}${/^مادة\s*[٠-٩\d]/.test(s.name)?' · اضغطي لتسميتها':''}</div>
+            <div class="chips">${off?`<span class="chip warn">أوفلاين</span>`:''}${hw?`<span class="chip warn">${arNum(hw)} واجب</span>`:''}
+            ${(s.exams||[]).filter(e=>e.date&&e.date>=todayISO()).length?`<span class="chip bad">امتحان ${esc(relDay((s.exams.filter(e=>e.date&&e.date>=todayISO())[0]).date))}</span>`:''}
+            ${l.filter(x=>x.status==='review').length?`<span class="chip">${arNum(l.filter(x=>x.status==='review').length)} للمراجعة</span>`:''}</div>
+          </div>
+          <span class="mut">${icon('back')}</span>
+        </div></div>`;
+    };
+    const online = S.subjects.filter(s=>s.mode!=='offline');
+    const offline = S.subjects.filter(s=>s.mode==='offline');
+    return `<div class="sec-head"><h2>مواد أونلاين</h2><span class="tiny mut">${arNum(online.length)} مواد</span></div>
+      <div class="grid g2m" style="gap:12px;margin-bottom:14px">${online.map(card).join('')||'<p class="small mut">مفيش مواد</p>'}</div>
+      ${offline.length?`<div class="sec-head"><h2>أوفلاين</h2></div>
+      <div class="grid g2m" style="gap:12px">${offline.map(card).join('')}</div>`:''}`;
+  })()}
+
   <div class="card" style="margin-top:14px"><div class="sec-head"><h2>جدول المذاكرة</h2></div>
     <p class="small mut" style="margin:0 0 10px">سجّلي جلسة مذاكرة يدويًا أو من مؤقت Pomodoro جوه المادة.</p>
     <button class="btn pri block" data-logsession>${icon('clock')} تسجيل جلسة مذاكرة</button></div>
@@ -1830,14 +1878,17 @@ function slotForm(subjectId){
 }
 
 /* ---- view-chem.js ---- */
-/* ================= Chemistry course (real curriculum from MAG Academy) ================= */
+/* ================= Courses: published vs studied, plans, add content ================= */
 const CHEM_KIND = {
   video:{label:'فيديو', emo:'🎬'},
   exam:{label:'امتحان', emo:'📝'},
   homework:{label:'واجب', emo:'📚'},
   file:{label:'ملف', emo:'📄'}
 };
-function isCourseSubject(s){ return (s.units||[]).some(u=>Array.isArray(u.lectures)); }
+const PACE_OPTS = [4,6,8,10];
+
+/* ---------- shape helpers ---------- */
+function isCourseSubject(s){ return !!s && (s.course===true || (s.units||[]).some(u=>Array.isArray(u.lectures))); }
 function courseLectures(s){
   const out=[]; (s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>out.push({u,l})));
   return out;
@@ -1868,60 +1919,282 @@ function isPlaceholderSubject(s){
                 !(s.files||[]).length && !(s.exams||[]).length && !(s.questions||[]).length;
   return empty && /^مادة\s*[٠-٩\d]+\s*$/.test(s.name||'');
 }
+
+/* ---------- platform progress (progress.json next to index.html) ---------- */
+function platformData(){ return (S.progress && typeof S.progress==='object') ? S.progress : null; }
+let _pcache={src:null,map:{}};
+function platformLectures(){
+  const p=platformData();
+  if(!p || !p.lectures) return {};
+  if(_pcache.src===p) return _pcache.map;
+  const map={};
+  if(Array.isArray(p.lectures)) p.lectures.forEach(r=>{ if(r && r.n!=null) map['L'+r.n]=r; });
+  else Object.keys(p.lectures).forEach(k=>{ map[k]=p.lectures[k]; });
+  _pcache={src:p,map};
+  return map;
+}
+function recVideos(rec){
+  if(!rec) return null;
+  if(Array.isArray(rec.videos)) return rec.videos;
+  if(rec.videos && typeof rec.videos==='object') return Object.keys(rec.videos).map(n=>({name:n,percent:rec.videos[n]}));
+  return null;
+}
+function videoWatch(l, name){
+  const vs=recVideos(platformLectures()[l.id]); if(!vs) return null;
+  const v=vs.find(x=>x && x.name===name);
+  return (v && typeof v.percent==='number') ? clamp(v.percent,0,100) : null;
+}
+function videoPct(l, item){
+  const p=videoWatch(l, item.t);
+  if(p!=null) return p;
+  const vs=recVideos(platformLectures()[l.id]); if(!vs) return null;
+  const vids=(l.items||[]).filter(i=>i.k==='video');
+  const idx=vids.indexOf(item);
+  if(idx<0 || idx>=vs.length) return null;
+  const v=vs[idx];
+  return (v && typeof v.percent==='number') ? clamp(v.percent,0,100) : null;
+}
+function lectureStats(l){
+  const rec=platformLectures()[l.id];
+  const vids=(l.items||[]).filter(i=>i.k==='video');
+  const percents=vids.map(it=>videoPct(l,it)).filter(p=>p!=null);
+  const vFin=percents.filter(p=>p>=90).length;
+  const vStarted=percents.filter(p=>p>0).length;
+  const vZero=percents.filter(p=>p===0).length;
+  const flagged=!!(rec && (rec.platform_done===true || rec.student_status==='finished'));
+  const allFin=vids.length>0 && percents.length===vids.length && percents.every(p=>p>=90);
+  const status=(flagged||allFin)?'finished': vStarted>0?'started': vZero>0?'opened_zero':'untouched';
+  const avg=percents.length? Math.round(sum(percents,p=>p)/percents.length) : null;
+  return {status, avg, percents, vids:vids.length, vFin, vStarted, vZero, known:percents.length, rec};
+}
+function lectureWatch(l){ const st=lectureStats(l); return st.known? st.avg : null; }
+function lecturePct(l){
+  const st=lectureStats(l);
+  if(st.known) return {p:pct(st.vFin, st.vids||1), src:'platform'};
+  const x=lectureDone(l);
+  return {p:pct(x.done,x.total), src:'manual'};
+}
+function unitPct(u){
+  const ls=u.lectures||[]; if(!ls.length) return 0;
+  return Math.round(sum(ls,l=>lecturePct(l).p)/ls.length);
+}
+function subjectStats(s){
+  const lects=courseLectures(s), items=courseItems(s);
+  const nVid=items.filter(i=>i.k==='video').length;
+  const nEx=items.filter(i=>i.k==='exam'||i.k==='homework').length;
+  let fin=0,sta=0,zero=0,untouched=0,vStarted=0,vFin=0,vZero=0,sP=0,known=0;
+  lects.forEach(({l})=>{ const st=lectureStats(l);
+    if(st.status==='finished') fin++; else if(st.status==='started') sta++;
+    else if(st.status==='opened_zero') zero++; else untouched++;
+    st.percents.forEach(p=>{ known++; sP+=p; if(p>0) vStarted++; if(p>=90) vFin++; if(p===0) vZero++; });
+  });
+  let exTaken=0, exTotal=0;
+  const map=platformLectures();
+  Object.keys(map).forEach(k=>{ const r=map[k]; if(r && Array.isArray(r.exams)) r.exams.forEach(x=>{ exTotal++; if(x.taken) exTaken++; }); });
+  const p=platformData(), t=(p && p.totals) || {};
+  if(t.exams) exTotal=t.exams;
+  if(typeof t.exams_taken==='number') exTaken=t.exams_taken;
+  const published=(p && p.teacher && p.teacher.published) || lects.length;
+  return {lects:lects.length, published, finished:fin, started:sta, zero, untouched,
+    videos:nVid, vStarted, vFin, vZero, exams:nEx, exTaken, exTotal:exTotal||nEx,
+    avg: known? Math.round(sP/known) : null, synced: known>0,
+    updated:(p && (p.updated || (p.source && p.source.captured_at))) || ''};
+}
+
+/* ---------- plans (video-paced) ---------- */
+function planSignature(s){
+  const ids=courseLectures(s).map(({l})=>{const st=lectureStats(l); return l.id+':'+st.status+':'+st.vFin+'/'+st.vids;}).join(',');
+  return s.id+'|'+ids;
+}
+function makePlans(s, force){
+  const lects=courseLectures(s);
+  const sig=planSignature(s);
+  const old=S.plans||{};
+  if(!force && old.sig===sig && old.catchup && old.review) return;
+  const rows=lects.map(({l})=>({l, st:lectureStats(l)}));
+  const remaining=rows.filter(r=>r.st.status!=='finished');
+  const doneRows=rows.filter(r=>r.st.status==='finished');
+  const cp=(old.catchup&&old.catchup.pace)||6;
+  const rp=(old.review&&old.review.pace)||6;
+  const build=(list,pace,leftFn)=>{
+    const days=[]; let cur=null;
+    list.forEach(r=>{
+      const n=Math.max(1,leftFn(r));
+      if(!cur || (cur.ids.length && cur.vids+n>pace)){ cur={date:addDays(todayISO(),days.length), ids:[], vids:0}; days.push(cur); }
+      cur.ids.push(r.l.id); cur.vids+=n;
+    });
+    return days;
+  };
+  S.plans={sig, at:todayISO(),
+    catchup:{pace:cp, days:build(remaining,cp,r=>r.st.vids-r.st.vFin)},
+    review:{pace:rp, days:build(doneRows,rp,r=>r.st.vids)}};
+  save();
+}
+function planCard(s, kind){
+  const pl=(S.plans||{})[kind]; if(!pl) return '';
+  const map={}; courseLectures(s).forEach(({l})=>map[l.id]=l);
+  const title=kind==='catchup'?'خطة اللحاق':'خطة المراجعة';
+  const sub=kind==='catchup'
+    ? 'بترتّب الفيديوهات اللي لسه ما شفتيهاش على أيام، لحد ما توصلي لنقطة المدرس.'
+    : 'بترجّع المحاضرات اللي خلصتيها على أيام مراجعة بالترتيب.';
+  const tot=pl.days.reduce((a,d)=>a+d.vids,0);
+  return `<div class="card pad0" style="margin-bottom:12px">
+    <div class="row between" style="padding:14px 16px 8px;gap:8px">
+      <div class="grow"><b style="font-size:.95em">${title}</b>
+        <div class="tiny mut" style="margin-top:3px">${sub}</div></div>
+      <select class="inp" data-pace="${kind}" style="width:auto;padding:6px 8px;font-size:.76em">
+        ${PACE_OPTS.map(n=>`<option value="${n}" ${n===pl.pace?'selected':''}>${arNum(n)} فيديو/يوم</option>`).join('')}
+      </select>
+    </div>
+    <div class="list">
+      ${pl.days.length? pl.days.map((d,i)=>`<div class="plan-day">
+        <div class="pd-h"><b>${i===0?'النهاردة':esc(relDay(d.date))}</b><span class="tiny mut">${fmtD(d.date)} · ${arNum(d.vids)} فيديو</span></div>
+        <div class="chips">${d.ids.map(id=>{ const l=map[id]; if(!l) return '';
+          const st=lectureStats(l);
+          const left=kind==='catchup'? Math.max(0,st.vids-st.vFin) : st.vids;
+          return `<a class="chip" href="#/academy/${s.id}/${id}">${arNum(l.n)} · ${esc(l.title.length>24?l.title.slice(0,24)+'…':l.title)}${left?` (${arNum(left)})`:''}</a>`;}).join('')}</div>
+      </div>`).join('') : `<p class="small mut" style="padding:14px 16px;margin:0">${kind==='catchup'?'مفيش محاضرات فاضلة — خلصتي المنشور كله 🎉':'لسه مفيش محاضرات خلصتيها تدخل المراجعة'}</p>`}
+    </div>
+    ${pl.days.length?`<div class="row between" style="padding:10px 16px;border-top:1px solid var(--line)">
+      <span class="tiny mut">${arNum(pl.days.length)} يوم · ${arNum(tot)} فيديو</span>
+      <button class="btn sm ghost" data-replan="${kind}">${icon('clock')} إعادة التوزيع</button></div>`:''}
+  </div>`;
+}
+
+/* ---------- install / migrate subjects ---------- */
 let _chemReady = false;
 function ensureCurriculum(){
   try{
-    if(typeof CHEM_SUBJECT==='undefined') return;
-    const idx = S.subjects.findIndex(s=>s.id==='chem');
-    const base = JSON.parse(JSON.stringify(CHEM_SUBJECT));
-    if(idx<0){
-      const keep = S.subjects.filter(s=>!isPlaceholderSubject(s) && !(/كيميا/.test(s.name||'') && !(s.units||[]).length));
-      S.subjects = [base].concat(keep);
-      save(); _chemReady=true; return;
-    }
-    const old = S.subjects[idx];
-    const flags = {};
-    (old.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>(l.items||[]).forEach(i=>{
-      if(i.d || i.h) flags[i.id] = {d:!!i.d, h:!!i.h};
-    })));
-    base.units.forEach(u=>u.lectures.forEach(l=>l.items.forEach(i=>{
-      const f = flags[i.id];
-      if(f){ i.d=!!f.d; i.h=!!f.h; }
-    })));
-    base.color = old.color || base.color;
-    const same = JSON.stringify(old.units||[])===JSON.stringify(base.units);
-    if(!same){ S.subjects[idx]=base; }
+    if(typeof SUBJECT_SEED==='undefined') return;
+    const seed = JSON.parse(JSON.stringify(SUBJECT_SEED));
+    const out = [];
+    const used = new Set();
+    seed.forEach(base=>{
+      const cur = S.subjects.find(x=>x.id===base.id);
+      if(!cur){ out.push(base); return; }
+      used.add(cur.id);
+      const merged = Object.assign({}, base, {
+        teacher: cur.teacher || base.teacher,
+        color: cur.color || base.color,
+        units: []
+      });
+      (base.units||[]).forEach(bu=>{
+        const ou = (cur.units||[]).find(u=>u.id===bu.id);
+        const unit = JSON.parse(JSON.stringify(bu));
+        unit.lectures = (unit.lectures||[]).map(bl=>{
+          const ol = ou && (ou.lectures||[]).find(l=>l.id===bl.id);
+          if(ol) (bl.items||[]).forEach(bi=>{
+            const oi=(ol.items||[]).find(i=>i.id===bi.id);
+            if(oi){ bi.d=!!oi.d; bi.h=!!oi.h; }
+          });
+          return bl;
+        });
+        if(ou) (ou.lectures||[]).filter(l=>l.custom).forEach(l=>unit.lectures.push(l));
+        merged.units.push(unit);
+      });
+      (cur.units||[]).filter(u=>u.custom).forEach(u=>merged.units.push(u));
+      out.push(merged);
+    });
+    const extras = S.subjects.filter(x=>!used.has(x.id) && !isPlaceholderSubject(x));
+    const next = out.concat(extras);
+    if(JSON.stringify(next)!==JSON.stringify(S.subjects)){ S.subjects = next; save(); }
     _chemReady = true;
   }catch(e){ console.warn('curriculum', e); }
 }
 
+/* ---------- forms ---------- */
+function chapterForm(s){
+  formModal({title:'باب جديد', submitLabel:'إضافة الباب',
+    fields:[{k:'name',label:'اسم الباب',ph:'الباب الخامس — ...'}],
+    submit:d=>{
+      const name=(d.name||'').trim(); if(!name){ toast('اكتبي اسم الباب'); return false; }
+      s.units=s.units||[];
+      s.units.push({id:uid(),name,lectures:[],custom:true});
+      save(); render(); toast('اتضاف الباب');
+    }});
+}
+function courseLectureForm(s,u){
+  const nums = courseLectures(s).map(x=>x.l.n||0);
+  const nextN = (nums.length? Math.max.apply(null,nums) : 0) + 1;
+  formModal({title:'محاضرة جديدة', submitLabel:'إضافة',
+    fields:[{k:'title',label:'عنوان المحاضرة',ph:'مثلاً: مراجعة الباب'},
+            {k:'n',label:'رقمها',type:'number',def:nextN,min:1}],
+    submit:d=>{
+      const title=(d.title||'').trim(); if(!title){ toast('اكتبي عنوان المحاضرة'); return false; }
+      u.lectures=u.lectures||[];
+      u.lectures.push({id:uid(), n:+(d.n||nextN), title, items:[], custom:true});
+      save(); render(); toast('اتضافت المحاضرة');
+    }});
+}
+function courseItemForm(s,l){
+  formModal({title:'عنصر جديد في المحاضرة', submitLabel:'إضافة',
+    fields:[{k:'k',label:'النوع',type:'select',options:Object.keys(CHEM_KIND).map(k=>({v:k,n:CHEM_KIND[k].label}))},
+            {k:'t',label:'الاسم',ph:'مثلاً: فيديو الجزء الأول'},
+            {k:'q',label:'عدد الأسئلة',type:'number'},
+            {k:'m',label:'المدة (دقيقة)',type:'number'}],
+    submit:d=>{
+      const t=(d.t||'').trim(); if(!t){ toast('اكتبي اسم العنصر'); return false; }
+      const it={id:uid(), k:d.k||'video', t};
+      if(d.q!=null) it.q=+d.q;
+      if(d.m!=null) it.m=+d.m;
+      l.items=l.items||[]; l.items.push(it);
+      save(); render(); toast('اتضاف');
+    }});
+}
+
+/* ---------- course page ---------- */
 function viewCourse(s){
+  makePlans(s);
   const lects = courseLectures(s);
   const items = courseItems(s);
-  const done = items.filter(i=>i.d).length;
-  const p = pct(done, items.length);
+  const st = subjectStats(s);
+  const doneManual = items.filter(i=>i.d).length;
   const vids = items.filter(i=>i.k==='video').length;
   const exams = items.filter(i=>i.k==='exam'||i.k==='homework').length;
   const files = items.filter(i=>i.k==='file').length;
-  const next = lects.find(({l})=>{ const x=lectureDone(l); return x.done<x.total; });
+  const overall = st.synced ? (st.avg||0) : pct(doneManual, items.length);
+  const startedLect = lects.filter(({l})=>lectureStats(l).status!=='untouched' && lectureStats(l).status!=='finished');
+  const next = (startedLect.length? startedLect[startedLect.length-1] : null) || lects.find(({l})=>lectureStats(l).status!=='finished');
+  const offline = s.mode==='offline';
+
   const html = `
   <div class="row between" style="margin:16px 0 0"><a class="btn sm ghost" href="#/academy">${icon('back')} رجوع</a>
-    <span class="chip">${esc(s.teacher||'')}</span></div>
+    ${offline?`<span class="chip warn">أوفلاين</span>`:`<span class="chip">${esc(s.teacher||'')}</span>`}</div>
   <div class="h1" style="margin-top:10px">${esc(s.name)}</div>
-  <p class="sub">${esc(s.course||'')}</p>
+  <p class="sub">${esc(s.course|| (offline?'مادة أوفلاين — مش منزّلة على التطبيق':'لسه مفيش محتوى'))}</p>
 
-  <div class="card" style="margin-bottom:12px"><div class="row" style="gap:14px">
-    ${ring(p)}
-    <div class="grow">
-      <div class="small">خلصتِ <b>${arNum(done)}</b> من <b>${arNum(items.length)}</b> عنصر</div>
-      <div class="bar" style="margin-top:9px"><i data-w="${p}" style="width:0%"></i></div>
-      <div class="chips" style="margin-top:10px">
-        <span class="chip">${arNum(lects.length)} محاضرة</span>
-        <span class="chip info">${arNum(vids)} فيديو</span>
-        <span class="chip warn">${arNum(exams)} امتحان وواجب</span>
-        <span class="chip ok">${arNum(files)} ملف</span>
-      </div>
-    </div></div></div>
+  ${offline?`<div class="card" style="margin-bottom:12px"><div class="row" style="gap:12px">
+      <span style="font-size:24px">📕</span>
+      <div class="grow small">الفيزياء أوفلاين — مش هنزل محاضراتها هنا. تقدر تضيف باب ودروس يدوي لو حبيت تتابعها.</div>
+    </div></div>`:''}
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="sec-head"><h2>المنشور مقابل اللي خلصتيه</h2>
+      <button class="btn sm ghost" data-sync>${icon('refresh')} مزامنة</button></div>
+    <div class="segbar"><i class="sg-fin" style="width:${st.lects? pct(st.finished,st.lects):0}%"></i><i class="sg-sta" style="width:${st.lects? pct(st.started,st.lects):0}%"></i><i class="sg-zero" style="width:${st.lects? pct(st.zero,st.lects):0}%"></i></div>
+    <div class="seglegen">
+      <span><i class="dot fin"></i>خلصتيها <b>${arNum(st.finished)}</b></span>
+      <span><i class="dot sta"></i>بدأتيها <b>${arNum(st.started)}</b></span>
+      <span><i class="dot zero"></i>اتفتحت <b>${arNum(st.zero)}</b></span>
+      <span><i class="dot un"></i>لسه <b>${arNum(st.untouched)}</b></span>
+    </div>
+    <div class="gap2">
+      <div><div class="tiny mut">فيديوهات بدأتيها</div><b>${arNum(st.vStarted)} / ${arNum(st.videos)}</b>
+        <div class="bar sm" style="margin-top:6px"><i data-w="${pct(st.vStarted,st.videos)}" style="width:0%"></i></div></div>
+      <div><div class="tiny mut">امتحانات وواجبات سلّمتيها</div><b class="ok">${arNum(st.exTaken)} / ${arNum(st.exTotal)}</b>
+        <div class="bar sm ok" style="margin-top:6px"><i data-w="${pct(st.exTaken,st.exTotal)}" style="width:0%"></i></div></div>
+    </div>
+    <p class="gap-note">${st.synced
+      ? 'الفجوة في الفيديوهات مش في الواجبات: بدأتي '+arNum(st.vStarted)+' فيديو من '+arNum(st.videos)+' وخلّصتي '+arNum(st.vFin)+'، لكن سلّمتي '+arNum(st.exTaken)+' من '+arNum(st.exTotal)+' امتحان وواجب. الخطة اللي تحت مبنية على الفيديوهات.'
+      : 'لسه مفيش مزامنة من المنصة — الأرقام هتظهر بعد أول مزامنة.'}</p>
+    <div class="row between" style="margin-top:8px">
+      <span class="tiny mut">${st.synced? 'النسب من المنصة نفسها · ٩٠٪+ = فيديو خلص' : ''}</span>
+      <span class="tiny mut">${st.updated? 'آخر قراءة '+esc(shortDate(st.updated)) : ''}</span>
+    </div>
+  </div>
+
+  ${planCard(s,'catchup')}
+  ${planCard(s,'review')}
 
   ${next?`<a class="card tap" href="#/academy/${s.id}/${next.l.id}" style="display:block;margin-bottom:12px">
     <div class="row between" style="gap:10px">
@@ -1930,34 +2203,55 @@ function viewCourse(s){
         <div class="tiny mut" style="margin-top:4px">${esc(next.u.name)}</div></div>
       <span class="mut">${icon('back')}</span></div></a>`:''}
 
-  <div class="sec-head"><h2>الأبواب</h2><span class="tiny mut">${arNum((s.units||[]).length)} أبواب</span></div>
-  ${(s.units||[]).map(u=>{
-    const d=unitDone(u), up=pct(d.done,d.total);
+  <div class="sec-head"><h2>الأبواب</h2>
+    <button class="btn sm" data-addchapter>${icon('plus')} باب</button></div>
+  ${(s.units||[]).length? (s.units||[]).map(u=>{
+    const up=unitPct(u);
     return `<div class="card pad0" style="margin-bottom:12px">
       <div class="row between" style="padding:14px 16px 8px;gap:10px">
         <div class="grow"><b style="font-size:.95em">${esc(u.name)}</b>
-          <div class="tiny mut" style="margin-top:3px">${arNum(d.done)} من ${arNum(d.total)} · ${arNum((u.lectures||[]).length)} محاضرة</div></div>
-        <span class="chip ${up===100?'ok':''}">${arNum(up)}٪</span>
+          <div class="tiny mut" style="margin-top:3px">${arNum((u.lectures||[]).length)} محاضرة${u.custom?' · مضافة منك':''}</div></div>
+        <span class="chip ${up>=100?'ok':''}">${arNum(up)}٪</span>
       </div>
       <div style="padding:0 16px 8px"><div class="bar sm"><i data-w="${up}" style="width:0%"></i></div></div>
-      <div style="padding:0 6px 6px">${(u.lectures||[]).map(l=>{
-        const x=lectureDone(l), lp=pct(x.done,x.total);
-        const vc=(l.items||[]).filter(i=>i.k==='video').length;
+      <div style="padding:0 6px 4px">${(u.lectures||[]).map(l=>{
+        const lp=lecturePct(l), w=lectureWatch(l), vc=(l.items||[]).filter(i=>i.k==='video').length;
+        const stt=lectureStats(l);
+        const stChip = stt.status==='finished'? '<span class="chip ok">خلصتيها</span>'
+          : stt.status==='started'? '<span class="chip">بدأتيها</span>'
+          : stt.status==='opened_zero'? '<span class="chip warn">اتفتحت</span>' : '';
         return `<a class="lec-row" href="#/academy/${s.id}/${l.id}">
-          <span class="lec-n">${arNum(l.n)}</span>
+          <span class="lec-n">${arNum(l.n||'•')}</span>
           <span class="grow"><span class="lec-t">${esc(l.title)}</span>
-            <span class="lec-meta">${arNum(x.done)}/${arNum(x.total)} · ${arNum(vc)} فيديو</span></span>
-          <span class="lec-p"><span class="bar sm"><i data-w="${lp}" style="width:0%"></i></span></span>
+            <span class="lec-meta">${vc? arNum(stt.vFin)+'/'+arNum(vc)+' فيديو':'عناصر: '+arNum((l.items||[]).length)}${stt.avg!=null?' · منصة '+arNum(stt.avg)+'٪':''}</span></span>
+          ${stChip||`<span class="lec-p"><span class="bar sm"><i data-w="${lp.p}" style="width:0%"></i></span></span>`}
           <span class="mut" style="display:flex">${icon('back')}</span>
-        </a>`;}).join('')}</div>
-    </div>`;}).join('')}
+        </a>`;}).join('')||`<p class="small mut" style="padding:8px 14px 10px;margin:0">مفيش محاضرات في الباب ده</p>`}</div>
+      <div class="row" style="padding:4px 12px 12px"><button class="btn sm ghost" data-addlec="${u.id}">${icon('plus')} محاضرة في الباب ده</button></div>
+    </div>`;}).join('') : `<div class="card" style="margin-bottom:12px"><p class="small mut" style="margin:0">لسه مفيش أبواب. اضغطي «+ باب» وتضيفي أول باب ومحاضراته.</p></div>`}
 
   <p class="tiny mut" style="text-align:center;margin:4px 0 8px;line-height:1.7">
-    الأسماء والترتيب زي ما هما على منصة ${esc(s.source||'')}.<br>
+    الأسماء والترتيب زي ما هما على منصة ${esc(s.source||'MAG Academy')}.<br>
     الفيديوهات مش مفتوحة من هنا — محتاجة حسابها على المنصة.</p>`;
+
+  after(()=>{
+    q('#view').onclick = e=>{
+      const ac=e.target.closest('[data-addchapter]'); if(ac){ chapterForm(s); return; }
+      const al=e.target.closest('[data-addlec]'); if(al){ const u=(s.units||[]).find(x=>x.id===al.dataset.addlec); if(u) courseLectureForm(s,u); return; }
+      const sy=e.target.closest('[data-sync]'); if(sy){ syncProgress(); return; }
+      const rp=e.target.closest('[data-replan]'); if(rp){ makePlans(s,true); render(); toast('اتوزّعت من جديد'); return; }
+    };
+    q('#view').onchange = e=>{
+      const sel=e.target.closest('[data-pace]'); if(!sel) return;
+      const kind=sel.dataset.pace;
+      S.plans = S.plans||{}; S.plans[kind]=Object.assign({}, S.plans[kind]||{}, {pace:+sel.value});
+      S.plans.sig=''; makePlans(s,true); render();
+    };
+  });
   return html;
 }
 
+/* ---------- lecture page ---------- */
 function viewLecture(id, lid){
   const s = subj(id);
   if(!s || !isCourseSubject(s)) return `<div class="h1">المحاضرة مش موجودة</div>`;
@@ -1968,38 +2262,42 @@ function viewLecture(id, lid){
   const i = all.findIndex(x=>x.l.id===lid);
   const prev = i>0 ? all[i-1].l : null;
   const nx = i>=0 && i<all.length-1 ? all[i+1].l : null;
-  const x = lectureDone(l), p = pct(x.done, x.total);
+  const x = lectureDone(l), lp = lecturePct(l), w = lectureWatch(l);
   const html = `
   <div class="row between" style="margin:16px 0 0"><a class="btn sm ghost" href="#/academy/${s.id}">${icon('back')} ${esc(s.name)}</a>
     <span class="chip">${esc(u.name.split('—').pop().trim())}</span></div>
   <div class="h1" style="margin-top:12px;font-size:1.12em;line-height:1.5">${esc(l.title)}</div>
-  <p class="sub">محاضرة ${arNum(l.n)} · ${arNum(x.total)} عنصر</p>
+  <p class="sub">محاضرة ${arNum(l.n||'—')} · ${arNum(x.total)} عنصر${w!=null?' · مشاهدة المنصة '+arNum(w)+'٪':''}</p>
 
   <div class="card" style="margin-bottom:12px"><div class="row between" style="gap:14px">
-    <div class="grow"><div class="small" id="lecCount">${arNum(x.done)} من ${arNum(x.total)} خلصتيهم</div>
-      <div class="bar" id="lecBar" style="margin-top:9px"><i data-w="${p}" style="width:0%"></i></div></div>
-    ${ring(p)}
+    <div class="grow"><div class="small" id="lecCount">${arNum(x.done)} من ${arNum(x.total)} علّمتيهم خلصتوا${w!=null?` · المنصة ${arNum(w)}٪`:''}</div>
+      <div class="bar" id="lecBar" style="margin-top:9px"><i data-w="${lp.p}" style="width:0%"></i></div></div>
+    ${ring(lp.p)}
   </div></div>
 
   <div class="card pad0" style="margin-bottom:14px">
-    <div style="padding:13px 16px 4px" class="tiny mut">ترتيب العناصر زي المنصة بالظبط</div>
-    ${(l.items||[]).map(it=>`
-      <div class="item-row ${it.d?'is-done':''} ${it.h?'is-hard':''}" data-item="${it.id}">
-        <span class="ir-kind">${CHEM_KIND[it.k].emo}</span>
+    <div class="row between" style="padding:13px 16px 4px">
+      <span class="tiny mut">ترتيب العناصر زي المنصة بالظبط</span>
+      <button class="btn sm ghost" data-additem>${icon('plus')} عنصر</button></div>
+    ${(l.items||[]).length? (l.items||[]).map(it=>{
+      const vw = it.k==='video' ? videoWatch(l, it.t) : null;
+      return `<div class="item-row ${it.d?'is-done':''} ${it.h?'is-hard':''}" data-item="${it.id}">
+        <span class="ir-kind">${CHEM_KIND[it.k]?CHEM_KIND[it.k].emo:'•'}</span>
         <span class="grow" style="min-width:0">
           <span class="ir-name">${esc(it.t)}</span>
           <span class="ir-meta">
             ${it.q!=null?`<span class="mini-chip">${arNum(it.q)} سؤال</span>`:''}
             ${it.m!=null?`<span class="mini-chip">${arNum(it.m)} دقيقة</span>`:''}
             ${it.s?`<span class="mini-chip">${fmtSize(it.s)}</span>`:''}
-            <span class="mini-chip">${CHEM_KIND[it.k].label}</span>
+            ${vw!=null?`<span class="mini-chip ${vw>=90?'ok':''}">منصة ${arNum(vw)}٪</span>`:''}
+            <span class="mini-chip">${CHEM_KIND[it.k]?CHEM_KIND[it.k].label:'عنصر'}</span>
           </span>
         </span>
         <span class="ir-btns">
           <button class="tbtn ${it.d?'on':''}" data-done="${it.id}">خلصته</button>
           <button class="tbtn warn ${it.h?'on':''}" data-hard="${it.id}">مش فاهم</button>
         </span>
-      </div>`).join('')}
+      </div>`;}).join('') : `<p class="small mut" style="padding:14px 16px;margin:0">مفيش عناصر في المحاضرة دي — ضيفي «+ عنصر».</p>`}
   </div>
 
   <div class="row" style="gap:8px;margin-bottom:22px">
@@ -2008,7 +2306,8 @@ function viewLecture(id, lid){
   </div>`;
   after(()=>{
     q('#view').onclick = e=>{
-      const d=e.target.closest('[data-done]'), h=e.target.closest('[data-hard]');
+      const d=e.target.closest('[data-done]'), h=e.target.closest('[data-hard]'), ai=e.target.closest('[data-additem]');
+      if(ai){ courseItemForm(s,l); return; }
       if(d){ toggleCourseItem(l, d.dataset.done, 'd'); return; }
       if(h){ toggleCourseItem(l, h.dataset.hard, 'h'); return; }
     };
@@ -2033,7 +2332,24 @@ function toggleCourseItem(l, itemId, field){
   const bar = q('#lecBar');
   if(bar){ const i=bar.querySelector('i'); if(i) i.style.width = p+'%'; }
   const cnt = q('#lecCount');
-  if(cnt) cnt.innerHTML = `${arNum(x.done)} من ${arNum(x.total)} خلصتيهم`;
+  if(cnt) cnt.innerHTML = `${arNum(x.done)} من ${arNum(x.total)} علّمتيهم خلصتوا`;
+}
+
+/* ---------- sync ---------- */
+async function syncProgress(quiet){
+  const ok = await loadProgress();
+  if(!quiet) toast(ok? 'اتزامنت مع المنصة' : 'مفيش ملف مزامنة جديد');
+  if(ok) render();
+  return ok;
+}
+function shortDate(v){
+  let d=new Date(v);
+  if(isNaN(d) && typeof v==='string'){
+    const m=v.match(/(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/);
+    if(m) d=new Date(+m[1], +m[2]-1, +m[3], +(m[4]||0), +(m[5]||0));
+  }
+  if(isNaN(d)) return String(v||'');
+  return arNum(d.getDate())+' '+MONTHS[d.getMonth()]+' '+arNum(d.getHours())+':'+arNum(pad(d.getMinutes()));
 }
 
 /* ---- view-life.js ---- */
@@ -3329,8 +3645,21 @@ function registerRoutes(){
   route('/settings', viewSettings);
   route('/search', viewSearch);
 }
+async function loadProgress(){
+  try{
+    const ctl = new AbortController();
+    const t = setTimeout(()=>ctl.abort(), 4000);
+    const r = await fetch('./progress.json?t='+Date.now(), {cache:'no-store', signal:ctl.signal});
+    clearTimeout(t);
+    if(!r.ok) return false;
+    const d = await r.json();
+    if(!d || typeof d!=='object' || !d.lectures || !Object.keys(d.lectures).length) return false;
+    S.progress = d; save(true); return true;
+  }catch(e){ return false; }
+}
 async function boot(){
   await loadState();
+  await loadProgress();
   await loadPhotos();
   shell();
   registerRoutes();

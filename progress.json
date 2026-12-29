@@ -1,0 +1,1484 @@
+{
+ "v": 2,
+ "updated": "2026-12-29T12:00:00+02:00",
+ "source": {
+  "platform": "MAG Academy | مستر محمد عبد الجواد",
+  "course_name": "منهج الكيمياء | 3 ثانوي 2027 💎"
+ },
+ "teacher": {
+  "published": 22
+ },
+ "totals": {
+  "lectures": 22,
+  "finished": 2,
+  "started": 3,
+  "opened_zero": 1,
+  "untouched": 16,
+  "videos": 173,
+  "videos_started": 14,
+  "videos_finished": 10,
+  "videos_zero_opened": 1,
+  "exams": 59,
+  "exams_taken": 34
+ },
+ "lectures": [
+  {
+   "n": 1,
+   "title": "مجاناً | المحاضره [1] - العناصر الإنتقالية 🧋",
+   "chapter": "الباب الأول - العناصر الانتقالية 🧋",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 3,
+     "name": "المحاضره - الجزء الأول 🧋",
+     "percent": null
+    },
+    {
+     "order": 5,
+     "name": "المحاضره - الجزء الثانـي 🧋",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "أسئلة مستر عبدالجواد 🔥",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "عصير الكتـب 🍋",
+     "percent": null
+    },
+    {
+     "order": 10,
+     "name": "يلا نحل الواجـب 😍",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "يلا نحل واجـب الأزهـر 🌙",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان [1] - الحصة الاولى ✨",
+     "type": "exam",
+     "questions": 15,
+     "taken": true
+    },
+    {
+     "name": "سؤال التركيز #1 🧠",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [1] - الدرس الاول ❤️",
+     "type": "homework",
+     "questions": 53,
+     "taken": true
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "المحاضره [2] - أعداد التاكسد 🧪",
+   "chapter": "الباب الأول - العناصر الانتقالية 🧋",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 2,
+     "name": "حل إمتحان المحاضره الأولـي 🌀",
+     "percent": null
+    },
+    {
+     "order": 3,
+     "name": "أعداد التاكسد - الجزء الأول 🧪",
+     "percent": null
+    },
+    {
+     "order": 5,
+     "name": "أعداد التاكسد - الجزء الثانـي 🧪",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "أسئلة مستر عبدالجواد 🔥",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "عصير الكتب 🍋",
+     "percent": null
+    },
+    {
+     "order": 10,
+     "name": "يلا بينا نحل الواجـب 🧩",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "حل واجـب الأزهـر 🌙",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان [2] - الحصة الثانية  ✨",
+     "type": "exam",
+     "questions": 15,
+     "taken": true
+    },
+    {
+     "name": "سؤال التركيز #2 🧠",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [2] - الدرس الثاني  ❤️",
+     "type": "homework",
+     "questions": 60,
+     "taken": true
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "03 | الخواص العامة للعناصر الإنتقالية 🔥",
+   "chapter": "الباب الأول - العناصر الانتقالية 🧋",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 2,
+     "name": "حل إمتحان المحاضره الثانية 🌀",
+     "percent": null
+    },
+    {
+     "order": 3,
+     "name": "01 | الخواص العامة للعناصر الإنتقالية 🔥",
+     "percent": null
+    },
+    {
+     "order": 5,
+     "name": "02 | الخواص العامة للعناصر الإنتقالية 🔥",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "أسئلة مستر عبدالجواد 🔥",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "عصير الكتب 🍋",
+     "percent": null
+    },
+    {
+     "order": 10,
+     "name": "يلا بينا نحل الواجـب 🧩",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "حل واجـب الأزهـر 🌙",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان [3] - الحصة الثالثة ✨",
+     "type": "exam",
+     "questions": 15,
+     "taken": true
+    },
+    {
+     "name": "سؤال التركيز #3🧠",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [3] - الدرس الثالث❤️",
+     "type": "homework",
+     "questions": 60,
+     "taken": true
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "-50% 🎁 ورشة الباب الأول كاملاً 🪵",
+   "chapter": "الباب الأول - العناصر الانتقالية 🧋",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 1,
+     "name": "01 | ورشة نص الباب الأول 🪵",
+     "percent": null
+    },
+    {
+     "order": 2,
+     "name": "02 | ورشة نص الباب الأول 🪵",
+     "percent": null
+    },
+    {
+     "order": 3,
+     "name": "ورشة نص الباب الأول - الجزء الثانـي 🪵",
+     "percent": null
+    },
+    {
+     "order": 4,
+     "name": "مصنع عبدالجواد ( المخطط ) 🪨",
+     "percent": null
+    }
+   ],
+   "exams": []
+  },
+  {
+   "n": 5,
+   "title": "04 | فلز الحديد 🔗",
+   "chapter": "الباب الأول - العناصر الانتقالية 🧋",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 2,
+     "name": "حل إمتحان المحاضره الثالثة 🌀",
+     "percent": null
+    },
+    {
+     "order": 3,
+     "name": "01 | فلز الحديد 🔗",
+     "percent": null
+    },
+    {
+     "order": 5,
+     "name": "02 | فلز الحديد 🔗",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "أسئلة مستر عبدالجواد 🔥",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "عصير الكتب 🍋",
+     "percent": null
+    },
+    {
+     "order": 10,
+     "name": "يلا بينا نحل الواجـب 🧩",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "حل واجـب الأزهـر 🌙",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان [4] - الشامل ✨",
+     "type": "exam",
+     "questions": 15,
+     "taken": true
+    },
+    {
+     "name": "سؤال التركيز #4🧠",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [4] - الدرس الرابع ❤️",
+     "type": "homework",
+     "questions": 72,
+     "taken": true
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "title": "05| أكاسيد الحديد ⛓️‍💥",
+   "chapter": "الباب الأول - العناصر الانتقالية 🧋",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 2,
+     "name": "حل أهم أسئلة النماذج مجمعة 🌀",
+     "percent": null
+    },
+    {
+     "order": 3,
+     "name": "01| أكاسيد الحديد ⛓️‍💥",
+     "percent": null
+    },
+    {
+     "order": 5,
+     "name": "02| أكاسيد الحديد ⛓️‍💥",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "أسئلة مستر عبدالجواد 🔥",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "عصير الكتب 🍋",
+     "percent": null
+    },
+    {
+     "order": 10,
+     "name": "يلا بينا نحل الواجـب 🧩",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "واجـب الأزهـر 🌙",
+     "percent": null
+    },
+    {
+     "order": 13,
+     "name": "حل شامل الباب الأول من المذكره 🗝️",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان [5] -  على الحصة الرابعة ✨",
+     "type": "exam",
+     "questions": 15,
+     "taken": true
+    },
+    {
+     "name": "سؤال التركيز #5🧠",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [5] - الدرس الخامس ❤️",
+     "type": "homework",
+     "questions": 60,
+     "taken": true
+    },
+    {
+     "name": "الامتحان الشامل الباب #1الواجب اللى فى المذكرة 🤯",
+     "type": "exam",
+     "questions": 40,
+     "taken": false
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "title": "06| التحليل الكيميائي 🧪",
+   "chapter": "الباب الثاني - التحليل الكيميائي 🧪",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 3,
+     "name": "01| التحليل الكيميائي 🧪",
+     "percent": null
+    },
+    {
+     "order": 5,
+     "name": "02| التحليل الكيميائي 🧪",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "أسئلة مستر عبدالجواد 🔥",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "عصير الكتب 🍋",
+     "percent": null
+    },
+    {
+     "order": 10,
+     "name": "يلا بينا نحل الواجـب 🧩",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "واجـب الأزهـر 🌙",
+     "percent": null
+    },
+    {
+     "order": 12,
+     "name": "ملخص الدرس الأول الباب الأول 🧠",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "سؤال التركيز #6🧠",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [6] - الدرس الاول ❤️",
+     "type": "homework",
+     "questions": 60,
+     "taken": true
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "title": "07| مجموعة حمض الكبريتيك 🪖",
+   "chapter": "الباب الثاني - التحليل الكيميائي 🧪",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 1,
+     "name": "ملخص الدرس الأول الباب الثاني 🧠",
+     "percent": null
+    },
+    {
+     "order": 3,
+     "name": "حل أهم أفكار الإمتحان 🌀",
+     "percent": null
+    },
+    {
+     "order": 4,
+     "name": "01| مجموعة حمض الكبريتيك 🪖",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "02| مجموعة حمض الكبريتيك 🪖",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "أسئلة مستر عبدالجواد 🔥",
+     "percent": null
+    },
+    {
+     "order": 9,
+     "name": "عصير الكتب 🍋",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "يلا بينا نحل الواجـب 🧩",
+     "percent": null
+    },
+    {
+     "order": 12,
+     "name": "واجـب الأزهـر 🌙",
+     "percent": null
+    },
+    {
+     "order": 13,
+     "name": "ملخص الدرس الثانـي الباب الأول 🧠",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان [7] - على الحصة السادسة✨",
+     "type": "exam",
+     "questions": 15,
+     "taken": true
+    },
+    {
+     "name": "سؤال التركيز #7🧠",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [7] - الدرس الثانى❤️",
+     "type": "homework",
+     "questions": 60,
+     "taken": true
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "title": "08| الكشف عن الكاتيونات 🧪",
+   "chapter": "الباب الثاني - التحليل الكيميائي 🧪",
+   "platform_done": false,
+   "student_status": "opened_zero",
+   "videos": [
+    {
+     "order": 1,
+     "name": "ملخص الدرس الثاني الباب الثاني 🧠",
+     "percent": 0
+    },
+    {
+     "order": 3,
+     "name": "حل أهم أفكار الإمتحان 🌀",
+     "percent": null
+    },
+    {
+     "order": 4,
+     "name": "01| الكشف عن الكاتيونات 🧪",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "02| الكشف عن الكاتيونات 🧪",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "أسئلة مستر عبدالجواد 🔥",
+     "percent": null
+    },
+    {
+     "order": 9,
+     "name": "عصير الكتب 🍋",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "يلا بينا نحل الواجـب 🧩",
+     "percent": null
+    },
+    {
+     "order": 12,
+     "name": "واجـب الأزهـر 🌙",
+     "percent": null
+    },
+    {
+     "order": 13,
+     "name": "ملخص الدرس الثالث الباب الأول 🧠",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان [8] - على الحصة السابعة ✨",
+     "type": "exam",
+     "questions": 15,
+     "taken": true
+    },
+    {
+     "name": "سؤال التركيز #8🧠",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [8] - الدرس الثالث❤️",
+     "type": "homework",
+     "questions": 60,
+     "taken": true
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "title": "-50% 🎁 ورشة الباب الثانـي كاملاً 🔥",
+   "chapter": "الباب الثاني - التحليل الكيميائي 🧪",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 1,
+     "name": "ورشة نص الباب الثانـي 🔥",
+     "percent": null
+    },
+    {
+     "order": 2,
+     "name": "ورشة نص الباب الثانـي - الجزء الثانـي 🪵",
+     "percent": null
+    }
+   ],
+   "exams": []
+  },
+  {
+   "n": 11,
+   "title": "09| التحليل الكمى و المعايره 💦",
+   "chapter": "الباب الثاني - التحليل الكيميائي 🧪",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 1,
+     "name": "ملخص الدرس الثالث الباب الثاني 🧠",
+     "percent": null
+    },
+    {
+     "order": 3,
+     "name": "حل أهم أفكار الإمتحان 🌀",
+     "percent": null
+    },
+    {
+     "order": 4,
+     "name": "01| التحليل الكمى و المعايره 💦",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "02| التحليل الكمى و المعايره 💦",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "أسئلة مستر عبدالجواد 🌶️",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "عصير الكتب 🍋‍🟩",
+     "percent": null
+    },
+    {
+     "order": 10,
+     "name": "واجـب المحاضره 🧪",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "ملخص الدرس الرابع الباب الأول 🧠",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان [9] - على الحصة الثامنة✨",
+     "type": "exam",
+     "questions": 15,
+     "taken": true
+    },
+    {
+     "name": "سؤال التركيز #9🧠",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [9] - الدرس الرابع❤️",
+     "type": "homework",
+     "questions": 28,
+     "taken": false
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "title": "10| التحليل الكمـى ( الجزء الثانـى ) 👻",
+   "chapter": "الباب الثاني - التحليل الكيميائي 🧪",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 1,
+     "name": "ملخص الدرس الرابع الباب الثانـي 🧠",
+     "percent": null
+    },
+    {
+     "order": 3,
+     "name": "01| التحليل الكمـي 🧪",
+     "percent": null
+    },
+    {
+     "order": 5,
+     "name": "02| التحليل الكمـي 🧪",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "أسئلة مستر عبدالجواد 🌶️",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "عصير الكتب 🍋‍🟩",
+     "percent": null
+    },
+    {
+     "order": 9,
+     "name": "واجـب المحاضره 🧪",
+     "percent": null
+    },
+    {
+     "order": 10,
+     "name": "ملخص الدرس الخامس الباب الأول 🧠",
+     "percent": null
+    },
+    {
+     "order": 15,
+     "name": "حل شامل الباب الثانـي 🧠",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان [10] - على الحصة التاسع✨",
+     "type": "exam",
+     "questions": 10,
+     "taken": false
+    },
+    {
+     "name": "سؤال التركيز #10🧠",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [10] - الدرس الخامس❤️",
+     "type": "exam",
+     "questions": 34,
+     "taken": false
+    },
+    {
+     "name": "[10] - الامتحان الشامل الباب #2الواجب اللى فى المذكرة 🤯",
+     "type": "homework",
+     "questions": 40,
+     "taken": false
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "title": "11| الاتزان الكيميائي 🍋‍🟩",
+   "chapter": "الباب الثالث - الاتزان الكيميائي 🍋‍🟩",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 3,
+     "name": "01| الاتزان الكيميائي 🍋‍🟩",
+     "percent": null
+    },
+    {
+     "order": 5,
+     "name": "02| الاتزان الكيميائي 🍋‍🟩",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "أسئلة مستر عبدالجواد 🌶️",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "عصير الكتب 🍋‍🟩",
+     "percent": null
+    },
+    {
+     "order": 9,
+     "name": "واجـب المحاضره 🧪",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "سؤال التركيز #11🧠",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [11] - الدرس الاول❤️",
+     "type": "homework",
+     "questions": 65,
+     "taken": false
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "title": "12| طبيعة المواد المتفاعلة - التركيز  💀",
+   "chapter": "الباب الثالث - الاتزان الكيميائي 🍋‍🟩",
+   "platform_done": true,
+   "student_status": "finished",
+   "videos": [
+    {
+     "order": 1,
+     "name": "ملخص الاتزان الكيميائي 🧠",
+     "percent": 96
+    },
+    {
+     "order": 2,
+     "name": "حل أهم أفكار الإمتحان 🧊",
+     "percent": null
+    },
+    {
+     "order": 4,
+     "name": "01| طبيعة المواد المتفاعلة - التركيز 💀",
+     "percent": 95
+    },
+    {
+     "order": 6,
+     "name": "02| طبيعة المواد المتفاعلة - التركيز 💀",
+     "percent": 95
+    },
+    {
+     "order": 7,
+     "name": "محاضره السنتر | هدية 🎁",
+     "percent": 2
+    },
+    {
+     "order": 8,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": 1
+    },
+    {
+     "order": 9,
+     "name": "أسئلة مستر عبدالجواد 🌶️",
+     "percent": null
+    },
+    {
+     "order": 10,
+     "name": "عصير الكتب 🍋‍🟩",
+     "percent": null
+    },
+    {
+     "order": 12,
+     "name": "واجـب المحاضره 🧪",
+     "percent": null
+    },
+    {
+     "order": 13,
+     "name": "ملخص الدرس الأول الباب الثانـي 🧠",
+     "percent": null
+    },
+    {
+     "order": 14,
+     "name": "ملخص الدرس الثانـي الباب الثانـي 🧠",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان [12] - على الحصة #11✨",
+     "type": "exam",
+     "questions": 12,
+     "taken": true
+    },
+    {
+     "name": "سؤال التركيز #12🧠",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [12] - الدرس الثانى🥰🥰",
+     "type": "exam",
+     "questions": 70,
+     "taken": false
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "title": "13| باقي العوامل المؤثرة علي معدل التفاعل  ⌛",
+   "chapter": "الباب الثالث - الاتزان الكيميائي 🍋‍🟩",
+   "platform_done": true,
+   "student_status": "finished",
+   "videos": [
+    {
+     "order": 1,
+     "name": "ملخص الدرس الثانـي الباب الثالث 🧠",
+     "percent": null
+    },
+    {
+     "order": 4,
+     "name": "01 | باقي العوامل المؤثرة علي معدل التفاعل ⌛",
+     "percent": 98
+    },
+    {
+     "order": 6,
+     "name": "02 | باقي العوامل المؤثرة علي معدل التفاعل ⌛",
+     "percent": 98
+    },
+    {
+     "order": 7,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "أسئلة مستر عبدالجواد 🌶️",
+     "percent": null
+    },
+    {
+     "order": 9,
+     "name": "عصير الكتب 🍋‍🟩",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "واجـب المحاضره 🧪",
+     "percent": null
+    },
+    {
+     "order": 12,
+     "name": "ملخص الدرس الثالث الباب الثانـي 🧠",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان [13] - على الحصة #12✨",
+     "type": "exam",
+     "questions": 12,
+     "taken": false
+    },
+    {
+     "name": "سؤال التركيز 13",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [13] - الدرس الثالث❤️",
+     "type": "homework",
+     "questions": 70,
+     "taken": false
+    }
+   ]
+  },
+  {
+   "n": 16,
+   "title": "14| الاتزان الأيوني وقانون استفالد 📃",
+   "chapter": "الباب الثالث - الاتزان الكيميائي 🍋‍🟩",
+   "platform_done": false,
+   "student_status": "started",
+   "videos": [
+    {
+     "order": 1,
+     "name": "ملخص الدرس الثالث الباب الثالث 🧠",
+     "percent": null
+    },
+    {
+     "order": 2,
+     "name": "حل أهم أفكار الإمتحان 🌀",
+     "percent": null
+    },
+    {
+     "order": 4,
+     "name": "01| الاتزان الأيوني وقانون استفالد 📃",
+     "percent": 100
+    },
+    {
+     "order": 6,
+     "name": "02| الاتزان الأيوني وقانون استفالد 📃",
+     "percent": 97
+    },
+    {
+     "order": 7,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "أسئلة مستر عبدالجواد 🌶️",
+     "percent": null
+    },
+    {
+     "order": 9,
+     "name": "عصير الكتب 🍋‍🟩",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "01| واجـب المحاضره 🧪",
+     "percent": null
+    },
+    {
+     "order": 12,
+     "name": "02| واجـب المحاضره ( المقالــي ) 🧪",
+     "percent": null
+    },
+    {
+     "order": 13,
+     "name": "ملخص الدرس الرابع الباب الثانـي 🧠",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان [14] - على الحصة #13✨",
+     "type": "exam",
+     "questions": 12,
+     "taken": true
+    },
+    {
+     "name": "سؤال التركيز (14)",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "[14] - واجب الدرس الرابع الباب الثالث",
+     "type": "exam",
+     "questions": 46,
+     "taken": false
+    }
+   ]
+  },
+  {
+   "n": 17,
+   "title": "ورشة الباب الثالث الجزء الأول والثاني💊",
+   "chapter": "الباب الثالث - الاتزان الكيميائي 🍋‍🟩",
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 1,
+     "name": "ورشة الباب الثالث الجزء الأول 💊",
+     "percent": null
+    },
+    {
+     "order": 2,
+     "name": "ورشه الباب الثالت الجزء التاني 💊",
+     "percent": null
+    }
+   ],
+   "exams": []
+  },
+  {
+   "n": 18,
+   "title": "15| الحاصل الأيوني للماء 💧",
+   "chapter": null,
+   "platform_done": false,
+   "student_status": "started",
+   "videos": [
+    {
+     "order": 1,
+     "name": "ملخص الدرس الرابع الباب الثالث 🧠",
+     "percent": null
+    },
+    {
+     "order": 3,
+     "name": "حل أهم أفكار الإمتحان 🌀",
+     "percent": null
+    },
+    {
+     "order": 4,
+     "name": "01| الجزء الأول من المحاضـره",
+     "percent": 98
+    },
+    {
+     "order": 6,
+     "name": "02| الجزء الثاني من المحاضـره",
+     "percent": 1
+    },
+    {
+     "order": 7,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "أسئلة مستر عبدالجواد 🌶️",
+     "percent": null
+    },
+    {
+     "order": 9,
+     "name": "عصير الكتب 🍋‍🟩",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "01| واجـب المحاضره 🧪",
+     "percent": null
+    },
+    {
+     "order": 12,
+     "name": "02| واجـب المحاضره ( المقالــي ) 🧪",
+     "percent": null
+    },
+    {
+     "order": 13,
+     "name": "واجـب الأزهر 🌙",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان (15) - الدرس الرابع الباب الثالث",
+     "type": "exam",
+     "questions": 12,
+     "taken": true
+    },
+    {
+     "name": "سؤال التركيز -(15)",
+     "type": "exam",
+     "questions": 1,
+     "taken": true
+    },
+    {
+     "name": "الواجب [15] - الدرس الخامس❤️",
+     "type": "homework",
+     "questions": 50,
+     "taken": false
+    }
+   ]
+  },
+  {
+   "n": 19,
+   "title": "16| حاصل الإذابة 🧊",
+   "chapter": null,
+   "platform_done": false,
+   "student_status": "started",
+   "videos": [
+    {
+     "order": 3,
+     "name": "المحاضـرة 💯",
+     "percent": 96
+    },
+    {
+     "order": 5,
+     "name": "أسئلة مستر عبدالجواد 🌶️",
+     "percent": 89
+    },
+    {
+     "order": 6,
+     "name": "عصير الكتب 🍋‍🟩",
+     "percent": 100
+    },
+    {
+     "order": 8,
+     "name": "01| واجـب المحاضره 🧪",
+     "percent": null
+    },
+    {
+     "order": 9,
+     "name": "02| واجـب المحاضره ( المقالــي ) 🧪",
+     "percent": null
+    },
+    {
+     "order": 10,
+     "name": "واجـب الأزهر 🌙",
+     "percent": null
+    },
+    {
+     "order": 12,
+     "name": "حل واجب شامل الباب التالت",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "الواجب [16] - الدرس السادس❤️",
+     "type": "homework",
+     "questions": 50,
+     "taken": false
+    },
+    {
+     "name": "الامتحان الشامل الي في المذكرة الباب الثالث",
+     "type": "exam",
+     "questions": 40,
+     "taken": false
+    }
+   ]
+  },
+  {
+   "n": 20,
+   "title": "17|خليه دانيال 🔋",
+   "chapter": null,
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 3,
+     "name": "المحاضـرة الجزء الأول 💯",
+     "percent": null
+    },
+    {
+     "order": 4,
+     "name": "المحاضـرة الجزء الثاني 💯",
+     "percent": null
+    },
+    {
+     "order": 5,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "أسئلة مستر عبدالجواد 🌶️",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "عصير الكتب 🍋‍🟩",
+     "percent": null
+    },
+    {
+     "order": 9,
+     "name": "01| واجـب المحاضره 🧪",
+     "percent": null
+    },
+    {
+     "order": 10,
+     "name": "02| واجـب المحاضره ( المقالــي ) 🧪",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "واجـب الأزهر 🌙",
+     "percent": null
+    },
+    {
+     "order": 12,
+     "name": "ورشة الباب الاول الجزء الاول 🛠️",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان 17 ( علي الدرس السادس الباب الثالث ) للاونلاين 🧪🧪❤️",
+     "type": "exam",
+     "questions": 10,
+     "taken": false
+    },
+    {
+     "name": "امتحان 17 ( علي الدرس السادس الباب الثالث ) للاونلاين (ريدو) 🧪🧪❤️",
+     "type": "exam",
+     "questions": 10,
+     "taken": false
+    },
+    {
+     "name": "الواجب 17- (الدرس الاول الباب الرابع ) 🧪❤️",
+     "type": "exam",
+     "questions": 50,
+     "taken": false
+    },
+    {
+     "name": "شامل (1) الابواب الثلاثة الاولى🌷🌺",
+     "type": "exam",
+     "questions": 30,
+     "taken": false
+    }
+   ]
+  },
+  {
+   "n": 21,
+   "title": "18| قطب الهيدروجين القياسي 🫧",
+   "chapter": null,
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 1,
+     "name": "ملخص الدرس الاول الباب الرابع 🧠",
+     "percent": null
+    },
+    {
+     "order": 3,
+     "name": "المحاضـرة الجزء الأول 💯",
+     "percent": null
+    },
+    {
+     "order": 5,
+     "name": "المحاضـرة الجزء الثاني 💯",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "أسئلة مستر عبدالجواد 🌶️",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "عصير الكتب 🍋‍🟩",
+     "percent": null
+    },
+    {
+     "order": 10,
+     "name": "01| واجـب المحاضره 🧪",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "02| واجـب المحاضره ( المقالــي ) 🧪",
+     "percent": null
+    },
+    {
+     "order": 12,
+     "name": "واجـب الأزهر 🌙",
+     "percent": null
+    },
+    {
+     "order": 13,
+     "name": "ملخص الدرس الرابع الباب الأول 🧠",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان (18) - علي الدرس الاول باب رابع وباب اول❤️🧪",
+     "type": "exam",
+     "questions": 11,
+     "taken": false
+    },
+    {
+     "name": "سؤال التركيز (18)-😂😂🧪",
+     "type": "exam",
+     "questions": 1,
+     "taken": false
+    },
+    {
+     "name": "واجب (18)- قياس جهود الاقطاب ❤️❤️",
+     "type": "exam",
+     "questions": 54,
+     "taken": false
+    },
+    {
+     "name": "شامل (2) الابواب الثلاثة الاولى🌷🌺",
+     "type": "exam",
+     "questions": 30,
+     "taken": false
+    }
+   ]
+  },
+  {
+   "n": 22,
+   "title": "19| الخلايا الجلفانيه وصدا الحديد 🧲",
+   "chapter": null,
+   "platform_done": false,
+   "student_status": "untouched",
+   "videos": [
+    {
+     "order": 1,
+     "name": "ملخص الدرس الثاني الباب الرابع 🧠",
+     "percent": null
+    },
+    {
+     "order": 3,
+     "name": "المحاضـرة الجزء الأول  💯",
+     "percent": null
+    },
+    {
+     "order": 5,
+     "name": "المحاضـرة الجزء الثاني  💯",
+     "percent": null
+    },
+    {
+     "order": 6,
+     "name": "المحاضـرة الجزء الثالث شرح عالمي لصدأ الحديد 💯",
+     "percent": null
+    },
+    {
+     "order": 7,
+     "name": "مفاتيح الحل 🗝️",
+     "percent": null
+    },
+    {
+     "order": 8,
+     "name": "أسئلة مستر عبدالجواد 🌶️",
+     "percent": null
+    },
+    {
+     "order": 9,
+     "name": "عصير الكتب 🍋‍🟩",
+     "percent": null
+    },
+    {
+     "order": 11,
+     "name": "01| واجـب المحاضره 🧪",
+     "percent": null
+    },
+    {
+     "order": 12,
+     "name": "02| واجـب المحاضره ( المقالــي ) 🧪",
+     "percent": null
+    },
+    {
+     "order": 13,
+     "name": "واجـب الأزهر 🌙",
+     "percent": null
+    }
+   ],
+   "exams": [
+    {
+     "name": "امتحان(19)- اونلاين",
+     "type": "exam",
+     "questions": 13,
+     "taken": false
+    },
+    {
+     "name": "سؤال التركيز (19)🧪🧪",
+     "type": "exam",
+     "questions": 1,
+     "taken": false
+    },
+    {
+     "name": "واجب (19)- الخلايا الجلفانية وتاكل المعادن",
+     "type": "exam",
+     "questions": 68,
+     "taken": false
+    },
+    {
+     "name": "شامل (3) الابواب الثلاثة الاولى🌷🌺",
+     "type": "exam",
+     "questions": 30,
+     "taken": false
+    }
+   ]
+  }
+ ]
+}
