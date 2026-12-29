@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291632">
+<meta name="amool-build" content="202612291633">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -5920,6 +5920,7 @@ async function boot(){
     if(pi){ try{ const nx=nextPrayerInfo();
       pi.textContent=(nx.tomorrow? 'الفجر بكرة' : 'الجاية')+' '+nx.n+' '+nx.time+(nx.in!=null? ' · فاضل '+fmtIn(nx.in):'');
     }catch(e){} }
+    try{ if(typeof reminderTick==='function') reminderTick(); }catch(e){}
   }, 20000);
 }
 function checkLock(){
