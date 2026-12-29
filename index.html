@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291422">
+<meta name="amool-build" content="202612291427">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -552,6 +552,12 @@ body{
 .noor-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px}
 .noor-bar b{font-size:.95em}
 .noor-frame{width:100%;height:calc(100vh - 210px);min-height:520px;border:0;border-radius:20px;background:#0b2a24;display:block;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+/* unified agenda */
+.ag-sec{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.ag-sec:first-of-type{border-top:0;padding-top:4px}
+.ag-h{font-size:.78em;font-weight:700;color:var(--txt-2);margin-bottom:6px;display:flex;gap:6px;align-items:center}
+.ag-h .mut{font-weight:400;font-size:.9em}
+.ag-sec .item{padding:8px 0}
 
 </style>
 </head>
@@ -1262,6 +1268,41 @@ function moneyMonth(){
   return {inc,out,budget};
 }
 const HOME_CARDS = {
+  agenda: ()=>{
+    const d=todayISO();
+    const open=S.tasks.filter(t=>!t.done);
+    const isDaily=t=>t.rec==='daily'||t.rec==='weekdays'||t.due===d;
+    const isWeekly=t=>t.rec==='weekly'||(t.due&&t.due>d&&t.due<=addDays(d,7));
+    const isMonthly=t=>t.rec==='monthly'||(t.due&&t.due>addDays(d,7)&&t.due<=addDays(d,31));
+    const daily=open.filter(isDaily);
+    const weekly=open.filter(t=>!isDaily(t)&&isWeekly(t));
+    const monthly=open.filter(t=>!isDaily(t)&&!isWeekly(t)&&isMonthly(t));
+    const doneToday=S.tasks.filter(t=>t.done&&t.doneAt&&t.doneAt.slice(0,10)===d).length;
+    const total=daily.length+weekly.length+monthly.length+doneToday;
+    const pr=S.spirit.prayers[d]||{}, tt=todayPrayers();
+    const leftP=PRAYERS.filter(p=>!pr[p.k]).length;
+    const nx=nextPrayerInfo();
+    const sn=S.noorSnap||{}, fresh=sn.date===d&&sn.at;
+    const sec=(label,arr,emo)=>arr.length? `<div class="ag-sec"><div class="ag-h">${emo} ${label} <span class="mut">${arNum(arr.length)}</span></div>
+        ${arr.slice(0,4).map(t=>taskRow(t,true)).join('')}${arr.length>4?`<a class="more" href="#/tasks">+${arNum(arr.length-4)} كمان ${icon('back')}</a>`:''}</div>`:'';
+    const prays=PRAYERS.map(p=>`<div class="item ${pr[p.k]?'done':''}"><button class="check ${pr[p.k]?'on':''}" data-prayer="${p.k}">${icon('check')}</button>
+      <div class="grow"><div class="t">صلاة ${p.n}</div><div class="d">${esc(tt[p.k])}${p.n===nx.n&&!nx.tomorrow?' · الجاية':''}</div></div></div>`).join('');
+    return `<div class="card"><div class="sec-head" style="margin-bottom:10px">
+      <h2>كل مهامي في مكان واحد</h2><a class="more" href="#/tasks">الكل ${icon('back')}</a></div>
+      ${total? `<div class="row between small mut" style="margin-bottom:8px"><span>خلصتِ النهاردة ${arNum(doneToday)}</span><span>فاضل ${arNum(daily.length+weekly.length+monthly.length)}</span></div>${bar(pct(doneToday,total))}`:''}
+      ${sec('النهاردة',daily,'☀️')}
+      ${sec('الأسبوع',weekly,'🗓️')}
+      ${sec('الشهر',monthly,'📆')}
+      <div class="ag-sec"><div class="ag-h">🕌 روحانيات <span class="mut">${leftP? arNum(leftP)+' فاضلة':'خلصتي'}</span></div>
+        ${prays}
+        <a class="item" href="#/spirit" style="text-decoration:none;color:inherit">
+          <span class="check ${fresh&&sn.pct>=100?'on':''}">${icon('moon')}</span>
+          <div class="grow"><div class="t">ورد نور</div><div class="d">${fresh? 'إنجاز النهاردة '+arNum(sn.pct||0)+'٪' : 'افتحي نور وسجّلي وردك'}</div></div>
+          <span class="mut">${icon('back')}</span></a>
+      </div>
+      ${(!daily.length&&!weekly.length&&!monthly.length)?`<div class="empty" style="padding:16px"><b>مفيش مهام مفتوحة</b><p>ضيفي مهمة من «المهام»</p></div>`:''}
+    </div>`;
+  },
   noor: ()=>{
     const sn=S.noorSnap||{};
     const today=todayISO();
@@ -1473,6 +1514,9 @@ function viewHome(){
       const ot=e.target.closest('[data-open-task]'); if(ot){ openTask(ot.dataset.openTask); return; }
       const hb=e.target.closest('[data-habit]'); if(hb){ toggleHabit(hb.dataset.habit); return; }
       const wt=e.target.closest('[data-water]'); if(wt){ addWater(+wt.dataset.water); return; }
+      const pr=e.target.closest('[data-prayer]'); if(pr){ const k=pr.dataset.prayer; const dd=todayISO();
+        S.spirit.prayers[dd]=S.spirit.prayers[dd]||{}; S.spirit.prayers[dd][k]= S.spirit.prayers[dd][k]? null:'done';
+        if(S.spirit.prayers[dd][k]) addXP(5,'صلاة'); save(); render(); return; }
       const md=e.target.closest('[data-mood]'); if(md){ quickMood(+md.dataset.mood); return; }
     };
   });
@@ -4011,6 +4055,9 @@ async function boot(){
   try{
     const co=S.settings.cards.order||[];
     if(!co.includes('platform')){ S.settings.cards.order=['hero','platform'].concat(co.filter(k=>k!=='hero')); save(); }
+    const co0=S.settings.cards.order||[];
+    if(!co0.includes('agenda')){ const nx=co0.filter(k=>k!=='today'&&k!=='agenda'); const hi=nx.indexOf('hero'); nx.splice(hi>=0?hi+1:0,0,'agenda'); S.settings.cards.order=nx; save(); }
+    else { const co3=S.settings.cards.order||[]; if(co3.includes('today')){ S.settings.cards.order=co3.filter(k=>k!=='today'); save(); } }
     const co2=S.settings.cards.order||[];
     if(!co2.includes('noor')){ S.settings.cards.order=['hero','platform','noor'].concat(co2.filter(k=>k!=='hero'&&k!=='platform')); save(); }
   }catch(e){}
