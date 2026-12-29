@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291604">
+<meta name="amool-build" content="202612291626">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -586,6 +586,81 @@ body.reduce-motion .growtree .treesvg circle{animation:none}
 /* ---- inline icons inside chips / kv rows must never blow up ---- */
 .chip svg,.kv svg,.stat .n svg{width:13px;height:13px;flex:none;vertical-align:-2px}
 .chip{display:inline-flex;align-items:center;gap:4px}
+
+/* ================= اتجاه «هالة نيون» — مذاكرة أقوى ================= */
+.neo-pan{position:relative;border:1px solid var(--line-2);border-radius:20px;padding:15px;overflow:hidden;
+  background:linear-gradient(160deg,var(--card-2),var(--card));box-shadow:0 16px 34px -20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+.neo-pan:before{content:"";position:absolute;top:0;right:18px;width:56px;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,#2ee6c4,#7c6bff)}
+.neo-tag{display:inline-flex;align-items:center;gap:7px;font-size:10px;letter-spacing:1.2px;color:var(--mut);font-weight:700}
+.neo-tag i{width:6px;height:6px;border-radius:2px;background:#2ee6c4;box-shadow:0 0 10px #2ee6c4}
+.neo-num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;letter-spacing:.4px}
+.neo-grad{background:linear-gradient(90deg,#2ee6c4,#9b8cff 60%,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.neo-btn{border:1px solid var(--line-2);border-radius:14px;padding:11px 10px;font-weight:700;font-size:.86em;
+  background:rgba(255,255,255,.04);color:var(--txt);transition:transform var(--t),border-color var(--t)}
+.neo-btn.block{display:block;width:100%}
+.neo-btn:active{transform:scale(.98)}
+.neo-btn.ok{background:linear-gradient(140deg,rgba(46,230,196,.24),rgba(46,230,196,.06));border-color:rgba(46,230,196,.45);color:#2ee6c4}
+.neo-btn.bad{background:rgba(255,95,162,.12);border-color:rgba(255,95,162,.4);color:#ff5fa2}
+[data-theme="light"] .neo-btn.ok{color:#0f9e86}
+[data-theme="light"] .neo-btn.bad{color:#d6337a}
+.neo-kpi{border:1px solid var(--line-2);border-radius:16px;padding:12px;text-align:center;background:rgba(255,255,255,.03)}
+.neo-kpi span{display:block;font-size:10px;color:var(--mut);letter-spacing:.5px}
+.neo-kpi b{display:block;margin-top:4px;font-size:.95em}
+/* flip card */
+.neo-flip{margin:12px 0 4px;perspective:1000px}
+.neo-flip-in{position:relative;min-height:186px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,.1,.2,1)}
+.neo-flip.on .neo-flip-in{transform:rotateY(180deg)}
+.neo-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:16px;
+  border:1px solid var(--line-2);background:linear-gradient(160deg,rgba(46,230,196,.10),rgba(124,107,255,.10));display:flex;flex-direction:column;justify-content:center}
+.neo-face.back{transform:rotateY(180deg);background:linear-gradient(160deg,rgba(124,107,255,.18),rgba(255,95,162,.10))}
+.neo-q{font-size:1.02em;font-weight:700;line-height:1.75}
+.neo-a{font-size:.95em;line-height:1.8;color:var(--txt-2)}
+/* orb */
+.neo-orb{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.neo-orb.big{width:170px;height:170px;margin:0 auto}
+.neo-orb .core{position:absolute;inset:14px;border-radius:50%;
+  background:radial-gradient(circle at 50% 28%,rgba(46,230,196,.22),rgba(12,14,30,.92) 66%);
+  border:1px solid var(--line-2);box-shadow:inset 0 0 26px rgba(46,230,196,.22)}
+.neo-orb .lbl{position:relative;z-index:2;text-align:center}
+.neo-orb .lbl b{display:block;font-size:1.5em;font-weight:800}
+.neo-orb .lbl s{display:block;font-size:9.5px;color:var(--mut);text-decoration:none;letter-spacing:1px;margin-top:3px}
+/* map */
+.neo-map{position:relative;width:100%;max-width:324px;margin:6px auto 0}
+.neo-node{position:absolute;width:78px;text-align:center;transition:top var(--t)}
+.neo-node .c{width:44px;height:44px;margin:0 auto;border-radius:14px;display:grid;place-items:center;font-weight:700;
+  border:1px solid var(--line-2);background:var(--card-2);color:var(--mut);position:relative;z-index:2}
+.neo-node.done .c{background:linear-gradient(140deg,rgba(46,230,196,.3),rgba(46,230,196,.08));border-color:rgba(46,230,196,.6);color:#2ee6c4;box-shadow:0 0 18px rgba(46,230,196,.35)}
+.neo-node.cur .c{background:linear-gradient(140deg,rgba(124,107,255,.5),rgba(255,95,162,.28));border-color:rgba(155,140,255,.8);color:#fff;box-shadow:0 0 24px rgba(124,107,255,.55)}
+.neo-node p{margin:5px 0 0;font-size:9.5px;line-height:1.3;font-weight:700;color:var(--txt-2)}
+.neo-node span{font-size:9px;color:var(--mut)}
+/* week */
+.neo-week{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.neo-day{flex:0 0 88px;border:1px solid var(--line);border-radius:12px;padding:6px 4px;min-height:112px;background:rgba(255,255,255,.02);transition:border-color var(--t),background var(--t)}
+.neo-day.ready{border-color:rgba(46,230,196,.5);background:rgba(46,230,196,.06)}
+.neo-day-h{text-align:center;border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:5px}
+.neo-day-h b{display:block;font-size:9.5px;font-weight:700}
+.neo-day-h span{font-size:9px;color:var(--mut)}
+.neo-pill{display:flex;align-items:center;gap:2px;background:linear-gradient(140deg,rgba(46,230,196,.18),rgba(124,107,255,.14));
+  border:1px solid rgba(46,230,196,.3);border-radius:8px;padding:4px 3px;margin-bottom:4px;font-size:8.5px;line-height:1.25}
+.neo-pill span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.neo-pill button{color:var(--mut);font-size:11px;padding:0 2px}
+.neo-empty{text-align:center;color:var(--mut);font-size:10px;padding:6px 0}
+.neo-chip{border:1px solid var(--line-2);border-radius:12px;padding:6px 9px;font-size:.74em;background:rgba(255,255,255,.03);
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.neo-pan,.neo-pan .row{min-width:0}
+.dots{display:flex;gap:5px;justify-content:center}
+.dots s{width:5px;height:5px;border-radius:50%;background:var(--line-2);text-decoration:none}
+.dots s.on{background:#2ee6c4;box-shadow:0 0 8px #2ee6c4}
+.neo-chip.on{border-color:rgba(46,230,196,.6);background:rgba(46,230,196,.12);color:#2ee6c4}
+/* hub */
+.neo-hub{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.neo-tile{position:relative;border:1px solid var(--line-2);border-radius:18px;padding:14px;text-decoration:none;color:inherit;
+  background:linear-gradient(160deg,var(--card-2),var(--card));overflow:hidden;min-height:104px;display:flex;flex-direction:column;justify-content:space-between}
+.neo-tile:before{content:"";position:absolute;top:0;right:14px;width:40px;height:2px;border-radius:2px;background:linear-gradient(90deg,#2ee6c4,#7c6bff)}
+.neo-tile b{font-size:.92em}
+.neo-tile em{font-style:normal;font-size:.72em;color:var(--mut);line-height:1.6}
+.neo-tile i{font-size:22px;font-style:normal}
 
 </style>
 </head>
@@ -1869,7 +1944,8 @@ function viewAcademy(){
     const online = S.subjects.filter(s=>s.mode!=='offline');
     const offline = S.subjects.filter(s=>s.mode==='offline');
     return `<div class="sec-head"><h2>مواد أونلاين</h2><span class="tiny mut">${arNum(online.length)} مواد</span></div>
-      <a class="btn sm ghost block" href="#/curriculum" style="margin-bottom:12px">${icon('edit')} أضيفي منهجك بنفسك — باب وفصل ودروس</a>
+      <a class="btn sm ghost block" href="#/curriculum" style="margin-bottom:10px">${icon('edit')} أضيفي منهجك بنفسك — باب وفصل ودروس</a>
+      <a class="btn block" href="#/study" style="margin-bottom:12px">✨ مذاكرة أقوى — ٦ أدوات</a>
       <div class="grid g2m" style="gap:12px;margin-bottom:14px">${online.map(card).join('')||'<p class="small mut">مفيش مواد</p>'}</div>
       ${offline.length?`<div class="sec-head"><h2>أوفلاين</h2></div>
       <div class="grid g2m" style="gap:12px">${offline.map(card).join('')}</div>`:''}`;
@@ -2924,6 +3000,447 @@ function viewCurriculum(sid){
         currConfirm('حذف الدرس','هيتشال «'+esc(it.t)+'» من الفصل.', 'احذف الدرس',()=>{
           f.l.items=(f.l.items||[]).filter(x=>x.id!==iid); currTomb('i',iid); save(); toast('اتشال الدرس'); render();
         }); return; }
+    };
+  });
+  return html;
+}
+
+/* ---- view-study.js ---- */
+/* ================= مذاكرة أقوى (31-36) — اتجاه «هالة نيون» ================= */
+function neoTag(t){ return `<span class="neo-tag"><i></i>${t}</span>`; }
+function studySubj(){ const subs=S.subjects||[]; return subs.find(x=>x.id===S.settings.studySubj) || subs[0] || null; }
+function neoHead(tag,title,sub){ return `<div style="margin:14px 0 12px">${neoTag(tag)}
+  <div class="h1" style="margin:6px 0 2px;font-size:1.35em">${title}</div>
+  ${sub?`<p class="sub" style="margin:0">${sub}</p>`:''}</div>`; }
+
+
+/* ---------------- hub ---------------- */
+function viewStudyHub(){
+  const due=cardsDue().length, foc=sum(focusSessions().filter(x=>x.date===todayISO()), x=>x.min);
+  const tiles=[
+    ['/cards','🃏','فلاش كاردس','بطاقات من أسئلتك · '+arNum(due)+' مستنية'],
+    ['/exam','⏱️','امتحان تجريبي','بوقت ودرجة وتحليل ضعف'],
+    ['/week','🗓️','جدول الأسبوع','اسحبي الدروس على الأيام'],
+    ['/focus','🎯','وضع التركيز','ساعات مذاكرة حقيقية · '+arNum(foc)+' د النهاردة'],
+    ['/map','🗺️','خريطة المنهج','كل باب عقدة بتنوّر'],
+    ['/voice','🎙️','اشرحي بصوتك','٦٠ ثانية بصوتك']
+  ];
+  const html=`${neoHead('STUDY LAB','مذاكرة أقوى','ست أدوات بتخلي المذاكرة أسرع — كلها على جهازك.')}
+  <div class="neo-hub">${tiles.map(t=>`<a class="neo-tile" href="#${t[0]}"><i>${t[1]}</i><div><b>${t[2]}</b><em style="display:block;margin-top:3px">${t[3]}</em></div></a>`).join('')}</div>
+  <div style="height:20px"></div>`;
+  after(()=>{});
+  return html;
+}
+
+/* ---------------- 31 · فلاش كاردس ---------------- */
+const CARD_DAYS=[0,1,2,4,8,16];
+function cards(){ if(!Array.isArray(S.cards)) S.cards=[]; return S.cards; }
+function cardsEnsure(){
+  const cs=cards(); let added=0;
+  (S.subjects||[]).forEach(s=>{ if(!isCourseSubject(s)) return;
+    courseLectures(s).forEach(({l})=>{
+      bankOf(l.id).forEach(q=>{
+        if(cs.some(c=>c.lid===l.id && c.front===q.q)) return;
+        cs.push({id:uid(), lid:l.id, lt:l.title, sid:s.id, front:q.q, back:(q.opts[q.a]||''), box:0, due:todayISO(), at:Date.now()});
+        added++;
+      });
+    });
+  });
+  if(added) save();
+  return added;
+}
+function cardsDue(){ const t=todayISO(); return cards().filter(c=>!c.due || c.due<=t); }
+function cardAnswer(c, kind){
+  if(kind==='ok'){ c.box=Math.min(5,(c.box||0)+1); c.due=addDays(todayISO(), CARD_DAYS[c.box]); addXP(2,'فلاش كارد'); }
+  else if(kind==='later'){ c.due=addDays(todayISO(),1); }
+  else { c.box=0; c.due=todayISO(); }
+  c.at=Date.now(); save(); render();
+}
+function cardForm(){
+  formModal({title:'بطاقة جديدة', submitLabel:'أضيفي البطاقة',
+    fields:[{k:'front',label:'السؤال',type:'textarea',ph:'إيه الفرق بين...'},
+            {k:'back',label:'الإجابة',type:'textarea',ph:'...'}],
+    submit:d=>{
+      const f=(d.front||'').trim(), b=(d.back||'').trim();
+      if(!f||!b){ toast('اكتبي السؤال والإجابة'); return false; }
+      cards().push({id:uid(),lid:'',lt:'بطاقة من عندي',sid:(studySubj()||{}).id,front:f,back:b,box:0,due:todayISO(),at:Date.now()});
+      save(); render(); toast('اتضافت');
+    }});
+}
+let _cardIx=0, _cardShow=false;
+function viewCards(){
+  cardsEnsure();
+  const due=cardsDue(), total=cards().length;
+  const c=due[Math.min(_cardIx, Math.max(0,due.length-1))];
+  const html=`${neoHead('31 · FLASHCARDS','فلاش كاردس','بتتولد لوحدها من أسئلة المحاضرات اللي ضفتيها — وبترجعلك بالتكرار المتباعد قبل الامتحان.')}
+  <div class="row between" style="margin-bottom:10px">
+    <span class="tiny mut">مستنية النهاردة <b class="neo-num">${arNum(due.length)}</b> من <b class="neo-num">${arNum(total)}</b></span>
+    <button class="btn sm ghost" data-cardnew>${icon('plus')} بطاقة</button>
+  </div>
+  ${c? `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>${esc((c.lt||'').slice(0,34))}</span><span class="tiny mut neo-num">${arNum(Math.min(_cardIx+1,due.length))} / ${arNum(due.length)}</span></div>
+    <div class="neo-flip ${_cardShow?'on':''}" data-flip>
+      <div class="neo-flip-in">
+        <div class="neo-face"><div class="neo-q">${esc(c.front)}</div><div class="tiny mut" style="margin-top:10px">دوسي على البطاقة تشوفي الإجابة</div></div>
+        <div class="neo-face back"><div class="neo-a">${esc(c.back)}</div><div class="tiny mut" style="margin-top:10px">${arNum((c.box||0))} من ٥ · ترجعلك ${fmtD(c.due)}</div></div>
+      </div>
+    </div>
+    <div class="dots" style="margin:12px 0 4px">${Array.from({length:Math.min(12,due.length)}).map((_,i)=>`<s class="${i<=_cardIx?'on':''}"></s>`).join('')}</div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="neo-btn ok grow" data-ck="ok">عرفتها</button>
+      <button class="neo-btn grow" data-ck="later">بعدين</button>
+      <button class="neo-btn bad grow" data-ck="no">لأ</button>
+    </div>
+  </div>`
+  : `<div class="neo-pan"><div class="neo-q">مفيش بطاقات مستنية 🎉</div>
+     <p class="small mut" style="margin:8px 0 0">${total? 'كل البطاقات اتعملت مراجعتها. هترجعلك في ميعادها.' : 'ضيفي أسئلة من أي محاضرة (زرار «+ سؤال») وهتتحول لبطاقات لوحدها.'}</p>
+     <a class="btn sm ghost block" href="#/academy" style="margin-top:12px">روحي للأكاديمية</a></div>`}
+  <p class="tiny mut" style="text-align:center;margin:14px 0 20px">التكرار: عرفتها ← بعد يوم ← يومين ← ٤ ← ٨ ← ١٦.</p>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      if(e.target.closest('[data-cardnew]')){ cardForm(); return; }
+      if(e.target.closest('[data-flip]')){ _cardShow=!_cardShow; render(); return; }
+      const ck=e.target.closest('[data-ck]'); if(ck){ if(!c) return; _cardShow=false; if(_cardIx>=due.length-1) _cardIx=0; cardAnswer(c, ck.dataset.ck); return; }
+    };
+  });
+  return html;
+}
+
+/* ---------------- 32 · امتحان تجريبي ---------------- */
+function examPool(sid){
+  const s=subj(sid); const out=[];
+  if(!s) return out;
+  courseLectures(s).forEach(({l})=>{ bankOf(l.id).forEach(q=>out.push({l, q})); });
+  return out;
+}
+let _ex={on:false, qs:[], i:0, right:0, per:{}, left:0, tm:null, sid:''};
+function examStop(){ if(_ex.tm){ clearInterval(_ex.tm); _ex.tm=null; } _ex.on=false; }
+function viewExam(){
+  const subs=(S.subjects||[]).filter(isCourseSubject);
+  const s=studySubj();
+  if(_ex.on) return examRun();
+  const pool=s? examPool(s.id):[];
+  const hist=(S.exams2||[]).slice(-4).reverse();
+  const html=`${neoHead('32 · MOCK EXAM','امتحان تجريبي','بعدّاد وقت، تصحيح فوري، ودرجة — وفي الآخر بيقولك ضعفك فين.')}
+  <div class="chips" style="margin-bottom:12px">${subs.map(x=>`<button class="chip ${x.id===(s||{}).id?'ok':''}" data-esubj="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+  <div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>بنك الأسئلة</span><span class="neo-num neo-grad" style="font-weight:700">${arNum(pool.length)}</span></div>
+    ${pool.length? `<div class="grid2" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px">
+        ${[5,10,15].map(n=>`<button class="neo-kpi" data-estart="${n}"><span>امتحان</span><b class="neo-num">${arNum(n)} سؤال</b></button>`).join('')}
+        <button class="neo-kpi" data-estart="0"><span>كل اللي عندك</span><b class="neo-num">${arNum(pool.length)} سؤال</b></button>
+      </div>
+      <p class="tiny mut" style="margin:12px 0 0">دقيقة لكل سؤال · التصحيح في الآخر · الغلط بيروح دفتر الأخطاء لوحده.</p>`
+    : `<p class="small mut" style="margin:10px 0 0">مفيش أسئلة في ${esc((s||{}).name||'المادة')} لسه. ضيفي أسئلة من صفحة المحاضرة (زرار «+ سؤال») وبعدها الامتحان هيشتغل.</p>`}
+  </div>
+  ${hist.length? `<div class="sec-head" style="margin-top:16px"><h2>آخر امتحاناتك</h2></div>
+    ${hist.map(e=>`<div class="neo-pan" style="margin-bottom:10px;padding:12px 14px">
+      <div class="row between"><b style="font-size:.9em">${esc(subj(e.sid)?subj(e.sid).name:'—')}</b>
+        <span class="neo-num" style="color:${e.score/e.total>=0.5?'#2ee6c4':'#ff9dc4'};font-weight:700">${arNum(e.score)} / ${arNum(e.total)}</span></div>
+      <div class="tiny mut" style="margin-top:4px">${esc(fmtD(e.date))} · ${arNum(Math.round(e.score/e.total*100))}٪</div></div>`).join('')}`:''}
+  <div style="height:16px"></div>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      const sb=e.target.closest('[data-esubj]'); if(sb){ S.settings.studySubj=sb.dataset.esubj; save(); render(); return; }
+      const st=e.target.closest('[data-estart]'); if(st){
+        const n=+st.dataset.estart; const pool2=examPool((studySubj()||{}).id);
+        if(!pool2.length){ toast('مفيش أسئلة'); return; }
+        const qs=pool2.slice().sort(()=>Math.random()-.5).slice(0, n||pool2.length);
+        _ex={on:true, qs, i:0, right:0, per:{}, left:qs.length*60, tm:null, sid:(studySubj()||{}).id, started:Date.now()};
+        _ex.tm=setInterval(()=>{ _ex.left--; const el=q('#exLeft'); if(el) el.textContent=hm(_ex.left);
+          if(_ex.left<=0){ examStop(); examFinish(); } },1000);
+        render(); return;
+      }
+    };
+  });
+  return html;
+}
+function examRun(){
+  const cur=_ex.qs[_ex.i];
+  if(!cur){ examStop(); return examResultHTML(); }
+  const html=`${neoHead('32 · MOCK EXAM','سؤال '+arNum(_ex.i+1)+' من '+arNum(_ex.qs.length),'')}
+  <div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>الوقت الفاضل</span><b id="exLeft" class="neo-num neo-grad" style="font-size:1.3em">${hm(_ex.left)}</b></div>
+    <div class="neo-q" style="margin:14px 0 14px">${esc(cur.q.q)}</div>
+    <div class="q-opts">${cur.q.opts.map((o,oi)=>`<button class="q-opt" data-exo="${oi}" style="margin-bottom:8px;width:100%">${esc(o)}</button>`).join('')}</div>
+    <div class="row between" style="margin-top:10px"><span class="tiny mut">${esc(cur.l.title.slice(0,30))}</span>
+      <button class="btn sm ghost" data-exstop>اقفلي الامتحان</button></div>
+  </div>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      const o=e.target.closest('[data-exo]'); if(o){
+        const oi=+o.dataset.exo; const q2=cur.q;
+        const lid=cur.l.id; _ex.per[lid]=_ex.per[lid]||{right:0,wrong:0,title:cur.l.title};
+        if(oi===q2.a){ _ex.right++; _ex.per[lid].right++; addXP(2,'امتحان تجريبي'); }
+        else { _ex.per[lid].wrong++; logMistake(cur.l,q2); }
+        _ex.i++; save(); render(); return;
+      }
+      if(e.target.closest('[data-exstop]')){ examStop(); render(); toast('اتقفل الامتحان'); return; }
+    };
+  });
+  return html;
+}
+function examFinish(){ const e={id:uid(),sid:_ex.sid,date:todayISO(),score:_ex.right,total:_ex.qs.length,per:_ex.per};
+  if(!Array.isArray(S.exams2)) S.exams2=[]; S.exams2.push(e); save(); }
+function examResultHTML(){
+  const total=_ex.qs.length, right=_ex.right;
+  const weak=Object.keys(_ex.per).filter(k=>_ex.per[k].wrong>0).sort((a,b)=>_ex.per[b].wrong-_ex.per[a].wrong);
+  const html=`${neoHead('32 · MOCK EXAM','النتيجة','')}
+  <div class="neo-pan" style="text-align:center">
+    <div class="neo-orb" style="margin:6px auto 10px"><div class="core"></div><div class="lbl"><b class="neo-num">${arNum(Math.round(right/Math.max(1,total)*100))}٪</b><s>${arNum(right)} من ${arNum(total)}</s></div></div>
+    <p class="small mut" style="margin:6px 0 0">${right===total? 'كلهم صح — ماشاء الله!' : right/total>=0.5? 'كويس — شوفي الضعف تحت ورجعيه.' : 'محتاجة مراجعة للأبواب دي.'}</p>
+  </div>
+  ${weak.length? `<div class="sec-head" style="margin-top:16px"><h2>ضعفك فين</h2></div>
+    ${weak.map(lid=>{ const p=_ex.per[lid]; const f=findLecture(subj(_ex.sid),lid);
+      return `<a class="neo-pan" href="#/academy/${_ex.sid}/${lid}" style="display:block;margin-bottom:10px;padding:12px 14px;text-decoration:none;color:inherit">
+        <div class="row between"><b style="font-size:.88em">${esc(p.title.slice(0,36))}</b>
+          <span class="neo-num" style="color:#ff9dc4;font-weight:700">${arNum(p.wrong)} غلط</span></div>
+        <div class="tiny mut" style="margin-top:4px">${arNum(p.right)} صح · اضغطي تروحي للمحاضرة</div></a>`;}).join('')}`
+    : `<div class="neo-pan"><p class="small mut" style="margin:0">مفيش ضعف مسجل في الامتحان ده.</p></div>`}
+  <div class="row" style="gap:8px;margin:16px 0 22px"><a class="btn ghost grow" href="#/exam">امتحان تاني</a>
+    <a class="btn grow" href="#/mistakes">دفتر الأخطاء</a></div>`;
+  after(()=>{ q('#view').onclick=()=>{}; });
+  return html;
+}
+
+/* ---------------- 33 · جدول الأسبوع بالسحب ---------------- */
+function weekStart(){ const d=new Date(); const day=d.getDay(); const s=new Date(d); s.setDate(d.getDate()-day); return isoOf(s); }
+function weekState(){
+  const st=weekStart();
+  if(!S.week || S.week.start!==st){ S.week={start:st, days:{}}; save(); }
+  S.week.days=S.week.days||{};
+  return S.week;
+}
+function weekLessons(sid){ const s=subj(sid); return s? courseLectures(s).map(({u,l})=>({u,l})) : []; }
+function weekAdd(day, lid){ const w=weekState(); w.days[day]=w.days[day]||[]; if(!w.days[day].includes(lid)) w.days[day].push(lid); save(); render(); }
+function weekRemove(day, lid){ const w=weekState(); w.days[day]=(w.days[day]||[]).filter(x=>x!==lid); save(); render(); }
+let _weekPick=null;
+function viewWeek(){
+  const s=studySubj(); const w=weekState();
+  const all=weekLessons((s||{}).id);
+  const placed=new Set(Object.keys(w.days).reduce((a,k)=>a.concat(w.days[k]||[]),[]));
+  const pool=all.filter(x=>!placed.has(x.l.id));
+  const html=`${neoHead('33 · WEEK BOARD','جدول الأسبوع','اسحبي الدرس على اليوم — أو دوسي على الدرس وبعدها على اليوم. وفي الآخر نزّلي الجدول صورة تعلقيها.')}
+  <div class="chips" style="margin-bottom:10px">${(S.subjects||[]).filter(isCourseSubject).map(x=>`<button class="chip ${x.id===(s||{}).id?'ok':''}" data-wsubj="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+  <div class="neo-week" style="margin-bottom:12px">
+    ${DAYS.map((d,i)=>`<div class="neo-day ${_weekPick?'ready':''}" data-wday="${i}">
+      <div class="neo-day-h"><b>${d}</b><span class="neo-num">${arNum(parseISO(addDays(w.start,i)).getDate())}</span></div>
+      ${(w.days[i]||[]).map(lid=>{ const f=findLecture(subj((s||{}).id),lid); if(!f) return '';
+        return `<div class="neo-pill" draggable="true" data-wdrag2="${i}:${lid}"><span>${esc(f.l.title.slice(0,22))}</span><button data-wdel="${i}:${lid}">×</button></div>`;}).join('')||'<div class="neo-empty">—</div>'}
+    </div>`).join('')}
+  </div>
+  <div class="neo-pan" style="margin-bottom:12px">
+    <div class="row between"><span class="neo-tag"><i></i>دروس لسه مكانها</span><span class="tiny mut neo-num">${arNum(pool.length)}</span></div>
+    <div class="row" style="gap:6px;flex-wrap:nowrap;overflow-x:auto;margin-top:10px;padding-bottom:4px">
+      ${pool.slice(0,30).map(x=>`<button class="neo-chip ${_weekPick===x.l.id?'on':''}" draggable="true" data-wdrag="${x.l.id}" style="flex:0 0 auto">${arNum(x.l.n||'•')} · ${esc(x.l.title.slice(0,16))}</button>`).join('')||'<span class="tiny mut">كل الدروس اتحطت في الأسبوع 👌</span>'}
+    </div>
+  </div>
+  <div class="row" style="gap:8px;margin:14px 0 20px">
+    <button class="btn grow" data-wimg>${icon('download')} نزّلي الجدول صورة</button>
+    <button class="btn ghost" data-wclear>مسح</button>
+  </div>`;
+  after(()=>{
+    const root=q('#view');
+    root.onclick=e=>{
+      const sb=e.target.closest('[data-wsubj]'); if(sb){ S.settings.studySubj=sb.dataset.wsubj; save(); render(); return; }
+      const dl=e.target.closest('[data-wdel]'); if(dl){ const [d,lid]=dl.dataset.wdel.split(':'); weekRemove(+d,lid); return; }
+      const day=e.target.closest('[data-wday]'); if(day && _weekPick){ weekAdd(+day.dataset.wday, _weekPick); _weekPick=null; return; }
+      const pk=e.target.closest('[data-wdrag]'); if(pk){ _weekPick = _weekPick===pk.dataset.wdrag? null : pk.dataset.wdrag; render(); return; }
+      if(e.target.closest('[data-wclear]')){ S.week={start:weekStart(),days:{}}; save(); render(); toast('اتمسح'); return; }
+      if(e.target.closest('[data-wimg]')){ weekImage(); return; }
+    };
+    root.ondragstart=e=>{ const d=e.target.closest('[data-wdrag]'); if(d){ e.dataTransfer.setData('text/plain','p:'+d.dataset.wdrag); } };
+    root.ondragover=e=>{ const day=e.target.closest('[data-wday]'); if(day) e.preventDefault(); };
+    root.ondrop=e=>{
+      const day=e.target.closest('[data-wday]'); if(!day) return; e.preventDefault();
+      const v=e.dataTransfer.getData('text/plain')||'';
+      if(v.startsWith('p:')) weekAdd(+day.dataset.wday, v.slice(2));
+    };
+  });
+  return html;
+}
+function weekImage(){
+  const w=weekState(); const s=studySubj();
+  const W=820,H=1180; const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,'#0b0d1c'); g.addColorStop(1,'#141033');
+  x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.fillStyle='#5ff0d4'; x.font='700 34px Tajawal, sans-serif'; x.direction='rtl'; x.textAlign='right';
+  x.fillText('جدول الأسبوع — '+((s&&s.name)||''), W-40, 70);
+  x.fillStyle='#8f92b8'; x.font='400 20px Tajawal, sans-serif';
+  x.fillText(fmtFull(w.start)+' — '+fmtFull(addDays(w.start,6)), W-40, 104);
+  const colW=(W-80)/7, top=150, colH=H-260;
+  DAYS.forEach((d,i)=>{
+    const cx=W-40-colW*(i+1);
+    x.fillStyle='rgba(255,255,255,.04)'; x.strokeStyle='rgba(150,160,255,.22)';
+    x.beginPath(); x.roundRect(cx+6,top,colW-12,colH,16); x.fill(); x.stroke();
+    x.fillStyle='#cfd3f5'; x.font='700 20px Tajawal, sans-serif'; x.textAlign='center';
+    x.fillText(d, cx+colW/2, top+32);
+    x.fillStyle='#8f92b8'; x.font='400 16px Tajawal, sans-serif';
+    x.fillText(arNum(parseISO(addDays(w.start,i)).getDate()), cx+colW/2, top+56);
+    let y=top+86;
+    (w.days[i]||[]).forEach(lid=>{ const f=findLecture(s,lid); if(!f) return;
+      x.fillStyle='rgba(46,230,196,.14)'; x.beginPath(); x.roundRect(cx+14,y,colW-28,46,10); x.fill();
+      x.fillStyle='#bfeee2'; x.font='400 14px Tajawal, sans-serif'; x.textAlign='right';
+      const t=f.l.title.length>26? f.l.title.slice(0,26)+'…' : f.l.title;
+      x.fillText(t, cx+colW-22, y+29); y+=54;
+    });
+  });
+  x.fillStyle='#6b7099'; x.font='400 16px Tajawal, sans-serif'; x.textAlign='center';
+  x.fillText('عالم أمووول · AMOOL WORLD', W/2, H-42);
+  cv.toBlob(b=>{ const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='amool-week.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(u),4000); toast('نزلت الصورة'); },'image/png');
+}
+
+/* ---------------- 34 · وضع التركيز ---------------- */
+function focusSessions(){ if(!Array.isArray(S.focus)) S.focus=[]; return S.focus; }
+let _foc={endAt:0, min:25, on:false, left:0, tm:null, paused:false};
+function focusStop(){ if(_foc.tm){ clearInterval(_foc.tm); _foc.tm=null; } _foc.on=false; }
+function focusStart(min){ focusStop(); _foc={endAt:Date.now()+min*60000, min, on:true, left:min*60, tm:null, paused:false};
+  _foc.tm=setInterval(()=>{ const l=Math.max(0,Math.round((_foc.endAt-Date.now())/1000)); _foc.left=l;
+    const el=q('#focLeft'); if(el) el.textContent=hm(l);
+    const rg=q('#focRing'); if(rg) rg.style.strokeDashoffset=String(440*(1-l/(min*60)));
+    if(l<=0){ focusDone(); } },1000);
+  render(); }
+function focusDone(){
+  const min=_foc.min; focusStop();
+  focusSessions().push({id:uid(),min,at:Date.now(),date:todayISO()});
+  addXP(Math.min(40, Math.round(min/2)), 'وضع التركيز'); save();
+  toast('خلصت '+arNum(min)+' دقيقة تركيز 💪'); render();
+}
+function viewFocus(){
+  const today=todayISO();
+  const todayMin=sum(focusSessions().filter(x=>x.date===today), x=>x.min);
+  const weekMin=sum(focusSessions().filter(x=>diffDays(x.date,today)<7 && diffDays(x.date,today)>=0), x=>x.min);
+  const total=sum(focusSessions(), x=>x.min);
+  const pctLeft=_foc.on? _foc.left/(_foc.min*60) : 1;
+  const html=`${neoHead('34 · FOCUS MODE','وضع التركيز','مؤقت بيحسب ساعات المذاكرة الحقيقية — وبيقفل إشعارات التطبيق نفسه وقت التركيز.')}
+  <div class="neo-pan" style="text-align:center">
+    <div class="neo-orb big">
+      <svg viewBox="0 0 160 160" width="160" height="160" style="position:absolute;inset:0">
+        <circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/>
+        <circle id="focRing" cx="80" cy="80" r="70" fill="none" stroke="url(#fg)" stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="440" stroke-dashoffset="${440*(1-pctLeft)}" transform="rotate(-90 80 80)"/>
+        <defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c4"/><stop offset="1" stop-color="#7c6bff"/></linearGradient></defs>
+      </svg>
+      <div class="lbl"><b id="focLeft" class="neo-num">${_foc.on? hm(_foc.left) : hm(_foc.min*60)}</b><s>${_foc.on? 'شغال' : 'جاهز'}</s></div>
+    </div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      ${[25,45,60].map(n=>`<button class="neo-btn grow ${_foc.on&&_foc.min===n?'on':''}" data-fmin="${n}">${arNum(n)} د</button>`).join('')}
+    </div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      ${_foc.on? `<button class="neo-btn ok grow" data-fdone>خلصت</button><button class="neo-btn grow" data-fstop>وقفي</button>`
+              : `<button class="neo-btn ok grow" data-fgo="${_foc.min}">ابدأي التركيز</button>`}
+    </div>
+    <p class="tiny mut" style="margin:12px 0 0;line-height:1.7">المتصفح مش بيقدر يقفل إشعارات تطبيقات تانية — بس بنقفل إشعارات أمووول، وبنحسب الوقت الحقيقي اللي قعدتيه.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:12px 0">
+    ${[['النهاردة',todayMin],['الأسبوع',weekMin],['الإجمالي',total]].map(([n,v])=>`<div class="neo-pan" style="padding:12px;text-align:center"><span class="tiny mut">${n}</span><b class="neo-num neo-grad" style="display:block;font-size:1.25em;margin-top:2px">${arNum(Math.floor(v/60))}<span style="font-size:.6em"> س ${arNum(v%60)} د</span></b></div>`).join('')}
+  </div>
+  ${focusSessions().length? `<div class="sec-head"><h2>آخر الجلسات</h2></div>
+    ${focusSessions().slice(-5).reverse().map(x=>`<div class="neo-pan" style="padding:11px 14px;margin-bottom:8px">
+      <div class="row between"><b class="neo-num" style="font-size:.9em">${arNum(x.min)} دقيقة</b><span class="tiny mut">${esc(fmtD(x.date))} · ${esc(hm(Math.floor((x.at/60000)%1440)))}</span></div></div>`).join('')}`:''}
+  <div style="height:16px"></div>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      const mn=e.target.closest('[data-fmin]'); if(mn){ _foc.min=+mn.dataset.fmin; render(); return; }
+      const go=e.target.closest('[data-fgo]'); if(go){ focusStart(+go.dataset.fgo); return; }
+      if(e.target.closest('[data-fstop]')){ focusStop(); render(); return; }
+      if(e.target.closest('[data-fdone]')){ focusDone(); return; }
+    };
+  });
+  return html;
+}
+
+/* ---------------- 35 · خريطة المنهج ---------------- */
+function unitProgress(u){
+  const ls=u.lectures||[]; if(!ls.length) return 0;
+  const vals=ls.map(l=>{ const w=lectureWatch(l); return w==null? lecturePct(l).p : w; });
+  return Math.round(sum(vals,v=>v)/vals.length);
+}
+function viewMap(){
+  const s=studySubj(); const units=(s&&s.units)||[];
+  const pts=[[76,6],[34,26],[68,46],[24,66],[58,84],[16,96]];
+  const nodes=units.map((u,i)=>{ const p=pts[i%pts.length]; const up=unitProgress(u);
+    const done=up>=100, cur=up>0&&up<100;
+    return `<div class="neo-node ${done?'done':''} ${cur?'cur':''}" style="left:${p[0]}%;top:${p[1]}%;transform:translateX(-50%)">
+      <div class="c">${arNum(i+1)}</div>
+      <p>${esc((u.name||'').split('—').pop().trim().slice(0,18))}</p>
+      <span class="neo-num">${arNum(up)}٪</span></div>`;}).join('');
+  const links=units.slice(1).map((u,i)=>{ const a=pts[i%pts.length], b=pts[(i+1)%pts.length];
+    return `<line x1="${a[0]}" y1="${a[1]+3}" x2="${b[0]}" y2="${b[1]+3}" stroke="rgba(46,230,196,.32)" stroke-width=".6" vector-effect="non-scaling-stroke"/>`;}).join('');
+  const total=units.length? Math.round(sum(units,u=>unitProgress(u))/units.length):0;
+  const html=`${neoHead('35 · CURRICULUM MAP','خريطة المنهج','كل باب عقدة — اللي خلصتيه بينوّر، واللي جواه لسه بيفتح.')}
+  <div class="chips" style="margin-bottom:10px">${(S.subjects||[]).filter(isCourseSubject).map(x=>`<button class="chip ${x.id===(s||{}).id?'ok':''}" data-msubj="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+  <div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>${esc((s||{}).name||'')}</span>
+      <span class="neo-num neo-grad" style="font-weight:700">${arNum(total)}٪</span></div>
+    <div class="neo-map" style="height:${Math.max(340, units.length*58)}px;position:relative">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">${links}</svg>
+      ${nodes||'<p class="small mut">مفيش أبواب لسه — ضيفيها من «منهجي».</p>'}
+    </div>
+  </div>
+  <p class="tiny mut" style="text-align:center;margin:10px 0 0">النسبة من اللي اتشاف على المنصة أو من علاماتك انتي.</p>
+  <div class="row" style="gap:8px;margin:14px 0 20px">
+    <a class="btn ghost grow" href="#/academy/${(s||{}).id||''}">افتحي المادة</a>
+    <a class="btn grow" href="#/curriculum/${(s||{}).id||''}">عدّلي المنهج</a>
+  </div>`;
+  after(()=>{ q('#view').onclick=e=>{ const sb=e.target.closest('[data-msubj]'); if(sb){ S.settings.studySubj=sb.dataset.msubj; save(); render(); } }; });
+  return html;
+}
+
+/* ---------------- 36 · اشرحي بصوتك ---------------- */
+function voices(){ if(!Array.isArray(S.voices)) S.voices=[]; return S.voices; }
+let _rec={mr:null, chunks:[], on:false, t0:0, tm:null, left:60};
+async function voiceStart(){
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    _rec.chunks=[]; _rec.mr=new MediaRecorder(stream);
+    _rec.mr.ondataavailable=e=>{ if(e.data && e.data.size) _rec.chunks.push(e.data); };
+    _rec.mr.onstop=async ()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      const blob=new Blob(_rec.chunks,{type:_rec.chunks[0]? _rec.chunks[0].type : 'audio/webm'});
+      const id=uid();
+      try{ await dbSet('voice:'+id, {blob}); }catch(e){}
+      voices().push({id, title:'شرح '+fmtD(todayISO()), sec:Math.max(1,Math.round((Date.now()-_rec.t0)/1000)), at:Date.now()});
+      save(); toast('اتسجلت'); render();
+    };
+    _rec.mr.start(); _rec.on=true; _rec.t0=Date.now(); _rec.left=60;
+    _rec.tm=setInterval(()=>{ _rec.left--; const el=q('#recLeft'); if(el) el.textContent=arNum(Math.max(0,_rec.left));
+      if(_rec.left<=0) voiceStop(); },1000);
+    render();
+  }catch(e){ toast('المتصفح مش مسموح له بالميكروفون — افتحي الصلاحية من إعدادات الموقع'); }
+}
+function voiceStop(){ if(_rec.tm){ clearInterval(_rec.tm); _rec.tm=null; } if(_rec.mr && _rec.mr.state!=='inactive'){ try{ _rec.mr.stop(); }catch(e){} } _rec.on=false; }
+async function voicePlay(id){
+  const rec=await dbGet('voice:'+id);
+  if(!rec || !rec.blob){ toast('التسجيل مش موجود على الجهاز'); return; }
+  const a=new Audio(URL.createObjectURL(rec.blob)); a.play();
+  toast('بيتشغل...');
+}
+function viewVoice(){
+  const html=`${neoHead('36 · YOUR VOICE','اشرحي بصوتك','سجّلي شرح ٦٠ ثانية لأي درس بصوتك، واسمعيه بعدين — أسرع طريقة تثبّتي بيها المعلومة.')}
+  <div class="neo-pan" style="text-align:center">
+    <div class="neo-orb" style="margin:6px auto 12px"><div class="core"></div>
+      <div class="lbl"><b class="neo-num">${_rec.on? '<span id="recLeft">'+arNum(Math.max(0,_rec.left))+'</span>' : '٦٠'}</b><s>${_rec.on? 'بنسجل' : 'ثانية'}</s></div></div>
+    ${_rec.on? `<button class="neo-btn bad block" data-recstop>وقفي التسجيل</button>`
+            : `<button class="neo-btn ok block" data-recstart>${icon('play')} ابدئي التسجيل</button>`}
+    <p class="tiny mut" style="margin:12px 0 0">التسجيلات بتتخزن على جهازك بس — مش بتطلع على أي سيرفر.</p>
+  </div>
+  ${voices().length? `<div class="sec-head" style="margin-top:16px"><h2>تسجيلاتك</h2><span class="tiny mut">${arNum(voices().length)}</span></div>
+    ${voices().slice().reverse().map(v=>`<div class="neo-pan" style="padding:11px 14px;margin-bottom:8px">
+      <div class="row between"><b style="font-size:.88em">${esc(v.title)}</b>
+        <span class="neo-num tiny mut">${arNum(v.sec)} ثانية</span></div>
+      <div class="row" style="gap:8px;margin-top:8px">
+        <button class="btn sm ghost grow" data-vplay="${v.id}">${icon('play')} اسمعي</button>
+        <button class="btn sm danger" data-vdel="${v.id}">${icon('trash')}</button></div></div>`).join('')}`
+  : `<div class="neo-pan"><p class="small mut" style="margin:0">لسه مفيش تسجيلات.</p></div>`}
+  <div style="height:16px"></div>`;
+  after(()=>{
+    q('#view').onclick=async e=>{
+      if(e.target.closest('[data-recstart]')){ await voiceStart(); return; }
+      if(e.target.closest('[data-recstop]')){ voiceStop(); return; }
+      const pl=e.target.closest('[data-vplay]'); if(pl){ await voicePlay(pl.dataset.vplay); return; }
+      const dl=e.target.closest('[data-vdel]'); if(dl){ const id=dl.dataset.vdel;
+        S.voices=voices().filter(v=>v.id!==id); try{ await dbSet('voice:'+id,null); }catch(err){} save(); render(); toast('اتشال'); return; }
     };
   });
   return html;
@@ -5102,6 +5619,13 @@ function registerRoutes(){
   route('/academy', viewAcademy);
   route('/academy/:id', viewSubject);
   route('/academy/:id/:lid', viewLecture);
+  route('/study', viewStudyHub);
+  route('/cards', viewCards);
+  route('/exam', viewExam);
+  route('/week', viewWeek);
+  route('/focus', viewFocus);
+  route('/map', viewMap);
+  route('/voice', viewVoice);
   route('/curriculum', viewCurriculum);
   route('/curriculum/:id', viewCurriculum);
   route('/schedule', viewSchedule);
