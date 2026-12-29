@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612292337">
+<meta name="amool-build" content="202612292340">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1173,13 +1173,14 @@ const SECTIONS = [
   {k:'ai',    n:'المساعد الذكي',          ic:'ai',       r:'/ai'},
   {k:'journey',n:'رحلة أمل والتقدم',     ic:'chart',    r:'/journey'},
   {k:'smart',  n:'المذاكرة الذكية',       ic:'target',   r:'/smart'},
+  {k:'arcade', n:'الألعاب والتحديات',     ic:'gift',     r:'/arcade'},
   {k:'reports',n:'التقارير والإحصائيات',  ic:'chart',    r:'/reports'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
 const NV_EMO = {home:'🏠',academy:'🎓',tasks:'✓',calendar:'📅',gallery:'🖼️',life:'🌷',journal:'📖',
   health:'🩺',fitness:'💪',spirit:'🌙',finance:'💰',goals:'🎯',rewards:'🎁',library:'📚',ai:'✨',
-  reports:'📊',journey:'🚀',smart:'🧠',settings:'⚙️'};
+  reports:'📊',journey:'🚀',smart:'🧠',arcade:'🎮',settings:'⚙️'};
 const CROWN_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 7.9c.9 0 1.7.5 2.1 1.3L7.4 12l2.5-4.6a1.3 1.3 0 0 1 2.2 0L14.6 12l1.7-2.8c.4-.8 1.2-1.3 2.1-1.3 1.4 0 2.4 1.3 2.1 2.7l-1.6 6.9c-.2.7-.8 1.2-1.6 1.2H5.7c-.8 0-1.4-.5-1.6-1.2L2.5 10.6C2.2 9.2 3.2 7.9 4.6 7.9Z"/></svg>';
 
 /* ---------- toast / modal ---------- */
@@ -7914,6 +7915,253 @@ function viewSmart(){
   return html;
 }
 
+/* ---- view-arcade.js ---- */
+/* ================= الألعاب والتحديات (٦١-٧٥) ================= */
+function ar2(){ S.arcade = S.arcade || {}; return S.arcade; }
+function arRec(){ const a=ar2(); a.rec=a.rec||{}; return a.rec; }
+function arBest(){
+  const t=todayISO();
+  const dayMax=Math.max(0,...Object.keys(sm().total||{}).map(d=>sm().total[d]||0));
+  const minMax=(()=>{ let m=0; for(let i=0;i<90;i++){ const v=jrMin(addDays(t,-i)); if(v>m) m=v; } return m; })();
+  const sl=jrSpeedLog();
+  const fastest = sl.length? Math.min(...sl.map(x=>Math.round(x.sec/Math.max(1,x.n)))) : null;
+  const exams=realScores();
+  const bestExam = exams.length? Math.max(...exams.map(x=>Math.round(x.score/Math.max(1,x.total)*100))) : null;
+  const bestStreak=(()=>{ const set=activeDays(); let best=0,run=0; const days=[...set].sort();
+    let prev=null; days.forEach(d=>{ if(prev && diffDays(prev,d)===1) run++; else run=1; prev=d; if(run>best) best=run; }); return best; })();
+  return {dayMax, minMax, fastest, bestExam, bestStreak, streak:treeStreak()};
+}
+function arWeek(){
+  const t=todayISO(); const days=[];
+  for(let i=6;i>=0;i--){ const d=addDays(t,-i); days.push({d, v:jrMin(d)>0||(sm().total||{})[d]>0}); }
+  return days;
+}
+function arWheelSubjects(){
+  const subs=jrCourses().map(s=>({id:s.id, name:s.name, p:subjectPct(s)}));
+  if(!subs.length) return [{id:'', name:'مذاكرة', p:0}];
+  return subs.slice(0,6);
+}
+function arWheel(){
+  const subs=arWheelSubjects();
+  const n=subs.length, step=360/n;
+  const cols=['#7c6bff','#2ee6c4','#ff5fa2','#7dd3fc','#a78bfa','#fbbf24'];
+  const stops=subs.map((s,i)=>`${cols[i%cols.length]} ${i*step}deg ${(i+1)*step}deg`).join(',');
+  return `<div class="neo-pan" style="text-align:center">
+    <div class="row between"><span class="neo-tag"><i></i>عجلة المذاكرة</span><span class="jr-muted">مش عارفة تبدأي بإيه؟</span></div>
+    <div style="position:relative;width:210px;height:210px;margin:14px auto 0">
+      <div id="wheelDisc" style="width:100%;height:100%;border-radius:50%;background:conic-gradient(${stops});transition:transform 3.4s cubic-bezier(.16,.84,.24,1);box-shadow:0 0 0 6px rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.4)">
+      </div>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none">
+        <div style="width:56px;height:56px;border-radius:50%;background:#0b0a12;border:2px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:1.2em">🎯</div>
+      </div>
+      <div style="position:absolute;top:-6px;inset-inline-start:50%;transform:translateX(-50%);font-size:1.3em">▼</div>
+    </div>
+    <div id="wheelOut" class="jr-muted" style="margin-top:10px;min-height:20px">${ar2().lastPick? 'المرة اللي فاتت: '+esc(ar2().lastPick):''}</div>
+    <button class="neo-btn ok block" style="margin-top:10px" data-spin>لفّي العجلة</button>
+  </div>`;
+}
+function arSpin(){
+  const subs=arWheelSubjects(), n=subs.length, step=360/n;
+  const i=Math.floor(Math.random()*n);
+  const disc=q('#wheelDisc');
+  const turns=4+Math.floor(Math.random()*3);
+  const target=turns*360 + (360 - (i*step + step/2));
+  if(disc) disc.style.transform='rotate('+target+'deg)';
+  ar2().lastPick=subs[i].name; save();
+  setTimeout(()=>{
+    const out=q('#wheelOut');
+    if(out) out.innerHTML='اختاري: <b class="neo-grad">'+esc(subs[i].name)+'</b>';
+    const s=subs[i];
+    if(s.id) addXP(2,'العجلة');
+    toast('يلا نبدأ: '+s.name);
+  }, 3400);
+}
+/* ---------- صندوق المفاجآت ---------- */
+const AR_REWARDS=['ساعة مسلسل من غير ذنب','خروجة مع صاحبتك','حاجة حلوة من الفرن','نوم بدري من غير منبه','فيديو يوتيوب زيادة','مكالمة مع صاحبك','يوم راحة من المذاكرة','حاجة جديدة للمكتب','قهوة/عصير براحتك','مشي ٢٠ دقيقة في الهوا'];
+function arBoxReady(){
+  const a=ar2(); const xp=S.rewards.xp||0;
+  const step=120;
+  return Math.floor(xp/step) - (a.boxOpened||0);
+}
+function arBoxCard(){
+  const ready=arBoxReady();
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>صندوق المفاجآت</span><span class="jr-muted">كل ١٢٠ XP = صندوق</span></div>
+    <div style="text-align:center;margin:14px 0 4px;font-size:2.6em">${ready>0?'🎁':'📦'}</div>
+    <div class="jr-muted" style="text-align:center">${ready>0? 'عندك '+arNum(ready)+' صندوق مستني':'فاضل '+arNum(120-((S.rewards.xp||0)%120))+' XP للصندوق الجاي'}</div>
+    <button class="neo-btn block" style="margin-top:10px" ${ready>0?'':'disabled'} data-openbox>افتحي الصندوق</button>
+  </div>`;
+}
+function arOpenBox(){
+  const ready=arBoxReady(); if(ready<=0){ toast('لسه مفيش صندوق'); return; }
+  const a=ar2(); a.boxOpened=(a.boxOpened||0)+1;
+  const r=AR_REWARDS[Math.floor(Math.random()*AR_REWARDS.length)];
+  a.lastReward=r; save(); render();
+  const m=modal({title:'مبروك 🎉',body:`<div style="text-align:center;padding:10px 0">
+    <div style="font-size:3em">🎁</div>
+    <p style="font-size:1.1em;font-weight:700;margin:10px 0">${esc(r)}</p>
+    <p class="jr-muted">خديها من غير ذنب — انتِ استحقيتيها.</p></div>`,footer:`<button class="btn pri" data-ok>تمام</button>`});
+  q('[data-ok]',m).onclick=()=>closeModal(m);
+}
+
+/* ---------- تحديات ---------- */
+function arTotalSolved(){ return sum(Object.values(sm().total||{}),v=>+v||0); }
+function arNoPostpone(){
+  const a=ar2(), t=todayISO();
+  a.np=a.np||{start:t, best:0};
+  const overdue=(S.tasks||[]).filter(x=>!x.done && x.due && diffDays(x.due,t)>0).length;
+  if(overdue>0){ a.np.best=Math.max(a.np.best||0, diffDays(a.np.start,t)); a.np.start=t; save(); }
+  return {days:Math.max(0,diffDays(a.np.start,t)), best:a.np.best||0, overdue};
+}
+function arUnitPick(){
+  const a=ar2(); a.unit=a.unit||{};
+  const all=[];
+  jrCourses().forEach(s=>(s.units||[]).forEach(u=>{ if((u.lectures||[]).length) all.push({s,u}); }));
+  return all;
+}
+function arUnitCard(){
+  const a=ar2(); const list=arUnitPick();
+  if(!list.length) return `<div class="neo-pan"><div class="jr-muted">مفيش وحدات لسه.</div></div>`;
+  const sel=a.unit.id||list[0].u.id;
+  const f=list.find(x=>x.u.id===sel)||list[0];
+  const p=typeof unitPct==='function'? unitPct(f.u):0;
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>تحدي الوحدة</span><span class="jr-muted">${arNum(p)}٪</span></div>
+    <select class="inp" style="margin-top:10px" data-unitpick>
+      ${list.map(x=>`<option value="${x.u.id}" ${sel===x.u.id?'selected':''}>${esc(x.s.name)} — ${esc(String(x.u.name||'وحدة').slice(0,26))}</option>`).join('')}
+    </select>
+    <div class="jr-bar" style="margin-top:10px"><i data-jrbar="${p}"></i></div>
+    <div class="jr-muted" style="margin-top:6px">${p>=100? 'الوحدة دي خلصت 🎉' : 'فاضل '+arNum((f.u.lectures||[]).filter(l=>lecturePct(l).p<100).length)+' محاضرة'}</div>
+    <a class="neo-btn block" style="margin-top:10px;text-align:center;text-decoration:none" href="#/academy/${f.s.id}">افتحي المادة</a>
+  </div>`;
+}
+function arChallengeCard(){
+  const best=arBest();
+  const np=arNoPostpone();
+  const solved=arTotalSolved();
+  const goal=100;
+  const subs=jrCourses().map(s=>({s,p:subjectPct(s)})).sort((a,b)=>a.p-b.p);
+  const weak=subs[0];
+  const week=arWeek();
+  const weekDone=week.filter(x=>x.v).length;
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>تحديات مفتوحة</span><span class="jr-muted">بتتحدث لوحدها</span></div>
+
+    <div style="margin-top:12px">
+      <div class="row between"><span style="font-size:.86em">تحدي ١٠٠ سؤال</span><b class="neo-grad">${arNum(Math.min(solved,goal))}/${arNum(goal)}</b></div>
+      <div class="jr-bar" style="margin-top:6px;height:8px"><i data-jrbar="${pct(Math.min(solved,goal),goal)}"></i></div>
+      <div class="jr-muted">${solved>=goal? 'خلصتيه 🎉' : 'فاضل '+arNum(goal-solved)+' سؤال'}</div>
+    </div>
+
+    <div style="margin-top:14px">
+      <div class="row between"><span style="font-size:.86em">الأسبوع الذهبي</span><b class="neo-grad">${arNum(weekDone)}/٧</b></div>
+      <div class="jr-bar" style="margin-top:6px;height:8px"><i data-jrbar="${pct(weekDone,7)}"></i></div>
+      <div class="jr-muted">${weekDone>=7? 'أسبوع كامل 🏅' : 'أيام مذاكرة الأسبوع ده'}</div>
+    </div>
+
+    <div style="margin-top:14px">
+      <div class="row between"><span style="font-size:.86em">تحدي بدون تأجيل</span><b class="neo-grad">${arNum(np.days)} يوم</b></div>
+      <div class="jr-muted">${np.overdue? 'فيه '+arNum(np.overdue)+' مهمة متأخرة — لو خلصتيها النهاردة السلسلة تكمل' : 'مفيش مهام متأخرة — كمّلي'}</div>
+    </div>
+
+    ${weak?`<div style="margin-top:14px">
+      <div class="row between"><span style="font-size:.86em">المادة الأضعف: ${esc(weak.s.name)}</span><b class="neo-grad">${arNum(weak.p)}٪</b></div>
+      <div class="jr-muted">التحدي: +٥٪ الأسبوع ده — يعني محاضرة أو مراجعة زيادة.</div>
+    </div>`:''}
+
+    <div style="margin-top:14px">
+      <div class="row between"><span style="font-size:.86em">أسرع حل صحيح</span><b class="neo-grad">${best.fastest!=null? arNum(best.fastest)+' ث' : '—'}</b></div>
+      <div class="jr-muted">متوسط الثواني لكل سؤال في آخر تحدياتك</div>
+    </div>
+  </div>`;
+}
+function arRecordsCard(){
+  const b=arBest();
+  const rows=[
+    ['أطول سلسلة أيام', arNum(b.bestStreak||b.streak)+' يوم'],
+    ['أكتر سؤال في يوم', arNum(b.dayMax)],
+    ['أكتر دقايق في يوم', arNum(b.minMax)+' د'],
+    ['أعلى درجة امتحان', b.bestExam!=null? arNum(b.bestExam)+'٪' : '—'],
+    ['أسرع سؤال', b.fastest!=null? arNum(b.fastest)+' ث' : '—']
+  ];
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>أرقامك القياسية</span><span class="jr-muted">شخصية</span></div>
+    ${rows.map(r=>`<div class="row between" style="margin-top:9px;padding-top:9px;border-top:1px solid rgba(255,255,255,.06)">
+      <span class="jr-muted">${r[0]}</span><b style="font-size:.9em">${r[1]}</b></div>`).join('')}
+  </div>`;
+}
+const AR_RARE=[
+  {id:'r-100q', name:'قنّاص الأسئلة', test:()=>arTotalSolved()>=100},
+  {id:'r-week', name:'أسبوع ذهبي', test:()=>arWeek().filter(x=>x.v).length>=7},
+  {id:'r-fast', name:'برق', test:()=>{ const b=arBest(); return b.fastest!=null && b.fastest<=15; }},
+  {id:'r-streak10', name:'مثابرة حديدية', test:()=>treeStreak()>=10},
+  {id:'r-exam90', name:'درجة تسعين', test:()=>{ const b=arBest(); return b.bestExam!=null && b.bestExam>=90; }}
+];
+function arRareCard(){
+  const got=new Set(S.rewards.badges||[]);
+  arCheckRare();
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>شارات نادرة</span><span class="jr-muted">${arNum(AR_RARE.filter(b=>got.has(b.id)).length)}/${arNum(AR_RARE.length)}</span></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+      ${AR_RARE.map(b=>`<span class="jr-pill" style="opacity:${got.has(b.id)?1:.42}">${got.has(b.id)?'🏅':'🔒'} ${esc(b.name)}</span>`).join('')}
+    </div>
+  </div>`;
+}
+function arCheckRare(){
+  const got=new Set(S.rewards.badges||[]);
+  let added=false;
+  AR_RARE.forEach(b=>{ if(!got.has(b.id)){ try{ if(b.test()){ got.add(b.id); added=true; toast('شارة نادرة: '+b.name); } }catch(e){} } });
+  if(added){ S.rewards.badges=[...got]; save(); }
+}
+function arStagePath(){
+  const st=treeStage(), nx=treeNext();
+  const names=['بداية','٣ أيام','أسبوع','أسبوعين','شهر','شهرين'];
+  return `<div class="neo-pan">
+    <div class="row between"><span class="neo-tag"><i></i>مراحلك</span><span class="jr-muted">${arNum(nx.left)} يوم للمرحلة الجاية</span></div>
+    <div class="jr-ms" style="margin-top:10px">${names.map((n,i)=>`<div>
+      <div class="dot ${i<=st?'on':''}"></div>
+      <div style="font-size:.74em">${n}</div>
+    </div>`).join('')}</div>
+    <div class="jr-bar" style="margin-top:6px"><i data-jrbar="${nx.p}"></i></div>
+  </div>`;
+}
+function viewArcade(){
+  const html=`${JR_CSS}
+  ${neoHead('ARCADE · الألعاب','الألعاب والتحديات','عجلة تختار لك، صندوق مفاجآت، تحديات بتتحدث لوحدها، وأرقامك القياسية — كلها على شغلك الحقيقي.')}
+  ${arWheel()}
+  <div style="height:12px"></div>
+  ${arBoxCard()}
+  <div style="height:12px"></div>
+  ${arChallengeCard()}
+  <div style="height:12px"></div>
+  ${arUnitCard()}
+  <div style="height:12px"></div>
+  ${arRecordsCard()}
+  <div style="height:12px"></div>
+  ${arRareCard()}
+  <div style="height:12px"></div>
+  ${arStagePath()}
+  <div style="height:12px"></div>
+  <a class="neo-pan" href="#/rewards" style="display:block;text-decoration:none;color:inherit">
+    <div class="row between"><div><b style="font-size:.95em">🎁 المكافآت</b>
+      <div class="jr-muted" style="margin-top:4px">مكافآت المستويات والأهداف</div></div>
+      <span class="neo-grad">←</span></div></a>
+  <div style="height:24px"></div>`;
+  after(()=>{
+    qq('[data-jrbar]').forEach(el=>{ const v=clamp(+el.dataset.jrbar||0,0,100); setTimeout(()=>{ el.style.width=v+'%'; },80); });
+    const root=q('#view');
+    root.onclick=e=>{
+      if(e.target.closest('[data-spin]')){ arSpin(); return; }
+      if(e.target.closest('[data-openbox]')){ arOpenBox(); return; }
+    };
+    root.onchange=e=>{
+      const u=e.target.closest('[data-unitpick]'); if(u){ ar2().unit={id:u.value}; save(); render(); return; }
+    };
+    arCheckRare();
+  });
+  return html;
+}
+
 /* ---- view-quiz.js ---- */
 /* ================= بنك الأسئلة + دفتر الأخطاء ================= */
 function quizBank(){ if(!S.quizBank) S.quizBank={}; return S.quizBank; }
@@ -8080,6 +8328,7 @@ function registerRoutes(){
   route('/reports', viewReports);
   route('/journey', viewJourney);
   route('/smart', viewSmart);
+  route('/arcade', viewArcade);
   route('/settings', viewSettings);
   route('/search', viewSearch);
 }
