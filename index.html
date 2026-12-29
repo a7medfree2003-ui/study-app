@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291444">
+<meta name="amool-build" content="202612291446">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1679,7 +1679,9 @@ function quickMood(i){
 /* ================= Academy ================= */
 const STATUS = {new:['لم تبدأ',''], in:['شغالة','info'], review:['محتاجة مراجعة','warn'], done:['فهمتها','ok']};
 function viewAcademy(){
-  const tot=sum(S.sessions,s=>s.minutes), ls=allLessons();
+  const tot=sum(S.sessions,s=>s.minutes);
+  const courseL=(S.subjects||[]).reduce((a,x)=>a.concat(courseLectures(x).map(y=>y.l)),[]);
+  const ls=allLessons().length? allLessons() : courseL.map(l=>({status: l.seen?'done':'new'}));
   const html=`<div class="h1">الأكاديمية</div>
   <p class="sub">ثالثة ثانوي · ${arNum(S.subjects.length)} مواد · ${arNum(Math.floor(tot/60))} ساعة مذاكرة</p>
   ${pomoCard()}
