@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291007">
+<meta name="amool-build" content="202612291108">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -529,6 +529,16 @@ body{
 .rev-row .lec-meta{display:block;font-size:.7em;color:var(--mut);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mini-chip.warn{background:rgba(255,176,32,.16);color:#ffb020;border-color:rgba(255,176,32,.3)}
 
+/* platform schedule */
+.slot-day{border-top:1px solid var(--line)}
+.slot-day:first-child{border-top:0}
+.sd-h{font-size:.72em;color:var(--mut);padding:10px 16px 4px;letter-spacing:.3px}
+.slot-row{display:flex;align-items:center;gap:10px;padding:8px 16px 10px}
+.slot-t{font-size:.8em;font-weight:800;color:#2ee6c4;min-width:64px}
+.slot-s{display:block;font-size:.86em;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot-p{display:block;font-size:.72em;color:var(--mut);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon-btn.sm{width:30px;height:30px;flex:0 0 auto}
+
 </style>
 </head>
 <body>
@@ -577,6 +587,7 @@ const DEFAULT_STATE = () => ({
     cards:{order:['hero','setup','today','study','subjects','deadlines','habits','spirit','money','health','xp','alerts','ai'],hidden:['mood']}
   },
   subjects:[], tasks:[], lists:[], habits:[], sessions:[], schedule:[],
+  platformSlots:[],
   personal:{bucket:[],shopping:[],wishes:[],occasions:[],ideas:[],memories:[],letters:[],gratitude:[],vent:[]},
   albums:[], journal:[], health:{sleep:[],water:{},symptoms:[],meds:[],visits:[],cycle:{on:false,len:28,period:5,entries:[]}},
   care:{routines:[],products:[],logs:{}},
@@ -1123,6 +1134,7 @@ function renderNav(){
         <div class="dw-sub">حياتي.. حكايتي.. وأنا</div>
       </div>
       <a class="dl" data-act="closemenu" href="#/search"><i class="dw-ic">🔍</i><span>بحث شامل</span></a>
+      <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">الرئيسية</div>${g1.map(link).join('')}
       <div class="dw-grp">حياتي</div>${g2.map(link).join('')}
       <div class="dw-grp">أدوات</div>${g3.map(link).join('')}`;
@@ -1236,6 +1248,28 @@ function moneyMonth(){
   return {inc,out,budget};
 }
 const HOME_CARDS = {
+  platform: ()=>{
+    const t=todaySlots();
+    if(t.length){
+      return `<div class="card" style="border-color:rgba(46,230,196,.35)">
+        <div class="row between" style="gap:10px">
+          <div class="grow"><div class="tiny mut">النهاردة منصة</div>
+            <b style="display:block;margin-top:4px;font-size:1em">${esc(subjName(t[0].subject))} الساعة ${esc(hmAr(t[0].time))}</b>
+            ${t[0].topic?`<div class="tiny mut" style="margin-top:4px">${esc(t[0].topic)}</div>`:''}
+            ${t.length>1?`<div class="tiny mut" style="margin-top:6px">+${arNum(t.length-1)} موعد كمان النهاردة</div>`:''}</div>
+          <span style="font-size:26px">📅</span>
+        </div>
+        <div class="row" style="margin-top:10px"><a class="btn sm ghost" href="#/schedule">كل المواعيد</a></div>
+      </div>`;
+    }
+    const nx=upcomingSlots(1)[0];
+    if(!nx) return '';
+    return `<a class="card tap" href="#/schedule" style="display:block">
+      <div class="row between" style="gap:10px">
+        <div class="grow"><div class="tiny mut">أقرب موعد منصة</div>
+          <b style="display:block;margin-top:4px;font-size:.95em">${esc(subjName(nx.sl.subject))} · ${esc(whenLabel(nx.at))} ${esc(hmAr(nx.sl.time))}</b></div>
+        <span class="mut">${icon('back')}</span></div></a>`;
+  },
   hero: ()=>`<div class="hero">
       <div class="hero-top">
         <div class="grow"><p class="greet">${greetHTML()}</p>
@@ -2126,6 +2160,12 @@ function viewCourse(s){
   const items = courseItems(s);
   const doneManual = items.filter(i=>i.d).length;
   const overall = pct(doneManual, items.length);
+  const fullDone = lects.filter(({l})=>{ const x=lectureDone(l); return x.total>0 && x.done===x.total; });
+  const anyDone  = lects.filter(({l})=>lectureDone(l).done>0);
+  const lastDoneL = fullDone.length? fullDone[fullDone.length-1].l : (anyDone.length? anyDone[anyDone.length-1].l : null);
+  const pmax = Object.keys(platformLectures()).reduce((a,k)=>Math.max(a, +String(k).replace(/\D/g,'')||0), 0) || lects.length;
+  const lastPub = (lects.find(({l})=>+l.n===pmax)||{}).l || (lects.length? lects[lects.length-1].l : null);
+  const gap = (lastPub && lastDoneL) ? Math.max(0, (+lastPub.n||0)-(+lastDoneL.n||0)) : 0;
   const rev = revisionItems(s);
   const revLects = new Set(rev.map(r=>r.l.id)).size;
   const offline = s.mode==='offline';
@@ -2152,6 +2192,16 @@ function viewCourse(s){
     <div class="chips" style="margin-top:12px">
       ${(s.units||[]).map(u=>`<a class="chip" href="#/academy/${s.id}" style="text-decoration:none">${esc((u.name||'').split('—').pop().trim())} · ${arNum(unitPct(u))}٪</a>`).join('')}
     </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="row between" style="gap:12px">
+      <div class="grow"><div class="tiny mut">انتي واقفة عند</div>
+        <b style="font-size:.88em;display:block;margin-top:4px;line-height:1.5">${lastDoneL? 'محاضرة '+arNum(lastDoneL.n)+' — '+esc(lastDoneL.title.length>34?lastDoneL.title.slice(0,34)+'…':lastDoneL.title) : 'لسه ما علّمنتيش ولا محاضرة'}</b></div>
+      <div class="grow"><div class="tiny mut">المنصة نزلت لحد</div>
+        <b style="font-size:.88em;display:block;margin-top:4px;line-height:1.5">${lastPub? 'محاضرة '+arNum(lastPub.n)+' — '+esc(lastPub.title.length>34?lastPub.title.slice(0,34)+'…':lastPub.title) : '—'}</b></div>
+    </div>
+    <div class="tiny mut" style="margin-top:9px">${!lastDoneL&&lastPub? 'المنصة عندها '+arNum(lastPub.n)+' محاضرة، ولسه ما علّمنتيش ولا محاضرة خلصتيها' : gap>0? 'فاضل '+arNum(gap)+' محاضرة بينك وبين آخر حاجة نزلت على المنصة' : (lastPub&&lastDoneL? 'انتي ماشية مع المنصة خطوة بخطوة 👏' : '')}</div>
   </div>
 
   ${rev.length?`<div class="card pad0" style="margin-bottom:12px">
@@ -3580,6 +3630,208 @@ async function openViewer(id, list){
   });
 }
 
+/* ---- view-schedule.js ---- */
+/* ================= مواعيد المنصة + التنبيهات ================= */
+const DAYS_AR = ['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+const DAYS_SHORT = ['حد','اتنين','تلات','أربع','خميس','جمعة','سبت'];
+const LEAD_OPTS = [15,30,60,120,180];
+
+function slots(){ if(!Array.isArray(S.platformSlots)) S.platformSlots=[]; return S.platformSlots; }
+function hmAr(t){
+  const p=(t||'00:00').split(':'); const h=+p[0], m=+(p[1]||0);
+  const ap = h<12?'ص':'م'; const hh = h%12===0?12:h%12;
+  return arNum(hh)+':'+arNum(pad(m))+' '+ap;
+}
+function nextOccurrence(sl, from){
+  const now = from || new Date();
+  const p=(sl.time||'00:00').split(':'); const h=+p[0], m=+(p[1]||0);
+  for(let i=0;i<8;i++){
+    const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m,0,0);
+    if(d.getDay()===+sl.day && d.getTime() > now.getTime()-120000) return d;
+  }
+  return null;
+}
+function upcomingSlots(limit){
+  const list=slots().map(sl=>({sl, at:nextOccurrence(sl)})).filter(x=>x.at).sort((a,b)=>a.at-b.at);
+  return limit? list.slice(0,limit) : list;
+}
+function todaySlots(){
+  return slots().filter(sl=>+sl.day===new Date().getDay()).sort((a,b)=>String(a.time).localeCompare(String(b.time)));
+}
+function subjName(v){ const x=(S.subjects||[]).find(y=>y.id===v||y.name===v); return x? x.name : (v||'المنصة'); }
+function slotLabel(sl){ return esc(subjName(sl.subject)); }
+function whenLabel(at){
+  const t=new Date(); const d0=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  const d1=new Date(at.getFullYear(),at.getMonth(),at.getDate());
+  const n=Math.round((d1-d0)/86400000);
+  if(n===0) return 'النهاردة';
+  if(n===1) return 'بكرة';
+  if(n===2) return 'بعد بكرة';
+  return DAYS_AR[at.getDay()]+' '+fmtD(isoOf(at));
+}
+function slotText(sl, at){
+  return subjName(sl.subject)+' — '+whenLabel(at)+' الساعة '+hmAr(sl.time);
+}
+
+/* ---------- notifications ---------- */
+let _slotTimers=[];
+function clearSlotTimers(){ _slotTimers.forEach(t=>clearTimeout(t)); _slotTimers=[]; }
+function notifState(){
+  if(!('Notification' in window)) return 'unsupported';
+  return Notification.permission; // granted | denied | default
+}
+function fireNotify(title, body, tag){
+  try{
+    if(navigator.serviceWorker && navigator.serviceWorker.ready){
+      navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body, tag, dir:'rtl', lang:'ar', badge:'', data:{url:'./'}}))
+        .catch(()=>{ try{ new Notification(title,{body,tag}); }catch(e){} });
+    } else { new Notification(title,{body,tag}); }
+    return true;
+  }catch(e){ return false; }
+}
+function notifySlot(sl, at, lead){
+  const t = lead>=60 ? 'المنصة بعد '+arNum(Math.round(lead/60))+' ساعة' : 'المنصة بعد '+arNum(lead)+' دقيقة';
+  fireNotify(t, subjName(sl.subject)+' · '+hmAr(sl.time)+(sl.topic? ' — '+sl.topic:''), 'slot-'+sl.id);
+}
+function markNotified(key){
+  S.settings.slotNotified = S.settings.slotNotified || {};
+  S.settings.slotNotified[key]=1; save();
+}
+function armReminders(){
+  clearSlotTimers();
+  if(notifState()!=='granted') return;
+  const now=Date.now();
+  // missed while the app was closed: lesson still ahead today
+  slots().forEach(sl=>{
+    const at=nextOccurrence(sl); if(!at) return;
+    const lead = sl.lead==null? 60 : +sl.lead;
+    const fireAt = at.getTime()-lead*60000;
+    const key = isoOf(at)+'|'+sl.id;
+    const done = (S.settings.slotNotified||{})[key];
+    if(now>fireAt && now<at.getTime() && !done){ notifySlot(sl,at,lead); markNotified(key); }
+  });
+  // upcoming within 7 days, while the app stays open
+  upcomingSlots(14).forEach(({sl,at})=>{
+    const lead = sl.lead==null? 60 : +sl.lead;
+    const ms = at.getTime()-lead*60000-now;
+    if(ms>0 && ms<7*24*3600*1000){
+      _slotTimers.push(setTimeout(()=>{ notifySlot(sl,at,lead); markNotified(isoOf(at)+'|'+sl.id); }, ms));
+    }
+  });
+}
+function askNotifications(){
+  if(!('Notification' in window)){ toast('المتصفح مش بيدعم التنبيهات'); return; }
+  Notification.requestPermission().then(p=>{
+    toast(p==='granted'? 'تمام — هنبّهك قبل الموعد' : 'التنبيهات متقفلة — تقدري تفتحيها من إعدادات المتصفح');
+    armReminders(); render();
+  });
+}
+
+/* ---------- forms ---------- */
+function slotForm(sl){
+  const subjOpts = (S.subjects||[]).map(x=>({v:x.id,n:x.name}));
+  formModal({
+    title: sl? 'تعديل الموعد' : 'موعد منصة جديد',
+    submitLabel: sl? 'حفظ' : 'إضافة الموعد',
+    values: sl? {day:sl.day, time:sl.time, subject:sl.subject, topic:sl.topic, lead:sl.lead} : {lead:60},
+    fields:[
+      {k:'subject', label:'المادة', type:'select', options:subjOpts},
+      {k:'day', label:'اليوم', type:'select', options:DAYS_AR.map((n,i)=>({v:i,n}))},
+      {k:'time', label:'الساعة', type:'time'},
+      {k:'topic', label:'اللي هيتشرح', ph:'مثلاً: الحاصل الأيوني للماء'},
+      {k:'lead', label:'التنبيه قبل الموعد بـ', type:'select', options:LEAD_OPTS.map(n=>({v:n,n: n>=60? arNum(n/60)+' ساعة' : arNum(n)+' دقيقة'}))}
+    ],
+    submit:d=>{
+      const time=(d.time||'').trim();
+      if(!time){ toast('اكتبي الساعة'); return false; }
+      const rec = sl || {id:uid()};
+      rec.subject = d.subject || (S.subjects[0]&&S.subjects[0].id) || 'المنصة';
+      rec.day = +(d.day||0); rec.time = time;
+      rec.topic = (d.topic||'').trim();
+      rec.lead = d.lead==null? 60 : +d.lead;
+      if(!sl){ slots().push(rec); }
+      save(); armReminders(); render(); toast(sl? 'اتعدّل' : 'اتضاف الموعد');
+    }
+  });
+}
+
+/* ---------- view ---------- */
+function viewSchedule(){
+  const nx = upcomingSlots(1)[0];
+  const perm = notifState();
+  const lead = S.settings.slotLead==null? 60 : +S.settings.slotLead;
+  const byDay = DAYS_AR.map((n,i)=>({n,i,list:slots().filter(sl=>+sl.day===i).sort((a,b)=>String(a.time).localeCompare(String(b.time)))}));
+  const html = `
+  <div class="row between" style="margin:16px 0 0"><a class="btn sm ghost" href="#/academy">${icon('back')} الأكاديمية</a>
+    <button class="btn sm" data-addslot>${icon('plus')} موعد</button></div>
+  <div class="h1" style="margin-top:10px">مواعيد المنصة</div>
+  <p class="sub">المنصة مفيهاش جدول — المواعيد دي انتي اللي بتضيفيها، وبتتكرر كل أسبوع لوحدها.</p>
+
+  ${nx?`<div class="card" style="margin-bottom:12px">
+    <div class="tiny mut">أقرب موعد</div>
+    <div style="font-size:1.05em;font-weight:800;margin-top:5px">${esc(subjName(nx.sl.subject))} · ${esc(whenLabel(nx.at))}</div>
+    <div class="row between" style="margin-top:8px;gap:10px">
+      <span class="chip">🕐 ${esc(hmAr(nx.sl.time))}</span>
+      ${nx.sl.topic?`<span class="tiny mut grow" style="text-align:start">${esc(nx.sl.topic)}</span>`:''}
+      <span class="tiny mut">تنبيه قبلها ${lead>=60? arNum(lead/60)+' ساعة' : arNum(lead)+' دقيقة'}</span>
+    </div>
+  </div>`:`<div class="card" style="margin-bottom:12px"><p class="small mut" style="margin:0">لسه مفيش مواعيد. اضغطي «+ موعد» وتضيفي أول واحد — اليوم والساعة والمادة.</p></div>`}
+
+  <div class="card pad0" style="margin-bottom:12px">
+    ${byDay.filter(d=>d.list.length).map(d=>`
+      <div class="slot-day">
+        <div class="sd-h">${esc(d.n)}</div>
+        ${d.list.map(sl=>`<div class="slot-row">
+          <span class="slot-t">${esc(hmAr(sl.time))}</span>
+          <span class="grow" style="min-width:0"><span class="slot-s">${esc(subjName(sl.subject))}</span>
+            <span class="slot-p">${esc(sl.topic||'—')}</span></span>
+          <button class="icon-btn sm" data-editslot="${sl.id}" aria-label="تعديل">${icon('gear')}</button>
+          <button class="icon-btn sm" data-delslot="${sl.id}" aria-label="حذف">${icon('close')}</button>
+        </div>`).join('')}
+      </div>`).join('') || `<p class="small mut" style="padding:14px 16px;margin:0">مفيش مواعيد متكررة لسه.</p>`}
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="row between" style="gap:10px">
+      <div class="grow"><b style="font-size:.92em">🔔 التنبيهات</b>
+        <div class="tiny mut" style="margin-top:4px">${
+          perm==='granted'? 'مفعّلة على المتصفح ده.'
+          : perm==='denied'? 'مقفولة من إعدادات المتصفح — افتحيها من هناك.'
+          : perm==='unsupported'? 'المتصفح ده مش بيدعم التنبيهات.'
+          : 'لسه ما سألناش — اضغطي فعّلي.'}</div></div>
+      ${perm==='default'?`<button class="btn sm pri" data-notify>فعّلي</button>`:''}
+    </div>
+    <div class="row between" style="margin-top:12px;gap:10px">
+      <span class="small">التنبيه الافتراضي قبل الموعد</span>
+      <select class="inp" data-lead style="width:auto;padding:6px 8px;font-size:.8em">
+        ${LEAD_OPTS.map(n=>`<option value="${n}" ${n===lead?'selected':''}>${n>=60? arNum(n/60)+' ساعة' : arNum(n)+' دقيقة'}</option>`).join('')}
+      </select>
+    </div>
+    <p class="tiny mut" style="margin:12px 0 0;line-height:1.9">بصراحة كده: إحنا موقع من غير سيرفر، فالتنبيه بيطلع من المتصفح والتطبيق مفتوح أو في الخلفية. لو التطبيق مقفول أيام، مش هيوصلك تنبيه في وقتها — أول ما تفتحي التطبيق هنبّهك باللي فاتك لو المحاضرة لسه ما بدأتش، والمواعيد نفسها بتفضل متسجلة.</p>
+  </div>
+
+  <div class="row" style="margin-bottom:22px"><button class="btn grow" data-addslot>${icon('plus')} إضافة موعد</button></div>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      const a=e.target.closest('[data-addslot]'); if(a){ slotForm(null); return; }
+      const ed=e.target.closest('[data-editslot]'); if(ed){ const sl=slots().find(x=>x.id===ed.dataset.editslot); if(sl) slotForm(sl); return; }
+      const dl=e.target.closest('[data-delslot]'); if(dl){
+        const sl=slots().find(x=>x.id===dl.dataset.delslot); if(!sl) return;
+        confirmBox('تحذفي الموعد ده؟',()=>{ S.platformSlots=slots().filter(x=>x.id!==sl.id); save(); armReminders(); render(); toast('اتحذف'); });
+        return;
+      }
+      const nt=e.target.closest('[data-notify]'); if(nt){ askNotifications(); return; }
+    };
+    q('#view').onchange=e=>{
+      const sel=e.target.closest('[data-lead]'); if(!sel) return;
+      S.settings.slotLead=+sel.value; save();
+      slots().forEach(sl=>{ if(sl.lead==null) sl.lead=+sel.value; });
+      save(); armReminders(); toast('اتحفظ');
+    };
+  });
+  return html;
+}
+
 /* ---- boot.js ---- */
 /* ================= boot ================= */
 function registerRoutes(){
@@ -3587,6 +3839,7 @@ function registerRoutes(){
   route('/academy', viewAcademy);
   route('/academy/:id', viewSubject);
   route('/academy/:id/:lid', viewLecture);
+  route('/schedule', viewSchedule);
   route('/tasks', viewTasks);
   route('/calendar', viewCalendar);
   route('/life', viewLife);
@@ -3621,11 +3874,16 @@ async function boot(){
   await loadProgress();
   await loadPhotos();
   shell();
+  try{
+    const co=S.settings.cards.order||[];
+    if(!co.includes('platform')){ S.settings.cards.order=['hero','platform'].concat(co.filter(k=>k!=='hero')); save(); }
+  }catch(e){}
   registerRoutes();
   if(!S.settings.onboarded && !location.hash.includes('onboard')) { render(); openOnboarding(); }
   else render();
   checkLock();
   setTimeout(()=>{ try{ maybeNotifyRevision(); }catch(e){} }, 2500);
+  setTimeout(()=>{ try{ armReminders(); }catch(e){} }, 3000);
   const okStore = await storageWorks();
   if(!okStore){
     const b=document.createElement('div');
