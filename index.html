@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291633">
+<meta name="amool-build" content="202612291636">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -663,6 +663,28 @@ body.reduce-motion .growtree .treesvg circle{animation:none}
 .neo-tile b{font-size:.92em}
 .neo-tile em{font-style:normal;font-size:.72em;color:var(--mut);line-height:1.6}
 .neo-tile i{font-size:22px;font-style:normal}
+
+/* ---------- printable lesson summary (46) ---------- */
+.print-sheet{position:fixed;inset:0;z-index:99999;background:#fff;color:#111;padding:28px 26px;display:none;overflow:auto}
+body.printing .print-sheet{display:block}
+body.printing #app,body.printing .appbar,body.printing #tabbar,body.printing .tabbar{display:none!important}
+.ps-head{border-bottom:2px solid #2ee6c4;padding-bottom:10px;margin-bottom:14px}
+.ps-brand{font-size:9pt;letter-spacing:.06em;color:#0a8f7a;font-weight:700}
+.ps-title{font-size:19pt;font-weight:800;margin-top:6px}
+.ps-meta{font-size:9.5pt;color:#555;margin-top:4px}
+.ps-list{margin:0;padding-inline-start:20px;font-size:11.5pt;line-height:2}
+.ps-empty{font-size:11pt;color:#666}
+.ps-lines{margin-top:16px}
+.ps-line{border-bottom:1px solid #ddd;height:26px}
+.ps-foot{margin-top:18px;font-size:8.5pt;color:#888;text-align:center}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff!important}
+  body>*:not(#printSheet){display:none!important}
+  #printSheet{position:static!important;display:block!important;padding:0!important;color:#000!important;background:#fff!important}
+  .ps-title{font-size:22pt}
+  .ps-line{border-bottom:1px solid #bbb}
+}
 
 </style>
 </head>
@@ -3033,6 +3055,10 @@ function viewStudyHub(){
     <div class="row between"><div><b style="font-size:.95em">🔥 تحفيز</b>
       <div class="tiny mut" style="margin-top:4px">شاركي تقدمك، لوحة امتنان، هدف كبير، ومنبه مذاكرة</div></div>
       <span class="neo-grad" style="font-weight:700">←</span></div></a>
+  <a class="neo-pan" href="#/practical" style="display:block;margin-top:12px;text-decoration:none;color:inherit">
+    <div class="row between"><div><b style="font-size:.95em">🧰 حاجات عملية</b>
+      <div class="tiny mut" style="margin-top:4px">حاسبة درجات، مكتبة الكتب، حضور الدروس، ملخص قبل النوم، وطبع ملخص درس</div></div>
+      <span class="neo-grad" style="font-weight:700">←</span></div></a>
   <div style="height:20px"></div>`;
   after(()=>{});
   return html;
@@ -3646,6 +3672,235 @@ function viewBoost(){
     root.oninput=e=>{
       const g=e.target.closest('[data-grat]'); if(g){ gratSave(+g.dataset.grat, g.value); return; }
       const t=e.target.closest('[data-remtime]'); if(t){ reminder().time=t.value; save(); return; }
+    };
+  });
+  return html;
+}
+
+/* ---- view-practical.js ---- */
+/* ================= حاجات عملية (42-46) — «هالة نيون» ================= */
+function grades(){
+  S.grades = S.grades || {target:0, rows:{}};
+  return S.grades;
+}
+function bookLinks(){ S.bookLinks = S.bookLinks || []; return S.bookLinks; }
+function att(){ S.attendance = S.attendance || {}; return S.attendance; }
+function nightNotes(){ S.nightNotes = S.nightNotes || {}; return S.nightNotes; }
+function lessonSum(){ S.lessonSummary = S.lessonSummary || {}; return S.lessonSummary; }
+function practicalSubj(){ const subs=(S.subjects||[]).filter(isCourseSubject); return subs.find(x=>x.id===S.settings.pracSubj) || subs[0] || null; }
+
+/* ---------- 42: حاسبة الدرجات ---------- */
+function gradeCalc(){
+  const g=grades(), subs=(S.subjects||[]).filter(isCourseSubject);
+  let got=0, max=0;
+  subs.forEach(s=>{ const r=g.rows[s.id]||{}; got+=+r.got||0; max+=+r.max||0; });
+  const target=+g.target||0, rem=max-got, need=target-got;
+  return {got,max,target,rem,need, pct: max? Math.round(got/max*100):0,
+          needPct: rem>0? Math.max(0,Math.round(need/rem*100)):null};
+}
+function viewGradesCard(){
+  const g=grades(), subs=(S.subjects||[]).filter(isCourseSubject), c=gradeCalc();
+  const rows=subs.map(s=>{ const r=g.rows[s.id]||{};
+    return `<div class="row" style="gap:8px;align-items:center;margin-top:8px">
+      <div class="grow tiny" style="font-weight:600">${esc(s.name)}</div>
+      <input class="inp" style="width:76px;text-align:center" type="number" inputmode="decimal" data-gmax="${s.id}" value="${r.max!=null?esc(String(r.max)):''}" placeholder="كام">
+      <input class="inp" style="width:76px;text-align:center" type="number" inputmode="decimal" data-ggot="${s.id}" value="${r.got!=null?esc(String(r.got)):''}" placeholder="جبت">
+    </div>`;}).join('');
+  const needTxt = c.rem<=0
+    ? (c.got>=c.target? 'خلاص عديتي المجموع اللي في دماغك 🎉' : 'مفيش درجات فاضلة — ظبطي «من كام» في المواد')
+    : (c.need<=0? 'إنتي فوق المجموع اللي عايزاه — حافظي عليه 💪'
+      : `محتاجة ${arNum(Math.max(0,Math.round(c.need)))} درجة من ${arNum(c.rem)} الفاضلة — يعني حوالي ${arNum(c.needPct)}٪ في اللي فاضل.`);
+  return `<div class="neo-pan">
+    ${neoTag('42 · حاسبة الدرجات')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">هوصل لكام؟</b>
+        <div class="tiny mut" style="margin-top:4px">اكتبي الدرجة الكاملة واللي جبتيه في كل مادة، والمجموع اللي في دماغك.</div></div>
+      <b class="neo-num neo-grad" style="font-size:1.25em">${arNum(c.pct)}٪</b>
+    </div>
+    <div class="row" style="gap:8px;align-items:center;margin-top:12px">
+      <div class="tiny" style="font-weight:600">المجموع اللي عايزاه</div>
+      <input class="inp grow" type="number" inputmode="decimal" data-gtarget value="${c.target?esc(String(c.target)):''}" placeholder="مثلاً ٢٧٠">
+    </div>
+    ${rows}
+    <div style="margin-top:12px;padding:12px;border-radius:14px;background:rgba(46,230,196,.08);border:1px solid rgba(46,230,196,.25)">
+      <div class="tiny" style="line-height:1.7">جمعتي <b>${arNum(c.got)}</b> من <b>${arNum(c.max)}</b> · ${needTxt}</div>
+    </div></div>`;
+}
+
+/* ---------- 43: مكتبة الكتب والملازم ---------- */
+function viewBooksCard(){
+  const s=practicalSubj(), subs=(S.subjects||[]).filter(isCourseSubject);
+  const mine=bookLinks().filter(b=>!s||b.sid===s.id).slice().reverse();
+  const chips=subs.map(x=>`<button class="chip ${s&&x.id===s.id?'ok':''}" data-bsubj="${x.id}">${esc(x.name)}</button>`).join('');
+  const list=mine.length? mine.map(b=>`<div class="row" style="gap:8px;align-items:center;margin-top:8px">
+      <span class="chip">${esc(b.kind||'رابط')}</span>
+      <div class="grow"><div class="tiny nowrap" style="font-weight:600">${esc(b.title)}</div>
+        <div class="tiny mut nowrap" style="font-size:.72em">${esc((b.url||'').slice(0,42))}</div></div>
+      <button class="icon-btn" data-bopen="${b.id}">${icon('link')}</button>
+      <button class="icon-btn" data-bdel="${b.id}">${icon('trash')}</button>
+    </div>`).join('')
+    : `<div class="tiny mut" style="margin-top:10px;line-height:1.7">لسه مفيش روابط هنا. التطبيق مش بينزّل كتب من عنده — إنتي اللي بتحطي رابط الكتاب أو الملزمة اللي معاكي، ويفضل محفوظ على جهازك.</div>`;
+  return `<div class="neo-pan">
+    ${neoTag('43 · مكتبة الكتب والملازم')}
+    <div style="margin-top:8px"><b style="font-size:.95em">روابط كل مادة في مكان واحد</b></div>
+    <div class="chips" style="margin-top:10px">${chips}</div>
+    ${list}
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="neo-btn ok grow" data-badd>${icon('plus')} ضيفي رابط</button>
+    </div></div>`;
+}
+
+/* ---------- 44: تتبع الحضور ---------- */
+const ATT_LABEL={present:'حاضرة',absent:'غايبة',late:'متأخرة'};
+function attStats(sid){
+  const map=(att()[sid]||{}), dates=Object.keys(map);
+  let p=0,a=0,l=0; dates.forEach(d=>{ const v=map[d]; if(v==='present')p++; else if(v==='absent')a++; else if(v==='late')l++; });
+  const tot=dates.length;
+  return {p,a,l,tot, pct: tot? Math.round((p+l*0.5)/tot*100):0};
+}
+function viewAttCard(){
+  const s=practicalSubj(), subs=(S.subjects||[]).filter(isCourseSubject);
+  const map=(s&&att()[s.id])||{}, t=todayISO(), cur=map[t];
+  const st=s? attStats(s.id) : {p:0,a:0,l:0,tot:0,pct:0};
+  const last7=[]; for(let i=6;i>=0;i--){ const d=addDays(t,-i); const v=map[d];
+    last7.push(`<div style="flex:1;text-align:center"><div style="height:26px;border-radius:8px;background:${v==='present'?'rgba(46,230,196,.85)':v==='absent'?'rgba(255,95,162,.75)':v==='late'?'rgba(125,211,252,.8)':'rgba(255,255,255,.07)'}"></div><div class="tiny mut" style="font-size:.62em;margin-top:3px">${arNum(d.slice(8,10))}</div></div>`); }
+  const chips=subs.map(x=>`<button class="chip ${s&&x.id===s.id?'ok':''}" data-asubj="${x.id}">${esc(x.name)}</button>`).join('');
+  return `<div class="neo-pan">
+    ${neoTag('44 · حضور الدروس')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">سجّلي حضورك</b>
+        <div class="tiny mut" style="margin-top:4px">دوسة واحدة كل يوم بعد الدرس — وتعرفي غيبتي كام.</div></div>
+      <b class="neo-num neo-grad" style="font-size:1.2em">${arNum(st.pct)}٪</b>
+    </div>
+    <div class="chips" style="margin-top:10px">${chips}</div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="neo-btn grow ${cur==='present'?'ok':''}" data-att="present">${ATT_LABEL.present}</button>
+      <button class="neo-btn grow ${cur==='late'?'ok':''}" data-att="late">${ATT_LABEL.late}</button>
+      <button class="neo-btn grow ${cur==='absent'?'ok':''}" data-att="absent">${ATT_LABEL.absent}</button>
+    </div>
+    <div class="row" style="gap:6px;margin-top:14px">${last7.join('')}</div>
+    <div class="tiny mut" style="margin-top:8px">حاضرة ${arNum(st.p)} · متأخرة ${arNum(st.l)} · غياب ${arNum(st.a)}</div>
+  </div>`;
+}
+
+/* ---------- 45: ملخص قبل النوم ---------- */
+function viewNightCard(){
+  const n=nightNotes(), t=todayISO(), cur=n[t]||['','',''];
+  const past=Object.keys(n).filter(d=>d!==t).sort().reverse().slice(0,4)
+    .map(d=>`<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)">
+      <div class="tiny mut" style="font-size:.7em">${esc(fmtD(d))}</div>
+      ${(n[d]||[]).filter(x=>x&&x.trim()).map(x=>`<div class="tiny" style="margin-top:3px;line-height:1.6">• ${esc(x)}</div>`).join('')||'<div class="tiny mut">—</div>'}
+    </div>`).join('');
+  const ph=['اللي ذاكرته النهاردة','حاجة فهمتها أخيراً','حاجة هعملها بكرة'];
+  return `<div class="neo-pan">
+    ${neoTag('45 · قبل النوم')}
+    <div style="margin-top:8px"><b style="font-size:.95em">٣ سطور عن النهاردة</b>
+      <div class="tiny mut" style="margin-top:4px">قبل ما تنامي، اكتبي ٣ سطور — دماغك بتفتكر أحسن لما تكتبي.</div></div>
+    ${[0,1,2].map(i=>`<input class="inp" style="margin-top:8px" data-night="${i}" value="${esc(cur[i]||'')}" placeholder="${ph[i]}">`).join('')}
+    <div class="tiny mut" style="margin-top:8px">${(cur.filter(x=>x&&x.trim()).length)?'اتحفظ على جهازك ✓':'لسه فاضية'}</div>
+    ${past?`<div style="margin-top:6px"><div class="neo-tag" style="margin-top:10px"><i></i>الليالي اللي فاتت</div>${past}</div>`:''}
+  </div>`;
+}
+
+/* ---------- 46: ملخص درس للطباعة ---------- */
+function summaryPoints(lid){
+  const s=lessonSum()[lid]; if(s&&s.points) return s.points;
+  const cs=cards().filter(c=>c.lid===lid).map(c=>c.front);
+  return cs.slice(0,12).join('\n');
+}
+function printTargets(){
+  const out=[];
+  (S.subjects||[]).forEach(s=>{
+    if(typeof isCourseSubject==='function' && isCourseSubject(s)){
+      (s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>out.push({id:l.id,title:l.title||'محاضرة',sname:s.name,uname:u.name||''})));
+    } else {
+      (s.units||[]).forEach(u=>(u.lessons||[]).forEach(l=>out.push({id:l.id,title:l.title||'درس',sname:s.name,uname:u.name||''})));
+    }
+  });
+  return out;
+}
+function printLesson(lid){
+  const all=printTargets(), l=all.find(x=>x.id===lid);
+  if(!l){ toast('اختاري درس الأول'); return; }
+  const pts=(summaryPoints(lid)||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const sheet=document.createElement('div'); sheet.id='printSheet'; sheet.className='print-sheet';
+  sheet.innerHTML=`<div class="ps-head"><div class="ps-brand">عالم أمووول · AMMOOL WORLD</div>
+      <div class="ps-title">${esc(l.title)}</div>
+      <div class="ps-meta">${esc(l.sname)}${l.uname?' · '+esc(l.uname):''} · ${esc(fmtD(todayISO()))}</div></div>
+    ${pts.length?`<ol class="ps-list">${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>`
+      :`<div class="ps-empty">مفيش نقاط لسه — اكتبي نقاط الدرس في التطبيق الأول، أو اطبعي الصفحة وهي فاضية وتكتبي بإيدك.</div>`}
+    <div class="ps-lines">${Array.from({length:pts.length?4:14}).map(()=>'<div class="ps-line"></div>').join('')}</div>
+    <div class="ps-foot">اتطبع من عالم أمووول — على جهازك</div>`;
+  document.body.appendChild(sheet);
+  document.body.classList.add('printing');
+  const clean=()=>{ document.body.classList.remove('printing'); sheet.remove(); window.removeEventListener('afterprint',clean); };
+  window.addEventListener('afterprint', clean);
+  setTimeout(()=>{ try{ window.print(); }catch(e){ toast('المتصفح مش سامح بالطبع'); clean(); } }, 120);
+}
+function viewPrintCard(){
+  const all=printTargets(), sel=S.settings.printLid||(all[0]||{}).id;
+  const l=all.find(x=>x.id===sel);
+  const opts=all.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.sname+' · '+x.title)}</option>`).join('');
+  return `<div class="neo-pan">
+    ${neoTag('46 · ملخص درس PDF')}
+    <div style="margin-top:8px"><b style="font-size:.95em">اطبعي ملخص الدرس</b>
+      <div class="tiny mut" style="margin-top:4px">تختاري درس، تتولّد ورقة فيها النقاط وسطور فاضية — وتطبعيها أو تحفظيها PDF من نافذة الطبع.</div></div>
+    <select class="inp" style="margin-top:10px" data-printsel>${opts||'<option value="">مفيش دروس لسه</option>'}</select>
+    <textarea class="inp" style="margin-top:8px;min-height:96px" data-printpts placeholder="نقاط الدرس — كل نقطة في سطر">${esc(l?summaryPoints(l.id):'')}</textarea>
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="neo-btn ok grow" data-print>${icon('download')} طباعة / حفظ PDF</button>
+    </div>
+    <div class="tiny mut" style="margin-top:8px">مفيش إنترنت ولا مكتبة برامج — الـ PDF بيتعمل من نافذة الطبع بتاعة المتصفح (اختاري «حفظ كـ PDF»).</div>
+  </div>`;
+}
+
+/* ---------- page ---------- */
+function viewPractical(){
+  const html=`${neoHead('C · PRACTICAL','حاجات عملية','حسابات، روابط، حضور، وتلخيص — كلها على جهازك.')}
+  ${viewGradesCard()}
+  <div style="height:12px"></div>
+  ${viewBooksCard()}
+  <div style="height:12px"></div>
+  ${viewAttCard()}
+  <div style="height:12px"></div>
+  ${viewNightCard()}
+  <div style="height:12px"></div>
+  ${viewPrintCard()}
+  <div style="height:20px"></div>`;
+  after(()=>{
+    const root=q('#view');
+    root.onclick=e=>{
+      if(e.target.closest('[data-badd]')){
+        const s=practicalSubj(); if(!s){ toast('ضيفي مادة الأول'); return; }
+        formModal({title:'رابط كتاب أو ملزمة',submitLabel:'حفظ',
+          fields:[{k:'title',label:'الاسم',ph:'كتاب الفصل الأول'},{k:'url',label:'الرابط',ph:'https://'},
+                  {k:'kind',label:'النوع',type:'select',def:'كتاب',options:[{v:'كتاب',n:'كتاب'},{v:'ملزمة',n:'ملزمة'},{v:'فيديو',n:'فيديو'},{v:'موقع',n:'موقع'}]}],
+          submit:d=>{ const u=(d.url||'').trim(); if(!(d.title||'').trim()||!u){ toast('الاسم والرابط مطلوبين'); return false; }
+            const url=/^https?:\/\//i.test(u)? u : 'https://'+u;
+            bookLinks().push({id:uid(),sid:s.id,title:d.title.trim(),url,kind:d.kind||'كتاب',date:todayISO()});
+            save(); render(); toast('اتحفظ في المكتبة'); }});
+        return;
+      }
+      const bo=e.target.closest('[data-bopen]'); if(bo){ const b=bookLinks().find(x=>x.id===bo.dataset.bopen); if(b) window.open(b.url,'_blank','noopener'); return; }
+      const bd=e.target.closest('[data-bdel]'); if(bd){ S.bookLinks=bookLinks().filter(x=>x.id!==bd.dataset.bdel); save(); render(); toast('اتشال'); return; }
+      const bs=e.target.closest('[data-bsubj]'); if(bs){ S.settings.pracSubj=bs.dataset.bsubj; save(); render(); return; }
+      const as=e.target.closest('[data-asubj]'); if(as){ S.settings.pracSubj=as.dataset.asubj; save(); render(); return; }
+      const at=e.target.closest('[data-att]'); if(at){ const s=practicalSubj(); if(!s){ toast('ضيفي مادة الأول'); return; }
+        const m=att(); m[s.id]=m[s.id]||{}; const t=todayISO();
+        if(m[s.id][t]===at.dataset.att) delete m[s.id][t]; else m[s.id][t]=at.dataset.att;
+        save(); render(); return; }
+      if(e.target.closest('[data-print]')){ printLesson(S.settings.printLid||((printTargets()[0]||{}).id)); return; }
+    };
+    root.oninput=e=>{
+      const g=e.target.closest('[data-gtarget]'); if(g){ grades().target=+g.value||0; save(); const c=gradeCalc(); render(); return; }
+      const mx=e.target.closest('[data-gmax]'); if(mx){ const g=grades(); const r=g.rows[mx.dataset.gmax]=g.rows[mx.dataset.gmax]||{}; r.max=+mx.value||0; save(); return; }
+      const gt=e.target.closest('[data-ggot]'); if(gt){ const g=grades(); const r=g.rows[gt.dataset.ggot]=g.rows[gt.dataset.ggot]||{}; r.got=+gt.value||0; save(); return; }
+      const n=e.target.closest('[data-night]'); if(n){ const nn=nightNotes(); const t=todayISO(); const a=(nn[t]||['','','']).slice(); a[+n.dataset.night]=n.value; nn[t]=a; save(); return; }
+      const p=e.target.closest('[data-printpts]'); if(p){ const lid=S.settings.printLid||((printTargets()[0]||{}).id); if(!lid) return;
+        lessonSum()[lid]={points:p.value,date:todayISO()}; save(); return; }
+    };
+    root.onchange=e=>{
+      const s=e.target.closest('[data-printsel]'); if(s){ S.settings.printLid=s.value; save(); render(); return; }
     };
   });
   return html;
@@ -5826,6 +6081,7 @@ function registerRoutes(){
   route('/academy/:id/:lid', viewLecture);
   route('/study', viewStudyHub);
   route('/boost', viewBoost);
+  route('/practical', viewPractical);
   route('/cards', viewCards);
   route('/exam', viewExam);
   route('/week', viewWeek);
