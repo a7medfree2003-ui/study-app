@@ -227,8 +227,9 @@ select.inp{background-image:none}
 .drawer .panel{position:absolute;inset-block:0;right:0;left:auto;width:min(326px,85vw);
   background:linear-gradient(180deg,#0b1024 0%,#070b1a 52%,#05070f 100%);
   border-left:1px solid rgba(240,196,92,.22);box-shadow:-18px 0 50px rgba(0,0,0,.55);
-  padding:20px 12px calc(26px + env(safe-area-inset-bottom));overflow-y:auto;
+  padding:20px 12px calc(26px + env(safe-area-inset-bottom));overflow-y:auto;scrollbar-width:none;
   animation:slideIn .3s cubic-bezier(.2,.8,.2,1)}
+.drawer .panel::-webkit-scrollbar{width:0;height:0;display:none}
 @keyframes slideIn{from{transform:translateX(100%);opacity:.75}to{transform:none;opacity:1}}
 .dw-close{position:absolute;top:12px;left:12px;width:32px;height:32px;border-radius:50%;
   display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(240,196,92,.22);
