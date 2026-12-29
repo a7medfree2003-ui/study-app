@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612291005">
+<meta name="amool-build" content="202612291007">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2028,7 +2028,6 @@ function ensureCurriculum(){
         const unit = JSON.parse(JSON.stringify(bu));
         unit.lectures = (unit.lectures||[]).map(bl=>{
           const ol = ou && (ou.lectures||[]).find(l=>l.id===bl.id);
-          if(ol && ol.dur!=null) bl.dur = ol.dur;
           if(ol) (bl.items||[]).forEach(bi=>{
             const oi=(ol.items||[]).find(i=>i.id===bi.id);
             if(oi){ bi.d=!!oi.d; bi.h=!!oi.h; }
@@ -2089,13 +2088,6 @@ function courseItemForm(s,l){
 }
 
 /* ---------- course page ---------- */
-function fmtDur(m){ return (m!=null && +m>0) ? arNum(Math.round(+m))+' دقيقة' : 'غير معروف'; }
-function lectureDur(l){
-  if(l && l.dur!=null && +l.dur>0) return +l.dur;
-  const p=platformData(), d=p && p.durations;
-  if(d){ const v=d['L'+(l&&l.n)]; if(v!=null && +v>0) return +v; }
-  return null;
-}
 
 /* ---------- revision list: videos opened but under 70% ---------- */
 const REV_MAX = 70;
@@ -2196,7 +2188,7 @@ function viewCourse(s){
         return `<a class="lec-row" href="#/academy/${s.id}/${l.id}">
           <span class="lec-n">${arNum(l.n||'•')}</span>
           <span class="grow"><span class="lec-t">${esc(l.title)}</span>
-            <span class="lec-meta">⏱️ المدة: ${fmtDur(lectureDur(l))} · ${arNum((l.items||[]).length)} عنصر${rn?` · <span style="color:#ffb020">${arNum(rn)} للمراجعة</span>`:''}</span></span>
+            <span class="lec-meta">${arNum((l.items||[]).length)} عنصر${rn?` · <span style="color:#ffb020">${arNum(rn)} للمراجعة</span>`:''}</span></span>
           <span class="lec-p"><span class="bar sm"><i data-w="${lp}" style="width:0%"></i></span></span>
           <span class="mut" style="display:flex">${icon('back')}</span>
         </a>`;}).join('')||`<p class="small mut" style="padding:8px 14px 10px;margin:0">مفيش محاضرات في الباب ده</p>`}</div>
@@ -2234,7 +2226,7 @@ function viewLecture(id, lid){
   <div class="row between" style="margin:16px 0 0"><a class="btn sm ghost" href="#/academy/${s.id}">${icon('back')} ${esc(s.name)}</a>
     <span class="chip">${esc(u.name.split('—').pop().trim())}</span></div>
   <div class="h1" style="margin-top:12px;font-size:1.12em;line-height:1.5">${esc(l.title)}</div>
-  <p class="sub">محاضرة ${arNum(l.n||'—')} · ⏱️ المدة: ${fmtDur(lectureDur(l))} · ${arNum(x.total)} عنصر</p>
+  <p class="sub">محاضرة ${arNum(l.n||'—')} · ${arNum(x.total)} عنصر</p>
 
   <div class="card" style="margin-bottom:12px"><div class="row between" style="gap:14px">
     <div class="grow"><div class="small" id="lecCount">${arNum(x.done)} من ${arNum(x.total)} علّمتيهم خلصتوا</div>
