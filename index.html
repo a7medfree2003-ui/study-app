@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612301916">
+<meta name="amool-build" content="202612301948">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1161,6 +1161,106 @@ body[data-th="spirit"] .grain{opacity:.2}
 .th-opt.on{background:linear-gradient(140deg,rgba(167,139,250,.28),rgba(46,230,196,.16));border-color:rgba(167,139,250,.6)}
 .th-opt.on b{color:#fff}
 
+/* ================= AMOL LIFE UNIVERSE ================= */
+#view.th-uni{position:relative;background:transparent;color:#f3f0ff}
+.u-wrap{position:relative;isolation:isolate;margin:-4px -16px;padding:4px 16px 8px;border-radius:26px;overflow:hidden}
+.u-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:26px;
+ background:radial-gradient(120% 80% at 100% 0,#2a1360 0%,#120a2e 45%,#080517 100%)}
+.u-l1,.u-l2{position:absolute;inset:-10% -6%;border-radius:50%;filter:blur(46px);opacity:.5}
+.u-l1{background:radial-gradient(circle at 80% 10%,#7c5cff,transparent 62%);animation:uFloat 16s ease-in-out infinite alternate}
+.u-l2{background:radial-gradient(circle at 10% 70%,#1b4fa8,transparent 60%);animation:uFloat 22s ease-in-out infinite alternate-reverse}
+.u-stars{position:absolute;inset:0;opacity:.7;background-image:
+ radial-gradient(1.4px 1.4px at 18% 10%,#fff 50%,transparent),
+ radial-gradient(1.2px 1.2px at 72% 6%,#dfe7ff 50%,transparent),
+ radial-gradient(1.6px 1.6px at 86% 30%,#fff 50%,transparent),
+ radial-gradient(1.1px 1.1px at 34% 46%,#cfd8ff 50%,transparent),
+ radial-gradient(1.3px 1.3px at 10% 66%,#fff 50%,transparent),
+ radial-gradient(1.1px 1.1px at 78% 78%,#e6dcff 50%,transparent),
+ radial-gradient(1.5px 1.5px at 46% 92%,#fff 50%,transparent);
+ animation:uTw 7s ease-in-out infinite alternate}
+.u-garden{position:absolute;left:0;right:0;bottom:-40px;height:210px;opacity:.75;
+ background:radial-gradient(60% 100% at 50% 100%,rgba(46,230,196,.22),transparent 70%),
+ radial-gradient(42% 90% at 16% 100%,rgba(124,92,255,.3),transparent 70%)}
+@keyframes uFloat{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-14px,10px,0) scale(1.08)}}
+@keyframes uTw{from{opacity:.35}to{opacity:.85}}
+@keyframes uRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.u-in{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
+.u-in.in{opacity:1;transform:none}
+.u-card{background:rgba(255,255,255,.055);border:1px solid rgba(185,166,255,.16);border-radius:20px;padding:14px;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);margin-bottom:12px}
+.u-card h3{font-size:.9em;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}
+.u-top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.u-av{width:44px;height:44px;border-radius:15px;background:linear-gradient(150deg,#7c5cff,#3aa0ff);display:grid;place-items:center;
+ font-weight:700;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 10px 26px -12px #7c5cff;color:#fff}
+.u-top .grow b{display:block;font-size:.95em}
+.u-top .grow span{font-size:.7em;color:#a9a2c9}
+.u-pill{font-size:.66em;padding:6px 10px;border-radius:999px;background:rgba(242,199,102,.14);color:#f2c766;border:1px solid rgba(242,199,102,.34);font-weight:700}
+.u-score{display:flex;align-items:center;gap:14px}
+.u-score .u-ring{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;position:relative;flex:0 0 auto;
+ background:conic-gradient(from 210deg,#7c5cff 0 calc(var(--p,0)*1%),#3aa0ff calc(var(--p,0)*1%) calc(var(--p,0)*1% + 20%),rgba(255,255,255,.09) calc(var(--p,0)*1% + 20%) 100%)}
+.u-score .u-ring::after{content:'';position:absolute;inset:7px;border-radius:50%;background:#0a0720;box-shadow:inset 0 0 22px rgba(124,92,255,.5)}
+.u-score .u-ring b{position:relative;z-index:2;font-size:1.35em;line-height:1}
+.u-score .u-ring span{position:relative;z-index:2;display:block;text-align:center;font-size:.62em;color:#a9a2c9}
+.u-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.u-stat{background:rgba(255,255,255,.05);border:1px solid rgba(185,166,255,.16);border-radius:14px;padding:8px 5px;text-align:center}
+.u-stat b{display:block;font-size:.95em}
+.u-stat span{font-size:.6em;color:#a9a2c9}
+.u-spaces{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+.u-sp{position:relative;overflow:hidden;border-radius:16px;padding:11px 6px;text-align:center;border:1px solid rgba(185,166,255,.16);
+ background:linear-gradient(160deg,rgba(255,255,255,.085),rgba(255,255,255,.02));color:#f3f0ff;text-decoration:none;display:block}
+.u-sp::after{content:'';position:absolute;left:-20%;right:-20%;bottom:-58px;height:60px;background:radial-gradient(50% 100% at 50% 0,var(--ac),transparent 72%);opacity:.55}
+.u-sp i{display:grid;place-items:center;margin:0 auto 6px;width:26px;height:26px;border-radius:9px;background:rgba(255,255,255,.08);color:var(--ac);font-style:normal}
+.u-sp i svg{width:16px;height:16px}
+.u-sp b{font-size:.68em;font-weight:700;display:block}
+.u-sp em{display:block;font-size:.56em;color:#a9a2c9;font-style:normal;margin-top:3px}
+.u-sp:active{transform:scale(.96)}
+.u-task{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px dashed rgba(185,166,255,.12)}
+.u-task:last-child{border:0}
+.u-task b{font-size:.74em;display:block;font-weight:400;text-align:start}
+.u-task span{font-size:.6em;color:#a9a2c9;display:block;text-align:start}
+.u-ai{background:linear-gradient(150deg,rgba(124,92,255,.34),rgba(58,160,255,.12));border-color:rgba(185,166,255,.34);position:relative;overflow:hidden}
+.u-orb{width:40px;height:40px;border-radius:14px;background:linear-gradient(150deg,#f2c766,#ff9f45);display:grid;place-items:center;color:#1a1024;font-weight:700;font-size:.72em;flex:0 0 auto}
+.u-btns{display:flex;gap:7px;margin-top:9px}
+.u-btns button{flex:1;font-size:.66em;font-weight:700;padding:9px 6px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(185,166,255,.2);color:#f3f0ff;font-family:inherit}
+.u-btns button.pri{background:linear-gradient(150deg,#7c5cff,#3aa0ff);border-color:transparent}
+.u-btns button svg{width:15px;height:15px;vertical-align:-2px}
+.u-btns button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.u-feed{display:flex;gap:8px;align-items:flex-start;padding:6px 0}
+.u-dot{width:7px;height:7px;border-radius:50%;background:#7c5cff;margin-top:5px;box-shadow:0 0 10px 2px rgba(124,92,255,.6);flex:0 0 auto}
+.u-cal{display:flex;gap:6px}
+.u-cal div{flex:1;text-align:center;font-size:.58em;color:#a9a2c9;padding:6px 0;border-radius:11px;background:rgba(255,255,255,.05)}
+.u-cal div.on{background:linear-gradient(150deg,rgba(124,92,255,.6),rgba(58,160,255,.35));color:#fff}
+.u-cal b{display:block;font-size:1.5em;color:#f3f0ff;font-weight:700}
+.u-cal i{display:block;width:4px;height:4px;border-radius:50%;background:#f2c766;margin:3px auto 0}
+.u-hero{position:relative;overflow:hidden;border-radius:22px;padding:16px;margin-bottom:12px;border:1px solid rgba(185,166,255,.2);
+ background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.02))}
+.u-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(70% 120% at 100% 0,var(--ac,#7c5cff),transparent 62%);opacity:.42}
+.u-hero .in{position:relative;z-index:2}
+.u-big{font-size:1.7em;font-weight:700;letter-spacing:-.4px}
+.u-kv{display:flex;justify-content:space-between;align-items:center;font-size:.72em;padding:6px 0;border-bottom:1px dashed rgba(185,166,255,.12)}
+.u-kv:last-child{border:0}
+.u-back{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:.7em;color:#b9a6ff;background:rgba(255,255,255,.07);
+ border:1px solid rgba(185,166,255,.2);border-radius:999px;padding:6px 12px;margin-bottom:10px;font-family:inherit}
+.u-mood{display:flex;justify-content:space-between;gap:6px}
+.u-mood button{flex:1;font-size:1.25em;padding:8px 0;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(185,166,255,.16)}
+.u-mood button.on{background:linear-gradient(150deg,rgba(255,111,181,.55),rgba(139,92,255,.4));border-color:rgba(255,111,181,.5)}
+.u-bars{display:flex;align-items:flex-end;gap:6px;height:78px;margin:6px 0 2px}
+.u-bars i{flex:1;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#7c5cff,rgba(124,92,255,.15));min-height:6px}
+.u-breathe{width:120px;height:120px;margin:6px auto;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 50% 40%,rgba(150,130,255,.5),rgba(46,230,196,.15) 60%,transparent 70%);
+ border:1px solid rgba(185,166,255,.3);font-size:.8em;color:#e6dcff;transition:transform 4s ease-in-out}
+.u-breathe.inhale{transform:scale(1.18)}
+.u-note{font-size:.6em;color:#a9a2c9;margin-top:8px;line-height:1.5}
+#view.u-rm .u-l1,#view.u-rm .u-l2,#view.u-rm .u-stars{animation:none}
+#view.u-rm .u-in{opacity:1;transform:none;transition:none}
+#view.u-rm .u-breathe{transition:none}
+@media(prefers-reduced-motion:reduce){
+ .u-l1,.u-l2,.u-stars{animation:none}
+ .u-in{opacity:1!important;transform:none!important;transition:none!important}
+ .u-breathe{transition:none!important}
+}
+@media(min-width:760px){ .u-spaces{grid-template-columns:repeat(6,1fr)} .u-stats{grid-template-columns:repeat(4,1fr)} }
+
 </style>
 </head>
 <body>
@@ -1853,7 +1953,8 @@ const SECTION_TH={
   home:'noir', wedding:'noir', health:'glass', notes:'kraft',
   academy:'ios', study:'ios', plan:'ios', spaced:'ios', selftest:'ios', grades:'ios', review:'ios', quiz:'ios',
   tasks:'play', calendar:'corp', finance:'corp', wardrobe:'cream', kitchen:'kraft', spirit:'spirit',
-  memories:'cream', afterexam:'play'
+  memories:'cream', afterexam:'play',
+  universe:'uni', life:'uni'
 };
 function sectionThemesOn(){ try{ return !!(S && S.settings && S.settings.sectionThemes); }catch(e){ return false; } }
 function themeFor(raw){
@@ -9167,6 +9268,291 @@ function viewAfterExam(){
   ${!list.length? '<div class="dp-empty" style="margin-top:12px">لسه مفيش أحلام — اكتبي أول واحدة</div>':''}`;
 }
 
+/* ---- view-universe.js ---- */
+/* ================= AMOL LIFE UNIVERSE ================= */
+const UNI_SPACES=[
+  {k:'gym',   n:'الرياضة والجيم', ic:'sport',  ac:'#ff8c5a'},
+  {k:'health',n:'الصحة',          ic:'health', ac:'#2ee6c4'},
+  {k:'mood',  n:'النفسية والمزاج',ic:'moon',   ac:'#ff6fb5'},
+  {k:'habits',n:'العادات',        ic:'check',  ac:'#3aa0ff'},
+  {k:'goals', n:'الأهداف والأحلام',ic:'target',ac:'#f2c766'},
+  {k:'relax', n:'الراحة والاسترخاء',ic:'sparkle',ac:'#9682ff'}
+];
+function uNum(x){ return '<span dir="ltr" style="unicode-bidi:bidi-override">'+arNum(String(x))+'</span>'; }
+function uniTodayAll(){ const d=todayISO(); return (S.tasks||[]).filter(t=> t.due===d || (!t.due && t.start===d)); }
+function uniSpace(k){ return UNI_SPACES.find(x=>x.k===k); }
+function uniReduce(){ try{ return !!(S.settings.reduceMotion)|| (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
+function moodMap(){ if(!S.mood||typeof S.mood!=='object') S.mood={days:{}}; if(!S.mood.days) S.mood.days={}; return S.mood.days; }
+function waterToday(){ return (S.health.water||{})[todayISO()]||0; }
+function waterGoal(){ return (+S.settings.waterGoal)||2000; }
+function sleepLast(){ const a=(S.health.sleep||[]).slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))); return a[0]||null; }
+function bestStreak(){ return (S.habits||[]).reduce((m,h)=>Math.max(m,habitStreak(h)),0); }
+function fitWeekMin(){ let s=0; for(let i=6;i>=0;i--){ const d=addDays(todayISO(),-i); s+=sum((S.fitness.logs||[]).filter(l=>l.date===d),l=>+l.minutes||0); } return s; }
+function uniScore(){
+  const td=tasksToday(), doneT=td.filter(t=>t.done).length;
+  const tPart=td.length? doneT/td.length : (S.tasks.filter(t=>t.done&&t.due===todayISO()).length?1:0);
+  const hs=(S.habits||[]); const hPart=hs.length? hs.filter(h=>(h.checks||{})[todayISO()]).length/hs.length : 0;
+  const wPart=clamp(waterToday()/waterGoal(),0,1);
+  const sl=sleepLast(); const sPart=sl? clamp((+sl.hours||0)/8,0,1) : 0;
+  return Math.round((tPart*40)+(hPart*30)+(wPart*15)+(sPart*15));
+}
+function uniBar(p,color){
+  return `<div class="bar"><i data-w="${clamp(p,0,100)}" style="width:0%;${color?'background:'+color:''}"></i></div>`;
+}
+function uniTop(sub, right){
+  const nm=(S.settings.name||'أمل');
+  return `<div class="u-top"><div class="u-av">${esc(nm.slice(0,1))}</div>
+    <div class="grow"><b>${esc(sub)}</b><span>${esc(right||'')}</span></div>
+    <span class="u-pill">المستوى ${arNum(levelOf(S.rewards.xp||0))}</span></div>`;
+}
+function uniBg(ac){
+  return `<div class="u-bg" style="${ac?'--ac:'+ac:''}"><div class="u-l1"></div><div class="u-l2"></div><div class="u-stars"></div><div class="u-garden"></div></div>`;
+}
+function uniCalStrip(){
+  const t=todayISO(); let out='';
+  for(let i=-2;i<=4;i++){
+    const d=addDays(t,i), day=parseISO(d).getDay();
+    const has=(S.schedule||[]).some(s=>+s.day===day)||(S.personal.occasions||[]).some(o=>o.date===d)||(S.tasks||[]).some(x=>!x.done&&x.due===d);
+    out+=`<div class="${i===0?'on':''}"><span>${DAYS[day].replace('ال','')}</span><b>${arNum(parseISO(d).getDate())}</b>${has?'<i></i>':''}</div>`;
+  }
+  return `<div class="u-cal">${out}</div>`;
+}
+
+function viewUniverse(space){
+  const ac=space?(uniSpace(space)||{}).ac:null;
+  const body=space? uniSpaceBody(space) : uniHomeBody();
+  return `<div class="u-wrap">${uniBg(ac)}${body}</div>`;
+}
+
+function uniHomeBody(){
+  const sc=uniScore(), td=uniTodayAll(), doneT=td.filter(t=>t.done).length;
+  const hs=(S.habits||[]), hDone=hs.filter(h=>(h.checks||{})[todayISO()]).length;
+  const sl=sleepLast(), w=waterToday(), streak=bestStreak();
+  const goals=(S.goals||[]).filter(g=>!g.done).slice(0,2);
+  const log=(S.rewards.log||[]).slice(0,3);
+  const d=new Date();
+  return `
+  ${uniTop('مساء الخير يا '+(S.settings.name||'أمل'), fmtFull(todayISO()))}
+  <div class="u-card u-in">
+    <div class="u-score">
+      <div class="u-ring" data-p="${sc}" style="--p:0"><div><b>${arNum(sc)}</b><span>حالة الحياة</span></div></div>
+      <div class="grow">
+        <div style="font-size:.62em;color:#a9a2c9">إنجازك النهاردة</div>
+        <div style="font-size:1.05em;font-weight:700;margin:2px 0 8px">${arNum(doneT)} من ${arNum(td.length)} مهام</div>
+        ${uniBar(td.length? doneT/td.length*100:0)}
+        <div style="display:flex;justify-content:space-between;margin-top:8px">
+          <span style="font-size:.6em;color:#a9a2c9">${arNum(streak)} يوم متواصل</span>
+          <span style="font-size:.6em;color:#f2c766">${arNum(S.rewards.xp||0)} نقطة</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="u-stats u-in">
+    <div class="u-stat"><b>${arNum(doneT)}/${arNum(td.length)}</b><span>مهام</span></div>
+    <div class="u-stat"><b>${arNum(streak)}</b><span>سلسلة</span></div>
+    <div class="u-stat"><b>${sl?arNum(Math.round(sl.hours))+'س':'—'}</b><span>نوم</span></div>
+    <div class="u-stat"><b>${arNum(w)}</b><span>مل مياه</span></div>
+  </div>
+  <div class="u-spaces u-in">
+    ${UNI_SPACES.map(s=>{
+      const info={gym:arNum(fitWeekMin())+' د/أسبوع',health:'مياه '+arNum(Math.round(w/waterGoal()*100))+'٪',
+        mood:(moodMap()[todayISO()]?'مسجل':'لسه'),habits:arNum(hDone)+' من '+arNum(hs.length),
+        goals:arNum((S.goals||[]).filter(g=>!g.done).length)+' نشطة',relax:'تنفّس ٥ د'}[s.k]||'';
+      return `<a class="u-sp" href="#/universe/${s.k}" style="--ac:${s.ac}" data-tilt><i>${icon(s.ic)}</i><b>${esc(s.n)}</b><em>${esc(info)}</em></a>`;
+    }).join('')}
+  </div>
+  <div class="u-card u-in">
+    <h3>خطة النهاردة <span style="font-size:.62em;color:#a9a2c9">من المهام</span></h3>
+    ${td.slice(0,4).map(t=>`<div class="u-task"><button class="check ${t.done?'on':''}" data-utask="${t.id}" aria-label="تم">${t.done?icon('check'):''}</button>
+      <div class="grow"><b>${esc(t.title)}</b><span>${esc(t.due===todayISO()?'النهاردة':relDay(t.due))}${t.prio==='high'?' · عالية':''}</span></div></div>`).join('')
+      || `<p class="small mut" style="margin:0">مفيش مهام للنهاردة — ابدأي من صفحة المهام</p>`}
+    <div class="u-btns"><button data-ugo="tasks">كل المهام</button><button class="pri" data-ugo="tasks-new">${icon('plus')} مهمة جديدة</button></div>
+  </div>
+  <div class="u-card u-in">
+    <h3>أهدافك <span style="font-size:.62em;color:#a9a2c9">${arNum(goals.length)} نشطة</span></h3>
+    ${goals.map(g=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:.72em;margin-bottom:5px"><b style="font-weight:400">${esc(g.title)}</b><span style="color:#a9a2c9">${arNum(goalPct(g))}٪</span></div>${uniBar(goalPct(g))}</div>`).join('')
+      || `<p class="small mut" style="margin:0">مفيش أهداف مفتوحة</p>`}
+    <div class="u-btns"><button data-ugo="goals">كل الأهداف</button><button data-ugo="rewards">مكافآتي</button></div>
+  </div>
+  <div class="u-card u-ai u-in">
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="u-orb">AI</div>
+      <div class="grow"><b style="font-size:.76em">AMOL LIFE INTELLIGENCE</b>
+        <div style="font-size:.62em;color:#c9c1ea">أرتّبلك يومك على أهم حاجة؟</div></div>
+    </div>
+    <div class="u-btns"><button data-uai="لخّصيلي يومي">لخّصيلي يومي</button><button class="pri" data-uai="إيه أهم حاجة النهاردة؟">إيه أهم حاجة النهاردة؟</button></div>
+    <div class="u-note">اليوميات والصحة والدورة والفلوس والذكريات مش بتوصل للـAI — ولا بيشخّص.</div>
+  </div>
+  <div class="u-card u-in">
+    <h3>آخر نشاط <span style="font-size:.62em;color:#a9a2c9">${arNum(log.length)}</span></h3>
+    ${log.map(l=>`<div class="u-feed"><span class="u-dot"></span><div class="grow"><b style="font-size:.72em;font-weight:400">${esc(l.reason||'نشاط')} · +${arNum(l.n)}</b>
+      <div style="font-size:.6em;color:#a9a2c9">${esc(new Date(l.at||Date.now()).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}))}</div></div></div>`).join('')
+      || `<p class="small mut" style="margin:0">لسه مفيش نشاط مسجل</p>`}
+  </div>
+  <div class="u-card u-in">
+    <h3>التقويم <span style="font-size:.62em;color:#a9a2c9">٧ أيام</span></h3>
+    ${uniCalStrip()}
+  </div>
+  <div class="u-btns" style="margin-bottom:6px"><button data-uclassic="1">الوضع الكلاسيكي</button><button data-ugo="settings">الإعدادات</button></div>`;
+}
+
+function uniSpaceBody(k){
+  const s=uniSpace(k)||UNI_SPACES[0];
+  const head=`<button class="u-back" data-ugo="universe">${icon('back')} رجوع للعالم</button>
+    ${uniTop(s.n, {gym:'تمرينك وسجلك',health:'مياه ونوم ودوا',mood:'مزاجك ويومياتك',habits:'عاداتك اليومية',goals:'أهدافك وأحلامك',relax:'هدوء وتنفّس'}[k]||'')}`;
+  const wrap=(inner)=>`${head}${inner}`;
+  if(k==='gym'){
+    const wk=fitWeekMin(), logs=(S.fitness.logs||[]).slice(-3).reverse();
+    const wg=(S.fitness.weight||[]).slice(-1)[0];
+    return wrap(`
+    <div class="u-hero" style="--ac:${s.ac}"><div class="in">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="grow"><div style="font-size:.62em;color:#a9a2c9">نشاط آخر ٧ أيام</div>
+          <div class="u-big">${arNum(wk)} دقيقة</div>
+          <div style="font-size:.62em;color:#a9a2c9">${arNum((S.fitness.logs||[]).filter(l=>l.date===todayISO()).length)} تمرين النهاردة</div></div>
+        <div class="u-ring" data-p="${clamp(Math.round(wk/150*100),0,100)}" style="--p:0;width:80px;height:80px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(from 200deg,${s.ac} 0 calc(var(--p,0)*1%),rgba(255,255,255,.09) calc(var(--p,0)*1%) 100%)"><div><b style="font-size:1.1em">${arNum(clamp(Math.round(wk/150*100),0,100))}</b><span style="display:block;font-size:.55em;color:#a9a2c9;text-align:center">٪</span></div></div>
+      </div></div></div>
+    <div class="u-card u-in"><h3>آخر التمارين</h3>
+      ${logs.map(l=>`<div class="u-kv"><span>${esc(l.type)}</span><b>${arNum(l.minutes)} د · ${esc(fmtD(l.date))}</b></div>`).join('')||'<p class="small mut" style="margin:0">لسه مفيش تمارين مسجلة</p>'}
+      ${wg?`<div class="u-kv"><span>آخر وزن</span><b>${arNum(wg.kg)} كجم</b></div>`:''}
+      <div class="u-btns"><button class="pri" data-ufit="1">${icon('plus')} سجّلي تمرين</button><button data-ugo="fitness">صفحة الرياضة</button></div>
+    </div>`);
+  }
+  if(k==='health'){
+    const w=waterToday(), g=waterGoal(), sl=sleepLast();
+    const meds=(S.health.meds||[]).filter(m=>m.date===todayISO()).length;
+    return wrap(`
+    <div class="u-hero" style="--ac:${s.ac}"><div class="in">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="grow"><div style="font-size:.62em;color:#a9a2c9">مياه النهاردة</div>
+          <div class="u-big">${arNum(w)} / ${arNum(g)} مل</div>
+          <div style="font-size:.62em;color:#a9a2c9">${arNum(Math.round(w/250))} كوباية · فاضل ${arNum(Math.max(0,Math.ceil((g-w)/250)))}</div></div>
+        <div class="u-ring" data-p="${clamp(Math.round(w/g*100),0,100)}" style="--p:0;width:80px;height:80px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(from 200deg,${s.ac} 0 calc(var(--p,0)*1%),rgba(255,255,255,.09) calc(var(--p,0)*1%) 100%)"><div><b style="font-size:1.1em">${arNum(clamp(Math.round(w/g*100),0,100))}</b><span style="display:block;font-size:.55em;color:#a9a2c9;text-align:center">٪</span></div></div>
+      </div>
+      <div class="u-btns"><button class="pri" data-uwater="250">+ كوباية مياه</button><button data-ugo="health">سجل الصحة</button></div></div></div>
+    <div class="u-card u-in"><h3>النهاردة</h3>
+      <div class="u-kv"><span>نوم آخر ليلة</span><b>${sl?arNum(Math.floor(sl.hours))+' س '+arNum(Math.round((sl.hours%1)*60))+' د':'لسه'}</b></div>
+      <div class="u-kv"><span>دوا اتسجل</span><b>${arNum(meds)}</b></div>
+      <div class="u-kv"><span>أعراض مسجلة</span><b>${arNum((S.health.symptoms||[]).filter(x=>x.date===todayISO()).length)}</b></div>
+      <div class="u-btns"><button data-usleep="1">سجّلي نوم</button><button data-ugo="care">العناية</button></div>
+    </div>`);
+  }
+  if(k==='mood'){
+    const mm=moodMap(), moods=[['😄','مبسوطة'],['🙂','كويسة'],['😐','عادي'],['😔','زعلانة'],['😣','مضغوطة']];
+    let bars=''; for(let i=6;i>=0;i--){ const d=addDays(todayISO(),-i); const v=mm[d]||0; bars+=`<i style="height:${Math.max(6,v*18)}%"></i>`; }
+    const jr=(S.journal||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,2);
+    return wrap(`
+    <div class="u-card u-in" style="margin-top:0"><h3>مزاج الأسبوع</h3><div class="u-bars">${bars}</div></div>
+    <div class="u-card u-in"><h3>إزاي حاسة دلوقتي؟</h3>
+      <div class="u-mood">${moods.map(([e,n],i)=>`<button data-umood="${i+1}" class="${mm[todayISO()]===i+1?'on':''}" title="${n}">${e}</button>`).join('')}</div>
+      <div class="u-btns"><button class="pri" data-ugo="journal">${icon('journal')} اكتبي في اليوميات</button></div>
+    </div>
+    <div class="u-card u-in"><h3>آخر يوميات <span style="font-size:.62em;color:#a9a2c9">خاص</span></h3>
+      ${jr.map(j=>`<div class="u-feed"><span class="u-dot" style="background:${s.ac};box-shadow:0 0 10px 2px rgba(255,111,181,.5)"></span><div class="grow"><b style="font-size:.72em;font-weight:400">${esc(j.title||'تدوينة')}</b><div style="font-size:.6em;color:#a9a2c9">${esc(fmtD(j.date))}</div></div></div>`).join('')||'<p class="small mut" style="margin:0">مفيش تدوينات</p>'}
+    </div>
+    <div class="u-card u-ai u-in"><div style="display:flex;gap:10px;align-items:center"><div class="u-orb" style="background:linear-gradient(150deg,#ff6fb5,#8b5cff);color:#fff">AI</div>
+      <div class="grow"><b style="font-size:.76em">رفيقة المزاج</b><div style="font-size:.62em;color:#c9c1ea">تحبّي ألخّصلك أسبوعك؟</div></div></div>
+      <div class="u-btns"><button data-uai="لخّصيلي أسبوعي من غير تفاصيل حساسة">لخّصي أسبوعي</button></div>
+      <div class="u-note">مش بتقرأ اليوميات ولا الصحة — ومش بتشخّص.</div></div>`);
+  }
+  if(k==='habits'){
+    const hs=S.habits||[], t=todayISO();
+    return wrap(`
+    <div class="u-card u-in" style="margin-top:0"><h3>عادات النهاردة <span style="font-size:.62em;color:#a9a2c9">${arNum(hs.filter(h=>(h.checks||{})[t]).length)} من ${arNum(hs.length)}</span></h3>
+      ${hs.map(h=>`<div class="u-task"><button class="check ${(h.checks||{})[t]?'on':''}" data-uhabit="${h.id}">${(h.checks||{})[t]?icon('check'):''}</button>
+        <div class="grow"><b>${esc(h.name)}</b><span>سلسلة ${arNum(habitStreak(h))} يوم</span></div></div>`).join('')||'<p class="small mut" style="margin:0">مفيش عادات — ضيفيها من صفحة المهام</p>'}
+      <div class="u-btns"><button data-ugo="tasks">إدارة العادات</button></div>
+    </div>`);
+  }
+  if(k==='goals'){
+    const gs=(S.goals||[]).filter(g=>!g.done), ds=S.dreams||[];
+    return wrap(`
+    <div class="u-card u-in" style="margin-top:0"><h3>أهداف نشطة</h3>
+      ${gs.map(g=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:.72em;margin-bottom:5px"><b style="font-weight:400">${esc(g.title)}</b><span style="color:#a9a2c9">${arNum(goalPct(g))}٪</span></div>${uniBar(goalPct(g),'linear-gradient(90deg,#f2c766,#ff9f45)')}</div>`).join('')||'<p class="small mut" style="margin:0">مفيش أهداف مفتوحة</p>'}
+      <div class="u-btns"><button data-ugo="goals">كل الأهداف</button></div></div>
+    <div class="u-card u-in"><h3>أحلامي <span style="font-size:.62em;color:#a9a2c9">${arNum(ds.length)}</span></h3>
+      ${ds.slice(0,6).map(d=>`<div class="u-task"><button class="check ${d.done?'on':''}" data-udream="${d.id}">${d.done?icon('check'):''}</button>
+        <div class="grow"><b>${esc(d.title)}</b><span>${esc(d.done?'اتحقق':(d.note||''))}</span></div></div>`).join('')||'<p class="small mut" style="margin:0">مفيش أحلام مسجلة</p>'}
+      <div class="u-btns"><button data-ugo="afterexam">صفحة بعد الامتحان</button></div></div>`);
+  }
+  /* relax */
+  return wrap(`
+  <div class="u-hero" style="--ac:${s.ac}"><div class="in" style="text-align:center">
+    <div style="font-size:.62em;color:#a9a2c9;margin-bottom:4px">تنفّس ٤ داخل · ٧ خارج</div>
+    <div class="u-breathe" id="uBreath">ابدأي</div>
+    <div class="u-btns"><button class="pri" data-ubreathe="1">ابدأي التنفّس</button><button data-ugo="spirit">أذكار وورد</button></div>
+  </div></div>
+  <div class="u-card u-in"><h3>AMOL SOUND STUDIO</h3>
+    <p class="small mut" style="margin:0">أصوات طبيعة وتلاوات بمستوى لكل فئة وممنوع تشغيل تلقائي — جاي في المرحلة ٥.</p>
+    <div class="u-btns"><button data-ugo="focus">وضع التركيز</button></div></div>
+  <div class="u-card u-in"><h3>هدوء سريع</h3>
+    <div class="u-kv"><span>مؤقت ٥ دقايق</span><b>من صفحة التركيز</b></div>
+    <div class="u-btns"><button data-ugo="plan">خطتي</button><button data-ugo="journey">رحلتي</button></div></div>`);
+}
+
+function uniAfter(){
+  const v=q('#view');
+  if(uniReduce()) v.classList.add('u-rm');
+  qq('.u-ring',v).forEach(r=>{
+    const target=+r.dataset.p||0;
+    if(uniReduce()){ r.style.setProperty('--p',target); return; }
+    let cur=0; const t0=performance.now();
+    const step=(now)=>{ const k=Math.min(1,(now-t0)/700); cur=Math.round(target*k); r.style.setProperty('--p',cur); if(k<1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  /* reveal */
+  const els=qq('.u-in',v);
+  if('IntersectionObserver' in window && !uniReduce()){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }),{threshold:.12});
+    els.forEach(e=>io.observe(e));
+    setTimeout(()=>els.forEach(e=>e.classList.add('in')),1200);
+  } else els.forEach(e=>e.classList.add('in'));
+  /* parallax */
+  if(!uniReduce()){
+    const l1=q('.u-l1',v), l2=q('.u-l2',v);
+    let last=0;
+    const onScroll=()=>{ const y=window.scrollY||0; if(Math.abs(y-last)<2) return; last=y;
+      if(l1) l1.style.transform='translate3d(0,'+(y*.08)+'px,0)';
+      if(l2) l2.style.transform='translate3d(0,'+(y*-.05)+'px,0)'; };
+    window.removeEventListener('scroll', uniScroll);
+    uniScroll=onScroll; window.addEventListener('scroll',onScroll,{passive:true});
+  }
+  /* tilt */
+  if(!uniReduce()){
+    qq('[data-tilt]',v).forEach(el=>{
+      el.addEventListener('pointermove',ev=>{
+        const r=el.getBoundingClientRect();
+        const dx=(ev.clientX-r.left-r.width/2)/r.width, dy=(ev.clientY-r.top-r.height/2)/r.height;
+        el.style.transform='perspective(600px) rotateY('+(dx*6).toFixed(2)+'deg) rotateX('+(-dy*6).toFixed(2)+'deg)';
+      });
+      el.addEventListener('pointerleave',()=>{ el.style.transform=''; });
+    });
+  }
+  v.onclick=e=>{
+    const tg=t=>e.target.closest('['+t+']');
+    const ugo=tg('data-ugo'); if(ugo){ const to=ugo.dataset.ugo; if(to==='tasks-new'){ go('tasks'); setTimeout(()=>{ const b=q('[data-newtask]'); if(b) b.click(); },260); } else go(to); return; }
+    const cl=tg('data-uclassic'); if(cl){ S.settings.lifeMode='classic'; save(); toast('الوضع الكلاسيكي'); go('life'); return; }
+    const tk=tg('data-utask'); if(tk){ const t=S.tasks.find(x=>x.id===tk.dataset.utask); if(t){ t.done=!t.done; if(t.done) addXP(4,'مهمة'); save(); sfx('tap'); render(); } return; }
+    const hb=tg('data-uhabit'); if(hb){ const h=S.habits.find(x=>x.id===hb.dataset.uhabit); if(h){ h.checks=h.checks||{}; const d=todayISO(); if(h.checks[d]) delete h.checks[d]; else { h.checks[d]=1; addXP(3,'عادة'); } save(); sfx('tap'); render(); } return; }
+    const dr=tg('data-udream'); if(dr){ const d=(S.dreams||[]).find(x=>x.id===dr.dataset.udream); if(d){ d.done=!d.done; if(d.done) addXP(10,'حلم'); save(); render(); } return; }
+    const wa=tg('data-uwater'); if(wa){ S.health.water=S.health.water||{}; const d=todayISO(); S.health.water[d]=(S.health.water[d]||0)+(+wa.dataset.uwater||250); if(S.health.water[d]>=waterGoal()) addXP(5,'مياه'); save(); toast('اتسجلت كوباية'); render(); return; }
+    const md=tg('data-umood'); if(md){ moodMap()[todayISO()]=+md.dataset.umood; save(); sfx('tap'); render(); return; }
+    const br=tg('data-ubreathe'); if(br){ uniBreathe(); return; }
+    const fit=tg('data-ufit'); if(fit){ formModal({title:'تمرين',values:{date:todayISO(),minutes:30},fields:[{k:'type',label:'نوع التمرين',ph:'مشي / جيم'},{k:'minutes',label:'المدة (دقيقة)',type:'number'},{k:'date',label:'التاريخ',type:'date'},{k:'note',label:'ملاحظة'}],submit:d=>{ if(!d.type) return false; S.fitness.logs=S.fitness.logs||[]; S.fitness.logs.push({id:uid(),...d}); addXP(6,'رياضة'); save(); render(); toast('اتسجل'); }}); return; }
+    const sl=tg('data-usleep'); if(sl){ formModal({title:'نوم',values:{date:todayISO()},fields:[{k:'date',label:'التاريخ',type:'date'},{k:'hours',label:'عدد الساعات',type:'number',ph:'7'}],submit:d=>{ if(!d.hours) return false; S.health.sleep=S.health.sleep||[]; S.health.sleep.push({id:uid(),date:d.date||todayISO(),hours:+d.hours}); save(); render(); toast('اتسجل'); }}); return; }
+    const ai=tg('data-uai'); if(ai){ S.aiPending=ai.dataset.uai; save(); sfx('tap'); location.hash='#/ai'; return; }
+  };
+  after(()=>{});
+}
+let uniScroll=null;
+function uniBreathe(){
+  const el=q('#uBreath'); if(!el) return;
+  if(el._t){ clearInterval(el._t); el._t=null; el.classList.remove('inhale'); el.textContent='ابدأي'; return; }
+  el.textContent='شهيق'; el.classList.add('inhale');
+  let phase=0;
+  el._t=setInterval(()=>{ phase=(phase+1)%2; if(phase===1){ el.textContent='زفير'; el.classList.remove('inhale'); } else { el.textContent='شهيق'; el.classList.add('inhale'); } },4000);
+}
+function viewUniverseRoute(space){ const h=viewUniverse(space); after(uniAfter); return h; }
+
 /* ---- view-smart.js ---- */
 /* ================= المذاكرة الذكية (٤١-٦٠) ================= */
 function sm(){ S.smart = S.smart || {}; return S.smart; }
@@ -9926,6 +10312,7 @@ function viewReview(sid){
 
 /* ---- boot.js ---- */
 /* ================= boot ================= */
+function lifeEntry(){ try{ return (S.settings.lifeMode==='classic')? viewLife() : viewUniverseRoute(null); }catch(e){ return viewLife(); } }
 function registerRoutes(){
   route('/', viewHome);
   route('/academy', viewAcademy);
@@ -9956,7 +10343,9 @@ function registerRoutes(){
   route('/review', viewReview);
   route('/tasks', viewTasks);
   route('/calendar', viewCalendar);
-  route('/life', viewLife);
+  route('/life', lifeEntry);
+  route('/universe', viewUniverseRoute);
+  route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
   route('/journal', viewJournal);
   route('/health', viewHealth);
