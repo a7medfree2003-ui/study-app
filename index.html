@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612301948">
+<meta name="amool-build" content="202612302002">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1954,7 +1954,7 @@ const SECTION_TH={
   academy:'ios', study:'ios', plan:'ios', spaced:'ios', selftest:'ios', grades:'ios', review:'ios', quiz:'ios',
   tasks:'play', calendar:'corp', finance:'corp', wardrobe:'cream', kitchen:'kraft', spirit:'spirit',
   memories:'cream', afterexam:'play',
-  universe:'uni', life:'uni'
+  universe:'uni', life:'uni', os:'noir'
 };
 function sectionThemesOn(){ try{ return !!(S && S.settings && S.settings.sectionThemes); }catch(e){ return false; } }
 function themeFor(raw){
@@ -1986,6 +1986,7 @@ function render(){
     }
     if(ok){ view=r.fn; params=ps; break; }
   }
+  try{ if(raw && raw!=='/' && !raw.startsWith('/os')){ S.settings.lastRoute=raw; } }catch(e){}
   const v=q('#view');
   const th=themeFor(raw);
   if(v){ v.className='wrap'+(th?' th-'+th:''); }
@@ -2208,6 +2209,7 @@ function moneyMonth(){
   return {inc,out,budget};
 }
 const HOME_CARDS = {
+  os: ()=> (typeof osCard==='function'? osCard() : ''),
   tree: ()=>{
     const st=treeStage(), nx=treeNext(), days=treeDays(), streak=treeStreak();
     return `<div class="card growtree"><div class="sec-head"><h2>شجرة إنجازك</h2><span class="chip">مرحلة ${arNum(st+1)}</span></div>
@@ -2466,7 +2468,8 @@ function homeStatsBlock(){
   ${aiCard('أرتّبلك يومك على أهم حاجة؟',['لخّصيلي يومي','إيه أهم حاجة النهاردة؟'])}`;
 }
 function viewHome(){
-  const order=(S.settings.cards.order||[]).filter(k=>!(S.settings.cards.hidden||[]).includes(k) && HOME_CARDS[k]);
+  let order=(S.settings.cards.order||[]).filter(k=>!(S.settings.cards.hidden||[]).includes(k) && HOME_CARDS[k]);
+  if(typeof osCard==='function' && !order.includes('os')) order=[order[0],'os',...order.slice(1)];
   const html = `<div class="sec" style="display:flex;flex-direction:column;gap:12px">
     ${typeof examCountdownHTML==='function'?examCountdownHTML():''}
     ${order.map(k=>`<div data-card="${k}">${HOME_CARDS[k]()}${k==='hero'?homeStatsBlock():''}</div>`).join('')}
@@ -9553,6 +9556,130 @@ function uniBreathe(){
 }
 function viewUniverseRoute(space){ const h=viewUniverse(space); after(uniAfter); return h; }
 
+/* ---- view-os.js ---- */
+/* ================= AMOL OS — مركز القيادة الذكي ================= */
+function osUpcoming(){
+  const t=todayISO(), out=[];
+  for(let i=0;i<7;i++){
+    const d=addDays(t,i);
+    (S.tasks||[]).filter(x=>!x.done&&x.due===d).forEach(x=>out.push({d,k:'مهمة',n:x.title,r:'/tasks',pri:x.prio==='high'?2:1}));
+    (myExams()||[]).filter(x=>x.date===d).forEach(x=>out.push({d,k:'امتحان',n:x.title||x.subject||'امتحان',r:'/exams',pri:3}));
+    ((S.personal&&S.personal.occasions)||[]).filter(x=>x.date===d).forEach(x=>out.push({d,k:'مناسبة',n:x.title,r:'/life',pri:2}));
+    (S.schedule||[]).filter(s=>+s.day===parseISO(d).getDay()).forEach(s=>{
+      const sub=(S.subjects||[]).find(x=>x.id===s.subjectId);
+      out.push({d,k:'مذاكرة',n:(sub?sub.name:'مذاكرة')+(s.note?' — '+s.note:''),r:'/plan',pri:1});
+    });
+  }
+  return out.sort((a,b)=>a.d.localeCompare(b.d)||b.pri-a.pri);
+}
+function osLoadNext7(){
+  const t=todayISO(), rows=[];
+  for(let i=0;i<7;i++){
+    const d=addDays(t,i);
+    const tasks=(S.tasks||[]).filter(x=>!x.done&&x.due===d).length;
+    const slots=(S.schedule||[]).filter(s=>+s.day===parseISO(d).getDay()).length;
+    const exams=(myExams()||[]).filter(x=>x.date===d).length;
+    rows.push({d,tasks,slots,exams,load:tasks+slots+exams*2});
+  }
+  return rows;
+}
+function osOverdue(){ const t=todayISO(); return (S.tasks||[]).filter(x=>!x.done&&x.due&&x.due<t); }
+function osPlanVsActual(){
+  const t=todayISO(); let plan=0, actual=0;
+  for(let i=6;i>=0;i--){
+    const d=addDays(t,-i), wd=parseISO(d).getDay();
+    plan+=sum((S.schedule||[]).filter(s=>+s.day===wd),s=>Math.max(0,(+s.to||0)-(+s.from||0)))*60;
+    actual+=sum((S.sessions||[]).filter(x=>x.date===d),x=>+x.minutes||0);
+  }
+  return {plan,actual,pct:plan?clamp(Math.round(actual/plan*100),0,999):0};
+}
+function osSummary(){
+  const t=todayISO(), td=uniTodayAll?uniTodayAll():[], doneT=td.filter(x=>x.done).length;
+  const od=osOverdue().length, up=osUpcoming().filter(x=>x.d===t).length;
+  const hs=(S.habits||[]), hd=hs.filter(h=>(h.checks||{})[t]).length;
+  const streak=bestStreak?bestStreak():0;
+  const parts=[];
+  parts.push(td.length? `عندك ${arNum(td.length)} مهمة النهاردة، خلّصتي ${arNum(doneT)}.` : 'مفيش مهام محددة للنهاردة.');
+  if(od) parts.push(`فيه ${arNum(od)} مهمة متأخرة محتاجة قرار.`);
+  if(hs.length) parts.push(`العادات: ${arNum(hd)} من ${arNum(hs.length)}${streak>1?' · سلسلة '+arNum(streak)+' يوم':''}.`);
+  if(up) parts.push(`${arNum(up)} حدث على التقويم النهاردة.`);
+  return parts.join(' ');
+}
+function osResumeHTML(){
+  const last=(S.settings.lastRoute||'').replace(/^\//,'');
+  if(!last) return '';
+  const labels={'life':'حياتي','universe':'عالم الحياة','tasks':'المهام','academy':'الأكاديمية','study':'المذاكرة','plan':'خطتي','journal':'اليوميات','health':'الصحة','spirit':'الروحانيات','finance':'الفلوس','reports':'التقارير','notes':'النوت','wedding':'الفرح'};
+  const nm=labels[last.split('/')[0]];
+  if(!nm) return '';
+  return `<div class="u-card" style="margin-top:0"><h3>استكمال من آخر نقطة</h3>
+    <p class="small mut" style="margin:0 0 8px">آخر حاجة كنتي فيها: ${esc(nm)}</p>
+    <div class="u-btns"><button class="pri" data-osgo="${esc(last)}">كمّلي من هنا</button><button data-osgo="universe">عالم الحياة</button></div></div>`;
+}
+function osCard(){
+  const pv=osPlanVsActual(), od=osOverdue().length, up=osUpcoming().slice(0,3);
+  return `<div class="card"><div class="sec-head"><h2>AMOL OS</h2><span class="chip">${arNum(od)} متأخرة</span></div>
+    <p class="small" style="margin:0 0 10px">${esc(osSummary())}</p>
+    ${up.map(x=>`<div class="item" style="padding:8px 0;border:0"><span class="chip">${esc(x.k)}</span><div class="grow"><div class="t" style="font-size:.86em">${esc(x.n)}</div><div class="d">${esc(relDay(x.d))}</div></div></div>`).join('')}
+    <div style="margin-top:8px">${bar(clamp(pv.pct,0,100),'sm')}<div class="tiny mut" style="margin-top:5px">خطة الأسبوع ${arNum(pv.plan)} دقيقة · المنفذ ${arNum(pv.actual)} (${arNum(pv.pct)}٪)</div></div>
+    <div class="u-btns" style="margin-top:10px"><button data-osgo="os">مركز القيادة</button><button class="pri" data-osgo="tasks">المهام</button></div></div>`;
+}
+
+function viewOS(){
+  const t=todayISO(), od=osOverdue(), up=osUpcoming(), pv=osPlanVsActual(), load=osLoadNext7();
+  const maxLoad=Math.max(1,...load.map(x=>x.load));
+  const groups={};
+  up.forEach(x=>{ (groups[x.d]=groups[x.d]||[]).push(x); });
+  return `<div class="u-wrap">${uniBg('#f2c766')}
+   <div class="u-top"><div class="u-av" style="background:linear-gradient(150deg,#f2c766,#ff9f45);color:#20160a">${icon('gear')}</div>
+     <div class="grow"><b>AMOL OS — مركز القيادة</b><span>ملخص · أحداث · ضغط · متأخرات</span></div></div>
+
+   <div class="u-card u-in" style="margin-top:0"><h3>ملخص النهاردة</h3>
+     <p class="small" style="margin:0 0 10px;line-height:1.7">${esc(osSummary())}</p>
+     <div class="u-btns"><button class="pri" data-osai="اعمليلي خطة النهاردة من بياناتي">خطة النهاردة بالـAI</button><button data-osgo="reports">التقرير الأسبوعي</button></div></div>
+
+   ${osResumeHTML()}
+
+   <div class="u-card u-in"><h3>المتأخرات <span class="chip">${arNum(od.length)}</span></h3>
+     ${od.slice(0,6).map(x=>`<div class="u-task"><div class="grow"><b>${esc(x.title)}</b><span>${esc(relDay(x.due))}</span></div></div>`).join('')||'<p class="small mut" style="margin:0">مفيش مهام متأخرة</p>'}
+     ${od.length?`<div class="u-btns"><button class="pri" data-osresched="1">أجّليها للنهاردة (${arNum(od.length)})</button><button data-osgo="tasks">افتحيها بنفسي</button></div>`:''}</div>
+
+   <div class="u-card u-in"><h3>ضغط الأيام الجاية</h3>
+     <div class="u-bars">${load.map(x=>`<i style="height:${Math.max(8,Math.round(x.load/maxLoad*100))}%;background:linear-gradient(180deg,${x.load>=4?'#ff6fb5':'#7c5cff'},rgba(124,92,255,.15))" title="${esc(x.d)}"></i>`).join('')}</div>
+     <div style="display:flex;justify-content:space-between;font-size:.58em;color:#a9a2c9;margin-top:4px">${load.map(x=>`<span>${esc(DAYS[parseISO(x.d).getDay()].replace('ال',''))}</span>`).join('')}</div>
+     <p class="u-note">${load.some(x=>x.load>=4)?'فيه أيام مزدحمة — يفضل تقدّمي حاجة منها بدري.':'الأسبوع متوازن.'}</p></div>
+
+   <div class="u-card u-in"><h3>خطة vs إنجاز (٧ أيام)</h3>
+     <div class="u-kv"><span>مخطط</span><b>${arNum(pv.plan)} دقيقة</b></div>
+     <div class="u-kv"><span>منفذ فعليًا</span><b>${arNum(pv.actual)} دقيقة</b></div>
+     <div class="u-kv"><span>النسبة</span><b>${arNum(pv.pct)}٪</b></div>
+     <p class="u-note">المخطط من جدول المذاكرة، والمنفذ من جلسات المذاكرة المسجلة — مش أرقام تقديرية.</p></div>
+
+   <div class="u-card u-in"><h3>أهم الأحداث (٧ أيام)</h3>
+     ${Object.keys(groups).sort().map(d=>`<div style="margin-bottom:8px"><div class="tiny mut" style="margin-bottom:4px">${esc(relDay(d))} · ${esc(fmtD(d))}</div>
+       ${groups[d].slice(0,4).map(x=>`<div class="u-kv"><span>${esc(x.k)} — ${esc(x.n)}</span><b></b></div>`).join('')}</div>`).join('')||'<p class="small mut" style="margin:0">مفيش أحداث قريبة</p>'}</div>
+
+   <div class="u-btns" style="margin-bottom:8px"><button data-osgo="life">حياتي</button><button data-osgo="academy">الأكاديمية</button><button data-osgo="settings">الإعدادات</button></div>
+  </div>`;
+}
+function osAfter(){
+  const v=q('#view');
+  if(uniReduce()) v.classList.add('u-rm');
+  qq('.u-in',v).forEach(e=>e.classList.add('in'));
+  v.onclick=e=>{
+    const go1=e.target.closest('[data-osgo]'); if(go1){ go(go1.dataset.osgo); return; }
+    const rs=e.target.closest('[data-osresched]'); if(rs){
+      const od=osOverdue(), t=todayISO();
+      if(!od.length) return;
+      confirmBox(`أجّلي ${arNum(od.length)} مهمة متأخرة للنهاردة؟`,()=>{
+        od.forEach(x=>{ x.due=t; });
+        save(); render(); toast('اتأجلت للنهاردة');
+      });
+      return; }
+    const ai=e.target.closest('[data-osai]'); if(ai){ S.aiPending=ai.dataset.osai; save(); location.hash='#/ai'; return; }
+  };
+}
+function viewOSRoute(){ const h=viewOS(); after(osAfter); return h; }
+
 /* ---- view-smart.js ---- */
 /* ================= المذاكرة الذكية (٤١-٦٠) ================= */
 function sm(){ S.smart = S.smart || {}; return S.smart; }
@@ -10344,6 +10471,7 @@ function registerRoutes(){
   route('/tasks', viewTasks);
   route('/calendar', viewCalendar);
   route('/life', lifeEntry);
+  route('/os', viewOSRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
