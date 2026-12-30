@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612302002">
+<meta name="amool-build" content="202612302328">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1261,6 +1261,31 @@ body[data-th="spirit"] .grain{opacity:.2}
 }
 @media(min-width:760px){ .u-spaces{grid-template-columns:repeat(6,1fr)} .u-stats{grid-template-columns:repeat(4,1fr)} }
 
+/* ===== AMOL OS · الإشعارات والاختصارات ومركز الذكاء ===== */
+.nf-btn{position:relative}
+.nf-badge{position:absolute;top:-3px;inset-inline-end:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;
+ background:linear-gradient(140deg,#ff5fa2,#ff8a5b);color:#fff;font-size:.62em;font-weight:700;display:none;place-items:center;
+ box-shadow:0 2px 8px rgba(255,95,162,.45);font-family:'AmoolEmoji','Tajawal',sans-serif;line-height:17px;text-align:center}
+.nf{position:relative}
+.nf.unread{background:rgba(124,107,255,.07)}
+.nf.unread::before{content:'';position:absolute;inset-inline-start:3px;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:#7c6bff}
+.nf-ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+ background:var(--card-2);color:var(--txt-2);border:1px solid var(--line)}
+.nf-ic svg{width:17px;height:17px}
+.nf-ic.p3{background:rgba(255,95,162,.14);color:#ff7bb0;border-color:rgba(255,95,162,.28)}
+.nf-ic.p2{background:rgba(251,191,36,.13);color:#fbbf24;border-color:rgba(251,191,36,.26)}
+.nf-ic.p1{background:rgba(124,107,255,.13);color:#9b8cff;border-color:rgba(124,107,255,.26)}
+.nf-acts{display:flex;gap:2px;flex:0 0 auto}
+.perm-row{padding:9px 0;border-bottom:1px solid var(--line)}
+.perm-row:last-of-type{border:0}
+.icon-btn.on{color:#fbbf24;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.12)}
+@media(max-width:430px){
+  .top-in{gap:6px;padding:10px 12px}
+  .top-in .icon-btn{width:36px;height:36px}
+  .brand span{letter-spacing:1px}
+  .brand b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
 </style>
 </head>
 <body>
@@ -1876,6 +1901,7 @@ function shell(){
   <header class="top"><div class="top-in">
     <div class="brand"><div class="logo">${LOGO_SVG}</div>
       <div><b>عالم أمووول</b><span>AMOOL WORLD</span></div></div>
+    <button class="icon-btn nf-btn" data-act="notif" aria-label="الإشعارات">${icon('bell')}<b class="nf-badge" id="nfBadge"></b></button>
     <button class="icon-btn" data-act="search" aria-label="بحث">${icon('search')}</button>
     <button class="icon-btn" data-act="theme" aria-label="الوضع">${icon(s.theme==='light'?'moon':'sun')}</button>
     <button class="icon-btn" data-act="menu" aria-label="القائمة">${icon('menu')}</button>
@@ -1891,6 +1917,8 @@ function shell(){
     else if(a==='closemenu') closeDrawer();
     else if(a==='theme'){ S.settings.theme = S.settings.theme==='light'?'dark':'light'; save(); shell(); render(); }
     else if(a==='search') go('/search');
+    else if(a==='notif') go('/notifications');
+    else if(a==='palette') openPalette();
     else if(a==='thmode'){ setThemeMode(b.dataset.mode); closeDrawer(); }
   };
 }
@@ -1916,6 +1944,9 @@ function renderNav(){
         <div class="dw-sub">حياتي.. حكايتي.. وأنا</div>
       </div>
       <a class="dl" data-act="closemenu" href="#/search"><i class="dw-ic">🔍</i><span>بحث شامل</span></a>
+      <a class="dl" data-act="closemenu" href="#/notifications"><i class="dw-ic">🔔</i><span>الإشعارات</span></a>
+      <a class="dl" data-act="closemenu" href="#/quick"><i class="dw-ic">⚡</i><span>اختصارات سريعة</span></a>
+      <a class="dl" data-act="closemenu" href="#/aicenter"><i class="dw-ic">✨</i><span>مركز الذكاء</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -2002,6 +2033,7 @@ function render(){
   window.scrollTo({top:0,behavior:'instant'});
   if(typeof v._after==='function'){ const f=v._after; v._after=null; f(); }
   animateMount(v);
+  try{ if(typeof notifSync==='function') notifSync(); }catch(e){}
 }
 window.addEventListener('hashchange', render);
 
@@ -2210,6 +2242,7 @@ function moneyMonth(){
 }
 const HOME_CARDS = {
   os: ()=> (typeof osCard==='function'? osCard() : ''),
+  quick: ()=> (typeof quickHomeCard==='function'? quickHomeCard() : ''),
   tree: ()=>{
     const st=treeStage(), nx=treeNext(), days=treeDays(), streak=treeStreak();
     return `<div class="card growtree"><div class="sec-head"><h2>شجرة إنجازك</h2><span class="chip">مرحلة ${arNum(st+1)}</span></div>
@@ -2412,17 +2445,14 @@ const HOME_CARDS = {
       <span class="chip">${icon('flame')} ${arNum(S.rewards.log.length? S.rewards.log.length:0)} نشاط</span></div></div>`;
   },
   alerts: ()=>{
-    const al=[];
-    const od=S.tasks.filter(taskOverdue);
-    if(od.length) al.push({c:'bad',t:`${od.length} مهمة متأخرة`,h:'#/tasks'});
-    const soon=[]; S.subjects.forEach(s=>(s.exams||[]).forEach(e=>{ if(e.date && diffDays(todayISO(),e.date)>=0 && diffDays(todayISO(),e.date)<=3) soon.push(e); }));
-    if(soon.length) al.push({c:'warn',t:`${soon.length} امتحان قريب`,h:'#/academy'});
-    const m=moneyMonth(); if(m.budget && m.out>m.budget) al.push({c:'warn',t:'تعديتِ الميزانية الشهرية',h:'#/finance'});
-    const w=waterToday(); if(w===0 && new Date().getHours()>=14) al.push({c:'info',t:'لسه مسجلتيش مياه النهاردة',h:'#/health'});
-    const rd=reviewDue().length; if(rd) al.push({c:'warn',t:`${rd} درس مستني مراجعة`,h:'#/academy'});
-    if(!al.length) return '';
-    return `<div class="card" style="border-color:rgba(251,191,36,.25)"><div class="sec-head"><h2>تنبيهات</h2></div>
-      <div class="chips">${al.map(a=>`<a class="chip ${a.c}" href="${a.h}">${esc(a.t)}</a>`).join('')}</div></div>`;
+    if(typeof notifTop!=='function') return '';
+    const un=notifUnread().length, top=notifTop(3);
+    if(!top.length) return '';
+    return `<div class="card" style="border-color:rgba(251,191,36,.25)"><div class="sec-head"><h2>تنبيهات</h2>
+      <a class="more" href="#/notifications">${un? arNum(un)+' جديد · ':''}الكل ${icon('back')}</a></div>
+      <div class="list">${top.map(n=>`<a class="item" href="#${esc(n.route)}" style="padding-inline:0;color:inherit">
+        <span class="nf-ic p${n.pri}">${icon(n.ic)}</span>
+        <div class="grow"><div class="t" style="font-size:.86em">${esc(n.title)}</div><div class="d">${esc(n.body||'')}</div></div></a>`).join('')}</div></div>`;
   },
   ai: ()=>{
     const sug=smartSuggestions().slice(0,3);
@@ -6987,6 +7017,7 @@ function aiTool(kind, prefill){
         <button class="btn sm" style="margin-top:8px" id="aiCopyRes">${icon('copy')} نسخ الرد</button></div>`;
       q('#aiCopyRes',out).onclick=async()=>{ try{ await navigator.clipboard.writeText(txt); toast('اتنسخ'); }catch(e){ toast('مش قادر ينسخ'); } };
       addXP(2,'استخدام المساعد');
+      try{ if(typeof aiLogAdd==='function') aiLogAdd({kind:'read', title:title, detail:'قراءة بس — مفيش تغيير في البيانات'}); }catch(e){}
     }catch(err){
       out.innerHTML=`<div class="card" style="background:var(--card-2);border-color:rgba(251,113,133,.35)"><b class="small">مش قادر يوصل للمزوّد</b>
         <p class="small mut" style="margin:6px 0 0">${esc(err.message)}</p>
@@ -9680,6 +9711,562 @@ function osAfter(){
 }
 function viewOSRoute(){ const h=viewOS(); after(osAfter); return h; }
 
+/* ---- view-notif.js ---- */
+/* ================= AMOL OS — مركز الإشعارات الموحد ================= */
+/* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
+function nfState(){
+  if(!S.notif || typeof S.notif!=='object') S.notif={read:{},snooze:{}};
+  if(!S.notif.read || typeof S.notif.read!=='object') S.notif.read={};
+  if(!S.notif.snooze || typeof S.notif.snooze!=='object') S.notif.snooze={};
+  return S.notif;
+}
+function nfMinOf(v){ if(!v||v==='--:--') return null; const p=String(v).split(':'); return (+p[0])*60+(+p[1]||0); }
+function notifEngine(){
+  const t=todayISO(), out=[];
+  const push=o=>{ o.key=o.id; out.push(o); };
+  /* مهام */
+  (S.tasks||[]).filter(taskOverdue).forEach(x=>push({id:'task-over:'+x.id, sec:'tasks', ic:'check', pri:3,
+    title:'متأخرة: '+x.title, body:'كانت مستنية '+relDay(x.due), route:'/tasks', act:'resched'}));
+  tasksToday().forEach(x=>{
+    if(x.done || taskOverdue(x)) return;
+    push({id:'task-today:'+x.id, sec:'tasks', ic:'check', pri:2, title:'النهاردة: '+x.title, body:prioLabel(x.prio), route:'/tasks'});
+  });
+  /* امتحانات وواجبات */
+  (myExams()||[]).forEach((e,i)=>{
+    const dd=diffDays(t,e.date); if(dd<0||dd>10) return;
+    push({id:'exam:'+(e.id||i)+':'+e.date, sec:'study', ic:'cal', pri:dd<=2?3:2,
+      title:/امتحان/.test(String(e.title||''))? String(e.title) : 'امتحان: '+(e.title||(subj(e.sid)||{}).name||''),
+      body:dd===0?'النهاردة!':dd===1?'بكرة':relDay(e.date), route:'/exams'});
+  });
+  (S.subjects||[]).forEach(s=>(s.homework||[]).forEach(h=>{
+    if(h.done||!h.due) return;
+    const dd=diffDays(t,h.due); if(dd<-14||dd>3) return;
+    push({id:'hw:'+h.id, sec:'study', ic:'book', pri:dd<0?3:2, title:'واجب: '+h.title,
+      body:s.name+' · '+(dd<0?'متأخر '+arNum(-dd)+' يوم':relDay(h.due)), route:'/academy/'+s.id});
+  }));
+  /* مراجعة */
+  const rd=reviewDue();
+  if(rd.length) push({id:'review:'+t, sec:'study', ic:'reset', pri:2,
+    title:arNum(rd.length)+' درس مستني مراجعة', body:rd.slice(0,3).map(x=>x.l.name).join(' · '), route:'/academy'});
+  const sd=(typeof spacedDue==='function')? spacedDue() : [];
+  if(sd.length) push({id:'spaced:'+t, sec:'study', ic:'clock', pri:2,
+    title:'مراجعة متباعدة: '+arNum(sd.length), body:'دروس مستنية تراجع النهاردة', route:'/spaced'});
+  /* عادات */
+  const hs=S.habits||[], missing=hs.filter(h=>!(h.checks||{})[t]);
+  if(hs.length && missing.length) push({id:'habits:'+t, sec:'life', ic:'flame',
+    pri:missing.some(h=>habitStreak(h)>=3)?2:1,
+    title:'عادات لسه: '+arNum(missing.length)+' من '+arNum(hs.length),
+    body:missing.slice(0,3).map(h=>h.name).join(' · '), route:'/tasks'});
+  /* صلوات فات وقتها */
+  const pr=(S.spirit&&S.spirit.prayers&&S.spirit.prayers[t])||{}, tt=todayPrayers(), now=nowMin();
+  PRAYERS.forEach(p=>{
+    const m=nfMinOf(tt[p.k]); if(m==null||m>=now||pr[p.k]) return;
+    push({id:'pray:'+p.k+':'+t, sec:'spirit', ic:'moon', pri:2, title:'صلاة '+p.n+' لسه', body:'وقتها '+tt[p.k], route:'/spirit'});
+  });
+  /* صحة */
+  const w=waterToday(), wg=S.settings.waterGoal||2000;
+  if(w>0 && w<wg) push({id:'water:'+t, sec:'health', ic:'water', pri:1, title:'مياه: '+arNum(w)+' من '+arNum(wg), body:'فاضل '+arNum(wg-w)+' مل', route:'/health'});
+  else if(w===0 && new Date().getHours()>=12) push({id:'water0:'+t, sec:'health', ic:'water', pri:1, title:'لسه مسجلتيش مياه النهاردة', body:'هدفك '+arNum(wg)+' مل', route:'/health'});
+  if(new Date().getHours()>=21 && !(S.health.sleep||[]).some(x=>x.date===t))
+    push({id:'sleep:'+t, sec:'health', ic:'sleep', pri:1, title:'سجّلي نومك', body:'مفيش تسجيل لنوم النهاردة', route:'/health'});
+  /* يوميات */
+  if(new Date().getHours()>=20 && !(S.journal||[]).some(j=>j.date===t))
+    push({id:'journal:'+t, sec:'life', ic:'journal', pri:1, title:'يومك لسه مش مكتوب', body:'سطر واحد يكفي', route:'/journal'});
+  /* فلوس */
+  const mb=(typeof moneyMonth==='function')? moneyMonth() : {out:0,budget:0};
+  if(mb.budget && mb.out>mb.budget) push({id:'budget:'+t.slice(0,7), sec:'money', ic:'money', pri:2,
+    title:'تعديتي الميزانية', body:'مصروف '+money(mb.out)+' من '+money(mb.budget), route:'/finance'});
+  /* مناسبات */
+  (S.personal.occasions||[]).forEach(o=>{
+    const dd=diffDays(t,o.date); if(dd<0||dd>7) return;
+    push({id:'occ:'+o.id, sec:'life', ic:'heart', pri:2, title:o.title, body:'مناسبة '+relDay(o.date), route:'/life'});
+  });
+  return out.sort((a,b)=>b.pri-a.pri);
+}
+function nfIsRead(id){ const st=nfState(); return !!st.read[id]; }
+function nfSnoozed(id){
+  const st=nfState(), until=st.snooze[id];
+  if(!until) return false;
+  if(until<=Date.now()){ delete st.snooze[id]; return false; }
+  return true;
+}
+function notifUnread(){ return notifEngine().filter(n=>!nfIsRead(n.id) && !nfSnoozed(n.id)); }
+function notifTop(n){ return notifEngine().filter(x=>!nfSnoozed(x.id)).slice(0, n||3); }
+function nfMarkAll(){
+  const st=nfState(); notifEngine().forEach(n=>{ st.read[n.id]=Date.now(); });
+  save(); if(typeof notifSync==='function') notifSync();
+}
+function notifSync(){
+  const b=q('#nfBadge'); if(!b) return;
+  const n=notifUnread().length;
+  b.textContent = n>9? '٩+' : arNum(n);
+  b.style.display = n? 'grid' : 'none';
+}
+function viewNotifications(){
+  let tab='all';
+  const render1=()=>{
+    const all=notifEngine();
+    const list=all.filter(n=>{
+      if(tab==='unread') return !nfIsRead(n.id) && !nfSnoozed(n.id);
+      if(tab==='all') return !nfSnoozed(n.id);
+      return n.sec===tab && !nfSnoozed(n.id);
+    });
+    const tabs=[['all','الكل'],['unread','غير مقروء'],['tasks','المهام'],['study','المذاكرة'],['health','الصحة'],['spirit','العبادات'],['life','حياتي'],['money','الفلوس']];
+    return `<div class="h1">الإشعارات</div>
+    <p class="sub">${arNum(notifUnread().length)} غير مقروء · ${arNum(all.length)} إشعار من بياناتك</p>
+    <div class="tabs">${tabs.map(([k,n])=>`<button class="${tab===k?'on':''}" data-nftab="${k}">${n}</button>`).join('')}</div>
+    <div style="margin-bottom:10px">
+      <p class="tiny mut" style="margin:0 0 8px;line-height:1.7">مفيش إشعارات وهمية — كل حاجة محسوبة من بياناتك المسجلة.</p>
+      ${all.length?`<button class="btn sm" data-nfall>${icon('check')} تحديد الكل كمقروء</button>`:''}
+    </div>
+    <div class="card pad0"><div class="list">${list.map(n=>{
+      const read=nfIsRead(n.id);
+      return `<div class="item nf ${read?'':'unread'}">
+        <span class="nf-ic p${n.pri}">${icon(n.ic)}</span>
+        <div class="grow" data-nfgo="${esc(n.route)}">
+          <div class="t">${esc(n.title)}</div>
+          <div class="d">${esc(n.body||'')}</div>
+          ${n.act==='resched'?`<button class="btn sm pri" style="margin-top:6px" data-nfresched="${esc(n.id)}">أجّليها للنهاردة</button>`:''}
+        </div>
+        <div class="nf-acts">
+          <button class="icon-btn sm" data-nfread="${esc(n.id)}" title="تم">${icon('check')}</button>
+          <button class="icon-btn sm" data-nfsnooze="${esc(n.id)}" title="بعدين">${icon('clock')}</button>
+        </div></div>`;
+    }).join('')||`<div class="empty" style="padding:30px"><div class="ic">${icon('bell')}</div><b>مفيش إشعارات هنا</b><p>${tab==='unread'?'كل حاجة مقروءة — تمام':'لسه مفيش حاجة محتاجة انتباهك'}</p></div>`}</div></div>`;
+  };
+  const html=render1();
+  after(()=>{
+    const v=q('#view');
+    const redraw=()=>{ v.innerHTML=`<div class="page">${render1()}</div>`; notifSync(); bind(); };
+    const bind=()=>{
+      v.onclick=e=>{
+        const tb=e.target.closest('[data-nftab]'); if(tb){ tab=tb.dataset.nftab; redraw(); return; }
+        const ma=e.target.closest('[data-nfall]'); if(ma){ nfMarkAll(); redraw(); toast('اتقرأ الكل'); return; }
+        const rd1=e.target.closest('[data-nfread]'); if(rd1){ const st=nfState(); st.read[rd1.dataset.nfread]=Date.now(); save(); redraw(); return; }
+        const sn=e.target.closest('[data-nfsnooze]'); if(sn){ const st=nfState(); st.snooze[sn.dataset.nfsnooze]=Date.now()+864e5; save(); redraw(); toast('هنفكرك بكرة'); return; }
+        const rs=e.target.closest('[data-nfresched]'); if(rs){
+          const od=osOverdue(); const t=todayISO();
+          if(!od.length){ toast('مفيش متأخرات'); return; }
+          confirmBox(`أجّلي ${arNum(od.length)} مهمة متأخرة للنهاردة؟`,()=>{
+            od.forEach(x=>{ x.due=t; }); save(); redraw(); toast('اتأجلت للنهاردة');
+          });
+          return; }
+        const g1=e.target.closest('[data-nfgo]'); if(g1){ go(g1.dataset.nfgo); return; }
+      };
+    };
+    bind();
+  });
+  return html;
+}
+
+/* ---- view-aicenter.js ---- */
+/* ================= AMOL OS — مركز أمووول الذكي (AI Center) ================= */
+/* قاعدة ثابتة: اليوميات/الصحة/الدورة/الفلوس/الذكريات مستبعدة نهائيًا من أي إرسال.
+   ملخص اليوميات بيتحسب محليًا على الجهاز — مفيش أي بيانات بتطلع منه. */
+const AI_SECTIONS=[['tasks','المهام'],['study','المذاكرة'],['notes','النوت'],['library','المكتبة']];
+const AI_NEVER=[['journal','اليوميات'],['health','الصحة'],['cycle','الدورة'],['money','الفلوس'],['memories','الذكريات']];
+function aiPerm(){
+  if(!S.aiPerm || typeof S.aiPerm!=='object') S.aiPerm={tasks:true,study:true,notes:false,library:false,journalLocal:false};
+  if(S.aiPerm.tasks==null) S.aiPerm.tasks=true;
+  if(S.aiPerm.study==null) S.aiPerm.study=true;
+  if(S.aiPerm.notes==null) S.aiPerm.notes=false;
+  if(S.aiPerm.library==null) S.aiPerm.library=false;
+  if(S.aiPerm.journalLocal==null) S.aiPerm.journalLocal=false;
+  return S.aiPerm;
+}
+function aiWhen(at){
+  if(!at) return '';
+  const d=new Date(at);
+  return fmtD(isoOf(d))+' · '+arNum(hm(d.getHours()*60+d.getMinutes()));
+}
+function aiLogList(){ if(!Array.isArray(S.aiLog)) S.aiLog=[]; return S.aiLog; }
+function aiLogAdd(e){
+  const row=Object.assign({id:uid(), at:Date.now(), undoable:false}, e||{});
+  aiLogList().unshift(row);
+  S.aiLog=S.aiLog.slice(0,150);
+  save();
+  return row;
+}
+function aiUndo(id){
+  const list=aiLogList(), e=list.find(x=>x.id===id);
+  if(!e || !e.undoable || e.undone) return false;
+  if(e.kind==='task-add' && Array.isArray(e.ids)){
+    const before=(S.tasks||[]).length;
+    S.tasks=(S.tasks||[]).filter(t=>!e.ids.includes(t.id));
+    if((S.tasks||[]).length===before) return false;
+  } else if(e.kind==='task-edit' && Array.isArray(e.before)){
+    e.before.forEach(b=>{ const t=(S.tasks||[]).find(x=>x.id===b.id); if(t && b.field) t[b.field]=b.old; });
+  } else if(e.kind==='habit-check' && Array.isArray(e.ids)){
+    e.ids.forEach(hid=>{ const h=(S.habits||[]).find(x=>x.id===hid); if(h&&h.checks) delete h.checks[e.date]; });
+  } else return false;
+  e.undone=true; e.undoneAt=Date.now();
+  save();
+  return true;
+}
+
+/* ---------- استخراج مهام من نص (محلي بالكامل، والـAI اختياري) ---------- */
+function aiParseTasks(text){
+  const t=todayISO(), out=[];
+  const raw=String(text||'').split(/[\n\r]+|•|\u2022|\s[-–—]\s|[؛;]+/);
+  raw.map(s=>s.trim().replace(/^[\d\.\)\-–—\*\s]+/,'').trim()).filter(s=>s.length>=3 && s.length<=160).forEach(s=>{
+    let due='', prio='mid', sid='', clean=s;
+    if(/بعد\s*بكرة/.test(clean)) due=addDays(t,2);
+    else if(/بكرة|غدا|غدًا/.test(clean)) due=addDays(t,1);
+    else if(/النهاردة|اليوم/.test(clean)) due=t;
+    else if(/الأسبوع\s*الجاي|الاسبوع الجاي/.test(clean)) due=addDays(t,7);
+    const d1=clean.match(/(\d{4})-(\d{2})-(\d{2})/);
+    if(d1) due=d1[0];
+    if(!due){
+      const d2=clean.match(/(\d{1,2})\s*[\/]\s*(\d{1,2})(?:\s*[\/]\s*(\d{2,4}))?/);
+      if(d2){
+        const dd=+d2[1], mm=+d2[2];
+        const yy=d2[3]? (+d2[3]<100? 2000+ +d2[3] : +d2[3]) : parseISO(t).getFullYear();
+        if(dd>=1&&dd<=31&&mm>=1&&mm<=12) due=yy+'-'+pad(mm)+'-'+pad(dd);
+      }
+    }
+    if(due && diffDays(due,t)>30){ const dy=parseISO(due); dy.setFullYear(dy.getFullYear()+1); due=isoOf(dy); }
+    if(!due){
+      DAYS.forEach((dn,i)=>{
+        const bare=dn.replace(/^ال/,'');
+        if(clean.indexOf(dn)>=0 || clean.indexOf(bare)>=0){
+          let d=addDays(t,1);
+          for(let k=0;k<8;k++){ if(parseISO(d).getDay()===i){ due=d; break; } d=addDays(d,1); }
+        }
+      });
+    }
+    if(/مهم|ضروري|لازم|امتحان|تسليم|نهائي|آخر معاد/.test(clean)) prio='high';
+    else if(/لو في وقت|اختياري/.test(clean)) prio='low';
+    (S.subjects||[]).forEach(x=>{ if(x.name && x.name.length>2 && clean.indexOf(x.name)>=0) sid=x.id; });
+    out.push({title:clean, due, prio, sid, on:true});
+  });
+  return out.slice(0,20);
+}
+function aiExtractOpen(prefill){
+  const m=modal({title:'مهام من نص', body:`
+    <p class="small mut" style="margin:0 0 10px">الصقي أي نص — رسالة من المدرس، واتساب، ملاحظة. هنطلع منه مهام، وإنتِ تراجعي قبل الإضافة. مفيش حاجة بتتضاف لوحدها.</p>
+    <div class="field"><textarea class="inp" id="exText" rows="6" placeholder="مثلاً:&#10;مراجعة فصل التفاضل بكرة&#10;تسليم الواجب يوم الأحد 12/1&#10;حل امتحان الإنجليزي السبت">${esc(prefill||'')}</textarea></div>
+    <div class="row" style="gap:8px"><button class="btn pri grow" id="exRun">${icon('search')} استخرجي المهام</button>
+      ${aiReady()?`<button class="btn grow" id="exAI">${icon('ai')} بالـAI</button>`:''}</div>
+    <div id="exOut" style="margin-top:12px"></div>`,
+    footer:`<button class="btn" data-c>إغلاق</button><button class="btn pri" data-add disabled>أضيفي المحدد</button>`});
+  const mm=_modalStack[_modalStack.length-1];
+  const out=q('#exOut',mm), addBtn=q('[data-add]',mm);
+  q('[data-c]',mm).onclick=()=>closeModal(mm);
+  let cands=[];
+  const draw=()=>{
+    if(!cands.length){ out.innerHTML='<p class="small mut" style="margin:0">مفيش مهام اتلقطت — جرّبي سطر لكل مهمة.</p>'; addBtn.disabled=true; return; }
+    out.innerHTML=`<div class="small mut" style="margin-bottom:6px">${arNum(cands.length)} مهمة — شوفيها وعدّلي اللي عايزاه</div>`+
+      cands.map((c,i)=>`<div class="card" style="background:var(--card-2);margin-bottom:8px;padding:10px">
+        <div class="row" style="gap:8px;align-items:flex-start">
+          <button class="check ${c.on?'on':''}" data-exon="${i}">${icon('check')}</button>
+          <div class="grow"><input class="inp" data-extitle="${i}" value="${esc(c.title)}" style="font-size:.86em">
+            <div class="row" style="gap:6px;margin-top:6px">
+              <input class="inp" type="date" data-exdue="${i}" value="${esc(c.due||'')}" style="font-size:.76em;padding:6px 8px;width:auto">
+              <select class="inp" data-exprio="${i}" style="font-size:.76em;padding:6px 8px;width:auto">
+                ${[['high','عالية'],['mid','متوسطة'],['low','منخفضة']].map(([v,n])=>`<option value="${v}" ${c.prio===v?'selected':''}>${n}</option>`).join('')}
+              </select>
+              <select class="inp" data-exsub="${i}" style="font-size:.76em;padding:6px 8px;width:auto">
+                <option value="">بدون مادة</option>
+                ${(S.subjects||[]).map(s=>`<option value="${s.id}" ${c.sid===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}
+              </select>
+            </div></div></div></div>`).join('');
+    addBtn.disabled=!cands.some(c=>c.on);
+  };
+  out.addEventListener('click',e=>{
+    const b=e.target.closest('[data-exon]'); if(!b) return;
+    const i=+b.dataset.exon; cands[i].on=!cands[i].on;
+    b.classList.toggle('on', cands[i].on);
+    addBtn.disabled=!cands.some(c=>c.on);
+  });
+  out.addEventListener('input',e=>{
+    const t1=e.target.closest('[data-extitle]'); if(t1){ cands[+t1.dataset.extitle].title=t1.value; return; }
+    const d1=e.target.closest('[data-exdue]'); if(d1){ cands[+d1.dataset.exdue].due=d1.value; return; }
+  });
+  out.addEventListener('change',e=>{
+    const p1=e.target.closest('[data-exprio]'); if(p1){ cands[+p1.dataset.exprio].prio=p1.value; return; }
+    const s1=e.target.closest('[data-exsub]'); if(s1){ cands[+s1.dataset.exsub].sid=s1.value; return; }
+  });
+  q('#exRun',mm).onclick=()=>{
+    cands=aiParseTasks(q('#exText',mm).value);
+    draw();
+    if(!cands.length) toast('مفيش حاجة واضحة في النص');
+  };
+  const aib=q('#exAI',mm);
+  if(aib) aib.onclick=async()=>{
+    const txt=q('#exText',mm).value.trim();
+    if(!txt){ toast('الصقي النص الأول'); return; }
+    out.innerHTML='<p class="small mut" style="margin:0">بيقرأ النص...</p>';
+    try{
+      const raw=await callAI(`استخرجي المهام من النص ده. رجّعي JSON بس، مصفوفة من {"title":"...","due":"YYYY-MM-DD أو فراغ","prio":"high|mid|low"}، من غير أي كلام تاني. متخترعيش حاجات مش في النص.\n\nالنص:\n${txt}`);
+      const j=JSON.parse((raw.match(/\[[\s\S]*\]/)||['[]'])[0]);
+      cands=(Array.isArray(j)?j:[]).filter(x=>x&&x.title).slice(0,20).map(x=>({
+        title:String(x.title).slice(0,160),
+        due:/^\d{4}-\d{2}-\d{2}$/.test(String(x.due||''))? String(x.due):'',
+        prio:['high','mid','low'].includes(x.prio)? x.prio:'mid', sid:'', on:true }));
+      if(!cands.length) throw new Error('مفيش مهام في الرد');
+      draw();
+      aiLogAdd({kind:'read', title:'استخراج مهام بالـAI', detail:'قراءة نص بس — مفيش تغيير لحد ما توافقي', undoable:false});
+    }catch(err){
+      out.innerHTML=`<p class="small" style="color:var(--bad);margin:0">مش قادر يستخرج بالـAI (${esc(err.message)})</p>
+        <p class="tiny mut" style="margin:6px 0 0">جرّبي الاستخراج المحلي — بيشتغل من غير نت.</p>`;
+    }
+  };
+  addBtn.onclick=()=>{
+    const pick=cands.filter(c=>c.on && c.title.trim());
+    if(!pick.length){ toast('اختاري مهمة واحدة على الأقل'); return; }
+    const ids=[];
+    pick.forEach(c=>{
+      const task={id:uid(), title:c.title.trim(), notes:'من نص — راجعيها',
+        prio:c.prio||'mid', due:c.due||'', start:'', rec:'none', list:'',
+        subtasks:[], done:false, created:Date.now()};
+      if(c.sid) task.subjectId=c.sid;
+      S.tasks.unshift(task); ids.push(task.id);
+    });
+    aiLogAdd({kind:'task-add', title:'إضافة '+arNum(ids.length)+' مهمة من نص', ids,
+      detail:pick.map(c=>c.title.trim()).slice(0,4).join(' · '), undoable:true});
+    save(); closeModal(mm); render();
+    toast('اتضافت '+arNum(ids.length)+' مهمة — تقدر ترجعها من سجل التغييرات');
+  };
+}
+
+/* ---------- ملخص اليوميات: محلي 100% ---------- */
+const JR_STOP=new Set(['كانت','كان','كنت','النهاردة','النهارده','حسيت','حاسة','كمان','بس','عشان','علشان','لأن','لاني','لأني','اللي','التي','الذي','في','من','على','علي','عن','إلى','الى','مع','ده','دي','دا','هو','هي','أنا','انا','إحنا','احنا','مش','لا','ما','كل','حاجة','حاجه','كده','كدا','بعد','قبل','لحد','عند','عندي','فيه','فيها','بقي','بقى','بقيت','جدا','أوي','اوي','شوية','شويه','يوم','اليوم','وقت','لما','لو','إن','ان','إنه','انه','زي','زيي','برضه','تاني','تاني','حاولت','عايزة','عاوزة','محتاجة','قدرت','مقدرتش','بقالي','مفيش','فيها','عليا','ليا','عليه','علينا']);
+function journalLocalSummary(days){
+  const since=addDays(todayISO(),-(days||30));
+  const list=(S.journal||[]).filter(j=>j.date && j.date>=since).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  if(!list.length) return null;
+  const moods=list.map(j=>clamp(j.mood==null?2:j.mood,0,4));
+  const moodAvg=sum(moods)/moods.length;                       // 0 = أحسن
+  const energy=list.map(j=>+j.energy||3);
+  const energyAvg=sum(energy)/energy.length;
+  const tags={}; list.forEach(j=>(j.tags||[]).forEach(tg=>{ const k=String(tg).trim(); if(k) tags[k]=(tags[k]||0)+1; }));
+  const topTags=Object.keys(tags).sort((a,b)=>tags[b]-tags[a]).slice(0,4);
+  const words={};
+  list.forEach(j=>String(j.text||'').split(/[\s،.,؛:!؟"'()\-]+/).forEach(w=>{
+    w=w.trim(); if(w.length<4||JR_STOP.has(w)||/^\d+$/.test(w)) return; words[w]=(words[w]||0)+1;
+  }));
+  const topWords=Object.keys(words).filter(w=>words[w]>1).sort((a,b)=>words[b]-words[a]).slice(0,5);
+  let streak=0, d=todayISO();
+  const dates=new Set(list.map(j=>j.date));
+  if(!dates.has(d)) d=addDays(d,-1);
+  while(dates.has(d)){ streak++; d=addDays(d,-1); }
+  const withText=list.filter(j=>String(j.text||'').trim().length>0).length;
+  return {n:list.length, withText, moodAvg, energyAvg, topTags, topWords, streak,
+    from:list[0].date, to:list[list.length-1].date, days:days||30};
+}
+function journalSummaryHTML(){
+  const p=aiPerm();
+  if(!p.journalLocal){
+    return `<div class="card" style="border-color:rgba(46,230,196,.3)">
+      <div class="row between"><div class="grow"><b class="small">ملخص يومياتك</b>
+        <div class="tiny mut" style="margin-top:4px">بيتحسب على جهازك بالكامل — مفيش أي كلمة بتطلع من التطبيق، ولا بيتصل بأي خدمة.</div></div></div>
+      <button class="btn pri block" style="margin-top:10px" data-jrsum="on">${icon('lock')} فعّلي الملخص المحلي</button>
+      <p class="tiny mut" style="margin:8px 0 0">لما تفعّليه، التطبيق بيقرأ تدويناتك جوه المتصفح بس ويطلع أرقام وكلمات مكررة. ولا حرف بيتشحن للنت.</p></div>`;
+  }
+  const s=journalLocalSummary(30);
+  if(!s){
+    return `<div class="card"><div class="row between"><b class="small">ملخص يومياتك</b>
+      <button class="btn sm ghost" data-jrsum="off">إيقاف</button></div>
+      <p class="small mut" style="margin:8px 0 0">لسه مفيش تدوينات في آخر ٣٠ يوم. اكتبي سطر واحد وهتلاقي ملخص هنا.</p></div>`;
+  }
+  const moodWord = s.moodAvg<1.2?'مبسوطة':s.moodAvg<2?'كويسة':s.moodAvg<3?'متوسطة':s.moodAvg<4?'متضايقة':'مضغوطة';
+  const trend = s.energyAvg>=4?'طاقتك عالية':s.energyAvg>=3?'طاقتك متوسطة':'طاقتك واطية';
+  return `<div class="card"><div class="row between"><b class="small">ملخص يومياتك · ٣٠ يوم</b>
+    <button class="btn sm ghost" data-jrsum="off">إيقاف</button></div>
+    <div class="grid g3" style="margin-top:10px">
+      <div class="stat"><div class="n">${arNum(s.n)}</div><div class="l">تدوينة</div></div>
+      <div class="stat"><div class="n">${arNum(s.streak)}</div><div class="l">أيام متتالية</div></div>
+      <div class="stat"><div class="n">${arNum(Math.round(s.energyAvg*10)/10)}</div><div class="l">متوسط الطاقة</div></div>
+    </div>
+    <p class="small" style="margin:10px 0 0;line-height:1.8">غالبًا كنتِ <b>${esc(moodWord)}</b>، و${esc(trend)}. كتبتِ ${arNum(s.withText)} تدوينة فيها كلام فعلي من ${arNum(s.n)}.</p>
+    ${s.topTags.length?`<div class="chips" style="margin-top:8px">${s.topTags.map(tg=>`<span class="chip">${esc(tg)}</span>`).join('')}</div>`:''}
+    ${s.topWords.length?`<p class="tiny mut" style="margin:8px 0 0">كلمات اتكررت: ${s.topWords.map(w=>esc(w)).join(' · ')}</p>`:''}
+    <p class="tiny mut" style="margin:8px 0 0">محسوب على جهازك من تدويناتك — مفيش أي إرسال لأي خدمة.</p></div>`;
+}
+
+/* ---------- صفحة المركز ---------- */
+function viewAICenter(){
+  const p=aiPerm(), log=aiLogList();
+  const html=`<div class="h1">مركز أمووول الذكي</div>
+  <p class="sub">مساعدين لكل جزء — بيشتغلوا على بياناتك المسجلة بس، وكل تغيير بيتسجل وممكن يترجع</p>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="sec-head"><h2>صلاحيات المساعد</h2><span class="chip">${aiReady()?'متصل':'بدون مفتاح'}</span></div>
+    ${AI_SECTIONS.map(([k,n])=>`<div class="row between perm-row"><span class="small">${n}</span>
+      <button class="switch ${p[k]?'on':''}" data-aip="${k}"></button></div>`).join('')}
+    <div class="row wrap" style="gap:6px;margin-top:10px">${AI_NEVER.map(([k,n])=>`<span class="chip">${icon('lock')} ${n}</span>`).join('')}</div>
+    <p class="tiny mut" style="margin:8px 0 0;line-height:1.7">الأقسام اللي عليها قفل مستبعدة من أي إرسال في الكود نفسه — مش مجرد اختيار. اليوميات ليها مساعد محلي بس (تحت).</p>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="sec-head"><h2>مهام من نص</h2><span class="chip pri">موافقة قبل الإضافة</span></div>
+    <p class="small mut" style="margin:0 0 10px">الصقي رسالة أو ملاحظة، والتطبيق يطلع منها مهام مرتّبة بالتاريخ والمادة. إنتِ اللي توافقي على اللي يتضاف.</p>
+    <button class="btn pri block" data-exopen>${icon('plus')} استخرجي مهام من نص</button>
+  </div>
+
+  ${journalSummaryHTML()}
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="sec-head"><h2>مساعد المذاكرة</h2></div>
+    <p class="small mut" style="margin:0 0 10px">شرح درس، أسئلة تدريب، خطة مراجعة، وتحليل الأخطاء — كله من منهجك المسجّل.</p>
+    <div class="u-btns"><button class="pri" data-aigo="ai">افتحي المساعد</button><button data-aigo="smart">المذاكرة الذكية</button></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="sec-head"><h2>سجل تغييرات الـAI</h2>${log.length?`<span class="chip">${arNum(log.length)}</span>`:''}</div>
+    ${log.length? `<div class="list" style="margin-top:4px">${log.slice(0,12).map(e=>`
+      <div class="item" style="padding-inline:0;align-items:flex-start">
+        <span class="chip ${e.undone?'':(e.undoable?'pri':'')}">${e.undoable?'تغيير':'قراءة'}</span>
+        <div class="grow"><div class="t" style="font-size:.86em">${esc(e.title||'')}</div>
+          <div class="d">${esc(e.detail||'')}${e.at?' · '+esc(aiWhen(e.at)):''}</div></div>
+        ${e.undoable? (e.undone? '<span class="tiny mut">اترجعت</span>' : `<button class="btn sm" data-aiundo="${e.id}">تراجع</button>`) : ''}
+      </div>`).join('')}</div>`
+      : '<p class="small mut" style="margin:0">لسه مفيش حاجة. أي استخدام للمساعد أو تغيير بيتسجل هنا بالتاريخ.</p>'}
+  </div>
+
+  <div class="card" style="background:var(--card-2)">
+    <div class="row"><span class="chip ok">${icon('lock')} خصوصية</span></div>
+    <p class="small" style="margin:8px 0 0;line-height:1.8;color:var(--txt-2)">اليوميات والصحة والدورة والفلوس والذكريات مش بتتبعت لأي خدمة ذكاء اصطناعي — أبدًا، ومهما كانت الإعدادات. اللي بيتبعت (لو فعّلتِ مفتاح) هو نص المهمة أو الدرس اللي إنتِ كاتباه بنفسك.</p></div>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      const sp=e.target.closest('[data-aip]');
+      if(sp){ const k=sp.dataset.aip; p[k]=!p[k]; save(); render(); toast(p[k]? 'المساعد يقدر يقرأ '+k : 'اتقفل'); return; }
+      const js=e.target.closest('[data-jrsum]');
+      if(js){ p.journalLocal = js.dataset.jrsum==='on'; save(); render();
+        toast(p.journalLocal? 'الملخص المحلي اتفعّل — على جهازك بس':'اتوقف الملخص'); return; }
+      const ex=e.target.closest('[data-exopen]'); if(ex){ aiExtractOpen(''); return; }
+      const g1=e.target.closest('[data-aigo]'); if(g1){ go(g1.dataset.aigo); return; }
+      const un=e.target.closest('[data-aiundo]');
+      if(un){
+        const id=un.dataset.aiundo;
+        confirmBox('ترجع التغيير ده؟ الحاجات اللي اتضافت هتتشال.',()=>{
+          const ok=aiUndo(id);
+          if(ok){ render(); toast('اترجع'); } else toast('مش قادر يترجع التغيير ده');
+        },{yes:'تراجع'});
+        return;
+      }
+    };
+  });
+  return html;
+}
+
+/* ---- view-quick.js ---- */
+/* ================= AMOL OS — الاختصارات السريعة ================= */
+function osShortcuts(){
+  if(!Array.isArray(S.settings.shortcuts)) S.settings.shortcuts=['task-new','water','journal','plan-ai'];
+  return S.settings.shortcuts.filter(k=>OS_ACTIONS.some(a=>a.k===k));
+}
+const OS_ACTIONS=[
+  {k:'task-new', n:'مهمة جديدة', ic:'plus', run:()=>{ go('/tasks'); setTimeout(()=>{ try{ taskForm(); }catch(e){} },260); }},
+  {k:'water',    n:'سجّلي كوباية مياه', ic:'water', run:()=>{ addWater(250); toast('اتسجلت +٢٥٠ مل'); }},
+  {k:'mood',     n:'سجّلي مزاجك', ic:'heart', run:()=>{ quickMood(1); }},
+  {k:'journal',  n:'تدوينة جديدة', ic:'journal', run:()=>{ go('/journal'); }},
+  {k:'focus',    n:'مؤقت التركيز', ic:'clock', run:()=>{ go('/focus'); }},
+  {k:'plan-ai',  n:'خطة النهاردة بالـAI', ic:'ai', run:()=>{ S.aiPending='اعمليلي خطة النهاردة من بياناتي'; save(); go('/ai'); }},
+  {k:'extract',  n:'مهام من نص', ic:'note', run:()=>{ aiExtractOpen(''); }},
+  {k:'os',       n:'مركز القيادة', ic:'gear', run:()=>{ go('/os'); }},
+  {k:'notif',    n:'الإشعارات', ic:'bell', run:()=>{ go('/notifications'); }},
+  {k:'aicenter', n:'مركز الذكاء', ic:'sparkle', run:()=>{ go('/aicenter'); }},
+  {k:'study',    n:'جلسة مذاكرة', ic:'book', run:()=>{ go('/study'); }},
+  {k:'spaced',   n:'مراجعة متباعدة', ic:'reset', run:()=>{ go('/spaced'); }},
+  {k:'exams',    n:'امتحاناتي', ic:'cal', run:()=>{ go('/exams'); }},
+  {k:'prayer',   n:'العبادات', ic:'moon', run:()=>{ go('/spirit'); }},
+  {k:'reports',  n:'التقارير', ic:'chart', run:()=>{ go('/reports'); }},
+  {k:'search',   n:'بحث شامل', ic:'search', run:()=>{ go('/search'); }},
+  {k:'backup',   n:'نسخة احتياطية', ic:'download', run:()=>{ try{ exportData(false); }catch(e){ toast('مش متاح دلوقتي'); } }},
+  {k:'settings', n:'الإعدادات', ic:'gear', run:()=>{ go('/settings'); }},
+  {k:'home',     n:'الرئيسية', ic:'home', run:()=>{ go('/'); }}
+];
+function osActRun(k){
+  const a=OS_ACTIONS.find(x=>x.k===k); if(!a) return;
+  try{ sfx('tap'); }catch(e){}
+  a.run();
+}
+function osToggleShortcut(k){
+  const cur=osShortcuts();
+  S.settings.shortcuts = cur.includes(k)? cur.filter(x=>x!==k) : cur.concat([k]);
+  save(); render();
+  toast(cur.includes(k)? 'اتشالت من اختصاراتك':'اتضافت لاختصاراتك');
+}
+function quickHomeCard(){
+  const pin=osShortcuts().slice(0,4);
+  const acts=pin.map(k=>OS_ACTIONS.find(a=>a.k===k)).filter(Boolean);
+  const un=notifUnread().length;
+  return `<div class="card"><div class="sec-head"><h2>اختصارات سريعة</h2>
+      <a class="more" href="#/quick">الكل ${icon('back')}</a></div>
+    <div class="row wrap" style="gap:8px">
+      ${acts.map(a=>`<button class="btn sm" data-qk="${a.k}">${icon(a.ic)} ${esc(a.n)}</button>`).join('')}
+      ${un?`<a class="btn sm pri" href="#/notifications">${icon('bell')} ${arNum(un)} إشعار</a>`:''}
+    </div>
+    <p class="tiny mut" style="margin:8px 0 0">تقدر تغيّر الاختصارات من صفحة الاختصارات — أو من الكيبورد Ctrl+K.</p></div>`;
+}
+function viewQuick(){
+  const pin=osShortcuts();
+  const html=`<div class="h1">اختصارات سريعة</div>
+  <p class="sub">كل حاجة بتعملها كتير على بعد دوسة واحدة</p>
+  <div class="card" style="margin-bottom:12px">
+    <div class="sec-head"><h2>اختصاراتك المثبتة</h2><span class="chip">${arNum(pin.length)}</span></div>
+    <div class="row wrap" style="gap:8px">${pin.map(k=>{ const a=OS_ACTIONS.find(x=>x.k===k); return a?`<button class="btn sm pri" data-qk="${a.k}">${icon(a.ic)} ${esc(a.n)}</button>`:''; }).join('')||'<span class="small mut">لسه مختارتيش حاجة — دوسي على ☆ جنب أي اختصار تحت</span>'}</div>
+  </div>
+  <div class="card">
+    <div class="sec-head"><h2>كل الاختصارات</h2></div>
+    <div class="list">${OS_ACTIONS.map(a=>`<div class="item" style="padding-inline:0">
+      <span class="nf-ic p1">${icon(a.ic)}</span>
+      <div class="grow" data-qk="${a.k}"><div class="t" style="font-size:.9em">${esc(a.n)}</div></div>
+      <button class="icon-btn sm ${pin.includes(a.k)?'on':''}" data-qpin="${a.k}" title="تثبيت">${icon('star')}</button>
+    </div>`).join('')}</div>
+  </div>
+  <p class="tiny mut center" style="margin-top:14px">على الكيبورد: Ctrl+K (أو ⌘K) يفتح الاختصارات في أي مكان.</p>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      const pn=e.target.closest('[data-qpin]'); if(pn){ osToggleShortcut(pn.dataset.qpin); return; }
+      const qk=e.target.closest('[data-qk]'); if(qk){ osActRun(qk.dataset.qk); return; }
+    };
+  });
+  return html;
+}
+/* ---------- لوحة الاختصارات (Ctrl+K) ---------- */
+function openPalette(){
+  if(document.querySelector('#palMask')) return;
+  const m=modal({title:'اختصارات وبحث', body:`
+    <div class="field" style="margin-bottom:8px"><input class="inp" id="palQ" placeholder="اكتبي أمر… أو دوري في التطبيق" autocomplete="off"></div>
+    <div id="palOut" style="max-height:56vh;overflow:auto"></div>`, footer:`<button class="btn" data-palc>إغلاق</button>`});
+  const mm=_modalStack[_modalStack.length-1]; mm.id='palMask';
+  const inp=q('#palQ',mm), out=q('#palOut',mm);
+  const pin=osShortcuts();
+  const draw=()=>{
+    const v=inp.value.trim().toLowerCase();
+    const acts=OS_ACTIONS.filter(a=>!v || a.n.toLowerCase().includes(v) || a.k.includes(v))
+      .sort((a,b)=> (pin.includes(b.k)?1:0)-(pin.includes(a.k)?1:0));
+    let extra='';
+    if(v.length>1){
+      const hits=doSearch(v);
+      if(hits && hits.indexOf('مفيش نتايج')<0) extra=`<div class="small mut" style="margin:10px 0 6px">من بياناتك</div>${hits}`;
+    }
+    out.innerHTML=`${acts.length?`<div class="small mut" style="margin-bottom:6px">أوامر</div>
+      <div class="list">${acts.slice(0,8).map(a=>`<button class="item" style="width:100%;text-align:start;color:inherit;padding-inline:0" data-pal="${a.k}">
+        <span class="nf-ic p1">${icon(a.ic)}</span><div class="grow"><div class="t" style="font-size:.9em">${esc(a.n)}</div></div>
+        ${pin.includes(a.k)?`<span class="tiny mut">مثبّت</span>`:''}</button>`).join('')}</div>`:''}
+      ${extra}`;
+    out.onclick=e=>{
+      const a=e.target.closest('[data-pal]'); if(a){ closeModal(mm); osActRun(a.dataset.pal); return; }
+      const g1=e.target.closest('[data-go]'); if(g1){ closeModal(mm); go(g1.dataset.go); }
+    };
+  };
+  inp.oninput=draw; draw();
+  q('[data-palc]',mm).onclick=()=>closeModal(mm);
+  inp.onkeydown=e=>{
+    if(e.key==='Enter'){ e.preventDefault(); const first=q('[data-pal]',out)||q('[data-go]',out); if(first) first.click(); }
+    if(e.key==='Escape'){ closeModal(mm); }
+  };
+  setTimeout(()=>inp.focus(),120);
+}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey) && (e.key==='k'||e.key==='K')){
+    e.preventDefault(); openPalette();
+  }
+});
+
 /* ---- view-smart.js ---- */
 /* ================= المذاكرة الذكية (٤١-٦٠) ================= */
 function sm(){ S.smart = S.smart || {}; return S.smart; }
@@ -10472,6 +11059,9 @@ function registerRoutes(){
   route('/calendar', viewCalendar);
   route('/life', lifeEntry);
   route('/os', viewOSRoute);
+  route('/notifications', viewNotifications);
+  route('/aicenter', viewAICenter);
+  route('/quick', viewQuick);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
@@ -10529,6 +11119,8 @@ async function boot(){
     else { const co3=S.settings.cards.order||[]; if(co3.includes('today')){ S.settings.cards.order=co3.filter(k=>k!=='today'); save(); } }
     const co2=S.settings.cards.order||[];
     if(!co2.includes('noor')){ S.settings.cards.order=['hero','tree','platform','noor'].concat(co2.filter(k=>k!=='hero'&&k!=='platform'&&k!=='tree')); save(); }
+    const cq=S.settings.cards.order||[];
+    if(!cq.includes('quick')){ const nxq=cq.filter(k=>k!=='quick'); const oi=nxq.indexOf('os'); nxq.splice(oi>=0?oi+1:1,0,'quick'); S.settings.cards.order=nxq; save(); }
     else { const co4=S.settings.cards.order||[]; const ti=co4.indexOf('tree'), hi2=co4.indexOf('hero');
       if(ti>hi2+1 || ti<0){ const nx4=co4.filter(k=>k!=='tree'); nx4.splice(hi2+1,0,'tree'); S.settings.cards.order=nx4; save(); } }
   }catch(e){}
