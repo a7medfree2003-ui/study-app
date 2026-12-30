@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612302336">
+<meta name="amool-build" content="202612302341">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1285,6 +1285,29 @@ body[data-th="spirit"] .grain{opacity:.2}
   .brand span{letter-spacing:1px}
   .brand b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+
+/* ===== لحظة اليوم ===== */
+.lock.qm{background:rgba(5,4,12,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:120;padding:22px;
+  display:flex;align-items:center;justify-content:center;animation:qmfade .28s ease}
+@keyframes qmfade{from{opacity:0}to{opacity:1}}
+.qm-card{position:relative;width:100%;max-width:330px;border-radius:26px;overflow:hidden;padding:2px;
+  background:linear-gradient(150deg,rgba(46,230,196,.55),rgba(124,107,255,.5) 45%,rgba(255,95,162,.45));
+  box-shadow:0 24px 60px -24px rgba(124,107,255,.6);animation:qmpop .42s cubic-bezier(.2,.9,.2,1)}
+@keyframes qmpop{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
+.qm-card.qm-still{animation:none}
+.qm-glow{position:absolute;inset:-40%;background:radial-gradient(circle at 30% 20%,rgba(46,230,196,.35),transparent 55%),
+  radial-gradient(circle at 80% 80%,rgba(255,95,162,.3),transparent 55%);pointer-events:none}
+.qm-body{position:relative;border-radius:24px;padding:20px 18px 16px;background:linear-gradient(160deg,#141026,#0b0916);
+  border:1px solid rgba(255,255,255,.07)}
+.qm-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.qm-tag{font-size:.62em;letter-spacing:.5px;color:#b9a6ff;background:rgba(124,107,255,.16);
+  border:1px solid rgba(185,166,255,.3);border-radius:999px;padding:4px 10px}
+.qm-date{font-size:.6em;color:#8f88ad}
+.qm-txt{font-size:1.02em;line-height:1.95;color:#f2eeff;margin:0;font-weight:600}
+.qm-src{font-size:.66em;color:#a9a2c9;margin:12px 0 0}
+.qm-btn{width:100%;margin-top:16px;padding:12px;border-radius:16px;border:0;color:#150f26;font-weight:700;font-size:.9em;
+  font-family:inherit;background:linear-gradient(120deg,#5ff0d4,#9b8cff 60%,#ff9ecb);cursor:pointer}
+.qm-out{opacity:0;transition:opacity .28s ease}
 
 </style>
 </head>
@@ -7242,6 +7265,8 @@ function viewSettings(){
     <button class="btn pri block" style="margin-top:12px" data-saveme>حفظ</button>
   </div>
 
+  ${(typeof quoteSettingsCard==='function')? quoteSettingsCard() : ''}
+
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>ترتيب الرئيسية</h2></div>
     <p class="tiny mut" style="margin:0 0 8px">طلّعي أو نزّلي البطاقات، أو خبيها.</p>
     ${order.map((k,i)=>`<div class="item" style="padding-inline:0"><div class="grow"><div class="small">${esc(CARD_NAMES[k]||k)}</div></div>
@@ -7282,7 +7307,7 @@ function viewSettings(){
     <p class="small" style="margin:0;color:var(--txt-2)">على أندرويد: افتحي الصفحة في Chrome، وبعدين من القائمة (⋮) اختاري «إضافة إلى الشاشة الرئيسية». كده بيفتح زي أي تطبيق، وبيشتغل من غير نت.</p>
     <p class="tiny mut" style="margin:8px 0 0">لو فتحتيه من ملف محفوظ، خليه في مكان ثابت ومتمسحيهوش — البيانات متخزنة في المتصفح ومربوطة بالملف.</p></div>
   <p class="tiny mut center" style="margin:16px 0 0">عالم أمووول · نسخة ١ · بيانات محلية بدون تسجيل دخول</p>`;
-  after(()=>{ settingsHandlers(); });
+  after(()=>{ settingsHandlers(); try{ if(typeof quoteSettingsBind==='function') quoteSettingsBind(q('#view')); }catch(e){} });
   return html;
 }
 function settingsHandlers(){
@@ -10410,6 +10435,117 @@ function viewStudyIntel(){
   return html;
 }
 
+/* ---- view-quote.js ---- */
+/* ================= AMOL OS — لحظة اليوم ================= */
+/* كارت اقتباس يومي. كل الاقتباسات إما من القرآن بسورة مكتوبة، أو جُمل عامة بدون نسبة لأي حد.
+   ممنوع نسبة كلام لحد مش متأكدين منه. */
+const QUOTES_BUILTIN=[
+  {t:'مش مطلوب منك تعملي كل حاجة النهاردة. حاجة واحدة صغيرة، وتعمليها بجد، كفاية.', s:''},
+  {t:'التعب مش علامة إنك ضعيفة. التعب ده دليل إنك بتحاولي.', s:''},
+  {t:'كل صفحة بتفتحيها وانتي مش قادرة، دي صفحة بتتحسب لك.', s:''},
+  {t:'لو الدنيا كبرت عليكي، صغّريها لمهمة واحدة. وبعدها واحدة تانية.', s:''},
+  {t:'اللي فات مش هو اللي هيحدد بكرة. اللي هتعمليه بعد شوية هو اللي هيحدد.', s:''},
+  {t:'إنتِ مش متأخرة عن حد. إنتِ في طريقك، والطريق مختلف عن طريق غيرك.', s:''},
+  {t:'المراجعة اللي بتعمليها وانتي زهقانة بتفرق أكتر مما تتخيلي.', s:''},
+  {t:'خدي نفس عميق. الدنيا مش سباق، وإنتِ مش مضطرة تجري فيه.', s:''},
+  {t:'مفيش حد شايف تعبك دلوقتي، بس النتيجة هتتكلم عنك.', s:''},
+  {t:'وَقُل رَّبِّ زِدْنِي عِلْمًا', s:'سورة طه'},
+  {t:'إِنَّ مَعَ الْعُسْرِ يُسْرًا', s:'سورة الشرح'},
+  {t:'وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ', s:'سورة الطلاق'},
+  {t:'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا', s:'سورة البقرة'},
+  {t:'اصبري شوية. الحلو بييجي في الآخر من غير ما يقول.', s:''},
+  {t:'النجاح مش إنك متتعبش. النجاح إنك تكمّلي وانتي تعبانة.', s:''},
+  {t:'امتى آخر مرة عملتي حاجة لنفسك وانتِ فخورة بيها؟ النهاردة فرصة.', s:''},
+  {t:'اللي بيحلم كبير بيتعب كبير. وده مش عيب، ده تمن الحلم.', s:''},
+  {t:'يوم وحش مش نهاية الحكاية. الحكاية بتتكتب سطر كل يوم، وإنتِ اللي بتكتبيها.', s:''}
+];
+function quoteOn(){ return S.settings.quoteOff!==true; }
+function quoteCustom(){ if(!Array.isArray(S.quotes)) S.quotes=[]; return S.quotes; }
+function quotePool(){
+  const custom=quoteCustom().filter(q=>q && q.on!==false && String(q.t||'').trim());
+  return QUOTES_BUILTIN.concat(custom.map(q=>({t:String(q.t).trim(), s:String(q.s||'').trim(), custom:true, id:q.id})));
+}
+function quoteOfDay(){
+  const pool=quotePool();
+  if(!pool.length) return null;
+  const t=todayISO();
+  const day=Math.floor(parseISO(t).getTime()/864e5);
+  return pool[((day%pool.length)+pool.length)%pool.length];
+}
+function quoteSeenToday(){ return S.settings.quoteSeenDate===todayISO(); }
+function showMomentOfDay(tries){
+  tries=tries||0;
+  if(!quoteOn() || quoteSeenToday()) return;
+  if(document.querySelector('#momentDay')) return;
+  if((document.querySelector('.mask') || document.querySelector('#amoolDaily')) && tries<4){
+    setTimeout(()=>showMomentOfDay(tries+1), 1600);
+    return;
+  }
+  const qt=quoteOfDay(); if(!qt) return;
+  const reduce=(()=>{ try{ return !!S.settings.reduceMotion || (matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } })();
+  const el=document.createElement('div'); el.className='lock qm'; el.id='momentDay';
+  el.innerHTML=`<div class="qm-card ${reduce?'qm-still':''}" role="dialog" aria-label="لحظة اليوم">
+    <div class="qm-glow"></div>
+    <div class="qm-body">
+      <div class="qm-top"><span class="qm-tag">لحظة اليوم</span><span class="qm-date">${esc(fmtD(todayISO()))}</span></div>
+      <p class="qm-txt">${esc(qt.t)}</p>
+      ${qt.s? `<p class="qm-src">${esc(qt.s)}</p>`:''}
+      <button class="qm-btn" data-qm-close>يلا نبدأ</button>
+    </div>
+  </div>`;
+  document.body.appendChild(el);
+  let done=false;
+  const close=()=>{ if(done) return; done=true; S.settings.quoteSeenDate=todayISO(); save(); el.classList.add('qm-out'); setTimeout(()=>el.remove(), reduce?0:280); };
+  el.querySelector('[data-qm-close]').onclick=close;
+  el.onclick=ev=>{ if(ev.target===el) close(); };
+  setTimeout(()=>{ if(!done && !document.querySelector('.mask')) close(); }, 9000);
+}
+function quoteSettingsCard(){
+  const custom=quoteCustom();
+  return `<div class="card" style="margin-bottom:12px">
+    <div class="row between"><div class="grow"><b class="small">لحظة اليوم</b>
+      <div class="tiny mut" style="margin-top:4px">كارت اقتباس بيظهر أول ما تفتحي التطبيق، مرة واحدة في اليوم.</div></div>
+      <button class="switch ${quoteOn()?'on':''}" data-qmtoggle></button></div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="btn sm" data-qmadd>${icon('plus')} اقتباس من عندي</button>
+      <span class="tiny mut">${arNum(quotePool().length)} اقتباس في الدورة</span>
+    </div>
+    ${custom.length? `<div class="list" style="margin-top:8px">${custom.map(q=>`<div class="item" style="padding-inline:0">
+        <button class="check ${q.on!==false?'on':''}" data-qmon="${q.id}">${icon('check')}</button>
+        <div class="grow" data-qmedit="${q.id}"><div class="t" style="font-size:.85em">${esc(String(q.t||'').slice(0,60))}</div>
+          <div class="d">${esc(q.s||'بدون نسبة')}</div></div>
+        <button class="icon-btn" data-qmdel="${q.id}">${icon('trash')}</button></div>`).join('')}</div>`:''}
+    <p class="tiny mut" style="margin:8px 0 0;line-height:1.7">الاقتباسات الجاهزة كلها إما آيات بسورة مكتوبة أو جُمل عامة بدون نسبة لحد. اقتباساتك بتدخل الدورة معاهم.</p>
+  </div>`;
+}
+function quoteSettingsBind(root){
+  if(!root || root.dataset.qmb==='1') return;
+  root.dataset.qmb='1';
+  root.addEventListener('click',e=>{
+    const tg=e.target.closest('[data-qmtoggle]');
+    if(tg){ S.settings.quoteOff = quoteOn(); save(); render(); toast(quoteOn()? 'لحظة اليوم اتفعّلت':'اتقفلت'); return; }
+    const ad=e.target.closest('[data-qmadd]'); if(ad){ quoteForm(null); return; }
+    const ed=e.target.closest('[data-qmedit]'); if(ed){ quoteForm(quoteCustom().find(q=>q.id===ed.dataset.qmedit)); return; }
+    const dl=e.target.closest('[data-qmdel]'); if(dl){ confirmBox('تحذفي الاقتباس؟',()=>{ S.quotes=quoteCustom().filter(q=>q.id!==dl.dataset.qmdel); save(); render(); },{danger:true}); return; }
+    const on=e.target.closest('[data-qmon]'); if(on){ const q=quoteCustom().find(x=>x.id===on.dataset.qmon); if(q){ q.on = q.on===false; save(); render(); } return; }
+  });
+}
+function quoteForm(q){
+  const isNew=!q;
+  q = q || {id:uid(), t:'', s:'', on:true};
+  formModal({title:isNew?'اقتباس جديد':'تعديل الاقتباس', values:q, submitLabel:isNew?'إضافة':'حفظ',
+    fields:[
+      {k:'t',label:'الاقتباس',type:'textarea',ph:'جملة قصيرة قوية…'},
+      {k:'s',label:'المصدر (لو معروف)',ph:'سيبيه فاضي لو مش متأكد — مش هننسب لحد غلط'}
+    ],
+    submit:d=>{
+      const t=String(d.t||'').trim(); if(!t){ toast('اكتبي الاقتباس'); return false; }
+      q.t=t; q.s=String(d.s||'').trim();
+      if(isNew){ q.on=true; quoteCustom().unshift(q); }
+      save(); render(); toast('اتحفظ');
+    }});
+}
+
 /* ---- view-smart.js ---- */
 /* ================= المذاكرة الذكية (٤١-٦٠) ================= */
 function sm(){ S.smart = S.smart || {}; return S.smart; }
@@ -11274,6 +11410,7 @@ async function boot(){
   else render();
   checkLock();
   setTimeout(()=>{ try{ if(S.settings.onboarded) showDailyMessage(); }catch(e){} }, 1200);
+  setTimeout(()=>{ try{ if(S.settings.onboarded && typeof showMomentOfDay==='function') showMomentOfDay(0); }catch(e){} }, 3200);
   setTimeout(()=>{ try{ maybeNotifyRevision(); }catch(e){} }, 2500);
   setTimeout(()=>{ try{ armReminders(); syncNativeAlarms(); }catch(e){} }, 3000);
 
