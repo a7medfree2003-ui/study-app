@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612300836">
+<meta name="amool-build" content="202612301547">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2654,6 +2654,10 @@ function viewCourse(s){
 
 /* ---------- lecture page ---------- */
 function viewLecture(id, lid){
+  if(typeof ensureCurriculum==='function' && typeof _chemReady!=='undefined' && !_chemReady){
+    ensureCurriculum().then(()=>{ try{ render(); }catch(e){} }).catch(()=>{});
+    return `<div class="neo-pan" style="text-align:center;padding:40px 16px"><div class="jr-muted">بنجهّز المحاضرة…</div></div>`;
+  }
   const s = subj(id);
   if(!s || !isCourseSubject(s)) return `<div class="h1">المحاضرة مش موجودة</div>`;
   const f = findLecture(s, lid);
@@ -2687,10 +2691,12 @@ function viewLecture(id, lid){
       </div></div>
     ${(l.items||[]).length? (l.items||[]).map(it=>{
       const vw = it.k==='video' ? videoWatch(l, it.t) : null;
-      const plat = it.url || l.url || (s.platformUrl||'https://magacademy.co/attachments');
+      const localPdf = (S.pdfLocal||{})[it.id];
+      const pdfMode = S.settings.pdfMode || 'link';
+      const plat = (it.k==='file' && pdfMode==='local' && localPdf) ? '#' : (it.url || l.url || (s.platformUrl||'https://magacademy.co/attachments'));
       return `<div class="item-row ${it.d?'is-done':''} ${it.h?'is-hard':''}" data-item="${it.id}">
         <span class="ir-kind">${CHEM_KIND[it.k]?CHEM_KIND[it.k].emo:'•'}</span>
-        <a class="grow" style="min-width:0;text-decoration:none;color:inherit" href="${esc(plat)}" target="_blank" rel="noopener" data-plat="${it.id}">
+        <a class="grow" style="min-width:0;text-decoration:none;color:inherit" href="${esc(plat)}" ${plat==='#'?'data-openpdf="'+it.id+'"':'target="_blank" rel="noopener"'} data-plat="${it.id}">
           <span class="ir-name">${esc(it.t)}</span>
           <span class="ir-meta">
             ${it.q!=null?`<span class="mini-chip">${arNum(it.q)} سؤال</span>`:''}
@@ -2698,11 +2704,12 @@ function viewLecture(id, lid){
             ${it.s?`<span class="mini-chip">${fmtSize(it.s)}</span>`:''}
             ${vw!=null && vw>0 && vw<70?`<span class="mini-chip warn">🔁 مراجعة · ${arNum(vw)}٪</span>`:''}
             <span class="mini-chip">${CHEM_KIND[it.k]?CHEM_KIND[it.k].label:'عنصر'}</span>
-            <span class="mini-chip plat">${it.url?'↗ افتحي اللينك':'↗ على المنصة'}</span>
+            ${it.k==='file'? `<span class="mini-chip plat">${pdfMode==='local'? (localPdf? '📁 على جهازك':'⬇️ مش محمّل') : (it.url?'↗ لينك المنصة':'↗ على المنصة')}</span>` : `<span class="mini-chip plat">${it.url?'↗ افتحي اللينك':'↗ على المنصة'}</span>`}
           </span>
         </a>
         <span class="ir-btns">
           <button class="tbtn ${it.d?'on':''}" data-done="${it.id}">خلصته</button>
+          ${it.k==='file' && (S.settings.pdfMode||'link')==='local' ? `<button class="tbtn" data-attachpdf="${it.id}">${localPdf?'تغيير':'حمّلي'}</button>` : ''}
           <button class="tbtn warn ${it.h?'on':''}" data-hard="${it.id}">مش فاهم</button>
         </span>
       </div>`;}).join('') : `<p class="small mut" style="padding:14px 16px;margin:0">مفيش عناصر في المحاضرة دي — ضيفي «+ عنصر».</p>`}
@@ -2717,6 +2724,10 @@ function viewLecture(id, lid){
       if(e.target.closest('[data-explain]')){ amoolExplain(l.title, s.name); return; }
       const qz=e.target.closest('[data-quiz]'); if(qz){ quizModal(l); return; }
       const aq=e.target.closest('[data-addq]'); if(aq){ questionForm(l); return; }
+      const op=e.target.closest('[data-openpdf]');
+      if(op){ e.preventDefault(); openLocalPdf(op.dataset.openpdf); return; }
+      const ap=e.target.closest('[data-attachpdf]');
+      if(ap){ e.preventDefault(); attachLocalPdf(ap.dataset.attachpdf); return; }
       const d=e.target.closest('[data-done]'), h=e.target.closest('[data-hard]'), ai=e.target.closest('[data-additem]');
       if(ai){ courseItemForm(s,l); return; }
       if(d){ toggleCourseItem(l, d.dataset.done, 'd'); return; }
@@ -2724,6 +2735,32 @@ function viewLecture(id, lid){
     };
   });
   return html;
+}
+
+
+/* ---------- ملفات PDF على الجهاز (وضع «محمّلة عندي») ---------- */
+function openLocalPdf(itemId){
+  const meta=(S.pdfLocal||{})[itemId];
+  if(!meta){ toast('الملف مش محمّل — اضغطي «حمّلي»'); return; }
+  photoGet(itemId).then(rec=>{
+    if(!rec || !rec.blob){ toast('الملف مش موجود على الجهاز'); return; }
+    const u=URL.createObjectURL(rec.blob);
+    window.open(u,'_blank');
+    setTimeout(()=>{ try{ URL.revokeObjectURL(u); }catch(e){} }, 60000);
+  });
+}
+function attachLocalPdf(itemId){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='application/pdf';
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0]; if(!f) return;
+    if(f.size>25*1024*1024){ toast('الحد ٢٥ م.ب للملف'); return; }
+    photoPut({id:itemId, title:f.name, caption:'pdf', album:'pdf', fav:false, created:Date.now(), size:f.size, blob:f}).then(ok=>{
+      if(!ok){ toast('مش قادر أحفظ الملف'); return; }
+      S.pdfLocal=S.pdfLocal||{}; S.pdfLocal[itemId]={name:f.name, size:f.size, at:Date.now()};
+      save(); render(); toast('اتحفظ على جهازك');
+    });
+  };
+  inp.click();
 }
 
 function toggleCourseItem(l, itemId, field){
@@ -6395,6 +6432,13 @@ function viewSettings(){
       <button class="switch ${(s.cards.hidden||[]).includes(k)?'':'on'}" data-hidecard="${k}"></button></div>`).join('')}
   </div>
 
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>ملفات المحاضرات (PDF)</h2></div>
+    <div class="row between" style="margin-bottom:10px"><div><div class="small">طريقة فتح الملفات</div>
+      <div class="tiny mut">لينك = بتفتح على المنصة · محمّلة = بتفتح نسخة على جهازك</div></div></div>
+    <div class="seg"><button class="${(S.settings.pdfMode||'link')==='link'?'on':''}" data-pdfmode="link">لينك المنصة</button><button class="${S.settings.pdfMode==='local'?'on':''}" data-pdfmode="local">محمّلة عندي</button></div>
+    <p class="tiny mut" style="margin:10px 0 0">${(S.settings.pdfMode||'link')==='link'? 'الوضع الحالي: كل ملف بيفتح على المنصة (مفيش تحميل جوه التطبيق).' : 'الوضع الحالي: لو حمّلتي الملف وحطيتيه، بيفتح من جهازك.'}</p>
+  </div>
+
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>المساعد الذكي</h2></div>
     <div class="row between"><div><div class="small">${aiReady()?'متصل':'مفيش مفتاح'}</div><div class="tiny mut">${aiReady()? esc(aiCfg().provider+' · '+(aiCfg().model||AI_DEFAULT[aiCfg().provider].model)):'الوضع الحالي: برومت جاهز للنسخ'}</div></div>
       <button class="btn sm" data-aikey2>${icon('gear')} إعداد</button></div>
@@ -6438,6 +6482,7 @@ function settingsHandlers(){
       if(j>=0&&j<o.length){ o.splice(i,1); o.splice(j,0,k); S.settings.cards.order=o; save(); render(); } return; }
     const hc=e.target.closest('[data-hidecard]'); if(hc){ const k=hc.dataset.hidecard; const h=S.settings.cards.hidden||[];
       S.settings.cards.hidden = h.includes(k)? h.filter(x=>x!==k) : h.concat(k); save(); render(); return; }
+    const pm=e.target.closest('[data-pdfmode]'); if(pm){ S.settings.pdfMode=pm.dataset.pdfmode; save(); render(); toast('اتحفظ'); return; }
     if(e.target.closest('[data-aikey2]')){ aiSettings(); return; }
     if(e.target.closest('[data-export]')){ exportData(false); return; }
     if(e.target.closest('[data-exportphotos]')){ exportData(true); return; }
@@ -7864,7 +7909,7 @@ function smAICard(){
 }
 
 /* ---------- view ---------- */
-function findLecture(id){
+function smFindLecture(id){
   let out=null;
   (S.subjects||[]).forEach(s=>(s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>{ if(l.id===id) out={s,u,l}; })));
   return out;
@@ -7906,22 +7951,22 @@ function viewSmart(){
       if(t.closest('[data-sqstop]')){ sqStop(); _sq.score=null; render(); return; }
       if(t.closest('[data-sqclose]')){ _sq.score=null; render(); return; }
       const st=t.closest('[data-ltstart]');
-      if(st){ const sel=q('[data-ltpick]'); const f=sel? findLecture(sel.value):null;
+      if(st){ const sel=q('[data-ltpick]'); const f=sel? smFindLecture(sel.value):null;
         if(!f){ toast('اختاري درس'); return; }
         ltStart(f.l.id, (f.s.name+' — '+(f.l.title||'')), +st.dataset.ltstart); render(); return; }
       if(t.closest('[data-ltstop]')){ ltStop(); render(); return; }
       if(t.closest('[data-ltdone]')){
-        const f=findLecture(_lt.lid);
+        const f=smFindLecture(_lt.lid);
         if(f){ (f.l.items||[]).forEach(it=>{ it.d=true; }); f.l.status='done'; f.l.reviewAt=addDays(todayISO(),1); }
         ltStop(); addXP(10,'خلّصت درس'); save(); render(); toast('تمام — الدرس اتعلّم'); return; }
       if(t.closest('[data-rlsave]')){
         const sel=q('[data-rlpick]'), ta=q('[data-rltext]');
         const txt=(ta&&ta.value||'').trim(); if(!txt){ toast('اكتبي اللي فاكره'); return; }
-        const f=sel? findLecture(sel.value):null;
+        const f=sel? smFindLecture(sel.value):null;
         smRecall().push({id:uid(), lid:sel?sel.value:'', t:(f?f.l.title:'')+' — '+txt.slice(0,80), txt, date:todayISO()});
         addXP(5,'استرجاع'); save(); render(); toast('اتحفظت المحاولة'); return; }
       if(t.closest('[data-rlopen]')){
-        const sel=q('[data-rlpick]'); const f=sel? findLecture(sel.value):null;
+        const sel=q('[data-rlpick]'); const f=sel? smFindLecture(sel.value):null;
         if(f) go('/academy/'+f.s.id+'/'+f.l.id); return; }
       if(t.closest('[data-expsave]')){
         const qEl=q('[data-expq]'), tEl=q('[data-expt]');
@@ -7936,7 +7981,7 @@ function viewSmart(){
         if(!title){ toast('اكتبي عنوان الدرس'); return; }
         aiTool('explain',{lesson:title+(body? ' — ده شرحي: '+body.slice(0,600):'')}); return; }
       if(t.closest('[data-spgo]')){
-        const sel=q('[data-sppick]'); const f=sel? findLecture(sel.value):null;
+        const sel=q('[data-sppick]'); const f=sel? smFindLecture(sel.value):null;
         if(!f){ toast('اختاري درس'); return; }
         const n=+t.dataset.spgo||3;
         const steps=['قراءة سريعة','فهم الأمثلة','حل أسئلة','تلخيص','مراجعة'];
