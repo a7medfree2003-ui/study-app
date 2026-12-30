@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612302328">
+<meta name="amool-build" content="202612302336">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1947,6 +1947,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/notifications"><i class="dw-ic">🔔</i><span>الإشعارات</span></a>
       <a class="dl" data-act="closemenu" href="#/quick"><i class="dw-ic">⚡</i><span>اختصارات سريعة</span></a>
       <a class="dl" data-act="closemenu" href="#/aicenter"><i class="dw-ic">✨</i><span>مركز الذكاء</span></a>
+      <a class="dl" data-act="closemenu" href="#/studyintel"><i class="dw-ic">📈</i><span>التحليل الدراسي</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -10169,6 +10170,7 @@ const OS_ACTIONS=[
   {k:'aicenter', n:'مركز الذكاء', ic:'sparkle', run:()=>{ go('/aicenter'); }},
   {k:'study',    n:'جلسة مذاكرة', ic:'book', run:()=>{ go('/study'); }},
   {k:'spaced',   n:'مراجعة متباعدة', ic:'reset', run:()=>{ go('/spaced'); }},
+  {k:'studyintel', n:'التحليل الدراسي', ic:'chart', run:()=>{ go('/studyintel'); }},
   {k:'exams',    n:'امتحاناتي', ic:'cal', run:()=>{ go('/exams'); }},
   {k:'prayer',   n:'العبادات', ic:'moon', run:()=>{ go('/spirit'); }},
   {k:'reports',  n:'التقارير', ic:'chart', run:()=>{ go('/reports'); }},
@@ -10266,6 +10268,147 @@ document.addEventListener('keydown',e=>{
     e.preventDefault(); openPalette();
   }
 });
+
+/* ---- view-studyint.js ---- */
+/* ================= AMOL OS — التحليل الدراسي (إتقان · أخطاء · توقّع) ================= */
+/* كل رقم هنا محسوب من بياناتها المسجلة: إتمام الدروس، الثقة، بنك الأسئلة، دفتر الأخطاء، والدرجات.
+   مفيش تخمين ولا نموذج خارجي — التوقّع تقدير من أرقامها وبيتقول كده صريح. */
+function siItems(){
+  const out=[];
+  (S.subjects||[]).forEach(s=>{
+    (s.units||[]).forEach(u=>{
+      (u.lectures||[]).forEach(l=>out.push({s,u,l,kind:'lec'}));
+      (u.lessons||[]).forEach(l=>out.push({s,u,l,kind:'les'}));
+    });
+  });
+  return out;
+}
+function siDone(x){
+  const l=x.l;
+  if(x.kind==='lec' && typeof lecturePct==='function'){ const p=lecturePct(l).p||0; return clamp(p,0,100); }
+  return l.status==='done'?100: l.status==='review'?55: l.status==='in'?30: 0;
+}
+function siMastery(x){
+  const l=x.l, done=siDone(x);
+  const conf = (l.confidence!=null && +l.confidence>0)? clamp((+l.confidence/5)*100,0,100) : null;
+  const bank = (typeof quizBank==='function')? (quizBank()[l.id]||[]) : [];
+  const mist = (S.mistakes||[]).filter(m=>m.lid===l.id);
+  const open = mist.filter(m=>!m.fixed).length;
+  const fixed = mist.length-open;
+  const acc = (fixed+open)>0? Math.round(fixed/(fixed+open)*100) : null;
+  const errPart = clamp(100-open*25,0,100);
+  const base = done>0 ? (done*0.5 + (conf!=null? conf : done)*0.2 + errPart*0.3) : (mist.length? errPart*0.1 : 0);
+  return {done, conf, bank:bank.length, open, fixed, acc, m:clamp(Math.round(base),0,100)};
+}
+function siLevel(m){
+  if(m>=85) return {k:'mastered', n:'متقنة', c:'ok'};
+  if(m>=65) return {k:'good', n:'كويسة', c:'pri'};
+  if(m>=40) return {k:'weak', n:'محتاجة شغل', c:'warn'};
+  if(m>0)   return {k:'low', n:'ضعيفة', c:'bad'};
+  return {k:'none', n:'لسه مبدئتيش', c:''};
+}
+function siRows(){
+  return siItems().map(x=>{
+    const st=siMastery(x);
+    return {x, st, lv:siLevel(st.m)};
+  });
+}
+function siForecast(s, rows){
+  const mine=rows.filter(r=>r.x.s.id===s.id);
+  if(!mine.length) return null;
+  const avg=Math.round(sum(mine,r=>r.st.m)/mine.length);
+  const debt=(s.units||[]).reduce((n,u)=>n+(u.lectures||[]).filter(l=>l.reviewAt&&l.reviewAt<=todayISO()).length,0);
+  const real=(typeof realScores==='function')? realScores().filter(x=>x.sid===s.id) : [];
+  const realAvg = real.length? Math.round(sum(real,x=>x.score/Math.max(1,x.total)*100)/real.length) : null;
+  let base = realAvg!=null? (avg*0.55+realAvg*0.45) : avg*0.9;
+  base = clamp(Math.round(base - Math.min(15,debt*3)),0,100);
+  return {avg, debt, realAvg, realN:real.length, low:clamp(base-8,0,100), high:clamp(base+8,0,100), mid:base,
+    need: mine.filter(r=>r.st.m<60 && r.st.done>0).length, untouched: mine.filter(r=>r.st.done===0).length};
+}
+function siOpenMistakes(){ return (S.mistakes||[]).filter(m=>!m.fixed); }
+function siRetest(){
+  const pool=siOpenMistakes();
+  if(!pool.length){ toast('مفيش أخطاء مستنية — دفترك نضيف'); return; }
+  const pick=pool.slice().sort(()=>Math.random()-.5).slice(0,8);
+  let i=0, right=0;
+  const body=()=>{
+    const m=pick[i];
+    if(!m) return `<div class="center" style="padding:20px 0">
+      <div style="font-size:2em">${right===pick.length?'🎉':'💪'}</div>
+      <b style="display:block;margin-top:8px">خلّصت ${arNum(pick.length)} سؤال</b>
+      <p class="small mut" style="margin:6px 0 0">صح ${arNum(right)} · غلط ${arNum(pick.length-right)}</p>
+      <p class="tiny mut" style="margin:8px 0 0">الأسئلة اللي جبتِها صح اتشالت من دفتر الأخطاء.</p></div>`;
+    return `<div class="tiny mut" style="margin-bottom:8px">سؤال ${arNum(i+1)} من ${arNum(pick.length)}${m.lt? ' · '+esc(m.lt):''}</div>
+      <div style="font-weight:700;font-size:.95em;margin-bottom:10px">${esc(m.q)}</div>
+      <div class="q-opts" data-rt="${m.id}">${(m.opts||[]).map((o,oi)=>`<button class="q-opt" data-rto="${oi}">${esc(o)}</button>`).join('')}</div>`;
+  };
+  const m0=modal({title:'إعادة اختبار الأخطاء', body:body(), footer:`<button class="btn" data-rtc>إغلاق</button>`});
+  const draw=()=>{ q('.sheet-b',m0).innerHTML=body(); };
+  q('[data-rtc]',m0).onclick=()=>{ closeModal(m0); render(); };
+  m0.addEventListener('click',e=>{
+    const b=e.target.closest('[data-rto]'); if(!b) return;
+    const m=pick[i]; const oi=+b.dataset.rto;
+    const box=b.closest('[data-rt]'); if(box.dataset.a) return; box.dataset.a='1';
+    qq('.q-opt',box).forEach((el,k)=>{ if(k===m.a) el.classList.add('ok'); });
+    if(oi===m.a){ right++; m.fixed=true; m.fixedAt=Date.now(); addXP(3,'إعادة اختبار'); }
+    else { b.classList.add('bad'); m.tries=(m.tries||0)+1; }
+    save();
+    setTimeout(()=>{ i++; draw(); }, 800);
+  });
+}
+function viewStudyIntel(){
+  const rows=siRows();
+  const withM=rows.filter(r=>r.st.done>0);
+  const avg = withM.length? Math.round(sum(withM,r=>r.st.m)/withM.length) : 0;
+  const weak = rows.filter(r=>r.st.m<60 && r.st.done>0).sort((a,b)=>a.st.m-b.st.m).slice(0,5);
+  const strong = rows.filter(r=>r.st.m>=65).sort((a,b)=>b.st.m-a.st.m).slice(0,5);
+  const open = siOpenMistakes();
+  const fc = (S.subjects||[]).map(s=>({s,f:siForecast(s,rows)})).filter(x=>x.f);
+  const html=`<div class="h1">التحليل الدراسي</div>
+  <p class="sub">إتقان كل درس، أخطاؤك، وتوقّع مبني على أرقامك</p>
+
+  <div class="grid g3" style="margin-bottom:12px">
+    ${statCard(arNum(avg)+'٪','متوسط الإتقان')}
+    ${statCard(arNum(withM.length),'درس بدأتي فيه')}
+    ${statCard(arNum(open.length),'خطأ مستني')}
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="sec-head"><h2>بنك الأخطاء وإعادة الاختبار</h2><span class="chip ${open.length?'warn':'ok'}">${arNum(open.length)}</span></div>
+    <p class="small mut" style="margin:0 0 10px">الأسئلة اللي غلطتي فيها بترجعلك تاني. لو جاوبتيها صح المرة دي بتتشال من الدفتر لوحدها.</p>
+    <div class="u-btns"><button class="pri" data-siretest>${open.length?'ابدئي إعادة اختبار ('+arNum(Math.min(8,open.length))+')':'مفيش أخطاء'}</button><button data-sigo="mistakes">دفتر الأخطاء</button></div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="sec-head"><h2>توقّع الامتحان</h2><span class="chip">تقدير من بياناتك</span></div>
+    ${fc.length? fc.map(({s,f})=>`<div style="margin-bottom:10px">
+      <div class="row between"><span class="small" style="font-weight:600">${esc(s.name)}</span>
+        <span class="tiny mut">${arNum(f.low)}–${arNum(f.high)}٪</span></div>
+      ${bar(f.mid, f.mid>=65?'ok':f.mid>=40?'':'')}
+      <div class="tiny mut" style="margin-top:4px">${f.realN? 'من '+arNum(f.realN)+' نتيجة مسجّلة + ':''}${f.debt? 'عندك '+arNum(f.debt)+' مراجعة متأخرة · ':''}${f.untouched? arNum(f.untouched)+' درس لسه مبدئتيش فيه':''}</div>
+    </div>`).join('') : '<p class="small mut" style="margin:0">لسه مفيش دروس مسجّلة عشان نحسب منها.</p>'}
+    <p class="tiny mut" style="margin:6px 0 0;line-height:1.7">التوقّع ده حساب من إتمامك وثقتك وأخطائك ودرجاتك — مش تنبؤ مضمون ولا رقم مخترع.</p>
+  </div>
+
+  ${weak.length?`<div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>محتاجة شغل الأول</h2></div>
+    <div class="list">${weak.map(r=>`<div class="item" style="padding-inline:0">
+      <span class="chip bad">${arNum(r.st.m)}٪</span>
+      <div class="grow"><div class="t" style="font-size:.88em">${esc(r.x.l.name||r.x.l.title||'درس')}</div>
+        <div class="d">${esc(r.x.s.name)}${r.x.u&&r.x.u.name? ' · '+esc(r.x.u.name):''}${r.st.open? ' · '+arNum(r.st.open)+' خطأ':''}${r.st.conf!=null? ' · ثقة '+arNum(r.st.conf/20):''}</div></div>
+      <a class="btn sm" href="#/academy/${esc(r.x.s.id)}">افتحي</a></div>`).join('')}</div></div>`:''}
+
+  ${strong.length?`<div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>إتقانك القوي</h2></div>
+    <div class="chips">${strong.map(r=>`<span class="chip ok">${esc(r.x.l.name||r.x.l.title||'')} · ${arNum(r.st.m)}٪</span>`).join('')}</div></div>`:''}
+
+  <div class="u-btns" style="margin-bottom:16px"><button data-sigo="academy">الأكاديمية</button><button data-sigo="smart">المذاكرة الذكية</button><button data-sigo="spaced">المراجعة</button></div>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      const rt=e.target.closest('[data-siretest]'); if(rt){ siRetest(); return; }
+      const g1=e.target.closest('[data-sigo]'); if(g1){ go(g1.dataset.sigo); return; }
+    };
+  });
+  return html;
+}
 
 /* ---- view-smart.js ---- */
 /* ================= المذاكرة الذكية (٤١-٦٠) ================= */
@@ -11062,6 +11205,7 @@ function registerRoutes(){
   route('/notifications', viewNotifications);
   route('/aicenter', viewAICenter);
   route('/quick', viewQuick);
+  route('/studyintel', viewStudyIntel);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
