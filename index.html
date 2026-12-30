@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612292353">
+<meta name="amool-build" content="202612300541">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -5860,6 +5860,7 @@ function moneyHandlers(){
 /* ---- view-ai.js ---- */
 /* ================= AI ================= */
 const AI_PROXY = 'https://script.google.com/macros/s/AKfycbx5-ZKaiCgjZxxF3fT5sIDnqwaYkU6PrXDAbgpAY7po-eRP7xtsjsNX0Od3n4fH7w/exec';
+const AI_TOKEN = 'amool-7f3c9d21b64e4a58';
 const AI_DEFAULT = {
   gemini:{model:'gemini-4-hydrogen', url:'https://generativelanguage.googleapis.com/v1beta/models/'},
   openai:{model:'gpt-4o-mini', url:'https://api.openai.com/v1/chat/completions'},
@@ -5881,7 +5882,24 @@ async function callAI(prompt, opts){
     if(opts.pdf && opts.pdf.data){ const b64=String(opts.pdf.data).split(',')[1]; if(b64) body.contents[0].parts.push({inline_data:{mime_type:'application/pdf',data:b64}}); }
     if(opts.image && opts.image.data){ const b64=String(opts.image.data).split(',')[1]; const mt=(String(opts.image.data).match(/^data:([^;]+);/)||[])[1]||'image/jpeg'; if(b64) body.contents[0].parts.push({inline_data:{mime_type:mt,data:b64}}); }
     if(AI_PROXY){
-      res=await fetch(AI_PROXY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({model,payload:body})});
+      const hasFile = !!(opts.image||opts.pdf);
+      const ac=new AbortController(); const to=setTimeout(()=>{ try{ ac.abort(); }catch(e){} }, 45000);
+      try{
+        if(!hasFile){
+          const u=AI_PROXY+'?q='+encodeURIComponent(prompt)+'&model='+encodeURIComponent(model)+'&t='+encodeURIComponent(AI_TOKEN);
+          res=await fetch(u,{method:'GET',signal:ac.signal});
+        } else {
+          res=await fetch(AI_PROXY,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ac.signal,body:JSON.stringify({model,payload:body,t:AI_TOKEN})});
+        }
+      }catch(err){
+        throw new Error(err && err.name==='AbortError'? 'الـAI اتأخر في الرد — جربي تاني أو اكتبي برومت أقصر' : 'مش قادر يوصل للمزوّد');
+      }finally{ clearTimeout(to); }
+      let j=null; try{ j=await res.json(); }catch(e){ throw new Error('رد غير متوقع من الخدمة'); }
+      if(j && j.error) throw new Error(j.error.message||'خطأ من الخدمة');
+      let t2=String((j&&j.text)||'').trim();
+      if(t2.indexOf('ERR:')===0) throw new Error(t2.slice(4));
+      if(!t2) throw new Error('الرد فاضي');
+      return t2;
     } else {
       res=await fetch(`${AI_DEFAULT.gemini.url}${model}:generateContent?key=${encodeURIComponent(c.key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     }
