@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311906">
+<meta name="amool-build" content="202612311911">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -8436,6 +8436,7 @@ function viewCalendar(){
 let HEALTH_TAB='overview';
 
 /* ---------- سطح الصحة الغني (زجاجي) ---------- */
+const SD=['أحد','إتن','تلا','أرب','خمي','جمع','سبت'];
 const HEALTH_TABS=[['overview','نظرة'],['sleep','النوم'],['water','المياه'],['food','التغذية'],['activity','النشاط'],['symptoms','أعراض'],['meds','أدوية'],['visits','مواعيد'],['cycle','الدورة'],['care','العناية'],['report','تقرير']];
 function healthSurface(){
   const w=waterToday(), goal=S.settings.waterGoal||2000;
@@ -8548,7 +8549,7 @@ function viewHealth(){
   } else if(HEALTH_TAB==='food'){
     const d=todayISO(), meals=(S.health.meals||[]);
     const todayMeals=meals.filter(m=>m.date===d);
-    const wk=habitRange(7).map(x=>({v:meals.filter(m=>m.date===x).length, l:DAYS[parseISO(x).getDay()].slice(0,3)}));
+    const wk=habitRange(7).map(x=>({v:meals.filter(m=>m.date===x).length, l:SD[parseISO(x).getDay()]}));
     body=`<div class="card" style="margin-bottom:12px">
       <div class="row between"><b>وجبات النهاردة</b><button class="btn sm" data-addmeal>${icon('plus')} وجبة</button></div>
       <div class="list" style="margin-top:6px">${todayMeals.length? todayMeals.map(m=>`<div class="item" style="padding:9px 0">
@@ -8563,7 +8564,7 @@ function viewHealth(){
   } else if(HEALTH_TAB==='activity'){
     const d=todayISO(), acts=(S.health.activity||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
     const mins=(a)=>acts.filter(x=>x.date===a).reduce((s,x)=>s+(+x.min||0),0);
-    const wk=habitRange(7).map(x=>({v:mins(x), l:DAYS[parseISO(x).getDay()].slice(0,3)}));
+    const wk=habitRange(7).map(x=>({v:mins(x), l:SD[parseISO(x).getDay()]}));
     const tot7=habitRange(7).reduce((s,x)=>s+mins(x),0);
     body=`<div class="card" style="margin-bottom:12px">
       <div class="row between"><b>نشاط النهاردة</b><button class="btn sm" data-addact>${icon('plus')} نشاط</button></div>
