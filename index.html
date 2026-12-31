@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311252">
+<meta name="amool-build" content="202612311303">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2533,6 +2533,24 @@ body[data-th="spirit"] .grain{opacity:.2}
 .ad-foot{display:flex;gap:8px;margin:14px 0}
 .ad-foot .btn{flex:1;font-size:.66em}
 
+/* ================= ASSIST (مساعد في كل صفحة) ================= */
+#assistWrap{position:fixed;inset-inline-start:14px;bottom:96px;z-index:70;font-family:inherit}
+.as-fab{width:46px;height:46px;border-radius:50%;border:1px solid rgba(167,139,250,.4);cursor:pointer;font-size:1.1em;
+  background:linear-gradient(150deg,#7c6bff,#a78bfa);box-shadow:0 10px 26px rgba(124,107,255,.35);color:#fff}
+.as-fab.on{background:linear-gradient(150deg,#a78bfa,#ff5fa2)}
+.as-sheet{position:absolute;bottom:56px;inset-inline-start:0;width:min(300px,calc(100vw - 40px));border-radius:18px;
+  background:linear-gradient(165deg,#171226,#0a0813);border:1px solid rgba(167,139,250,.28);padding:12px;
+  box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.as-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.as-head b{font-size:.8em}
+.as-x{background:transparent;border:0;color:#9b95b2;font-size:.9em;cursor:pointer}
+.as-item{display:block;width:100%;text-align:right;cursor:pointer;padding:9px 10px;border-radius:12px;margin-bottom:6px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#e8e4f5}
+.as-item:active{background:rgba(167,139,250,.22)}
+.as-item b{display:block;font-size:.76em;font-weight:600}
+.as-item s{display:block;text-decoration:none;font-size:.62em;color:#9b95b2;margin-top:2px}
+.as-note{font-size:.58em;color:#7d7793;margin:4px 0 0;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -3367,6 +3385,7 @@ function render(){
   if(typeof v._after==='function'){ const f=v._after; v._after=null; f(); }
   animateMount(v);
   try{ if(typeof notifSync==='function') notifSync(); }catch(e){}
+  try{ if(typeof assistMount==='function') assistMount(raw); }catch(e){}
 }
 window.addEventListener('hashchange', render);
 
@@ -8649,6 +8668,17 @@ function viewSettings(){
       <button class="switch ${s.reduceMotion?'on':''}" data-reduce></button></div>
   </div>
 
+
+  ${(typeof cloudOn==='function'&&cloudOn())? `<div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>الحساب والمزامنة</h2></div>
+    ${cloudSess()? `<div class="row between" style="margin-bottom:10px"><div><div class="small">${esc((cloudSess()||{}).email||'مسجل دخول')}</div>
+        <div class="tiny mut">آخر مزامنة: ${S.__sync&&S.__sync.lastSyncAt? esc(noteWhen(S.__sync.lastSyncAt)) : 'لسه'}</div></div>
+        <span class="chip ok">متصل</span></div>
+      <div class="row" style="gap:8px"><button class="btn" data-cloudsync>زامني دلوقتي</button>
+        <button class="btn ghost" data-cloudout>خروج</button></div>
+      ${(S.__sync&&S.__sync.log&&S.__sync.log.length)? `<div class="tiny mut" style="margin-top:10px">آخر دمج: ${esc(S.__sync.log[S.__sync.log.length-1].msg)}</div>`:''}`
+    : `<p class="small mut" style="margin:0 0 10px">سجّلي بجوجل عشان بياناتك تتزامن بين أجهزتك. من غير تسجيل الدخول، كل حاجة شغالة على الجهاز زي ما هي.</p>
+      <button class="btn pri" data-cloudin>تسجيل الدخول بجوجل</button>`}
+  </div>`:''}
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>أنتِ</h2></div>
     <div class="field"><label>الاسم</label><input class="inp" id="setName" value="${esc(s.name||'')}"></div>
     <div class="row between"><span class="small">المدينة (مواقيت الصلاة)</span><button class="btn sm" data-city>${esc(s.city||'القاهرة')}</button></div>
@@ -8703,13 +8733,30 @@ function viewSettings(){
   return html;
 }
 function settingsHandlers(){
+  /* في أكتر من بایندر على نفس الصفحة، و#view بيتعمل له re-render —
+     فبنسمع على document مرة واحدة، وبنتعامل بس على صفحة الإعدادات. */
+  if(window.__shDoc) return;
+  window.__shDoc=true;
+  document.addEventListener('click', e=>{
+    if(location.hash.replace(/^#/,'')!=='/settings') return;
+    if(!e.target || !e.target.closest || !e.target.closest('#view')) return;
+    settingsClick(e);
+  });
+}
+function settingsClick(e){
   const v=q('#view');
-  v.onclick=e=>{
-    const th=e.target.closest('[data-theme]'); if(th){ S.settings.theme=th.dataset.theme; save(); shell(); render(); return; }
+  {
+    /* مهم: <html> نفسه عليه data-theme — فلازم نستثنيه وإلا كل ضغطة تتحسب تبديل وضع */
+    const th=e.target.closest('[data-theme]');
+    if(th && th!==document.documentElement && th.closest('#view')){ S.settings.theme=th.dataset.theme; save(); shell(); render(); return; }
     const ac=e.target.closest('[data-accent]'); if(ac){ S.settings.accent=ac.dataset.accent; save(); shell(); render(); return; }
     const fo=e.target.closest('[data-font]'); if(fo){ S.settings.font=fo.dataset.font; save(); shell(); render(); return; }
     const sc=e.target.closest('[data-scale]'); if(sc){ S.settings.scale=+sc.dataset.scale; save(); shell(); render(); return; }
     if(e.target.closest('[data-dense]')){ S.settings.dense=!S.settings.dense; save(); shell(); render(); return; }
+
+      if(e.target.closest('[data-cloudin]')){ cloudSignInFlow().catch(err=>toast(err.message)); return; }
+      if(e.target.closest('[data-cloudsync]')){ toast('بزامن...'); cloudSyncOnce().then(r=>{ toast(r.ok? 'اتزامنت':'مش قادرة أزامن دلوقتي'); render(); }); return; }
+      if(e.target.closest('[data-cloudout]')){ cloudSetSess(null); toast('خرجتي'); render(); return; }
     if(e.target.closest('[data-reduce]')){ S.settings.reduceMotion=!S.settings.reduceMotion; save(); shell(); render(); return; }
     if(e.target.closest('[data-saveme]')){ S.settings.name=$('#setName').value.trim(); save(); render(); toast('اتحفظ'); return; }
     if(e.target.closest('[data-city]')){ locationForm(); return; }
@@ -14588,6 +14635,332 @@ function arenaResult(){
 }
 
 try{ window.addEventListener('hashchange', ()=>{ if(!/^#\/arena/.test(location.hash)){ _ar.done=null; if(_ar.on) arenaStop(); } }); }catch(e){}
+
+/* ---- core-assist.js ---- */
+/* ================= AMOL ASSIST · مساعد في كل صفحة ================= */
+/* نفس منطق المستشار المحلي: اقتراحات محسوبة من البيانات، وأي كتابة محتاجة موافقة. */
+
+const ASSIST_CTX = {
+  '/':        [{t:'إيه أهم حاجة النهاردة؟', s:'من مهامك ومتأخراتك', do:'today'}, {t:'رتّبي يومي', s:'خطة على بياناتك', go:'/plan'}],
+  '/tasks':   [{t:'أجّلي المتأخرات للنهاردة', s:'بموافقتك قبل التنفيذ', do:'deferOverdue'}, {t:'إيه أهم ٣ مهام؟', s:'بالأولوية والاستحقاق', do:'topTasks'}],
+  '/academy': [{t:'راجعي اللي وقف', s:'دروس مش مفتوحة من فترة', go:'/memreview'}, {t:'امتحان على الضعف', s:'من سجل إجاباتك', go:'/arena'}],
+  '/arena':   [{t:'ابدئي امتحان ذكي', s:'أضعف ١٢ سؤال', do:'arena'}, {t:'شوفي دفتر الأخطاء', s:'اللي لسه مفتوح', go:'/mistakes'}],
+  '/courses': [{t:'خطة تعلّم لكورس', s:'مقترحة قبل التنفيذ', go:'/advisor'}],
+  '/projects':[{t:'حوّلي مراحل المشروع لمهام', s:'بموافقتك', go:'/advisor'}],
+  '/skills':  [{t:'إيه المهارة اللي بعدها؟', s:'من مستوياتك وربطها', go:'/advisor'}],
+  '/workspace':[{t:'ابحثي في كل حاجة', s:'ملاحظات وملفات وكورسات', do:'wsSearch'}],
+  '/plan':    [{t:'تقرير أسبوعي', s:'من بياناتك الحقيقية', go:'/advisor'}],
+  '/settings':[{t:'مراجعة الخصوصية', s:'إيه اللي متخزن فين', go:'/privacy'}]
+};
+const ASSIST_ANY = [{t:'مستشار الأكاديمية', s:'اقتراحات بموافقة', go:'/advisor'}, {t:'مساحة العمل', s:'ملاحظاتك وروابطك', go:'/workspace'}];
+
+let AS_OPEN=false;
+
+function assistBase(raw){
+  const key = raw.startsWith('/courses/')? '/courses' : raw.startsWith('/projects/')? '/projects' : raw;
+  const list = (ASSIST_CTX[key]||[]).slice();
+  return list.concat(ASSIST_ANY).slice(0,4);
+}
+
+function assistMount(raw){
+  let wrap=q('#assistWrap');
+  if(!wrap){
+    wrap=document.createElement('div'); wrap.id='assistWrap';
+    wrap.innerHTML=`<button class="as-fab" aria-label="مساعد">🧠</button><div class="as-sheet" hidden>
+      <div class="as-head"><b>مساعد أمووول</b><button class="as-x" aria-label="قفل">✕</button></div>
+      <div class="as-body"></div>
+      <p class="as-note">اقتراحات محلية من بياناتك — مفيش أي تعديل غير بموافقتك.</p></div>`;
+    document.body.appendChild(wrap);
+    wrap.querySelector('.as-fab').onclick=()=>{ AS_OPEN=!AS_OPEN; assistPaint(raw); };
+    wrap.querySelector('.as-x').onclick=()=>{ AS_OPEN=false; assistPaint(raw); };
+    wrap.addEventListener('click',e=>{
+      const it=e.target.closest('[data-as]'); if(!it) return;
+      const idx=+it.dataset.as;
+      const s=assistBase(location.hash.replace(/^#/,'')||'/')[idx];
+      if(!s) return;
+      AS_OPEN=false; assistPaint(raw);
+      if(s.go){ go(s.go); return; }
+      assistRun(s.do);
+    });
+  }
+  assistPaint(raw);
+}
+function assistPaint(raw){
+  const wrap=q('#assistWrap'); if(!wrap) return;
+  const sheet=wrap.querySelector('.as-sheet');
+  sheet.hidden=!AS_OPEN;
+  wrap.querySelector('.as-fab').classList.toggle('on', AS_OPEN);
+  if(!AS_OPEN) return;
+  const list=assistBase(raw);
+  wrap.querySelector('.as-body').innerHTML=list.map((s,i)=>
+    `<button class="as-item" data-as="${i}"><b>${esc(s.t)}</b><s>${esc(s.s)}</s></button>`).join('');
+}
+
+function assistRun(kind){
+  const t=todayISO();
+  if(kind==='today'){
+    const late=(S.tasks||[]).filter(x=>!x.done && x.due && x.due<t);
+    const today=(S.tasks||[]).filter(x=>!x.done && x.due===t);
+    const top=(late.concat(today))[0] || (S.tasks||[]).filter(x=>!x.done)[0];
+    toast(top? 'أهم حاجة: '+top.title : 'مفيش مهام مفتوحة — يومك فاضي');
+    if(top) go('/tasks');
+    return;
+  }
+  if(kind==='topTasks'){
+    const list=(S.tasks||[]).filter(x=>!x.done).sort((a,b)=>({high:0,mid:1,low:2}[a.prio||'mid']-({high:0,mid:1,low:2}[b.prio||'mid'])) || String(a.due||'z').localeCompare(String(b.due||'z'))).slice(0,3);
+    toast(list.length? list.map(x=>x.title).join(' · ') : 'مفيش مهام مفتوحة');
+    return;
+  }
+  if(kind==='deferOverdue'){
+    const late=(S.tasks||[]).filter(x=>!x.done && x.due && x.due<t);
+    if(!late.length){ toast('مفيش متأخرات 👌'); return; }
+    confirmBox('أأجّل '+arNum(late.length)+' مهمة متأخرة للنهاردة؟',()=>{
+      late.forEach(x=>{ x.due=t; x.deferred=(x.deferred||0)+1; });
+      save(); render(); toast('اتأجلت');
+    });
+    return;
+  }
+  if(kind==='arena'){ go('/arena'); setTimeout(()=>{ const b=document.querySelector('[data-armode="smart"]'); if(b) b.click(); },400); return; }
+  if(kind==='wsSearch'){ go('/workspace'); setTimeout(()=>{ const i=document.querySelector('#wssearch'); if(i) i.focus(); },400); return; }
+  go('/advisor');
+}
+
+/* ---- core-sync.js ---- */
+/* ================= AMOL SYNC · دمج آمن بين الأجهزة ================= */
+/* الجزء المحلي: بيحسب الدمج بين نسختين من البيانات من غير ما يضيّع حاجة.
+   مفيش أي اتصال شبكة هنا — النقل بيتم في طبقة منفصلة لما إعداد السحابة يتوفر. */
+
+const SYNC_TIME_KEYS=['updated','at','doneAt','created','added','date','lastReview','ts'];
+const SYNC_ID_KEYS=['id','k','key'];
+
+function syncIsObj(v){ return v && typeof v==='object' && !Array.isArray(v); }
+function syncStamp(o){
+  if(!syncIsObj(o)) return 0;
+  let best=0;
+  SYNC_TIME_KEYS.forEach(k=>{
+    const v=o[k];
+    if(typeof v==='number' && v>best) best=v;
+    if(typeof v==='string' && /^\d{4}-\d{2}-\d{2}/.test(v)){ const t=Date.parse(v); if(!isNaN(t) && t>best) best=t; }
+  });
+  return best;
+}
+function syncIdOf(o){
+  if(!syncIsObj(o)) return null;
+  for(const k of SYNC_ID_KEYS){ if(o[k]!=null && (typeof o[k]==='string'||typeof o[k]==='number')) return String(o[k]); }
+  return null;
+}
+function syncTomb(){ if(!S.__sync) S.__sync={rev:0,del:{},log:[]}; if(!S.__sync.del) S.__sync.del={}; return S.__sync.del; }
+function syncLog(msg){ if(!S.__sync) S.__sync={rev:0,del:{},log:[]};
+  S.__sync.log=(S.__sync.log||[]).concat([{at:Date.now(), msg}]).slice(-200); }
+
+/* دمج قائمتين بالـid: الأحدث بيفوز، واللي مالوش وقت بيتحفظ كنسخة تانية */
+function syncMergeList(local, remote, path, report, delMap){
+  const L=Array.isArray(local)? local.slice() : [];
+  const R=Array.isArray(remote)? remote.slice() : [];
+  const byId=new Map();
+  L.forEach(x=>{ const id=syncIdOf(x); if(id) byId.set(id, x); });
+  const out=L.slice();
+  const del=delMap||{};
+  const gone=new Set(Object.keys(del[path]||{}));
+  R.forEach(r=>{
+    const id=syncIdOf(r);
+    if(!id){ if(!out.some(x=>JSON.stringify(x)===JSON.stringify(r))) out.push(r); return; }
+    if(gone.has(id)) return;                       /* محذوف محليًا — مفيش رجوع */
+    const cur=byId.get(id);
+    if(!cur){ out.push(r); report.added.push(path+':'+id); return; }
+    const tl=syncStamp(cur), tr=syncStamp(r);
+    if(JSON.stringify(cur)===JSON.stringify(r)) return;
+    if(tr>tl){ out[out.indexOf(cur)]=r; report.updated.push(path+':'+id); }
+    else if(tl>tr){ report.kept.push(path+':'+id); }
+    else {
+      /* تعارض من غير وقت: نحتفظ بالاتنين — مفيش حاجة بتضيع */
+      const copy=Object.assign({}, r);
+      copy.id=(id+'-c'+Math.random().toString(36).slice(2,6));
+      copy.__conflictFrom=id;
+      out.push(copy);
+      report.conflicts.push(path+':'+id);
+    }
+  });
+  return out;
+}
+
+function syncMerge(local, remote){
+  const report={added:[],updated:[],kept:[],conflicts:[],keys:[]};
+  if(!syncIsObj(remote)) return {state:local, report};
+  const out=syncIsObj(local)? Object.assign({}, local) : {};
+  const del=(syncIsObj(local)&&syncIsObj(local.__sync)&&syncIsObj(local.__sync.del))? local.__sync.del : {};
+  Object.keys(remote).forEach(k=>{
+    if(k==='__sync') return;
+    const lv=out[k], rv=remote[k];
+    if(Array.isArray(lv)||Array.isArray(rv)){
+      out[k]=syncMergeList(lv, rv, k, report, del);
+      report.keys.push(k);
+      return;
+    }
+    if(syncIsObj(lv)&&syncIsObj(rv)){
+      /* دمج متداخل لمستويين (زي health/finance/acad) */
+      const sub=Object.assign({}, lv);
+      Object.keys(rv).forEach(k2=>{
+        const a=sub[k2], b=rv[k2];
+        if(Array.isArray(a)||Array.isArray(b)){ sub[k2]=syncMergeList(a,b,k+'.'+k2,report,del); report.keys.push(k+'.'+k2); }
+        else if(syncIsObj(a)&&syncIsObj(b)){ sub[k2]=Object.assign({},b,a); }
+        else if(a===undefined){ sub[k2]=b; }
+        else if(JSON.stringify(a)!==JSON.stringify(b)){ report.kept.push(k+'.'+k2); }
+      });
+      out[k]=sub; return;
+    }
+    if(lv===undefined){ out[k]=rv; return; }
+    if(JSON.stringify(lv)!==JSON.stringify(rv)) report.kept.push(k);
+  });
+  out.__sync = out.__sync || {rev:0,del:{},log:[]};
+  out.__sync.rev = Math.max((out.__sync.rev||0), (remote.__sync&&remote.__sync.rev)||0) + 1;
+  out.__sync.lastMergeAt = Date.now();
+  return {state:out, report};
+}
+
+/* حذف آمن: بنسجل علامة حذف بدل ما نخفي الحاجة من غير أثر */
+function syncTombstone(path, id){
+  if(!path||!id) return;
+  const d=syncTomb(); d[path]=d[path]||{}; d[path][String(id)]=Date.now(); save();
+}
+
+/* ملخص مقروء لسجل المزامنة */
+function syncSummary(report){
+  if(!report) return 'مفيش تغييرات';
+  const n=report.added.length, u=report.updated.length, c=report.conflicts.length;
+  return 'اتضاف '+arNum(n)+' · اتحدّث '+arNum(u)+(c? ' · اتعارض '+arNum(c)+' (اتحفظت نسختين)':'');
+}
+
+/* ---- core-cloud.js ---- */
+/* ================= AMOL CLOUD · تسجيل دخول جوجل + مزامنة ================= */
+/* مفعّل بس لما يكون فيه إعداد سحابة (CLOUD_CFG). من غيره التطبيق شغال محلي بالكامل زي ما هو.
+   مفيش أي مفتاح سري هنا: firebaseConfig معرّف عام، والأمان في قواعد Firestore. */
+
+function cloudCfg(){
+  try{ if(typeof CLOUD_CFG!=='undefined' && CLOUD_CFG && CLOUD_CFG.apiKey && CLOUD_CFG.projectId) return CLOUD_CFG; }catch(e){}
+  return null;
+}
+function cloudOn(){ return !!cloudCfg(); }
+function cloudSess(){ if(!S.settings.cloudSess) S.settings.cloudSess=null; return S.settings.cloudSess; }
+function cloudSetSess(s){ S.settings.cloudSess=s; save(); }
+
+/* ---------- طبقة الشبكة (قابلة للحقن للاختبار) ---------- */
+let cloudFetch = (typeof fetch==='function')? fetch.bind(window) : null;
+function cloudSetFetch(f){ cloudFetch=f; }
+
+async function cloudSignInWithGoogleIdToken(idToken){
+  const cfg=cloudCfg(); if(!cfg) throw new Error('مفيش إعداد سحابة');
+  const url='https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+encodeURIComponent(cfg.apiKey);
+  const body={ postBody:'id_token='+encodeURIComponent(idToken)+'&providerId=google.com', requestUri:location.origin, returnIdpCredential:true, returnSecureToken:true };
+  const r=await cloudFetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d=await r.json();
+  if(!r.ok) throw new Error((d&&d.error&&d.error.message)||'فشل تسجيل الدخول');
+  const sess={ uid:d.localId, idToken:d.idToken, refreshToken:d.refreshToken, email:d.email||'', name:(d.displayName||''), at:Date.now() };
+  cloudSetSess(sess); return sess;
+}
+async function cloudRefresh(){
+  const cfg=cloudCfg(), s=cloudSess(); if(!cfg||!s||!s.refreshToken) return null;
+  const url='https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(cfg.apiKey);
+  const r=await cloudFetch(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(s.refreshToken)});
+  const d=await r.json();
+  if(!r.ok) throw new Error('انتهت الجلسة');
+  const ns=Object.assign({},s,{ idToken:d.id_token, refreshToken:d.refresh_token||s.refreshToken, at:Date.now() });
+  cloudSetSess(ns); return ns;
+}
+function cloudDocUrl(){
+  const cfg=cloudCfg(), s=cloudSess(); if(!cfg||!s) return null;
+  return 'https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/users/'+s.uid+'/state/main?key='+encodeURIComponent(cfg.apiKey);
+}
+async function cloudPull(){
+  const url=cloudDocUrl(); const s=cloudSess(); if(!url||!s) return null;
+  const r=await cloudFetch(url,{headers:{Authorization:'Bearer '+s.idToken}});
+  if(r.status===404) return null;
+  const d=await r.json();
+  if(!r.ok) throw new Error((d&&d.error&&d.error.message)||'فشل القراءة');
+  const f=d.fields||{};
+  if(!f.json || !f.json.stringValue) return null;
+  try{ return JSON.parse(f.json.stringValue); }catch(e){ return null; }
+}
+async function cloudPush(state){
+  const url=cloudDocUrl(); const s=cloudSess(); if(!url||!s) return false;
+  const body={ fields:{ json:{ stringValue:JSON.stringify(state) }, rev:{ integerValue:String((state.__sync&&state.__sync.rev)||0) },
+    updatedAt:{ timestampValue:new Date().toISOString() } } };
+  const r=await cloudFetch(url,{method:'PATCH',headers:{Authorization:'Bearer '+s.idToken,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){ const t=await r.text(); throw new Error('فشل الحفظ السحابي: '+t.slice(0,120)); }
+  return true;
+}
+
+/* ---------- دورة مزامنة واحدة: اسحب ← ادمج ← احفظ ---------- */
+async function cloudSyncOnce(){
+  if(!cloudOn()||!cloudSess()) return {ok:false, reason:'مش مسجل دخول'};
+  try{
+    const remote=await cloudPull();
+    const res=syncMerge(S, remote||{});
+    S=res.state;
+    S.__sync.lastSyncAt=Date.now();
+    syncLog(syncSummary(res.report));
+    save();
+    await cloudPush(S);
+    return {ok:true, report:res.report};
+  }catch(e){
+    return {ok:false, reason:e.message};
+  }
+}
+let _cloudTimer=null;
+function cloudScheduleSync(){
+  if(!cloudOn()||!cloudSess()) return;
+  if(_cloudTimer) clearTimeout(_cloudTimer);
+  _cloudTimer=setTimeout(()=>{ cloudSyncOnce().catch(()=>{}); }, 6000);
+}
+if(typeof window!=='undefined'){
+  window.addEventListener('online', ()=>{ cloudSyncOnce().catch(()=>{}); });
+}
+
+/* ---------- واجهة الدخول بجوجل (Google Identity Services) ---------- */
+function cloudLoadGis(){
+  return new Promise((res,rej)=>{
+    if(window.google && google.accounts && google.accounts.id) return res();
+    const sc=document.createElement('script');
+    sc.src='https://accounts.google.com/gsi/client'; sc.async=true; sc.defer=true;
+    sc.onload=()=>res(); sc.onerror=()=>rej(new Error('مش قادرة أحمّل تسجيل جوجل — تأكدي من النت'));
+    document.head.appendChild(sc);
+  });
+}
+async function cloudSignInFlow(){
+  const cfg=cloudCfg(); if(!cfg) throw new Error('المزامنة مش متفعّلة');
+  await cloudLoadGis();
+  return new Promise((resolve,reject)=>{
+    google.accounts.id.initialize({
+      client_id: cfg.clientId,
+      callback: async (resp)=>{
+        try{ await cloudSignInWithGoogleIdToken(resp.credential); const r=await cloudSyncOnce();
+          toast(r.ok? 'اتسجلتي واتزامنت بياناتك' : 'اتسجلتي — المزامنة هتحصل لما النت يرجع');
+          render(); resolve(true);
+        }catch(e){ reject(e); }
+      }
+    });
+    google.accounts.id.prompt((n)=>{
+      if(n.isNotDisplayed && n.isNotDisplayed()) { /* هنجرب الزرار البديل */ }
+    });
+    /* زرار بديل مضمون لو الـprompt اتقفل */
+    const host=document.createElement('div'); host.id='gsiHost'; document.body.appendChild(host);
+    google.accounts.id.renderButton(host, {theme:'filled_black', size:'large', text:'signin_with', locale:'ar'});
+    setTimeout(()=>{ const b=host.querySelector('div[role=button],button'); if(b) b.click(); }, 600);
+  });
+}
+
+/* ---------- ربط أزرار الحساب (مستقل عن صفحة الإعدادات) ---------- */
+if(typeof document!=='undefined' && !window.__cloudBound){
+  window.__cloudBound=true;
+  document.addEventListener('click', (e)=>{
+    const t=e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('[data-cloudin]')){ cloudSignInFlow().catch(err=>toast(err.message)); return; }
+    if(t.closest('[data-cloudsync]')){ toast('بزامن...'); cloudSyncOnce().then(r=>{ toast(r.ok? 'اتزامنت':'مش قادرة أزامن دلوقتي'); render(); }); return; }
+    if(t.closest('[data-cloudout]')){ cloudSetSess(null); toast('خرجتي'); render(); return; }
+  });
+}
 
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
