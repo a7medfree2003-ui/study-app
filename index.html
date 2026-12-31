@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310711">
+<meta name="amool-build" content="202612310715">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1781,6 +1781,50 @@ body[data-th="spirit"] .grain{opacity:.2}
 .mu-go svg{width:14px;height:14px}
 .mu-foot{position:relative;z-index:2;margin-top:8px;font-size:10px;color:#8f7a5c;text-align:center;line-height:1.8}
 
+/* ===== AMOL TIMELINE — الخط الزمني ===== */
+.tl-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;
+  background:radial-gradient(85% 40% at 50% 0%,rgba(125,211,252,.16),transparent 62%),
+  linear-gradient(180deg,#050b16,#050912 58%,#03050a)}
+.tl-glow{position:absolute;inset:0;pointer-events:none;opacity:.45;
+  background:radial-gradient(circle at 50% 0%,rgba(125,211,252,.18),transparent 45%)}
+.tl-hero{position:relative;z-index:2;text-align:center;padding:6px 2px 0}
+.tl-kick{display:inline-block;font-size:10.5px;letter-spacing:2px;color:#a9dfff;padding:4px 12px;border-radius:999px;
+  background:rgba(125,211,252,.12);border:1px solid rgba(125,211,252,.3)}
+.tl-big{margin:12px 0 6px}
+.tl-big b{display:block;font-size:44px;line-height:1;color:#f2faff;letter-spacing:-1.5px;
+  text-shadow:0 0 30px rgba(125,211,252,.55);font-variant-numeric:tabular-nums}
+.tl-big span{display:block;font-size:11.5px;color:#8fa8c0;margin-top:4px}
+.tl-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;position:relative;z-index:2;scrollbar-width:none}
+.tl-chips::-webkit-scrollbar{display:none}
+.tl-chip{flex:0 0 auto;font:inherit;font-size:11px;padding:7px 13px;border-radius:999px;cursor:pointer;
+  color:#c2d6e8;background:rgba(255,255,255,.05);border:1px solid rgba(125,211,252,.18)}
+.tl-chip.on{color:#04121f;background:#7dd3fc;border-color:#7dd3fc;font-weight:700}
+.tl-line{position:relative;z-index:2;margin:10px 0 0;padding-inline-start:16px}
+.tl-line::before{content:'';position:absolute;inset-block:6px;inset-inline-start:5px;width:2px;
+  background:linear-gradient(180deg,rgba(125,211,252,.55),rgba(125,211,252,.06));border-radius:2px}
+.tl-day{position:relative;padding:0 0 12px 10px}
+.tl-dot{position:absolute;inset-inline-start:-16px;top:4px;width:11px;height:11px;border-radius:50%;
+  background:#7dd3fc;box-shadow:0 0 14px rgba(125,211,252,.75);border:2px solid #061019}
+.tl-date{font-size:11.5px;color:#cfe6f7;margin-bottom:6px}
+.tl-date i{font-style:normal;font-size:10px;color:#7f96ad;margin-inline-start:6px}
+.tl-ev{display:flex;align-items:center;gap:9px;padding:7px 9px;margin-bottom:5px;border-radius:12px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06)}
+.tl-ev.t-study{border-inline-start:3px solid #2ee6c4}
+.tl-ev.t-exam{border-inline-start:3px solid #ff5fa2}
+.tl-ev.t-task{border-inline-start:3px solid #7dd3fc}
+.tl-ev.t-ach{border-inline-start:3px solid #f3d98b}
+.tl-ev.t-xp{border-inline-start:3px solid #9b8cff}
+.tl-ev.t-note{border-inline-start:3px solid #b9c6d6}
+.tl-ev.t-journal{border-inline-start:3px solid #ffb066}
+.tl-ic{width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(255,255,255,.06);color:#bcd6ea}
+.tl-ic svg{width:14px;height:14px}
+.tl-t{font-size:12px;color:#e8f3fb}
+.tl-n{font-size:10px;color:#8fa8c0;margin-top:2px}
+.tl-empty{position:relative;z-index:2;margin:16px 0;padding:16px;border-radius:16px;font-size:11.5px;color:#8fa8c0;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);line-height:1.8}
+.tl-foot{position:relative;z-index:2;margin-top:8px;font-size:10px;color:#76909f;text-align:center;line-height:1.8}
+
 </style>
 </head>
 <body>
@@ -2294,6 +2338,7 @@ const SECTIONS = [
   {k:'memreview',n:'مراجعة الذاكرة',       ic:'reset',    r:'/memreview'},
   {k:'smartlib', n:'المكتبة الذكية',       ic:'library',  r:'/smartlib'},
   {k:'museum',   n:'متحف الإنجازات',       ic:'star',     r:'/museum'},
+  {k:'timeline', n:'الخط الزمني',           ic:'clock',    r:'/timeline'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2455,6 +2500,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/memreview"><i class="dw-ic">🧠</i><span>مراجعة الذاكرة</span></a>
       <a class="dl" data-act="closemenu" href="#/smartlib"><i class="dw-ic">📚</i><span>المكتبة الذكية</span></a>
       <a class="dl" data-act="closemenu" href="#/museum"><i class="dw-ic">🏛️</i><span>متحف الإنجازات</span></a>
+      <a class="dl" data-act="closemenu" href="#/timeline"><i class="dw-ic">🧭</i><span>الخط الزمني</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -11583,6 +11629,72 @@ function viewMuseumRoute(){
   return h;
 }
 
+/* ---- view-timeline.js ---- */
+/* ================= AMOL TIMELINE — الخط الزمني ================= */
+/* كل نقطة حدث حقيقي مسجّل: جلسات، امتحانات، مهام خلصت، نقاط، إنجازات موثّقة، نوت، تدوينات (بدون نص). */
+let TL_F='all';
+function tlEvents(){
+  const out=[];
+  (S.sessions||[]).forEach(x=>{
+    const s=(S.subjects||[]).find(y=>y.id===x.subjectId);
+    out.push({d:x.date, t:'study', ic:'play', title:(s?s.name:'مذاكرة'), n:arNum(+x.minutes||0)+' دقيقة'+(x.note?' · '+x.note:'')});
+  });
+  (S.subjects||[]).forEach(s=>(s.exams||[]).forEach(e=>{
+    if(e.date && e.score!=null) out.push({d:e.date, t:'exam', ic:'flag', title:e.title||'امتحان', n:s.name+' · '+arNum(Math.round(e.score/Math.max(1,e.max||100)*100))+'٪'});
+  }));
+  (S.tasks||[]).filter(x=>x.done && x.doneAt).forEach(x=>{
+    out.push({d:String(x.doneAt).slice(0,10), t:'task', ic:'check', title:x.title||'مهمة', n:'خلصتيها'});
+  });
+  ((S.rewards&&S.rewards.log)||[]).forEach(l=>{
+    const dt=new Date(l.at||0); if(isNaN(dt)) return;
+    out.push({d:isoOf(dt), t:'xp', ic:'sparkle', title:'+' +arNum(+l.n||0)+' نقطة', n:l.reason||''});
+  });
+  ((typeof achList==='function')? achList() : []).forEach(a=>{
+    if(a.date) out.push({d:a.date, t:'ach', ic:'star', title:a.title||'إنجاز', n:(a.from? a.from+' · ':'')+'موثّق'});
+  });
+  ((S.notes&&S.notes.items)||[]).forEach(n=>{
+    if(n.date) out.push({d:n.date, t:'note', ic:'note', title:n.title||'نوت', n:'ملاحظة'});
+  });
+  (S.journal||[]).forEach(j=>{ if(j.date) out.push({d:j.date, t:'journal', ic:'journal', title:'تدوينة', n:'محتواها على جهازك بس'}); });
+  return out.filter(x=>x.d).sort((a,b)=> a.d<b.d? 1 : a.d>b.d? -1 : 0);
+}
+function tlPass(e){ return TL_F==='all' || e.t===TL_F || (TL_F==='ach' && (e.t==='ach'||e.t==='xp')); }
+function viewTimeline(){
+  const all=tlEvents();
+  const rows=all.filter(tlPass);
+  const groups=[]; let cur=null;
+  rows.slice(0,120).forEach(e=>{ if(!cur || cur.d!==e.d){ cur={d:e.d, items:[]}; groups.push(cur); } cur.items.push(e); });
+  const counts={all:all.length, study:all.filter(e=>e.t==='study').length, task:all.filter(e=>e.t==='task').length,
+    ach:all.filter(e=>e.t==='ach'||e.t==='xp').length, note:all.filter(e=>e.t==='note'||e.t==='journal').length, exam:all.filter(e=>e.t==='exam').length};
+  const chip=(k,n)=>`<button class="tl-chip${TL_F===k?' on':''}" data-tlf="${k}">${n}</button>`;
+  const days=new Set(all.map(e=>e.d)).size;
+  return `<div class="tl-wrap">
+   <div class="tl-glow"></div>
+   <div class="tl-hero">
+     <span class="tl-kick">الخط الزمني</span>
+     <div class="tl-big"><b>${arNum(all.length)}</b><span>حدث مسجّل على ${arNum(days)} يوم</span></div>
+   </div>
+   <div class="tl-chips">${chip('all','الكل')}${chip('study','مذاكرة')}${chip('task','مهام')}${chip('exam','امتحانات')}${chip('ach','إنجازات')}${chip('note','نوت')}</div>
+   ${groups.length? `<div class="tl-line">${groups.map(g=>`
+      <div class="tl-day">
+        <div class="tl-dot"></div>
+        <div class="tl-date">${esc(fmtD(g.d))}<i>${esc(relDay(g.d))}</i></div>
+        ${g.items.map(e=>`<div class="tl-ev t-${e.t}">
+          <span class="tl-ic">${icon(e.ic)}</span>
+          <div class="grow"><div class="tl-t">${esc(e.title)}</div>${e.n? `<div class="tl-n">${esc(e.n)}</div>`:''}</div></div>`).join('')}
+      </div>`).join('')}</div>`
+     : `<div class="tl-empty">مفيش أحداث في الفلتر ده. أول ما تسجّلي جلسة أو مهمة أو إنجاز هيظهر هنا فورًا.</div>`}
+   <div class="tl-foot">الخط بيقرأ من بياناتك المسجّلة على جهازك — الأحدث فوق. محتوى اليوميات مش بيتعرض هنا، بس إن فيه تدوينة.</div>
+  </div>`;
+}
+function viewTimelineRoute(){
+  const h=viewTimeline();
+  after(()=>{
+    q('#view').onclick=e=>{ const c=e.target.closest('[data-tlf]'); if(c){ TL_F=c.dataset.tlf; render(); } };
+  });
+  return h;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -13194,6 +13306,7 @@ function registerRoutes(){
   route('/memreview', viewMemReviewRoute);
   route('/smartlib', viewSmartLibRoute);
   route('/museum', viewMuseumRoute);
+  route('/timeline', viewTimelineRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
