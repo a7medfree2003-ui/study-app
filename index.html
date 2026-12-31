@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310258">
+<meta name="amool-build" content="202612310304">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1405,6 +1405,57 @@ body[data-th="spirit"] .grain{opacity:.2}
 .cmp-d.warn{color:#fbbf24}
 .cmp-foot{font-size:.58em;color:var(--mut);margin-top:8px;text-align:center;letter-spacing:.2px}
 
+/* ===== AMOL DIGITAL MIRROR — مرآتك ===== */
+.mr-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;--ac:#2ee6c4;background:radial-gradient(120% 60% at 50% 0%,rgba(46,230,196,.14),transparent 62%),radial-gradient(90% 50% at 12% 88%,rgba(125,211,252,.10),transparent 60%),linear-gradient(180deg,#04110f,#050b14 55%,#04060d)}
+.mr-hero{position:relative;z-index:2;text-align:center;padding:18px 10px 6px}
+.mr-mirror{position:relative;width:168px;height:168px;margin:6px auto 10px;border-radius:50%;
+  display:grid;place-content:center;overflow:hidden;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.16),rgba(46,230,196,.12) 40%,rgba(6,10,18,.9) 78%);
+  box-shadow:0 0 0 1px rgba(46,230,196,.35) inset,0 0 42px rgba(46,230,196,.28),0 18px 44px rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.09)}
+.mr-mirror::after{content:'';position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 45%,transparent 58%);
+  transform:translateX(-120%);animation:mrSweep 5.5s ease-in-out infinite}
+@keyframes mrSweep{0%,72%{transform:translateX(-120%)}88%,100%{transform:translateX(120%)}}
+.u-rm .mr-mirror::after{animation:none;opacity:.35;transform:none}
+.mr-score{font-size:46px;font-weight:700;line-height:1;color:#eafffb;letter-spacing:-1px;
+  text-shadow:0 0 22px rgba(46,230,196,.55);font-variant-numeric:tabular-nums}
+.mr-score span{font-size:18px;opacity:.7;margin-inline-start:2px}
+.mr-vd{margin-top:6px;font-size:12.5px;color:#9ff5e6;letter-spacing:.2px}
+.mr-sub{margin:2px 0 10px;font-size:12.5px;color:#9aa7c7}
+.mr-chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:4px}
+.mr-chips span{font-size:11px;padding:5px 10px;border-radius:999px;color:#cdeee7;
+  background:rgba(46,230,196,.08);border:1px solid rgba(46,230,196,.22)}
+.mr-card{position:relative;z-index:2;margin:12px 0;padding:14px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.075);backdrop-filter:blur(14px)}
+.mr-card h3{margin:0 0 10px;font-size:14px;font-weight:700;color:#eaf3ff}
+.mr-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.mr-row:last-child{border-bottom:0}
+.mr-ic{width:30px;height:30px;flex:0 0 30px;border-radius:10px;display:grid;place-items:center;
+  background:rgba(255,255,255,.06);color:#9aa7c7}
+.mr-ic.ok{background:rgba(46,230,196,.13);color:#5ff0d4}
+.mr-ic.warn{background:rgba(255,160,80,.13);color:#ffb066}
+.mr-ic svg{width:16px;height:16px}
+.mr-lb{font-size:12.5px;color:#dfe8fb}
+.mr-nt{font-size:11px;color:#8b97b6;margin-top:2px}
+.mr-val{font-size:13px;font-variant-numeric:tabular-nums;color:#cfe0ff}
+.mr-val.ok{color:#5ff0d4}.mr-val.warn{color:#ffb066}.mr-val.bad{color:#ff8a8a}
+.mr-cmp{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}
+.mr-cmp>div:not(.mr-vs){flex:1;text-align:center;padding:10px 6px;border-radius:14px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.mr-cmp b{display:block;font-size:22px;color:#eafffb;font-variant-numeric:tabular-nums}
+.mr-cmp span{font-size:10.5px;color:#8b97b6}
+.mr-vs{color:#2ee6c4;font-size:15px;opacity:.9}
+.mr-note{margin:6px 0 0;font-size:11px;color:#8b97b6;line-height:1.75}
+.mr-hb{display:flex;align-items:center;gap:10px;padding:7px 0}
+.mr-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden}
+.mr-bar i{display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,#2ee6c4,#7dd3fc);box-shadow:0 0 10px rgba(46,230,196,.5)}
+.mr-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;position:relative;z-index:2}
+.mr-btns button{font:inherit;font-size:12px;padding:9px 16px;border-radius:999px;cursor:pointer;
+  color:#dff7f2;background:rgba(46,230,196,.1);border:1px solid rgba(46,230,196,.28)}
+
 </style>
 </head>
 <body>
@@ -1912,6 +1963,7 @@ const SECTIONS = [
   {k:'smart',  n:'المذاكرة الذكية',       ic:'target',   r:'/smart'},
   {k:'arcade', n:'الألعاب والتحديات',     ic:'gift',     r:'/arcade'},
   {k:'reports',n:'التقارير والإحصائيات',  ic:'chart',    r:'/reports'},
+  {k:'mirror', n:'المرآة',                ic:'sparkle',  r:'/mirror'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2067,6 +2119,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/quick"><i class="dw-ic">⚡</i><span>اختصارات سريعة</span></a>
       <a class="dl" data-act="closemenu" href="#/aicenter"><i class="dw-ic">✨</i><span>مركز الذكاء</span></a>
       <a class="dl" data-act="closemenu" href="#/studyintel"><i class="dw-ic">📈</i><span>التحليل الدراسي</span></a>
+      <a class="dl" data-act="closemenu" href="#/mirror"><i class="dw-ic">🪞</i><span>المرآة</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -10451,6 +10504,138 @@ function reportCompareHTML(){
   </div>`;
 }
 
+/* ---- view-mirror.js ---- */
+/* ================= AMOL DIGITAL MIRROR — مرآتك ================= */
+/* كل حاجة هنا محسوبة من بيانات مسجّلة على الجهاز. مفيش استنتاج نفسي ولا كلام مخترع. */
+function mDays(n){ const a=[]; for(let i=0;i<n;i++) a.push(addDays(todayISO(),-i)); return a; }
+function mHabitPct(h, days){
+  const ds=mDays(days||30); let n=0;
+  ds.forEach(d=>{ if((h.checks||{})[d]) n++; });
+  return Math.round(n/ds.length*100);
+}
+function mPrayerDays(days){
+  let n=0; mDays(days||14).forEach(d=>{ const p=(S.spirit&&S.spirit.prayers&&S.spirit.prayers[d])||{};
+    if(PRAYERS.every(x=>p[x.k]&&p[x.k]!=='missed')) n++; });
+  return n;
+}
+function mStudy(days){
+  const ds=mDays(days||7);
+  return sum(ds,d=>sum((S.sessions||[]).filter(x=>x.date===d),x=>+x.minutes||0));
+}
+function mWaterDays(days){
+  const g=S.settings.waterGoal||2000; let n=0;
+  mDays(days||7).forEach(d=>{ if((S.health.water[d]||0)>=g) n++; });
+  return n;
+}
+function mJournalDays(days){ const ds=new Set((S.journal||[]).map(j=>j.date)); let n=0; mDays(days||14).forEach(d=>{ if(ds.has(d)) n++; }); return n; }
+function mMirror(){
+  const habits=(S.habits||[]).map(h=>({name:h.name, p:mHabitPct(h,30), streak:habitStreak(h)}));
+  const subs=(S.subjects||[]).map(s=>({name:s.name, p:subjectPct(s), id:s.id}));
+  const goals=(S.goals||[]).filter(g=>!g.done).map(g=>({name:g.title, p:goalPct(g)}));
+  const study7=mStudy(7), study14=mStudy(14), studyPrev=study14-study7;
+  const prayers14=mPrayerDays(14), water7=mWaterDays(7), journal14=mJournalDays(14);
+  const rev=reviewDue().length, spaced=(typeof spacedDue==='function')? spacedDue().length : 0;
+  const streak=treeStreak();
+  const weakSub=subs.filter(s=>s.p>0).sort((a,b)=>a.p-b.p)[0]||null;
+  const bestSub=subs.slice().sort((a,b)=>b.p-a.p)[0]||null;
+  const bestHabit=habits.slice().sort((a,b)=>b.p-a.p)[0]||null;
+  const worstHabit=habits.slice().sort((a,b)=>a.p-b.p)[0]||null;
+  const stale=(()=>{ const u=usageState(); const out=[];
+    (SECTIONS||[]).forEach(s=>{ const last=u.last[s.k]; if(!last) return; const dd=Math.floor((Date.now()-last)/864e5);
+      if(dd>=7) out.push({k:s.k, name:s.n, dd}); });
+    return out.sort((a,b)=>b.dd-a.dd).slice(0,3); })();
+  return {habits, subs, goals, study7, studyPrev, prayers14, water7, journal14, rev, spaced, streak, weakSub, bestSub, bestHabit, worstHabit, stale};
+}
+function mMirrorScore(m){
+  let score=0, parts=0;
+  const add=(v,w)=>{ score+=clamp(v,0,100)*w; parts+=w; };
+  if(m.habits.length) add(sum(m.habits,h=>h.p)/m.habits.length, 0.25);
+  if(m.subs.length) add(sum(m.subs,s=>s.p)/m.subs.length, 0.25);
+  add(Math.round(m.prayers14/14*100), 0.2);
+  add(clamp(Math.round(m.study7/ (7*60) *100),0,100), 0.15);
+  add(clamp(Math.round(m.journal14/14*100),0,100), 0.15);
+  return parts? Math.round(score/parts) : 0;
+}
+function mirrorRow(ic, label, value, note, tone){
+  return `<div class="mr-row"><span class="mr-ic ${tone||''}">${icon(ic)}</span>
+    <div class="grow"><div class="mr-lb">${esc(label)}</div>${note?`<div class="mr-nt">${esc(note)}</div>`:''}</div>
+    <b class="mr-val ${tone||''}">${value}</b></div>`;
+}
+function viewMirror(){
+  const m=mMirror();
+  const score=mMirrorScore(m);
+  const verdict = score>=75? 'ماشية بثبات' : score>=55? 'في تقدم بس مش منتظم' : score>=35? 'محتاجة شد حيلك شوية' : 'البداية أصعب حاجة';
+  const up = m.study7 >= m.studyPrev;
+  const strengths=[], gaps=[];
+  if(m.bestHabit && m.bestHabit.p>=40) strengths.push({ic:'flame', lb:'أكثر عادة منتظمة', v:m.bestHabit.p+'٪', nt:m.bestHabit.name+' · سلسلة '+arNum(m.bestHabit.streak)+' يوم'});
+  if(m.bestSub && m.bestSub.p>0) strengths.push({ic:'book', lb:'أقوى مادة عندك', v:m.bestSub.p+'٪', nt:m.bestSub.name});
+  if(m.prayers14>=7) strengths.push({ic:'moon', lb:'صلوات كاملة', v:arNum(m.prayers14)+' يوم', nt:'من ١٤ يوم'});
+  if(m.streak>=3) strengths.push({ic:'star', lb:'سلسلة إنجاز', v:arNum(m.streak)+' يوم', nt:'أيام متتالية فيها نشاط'});
+  if(!strengths.length) strengths.push({ic:'sparkle', lb:'لسه بدري', v:'—', nt:'سجّلي كام يوم وهتلاقي حاجات واضحة هنا'});
+
+  if(m.worstHabit && m.worstHabit.p<50) gaps.push({ic:'flame', lb:'عادة ضعيفة', v:m.worstHabit.p+'٪', nt:m.worstHabit.name+' في آخر ٣٠ يوم'});
+  if(m.weakSub && m.weakSub.p<60) gaps.push({ic:'book', lb:'مادة محتاجة شغل', v:m.weakSub.p+'٪', nt:m.weakSub.name});
+  if(m.rev) gaps.push({ic:'reset', lb:'مراجعات متأخرة', v:arNum(m.rev), nt:'دروس مستنية تراجع'});
+  if(m.spaced) gaps.push({ic:'clock', lb:'مراجعة متباعدة', v:arNum(m.spaced), nt:'دروس مستنية النهاردة'});
+  if(m.water7<4) gaps.push({ic:'water', lb:'مياه', v:arNum(m.water7)+'/٧', nt:'أيام وصلتي فيها للهدف'});
+  if(m.journal14<5) gaps.push({ic:'journal', lb:'يوميات', v:arNum(m.journal14)+'/١٤', nt:'يوم كتبتي فيهم'});
+  m.stale.forEach(s=>gaps.push({ic:'clock', lb:'قسم بعيد عنك', v:arNum(s.dd)+' يوم', nt:s.name}));
+  if(!gaps.length) gaps.push({ic:'check', lb:'مفيش نقطة ضعف واضحة', v:'تمام', nt:'كل المؤشرات في النطاق الحلو'});
+
+  return `<div class="mr-wrap">
+   ${uniBg('#2ee6c4')}
+   <div class="mr-hero">
+     <div class="mr-mirror"><div class="mr-shine"></div><div class="mr-score">${arNum(score)}<span>٪</span></div><div class="mr-vd">${esc(verdict)}</div></div>
+     <p class="mr-sub">مرآتك — صورة من أرقامك انتي، مش رأي حد</p>
+     <div class="mr-chips">
+       <span>${arNum(m.study7)} دقيقة آخر ٧ أيام</span>
+       <span>${arNum(m.prayers14)}/١٤ يوم صلوات كاملة</span>
+       <span>${m.goals.length? arNum(m.goals.length)+' هدف شغال' : 'مفيش أهداف لسه'}</span>
+     </div>
+   </div>
+
+   <div class="mr-card"><h3>قوّتك دلوقتي</h3>
+     ${strengths.slice(0,4).map(s=>mirrorRow(s.ic,s.lb,s.v,s.nt,'ok')).join('')}</div>
+
+   <div class="mr-card"><h3>محتاجة انتباهك</h3>
+     ${gaps.slice(0,5).map(s=>mirrorRow(s.ic,s.lb,s.v,s.nt,'warn')).join('')}</div>
+
+   <div class="mr-card"><h3>حالي مقابل اللي فات</h3>
+     <div class="mr-cmp">
+       <div><b>${arNum(m.study7)}</b><span>مذاكرة ٧ أيام</span></div>
+       <div class="mr-vs">${up? '▲' : '▼'}</div>
+       <div><b>${arNum(Math.max(0,m.studyPrev))}</b><span>الـ٧ اللي قبلها</span></div>
+     </div>
+     <p class="mr-note">${up? 'وقت المذاكرة زاد — كمّلي بنفس النمط.' : 'وقت المذاكرة قل عن الأسبوع اللي قبله.'} الأرقام من جلسات المذاكرة المسجلة بس.</p></div>
+
+   <div class="mr-card"><h3>عاداتك بالترتيب</h3>
+     ${m.habits.length? m.habits.slice().sort((a,b)=>b.p-a.p).map(h=>`
+       <div class="mr-hb"><div class="grow"><div class="mr-lb">${esc(h.name)}</div>
+         <div class="mr-bar"><i style="width:${clamp(h.p,0,100)}%"></i></div></div>
+         <b class="mr-val ${h.p>=60?'ok':h.p>=30?'warn':'bad'}">${arNum(h.p)}٪</b></div>`).join('')
+       : '<p class="small mut" style="margin:0">مفيش عادات مسجّلة — ضيفي عادة من المهام.</p>'}
+     <p class="mr-note">النسبة محسوبة على آخر ٣٠ يوم.</p></div>
+
+   <div class="mr-card"><h3>أهدافك</h3>
+     ${m.goals.length? m.goals.slice(0,4).map(g=>`<div class="mr-hb"><div class="grow"><div class="mr-lb">${esc(g.name)}</div>
+        <div class="mr-bar"><i style="width:${clamp(g.p,0,100)}%"></i></div></div><b class="mr-val">${arNum(g.p)}٪</b></div>`).join('')
+       : '<p class="small mut" style="margin:0">مفيش أهداف شغالة.</p>'}</div>
+
+   <div class="mr-card" style="background:rgba(255,255,255,.03)">
+     <p class="mr-note" style="margin:0;line-height:1.9">كل رقم هنا من بياناتك المسجّلة على جهازك: جلسات المذاكرة، العادات، الصلوات، المياه، اليوميات، وتقدّم المواد. مفيش أي تحليل نفسي ولا استنتاج عن شخصيتك، ومفيش أي حاجة بتطلع من الجهاز.</p></div>
+   <div class="mr-btns"><button data-mrgo="reports">التقارير</button><button data-mrgo="studyintel">التحليل الدراسي</button><button data-mrgo="os">مركز القيادة</button></div>
+  </div>`;
+}
+function viewMirrorRoute(){
+  const h=viewMirror();
+  after(()=>{
+    const v=q('#view');
+    if(uniReduce()) v.classList.add('u-rm');
+    v.onclick=e=>{ const g=e.target.closest('[data-mrgo]'); if(g) go(g.dataset.mrgo); };
+  });
+  return h;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -12056,6 +12241,7 @@ function registerRoutes(){
   route('/aicenter', viewAICenter);
   route('/quick', viewQuick);
   route('/studyintel', viewStudyIntel);
+  route('/mirror', viewMirrorRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
