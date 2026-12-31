@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311103">
+<meta name="amool-build" content="202612311107">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3704,16 +3704,34 @@ function openTask(id){
       ${t.list?`<span class="chip">${esc((S.lists.find(l=>l.id===t.list)||{}).name||'')}</span>`:''}
       ${t.subjectId?`<span class="chip info">${esc((subj(t.subjectId)||{}).name||'')}</span>`:''}
       ${t.goalId?`<span class="chip ok">${esc(((S.goals||[]).find(g=>g.id===t.goalId)||{}).title||'')}</span>`:''}
+      ${t.courseId?`<span class="chip info">🎓 ${esc(((typeof acad==='function'? acad().courses:[]).find(c=>c.id===t.courseId)||{}).name||'')}</span>`:''}
+      ${t.deferred?`<span class="chip">اتأجلت ${arNum(t.deferred)} مرة</span>`:''}
       ${t.rec&&t.rec!=='none'?`<span class="chip info">${esc(recLabel(t.rec))}</span>`:''}
     </div>
     ${t.notes?`<p class="small" style="color:var(--txt-2);white-space:pre-wrap">${esc(t.notes)}</p>`:''}
     <div class="sec-head" style="margin-top:14px"><h2>الخطوات</h2><button class="btn sm" data-addsub>${icon('plus')} خطوة</button></div>
     <div class="list">${sub.map((s,i)=>`<div class="item" style="padding-inline:0"><button class="check ${s.done?'on':''}" data-ssub="${i}">${icon('check')}</button><div class="grow t">${esc(s.title)}</div><button class="icon-btn" data-dsub="${i}">${icon('trash')}</button></div>`).join('')||'<p class="small mut">مفيش خطوات</p>'}</div>
-  `, footer:`<button class="btn" data-edit>تعديل</button><button class="btn danger" data-del>حذف</button><button class="btn pri" data-done>${t.done?'إرجاع':'خلصت'}</button>`});
+  `, footer:`<button class="btn" data-defer>تأجيل</button><button class="btn" data-focus>تركيز</button><button class="btn" data-edit>تعديل</button><button class="btn danger" data-del>حذف</button><button class="btn pri" data-done>${t.done?'إرجاع':'خلصت'}</button>`});
   q('[data-done]',m).onclick=()=>{ toggleTask(t.id); closeModal(m); };
   q('[data-del]',m).onclick=()=>{ closeModal(m); confirmBox('تحذفي المهمة دي؟',()=>{ S.tasks=S.tasks.filter(x=>x.id!==t.id); save(); render(); toast('اتحذفت'); },{danger:true}); };
   q('[data-edit]',m).onclick=()=>{ closeModal(m); taskForm(t); };
   q('[data-addsub]',m).onclick=()=>{ const inp=document.createElement('div'); };
+  q('[data-defer]',m).onclick=()=>{ closeModal(m);
+    formModal({title:'تأجيل المهمة', fields:[
+      {k:'mode', label:'لحد إمتى', type:'select', options:[{v:'1',n:'بكرة'},{v:'3',n:'بعد ٣ أيام'},{v:'7',n:'بعد أسبوع'},{v:'date',n:'تاريخ معيّن'}]},
+      {k:'date', label:'التاريخ (لو اخترتي تاريخ معيّن)', type:'date'}
+    ], submit:d=>{
+      const base = t.due || todayISO();
+      const nd = d.mode==='date' ? d.date : addDays(base, +d.mode);
+      if(!nd) return false;
+      t.due = nd; t.deferred = (t.deferred||0)+1; save(); render(); toast('اتأجلت لـ '+relDay(nd));
+    }}); return; };
+  q('[data-focus]',m).onclick=()=>{ closeModal(m);
+    formModal({title:'تركيز على المهمة', fields:[{k:'min', label:'كام دقيقة', type:'select',
+      options:[{v:'15',n:'١٥ دقيقة'},{v:'25',n:'٢٥ دقيقة'},{v:'45',n:'٤٥ دقيقة'}]}], submit:d=>{
+      if(typeof focusStart==='function'){ focusStart(Number(d.min)||25); go('/focus'); }
+      else toast('وضع التركيز مش متاح');
+    }}); return; };
   m.addEventListener('click',e=>{
     const as=e.target.closest('[data-addsub]'); if(as){ closeModal(m); addSub(t); return; }
     const ss=e.target.closest('[data-ssub]'); if(ss){ const i=+ss.dataset.ssub; t.subtasks[i].done=!t.subtasks[i].done; save(); closeModal(m); openTask(t.id); return; }
@@ -3736,7 +3754,8 @@ function taskForm(t){
       {k:'rec',label:'التكرار',type:'select',options:[{v:'none',n:'بدون'},{v:'daily',n:'كل يوم'},{v:'weekdays',n:'أيام الأسبوع'},{v:'weekly',n:'كل أسبوع'},{v:'monthly',n:'كل شهر'}]},
       {k:'list',label:'القائمة',type:'select',options:[{v:'',n:'بدون قائمة'}].concat(S.lists.map(l=>({v:l.id,n:l.name})))},
       {k:'subjectId',label:'مرتبطة بمادة',type:'select',options:[{v:'',n:'بدون'}].concat(S.subjects.map(x=>({v:x.id,n:x.name})))},
-      {k:'goalId',label:'مرتبطة بهدف',type:'select',options:[{v:'',n:'بدون'}].concat((S.goals||[]).map(g=>({v:g.id,n:g.title})))}
+      {k:'goalId',label:'مرتبطة بهدف',type:'select',options:[{v:'',n:'بدون'}].concat((S.goals||[]).map(g=>({v:g.id,n:g.title})))},
+      {k:'courseId',label:'مرتبطة بكورس',type:'select',options:[{v:'',n:'بدون'}].concat((typeof acad==='function'? acad().courses:[]).map(c=>({v:c.id,n:c.name})))}
     ],
     submit:d=>{
       if(!d.title.trim()){ toast('اكتبي اسم المهمة'); return false; }
@@ -3776,6 +3795,8 @@ function viewTasks(){
   <div class="tabs">
     ${[['today','يومي'],['week','أسبوعي'],['month','شهري'],['done','خلصت']].map(([k,n])=>`<button class="${f===k?'on':''}" data-f="${k}">${n}</button>`).join('')}
   </div>
+  <div class="row between" style="margin-bottom:8px"><span class="small mut">القوائم</span>
+    <button class="btn sm ghost" data-lists>إدارة القوائم</button></div>
   <div class="seg" style="margin-bottom:14px">
     <button class="${TASK_VIEW==='list'?'on':''}" data-tv="list">بالقوائم</button>
     <button class="${TASK_VIEW==='flat'?'on':''}" data-tv="flat">كل المهام</button>
@@ -3796,6 +3817,7 @@ function viewTasks(){
       const ft=e.target.closest('[data-f]'); if(ft){ TASK_FILTER=ft.dataset.f; render(); return; }
       const tv=e.target.closest('[data-tv]'); if(tv){ TASK_VIEW=tv.dataset.tv; render(); return; }
       const nt=e.target.closest('[data-newtask]'); if(nt){ taskForm(null); return; }
+      if(e.target.closest('[data-lists]')){ listsManager(); return; }
       const tg=e.target.closest('[data-toggle]'); if(tg){ toggleTask(tg.dataset.toggle); return; }
       const ot=e.target.closest('[data-open-task]'); if(ot){ openTask(ot.dataset.openTask); return; }
       const hb=e.target.closest('[data-habit]'); if(hb){ toggleHabit(hb.dataset.habit); return; }
@@ -3835,6 +3857,25 @@ function quickMood(i){
   const d=todayISO(); let j=S.journal.find(x=>x.date===d);
   if(j){ j.mood=i; } else { S.journal.unshift({id:uid(),date:d,mood:i,text:'',tags:[],energy:3}); }
   addXP(2,'مزاج'); save(); render(); toast('اتسجل مزاجك');
+}
+
+function listsManager(){
+  const body = S.lists.map(l=>`<div class="row between" style="padding:6px 0"><span>${esc(l.name)}</span>
+      <button class="icon-btn" data-dl="${l.id}">${icon('trash')}</button></div>`).join('') || '<p class="small mut">مفيش قوائم</p>';
+  const m=modal({title:'قوائمي', body:`${body}<div style="margin-top:12px"><button class="btn pri block" data-newlist>+ قائمة جديدة</button></div>`,
+    footer:`<button class="btn" data-close>تم</button>`});
+  q('[data-close]',m).onclick=()=>closeModal(m);
+  m.addEventListener('click',e=>{
+    if(e.target.closest('[data-newlist]')){ closeModal(m);
+      formModal({title:'قائمة جديدة', fields:[{k:'name',label:'اسم القائمة'}], submit:d=>{
+        if(!d.name || !d.name.trim()) return false;
+        S.lists.push({id:'l-'+uid(), name:d.name.trim()}); save(); render(); listsManager();
+      }}); return; }
+    const dl=e.target.closest('[data-dl]'); if(dl){
+      const id=dl.dataset.dl;
+      S.tasks.forEach(t=>{ if(t.list===id) t.list=''; });
+      S.lists=S.lists.filter(l=>l.id!==id); save(); closeModal(m); render(); listsManager(); return; }
+  });
 }
 
 /* ---- view-academy.js ---- */
@@ -8219,19 +8260,20 @@ function aiTool(kind, prefill){
 
 /* ---- view-more.js ---- */
 /* ================= Goals ================= */
-const GOAL_TYPES=['دراسي','شخصي','صحي','مالي','ديني'];
+const GOAL_TYPES=['دراسي','تعليمي','مهني','شخصي','صحي','مالي','ديني'];
+const GOAL_PERIODS=['يومي','أسبوعي','شهري','سنوي'];
 function viewGoals(){
   const gs=S.goals||[];
   const html=`<div class="h1">الأهداف والأحلام</div>
   <p class="sub">${arNum(gs.filter(g=>goalPct(g)===100).length)} هدف اتحقق من ${arNum(gs.length)}</p>
   <div class="grid" style="gap:12px">${gs.map(g=>{
     const p=goalPct(g);
-    return `<div class="card"><div class="row between"><div class="row" style="gap:8px"><span class="chip pri">${esc(g.type||'هدف')}</span><span class="chip">${esc(g.horizon||'')}</span></div>
+    return `<div class="card"><div class="row between"><div class="row" style="gap:8px"><span class="chip pri">${esc(g.type||'هدف')}</span><span class="chip">${esc(g.period||g.horizon||'')}</span>${g.cat?`<span class="chip">${esc(g.cat)}</span>`:''}</div>
       <button class="icon-btn" data-delgoal="${g.id}">${icon('trash')}</button></div>
       <b style="display:block;margin:10px 0 6px">${esc(g.title)}</b>
       ${g.deadline?`<div class="tiny mut" style="margin-bottom:8px">${esc(relDay(g.deadline))}</div>`:''}
       ${bar(p)}<div class="row between tiny mut" style="margin-top:6px"><span>${arNum(p)}%</span><span>${frac(arNum((g.steps||[]).filter(s=>s.done).length),arNum((g.steps||[]).length))}</span></div>
-      <div class="list" style="margin-top:10px">${(g.steps||[]).map((s,i)=>`<div class="item" style="padding-inline:0"><button class="check ${s.done?'on':''}" data-gstep="${g.id}:${i}">${icon('check')}</button><div class="grow small ${s.done?'mut':''}">${esc(s.title)}</div></div>`).join('')}</div>
+      <div class="list" style="margin-top:10px">${(g.steps||[]).map((s,i)=>`<div class="item" style="padding-inline:0"><button class="check ${s.done?'on':''}" data-gstep="${g.id}:${i}">${icon('check')}</button><div class="grow small ${s.done?'mut':''}">${esc(s.title)}</div><button class="icon-btn" data-gtask="${g.id}:${i}" title="حوّليها مهمة">${icon('check')}</button></div>`).join('')}</div>
       <button class="btn sm block" style="margin-top:8px" data-addstep="${g.id}">${icon('plus')} خطوة</button></div>`;
   }).join('')||`<div class="card">${emptyBox('target','مفيش أهداف بعد','ابدئي بهدف واحد صغير وواضح','<button class="btn pri" data-addgoal>'+icon('plus')+' هدف جديد</button>')}</div>`}</div>
   <div class="card" style="margin-top:12px"><div class="sec-head"><h2>أحلام المستقبل</h2><button class="btn sm" data-adddream>${icon('plus')}</button></div>
@@ -8239,9 +8281,18 @@ function viewGoals(){
   <button class="fab" data-addgoal>${icon('plus')}</button>`;
   after(()=>{
     q('#view').onclick=e=>{
-      if(e.target.closest('[data-addgoal]')){ formModal({title:'هدف جديد',fields:[{k:'title',label:'الهدف'},{k:'type',label:'النوع',type:'select',options:GOAL_TYPES.map(t=>({v:t,n:t}))},{k:'horizon',label:'المدى',type:'select',options:[{v:'قصير',n:'قصير'},{v:'متوسط',n:'متوسط'},{v:'طويل',n:'طويل'}]},{k:'deadline',label:'الموعد النهائي',type:'date'},{k:'note',label:'تفاصيل',type:'textarea'}],submit:d=>{if(!d.title)return false;S.goals=S.goals||[];S.goals.push({id:uid(),...d,steps:[]});save();render();}}); return; }
+      if(e.target.closest('[data-addgoal]')){ formModal({title:'هدف جديد',fields:[{k:'title',label:'الهدف'},{k:'type',label:'النوع',type:'select',options:GOAL_TYPES.map(t=>({v:t,n:t}))},{k:'period',label:'المدة',type:'select',options:GOAL_PERIODS.map(t=>({v:t,n:t}))},{k:'cat',label:'التصنيف',type:'select',options:GOAL_TYPES.map(t=>({v:t,n:t}))},{k:'horizon',label:'المدى',type:'select',options:[{v:'قصير',n:'قصير'},{v:'متوسط',n:'متوسط'},{v:'طويل',n:'طويل'}]},{k:'deadline',label:'الموعد النهائي',type:'date'},{k:'note',label:'تفاصيل',type:'textarea'}],submit:d=>{if(!d.title)return false;S.goals=S.goals||[];S.goals.push({id:uid(),...d,steps:[]});save();render();}}); return; }
       const dg=e.target.closest('[data-delgoal]'); if(dg){ confirmBox('تحذفي الهدف؟',()=>{S.goals=S.goals.filter(x=>x.id!==dg.dataset.delgoal);save();render();},{danger:true}); return; }
       const gs2=e.target.closest('[data-gstep]'); if(gs2){ const [gid,i]=gs2.dataset.gstep.split(':'); const g=S.goals.find(x=>x.id===gid); g.steps[+i].done=!g.steps[+i].done; if(g.steps[+i].done) addXP(10,'خطوة هدف'); save(); render(); return; }
+      const gt=e.target.closest('[data-gtask]');
+      if(gt){ const [gid,gi]=gt.dataset.gtask.split(':'); const g=(S.goals||[]).find(x=>x.id===gid);
+        const st=(g&&g.steps||[])[+gi];
+        if(st){
+          S.tasks=S.tasks||[];
+          S.tasks.unshift({id:uid(),title:st.title,notes:'من هدف: '+(g.title||''),prio:'mid',due:todayISO(),rec:'none',list:'',subtasks:[],done:false,goalId:g.id});
+          save(); toast('اتضافت مهمة مرتبطة بالهدف'); render();
+        }
+        return; }
       const as=e.target.closest('[data-addstep]'); if(as){ const g=S.goals.find(x=>x.id===as.dataset.addstep); formModal({title:'خطوة',fields:[{k:'title',label:'الخطوة'}],submit:d=>{if(!d.title)return false;g.steps=g.steps||[];g.steps.push({title:d.title,done:false});save();render();}}); return; }
       if(e.target.closest('[data-adddream]')){ formModal({title:'حلم',fields:[{k:'title',label:'الحلم'},{k:'note',label:'تفاصيل'}],submit:d=>{if(!d.title)return false;S.dreams=S.dreams||[];S.dreams.push({id:uid(),...d});save();render();}}); return; }
       const dd=e.target.closest('[data-deldream]'); if(dd){ S.dreams=S.dreams.filter(x=>x.id!==dd.dataset.deldream); save(); render(); return; }
