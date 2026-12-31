@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311428">
+<meta name="amool-build" content="202612311437">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2584,6 +2584,25 @@ body[data-th="spirit"] .grain{opacity:.2}
 .ni-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .ni-t{font-size:.72em;color:#ded8ef;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ni-why{font-size:.6em;padding:3px 8px;border-radius:99px;background:rgba(255,95,162,.14);color:#ff9dc4;white-space:nowrap}
+
+/* ===== كلّم أموول (أوامر صوتية) ===== */
+.talk-card{text-align:center;padding:18px 14px 14px}
+.talk-orb{position:relative;width:112px;height:112px;border-radius:50%;margin:4px auto 10px;display:grid;place-items:center;cursor:pointer;
+  border:0;background:radial-gradient(circle at 35% 30%, rgba(124,107,255,.55), rgba(46,230,196,.18) 65%, rgba(255,255,255,.04));
+  color:#fff;box-shadow:0 0 0 1px rgba(167,139,250,.35) inset, 0 10px 30px rgba(124,107,255,.28)}
+.talk-orb .talk-mic svg{width:40px;height:40px}
+.talk-orb .talk-ring{position:absolute;inset:-7px;border-radius:50%;border:1px solid rgba(167,139,250,.4);opacity:.55}
+.talk-orb.on{background:radial-gradient(circle at 35% 30%, rgba(255,95,162,.6), rgba(124,107,255,.3) 70%)}
+.talk-orb.on .talk-ring{animation:talkPulse 1.4s ease-out infinite;border-color:rgba(255,95,162,.75)}
+@keyframes talkPulse{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.22);opacity:0}}
+.talk-live{font-size:.8em;color:#cfc9e6;min-height:22px;margin-bottom:6px}
+.talk-ex{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:10px}
+.talk-ex .chip{cursor:pointer;font-size:.62em}
+.talk-reply{border-color:rgba(46,230,196,.35);background:rgba(46,230,196,.07)}
+.as-talk{display:block;width:calc(100% - 20px);margin:2px 10px 8px;text-align:right;cursor:pointer;padding:10px 12px;border-radius:12px;
+  background:linear-gradient(135deg, rgba(255,95,162,.22), rgba(124,107,255,.22));border:1px solid rgba(255,95,162,.35);color:#f4efff}
+.as-talk b{display:block;font-size:.78em}
+.as-talk s{display:block;text-decoration:none;font-size:.62em;color:#cfc2e6;margin-top:2px}
 
 </style>
 </head>
@@ -14830,12 +14849,14 @@ function assistMount(raw){
     wrap=document.createElement('div'); wrap.id='assistWrap';
     wrap.innerHTML=`<button class="as-fab" aria-label="مساعد">🧠</button><div class="as-sheet" hidden>
       <div class="as-head"><b>مساعد أمووول</b><button class="as-x" aria-label="قفل">✕</button></div>
+      <button class="as-talk" data-astalk>🎙️ <b>كلّم أموول</b><s>قولي الأمر بصوتك</s></button>
       <div class="as-body"></div>
       <p class="as-note">اقتراحات محلية من بياناتك — مفيش أي تعديل غير بموافقتك.</p></div>`;
     document.body.appendChild(wrap);
     wrap.querySelector('.as-fab').onclick=()=>{ AS_OPEN=!AS_OPEN; assistPaint(raw); };
     wrap.querySelector('.as-x').onclick=()=>{ AS_OPEN=false; assistPaint(raw); };
     wrap.addEventListener('click',e=>{
+      if(e.target.closest('[data-astalk]')){ AS_OPEN=false; assistPaint(raw); go('/talk'); return; }
       const it=e.target.closest('[data-as]'); if(!it) return;
       const idx=+it.dataset.as;
       const s=assistBase(location.hash.replace(/^#/,'')||'/')[idx];
@@ -15553,6 +15574,210 @@ function niCardHTML(){
     <div class="tiny mut" style="margin-top:9px;line-height:1.7">خطة النهاردة: ${plan.length? plan.map(p=>niFmt(p.min)).join(' · ') : 'مفيش تنبيهات مستحقة'}${sent? ' — اتبعت '+arNum(sent)+' النهاردة':''}</div>
     ${sc.length? `<div class="ni-top">${sc.map(x=>`<div class="ni-row"><span class="ni-t">${esc(x.n.title)}</span>${x.r.txt?`<span class="ni-why">${esc(x.r.txt)}</span>`:''}</div>`).join('')}</div>`:''}
   </div>`;
+}
+
+/* ---- core-talk.js ---- */
+/* ================= AMOL OS — كلّم أموول (أوامر صوتية) ================= */
+/* صوت المتصفح المجاني (Web Speech API) — مفيش مفاتيح ولا سيرفر. الأوامر بتتنفذ على بياناتها بس. */
+function talkAvail(){ return !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
+function talkLog(){ if(!Array.isArray(S.talkLog)) S.talkLog=[]; return S.talkLog; }
+function talkPush(txt, reply, ok){
+  const l=talkLog(); l.push({t:Date.now(), txt:String(txt||''), reply:String(reply||''), ok:ok!==false});
+  S.talkLog=l.slice(-30); save();
+}
+/* خريطة الشاشات: الاسم اللي بتقوله → المسار */
+const TALK_ROUTES=[
+  [/الرئيسيه|البيت|هوم/, '/'], [/المهام|مهامي/, '/tasks'], [/الاكاديميه|المواد/, '/academy'],
+  [/الامتحانات|امتحاناتي/, '/exams'], [/التقويم|الجدول|الاجنده/, '/calendar'], [/المنصه|المواعيد/, '/schedule'],
+  [/الصحه|صحتي/, '/health'], [/الفلوس|المصروف|الميزانيه/, '/finance'], [/اليوميات|اليوميه|دفتر/, '/journal'],
+  [/الاشعارات|التنبيهات/, '/notifications'], [/المساحه|مساحه العمل|ملاحظاتي/, '/workspace'],
+  [/الخطه|خططي/, '/plan'], [/الاعدادات/, '/settings'], [/الخصوصيه/, '/privacy'],
+  [/المستشار|النصيحه/, '/advisor'], [/الامتحان الذكي|الاركيد/, '/arena'], [/الكورسات|كورساتي/, '/courses'],
+  [/المشاريع|مشاريعي/, '/projects'], [/المهارات/, '/skills'], [/التركيز|جلسه تركيز/, '/focus']
+];
+function talkFindRoute(txt){
+  const base=talkNorm(txt);
+  const strip=base.replace(/^(?:الي|الى|علي|على|ل|ب|في)\s*/,'').trim();
+  const cands=[base, strip, 'ال'+strip, 'ال'+base];
+  for(const c of cands){ if(!c) continue; for(const [re,path] of TALK_ROUTES){ if(re.test(c)) return path; } }
+  return null;
+}
+function talkNorm(s){ return String(s||'').replace(/[أإآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/ة/g,'ه').replace(/[^\u0621-\u064A0-9\s]/g,' ').replace(/\s+/g,' ').trim(); }
+function talkFindTask(txt){
+  const t=talkNorm(txt); if(!t) return null;
+  const open=(S.tasks||[]).filter(x=>!x.done);
+  let best=null, bs=0;
+  open.forEach(x=>{
+    const nt=talkNorm(x.title); if(!nt) return;
+    let sc=0;
+    if(nt===t) sc=100; else if(nt.indexOf(t)>-1 || t.indexOf(nt)>-1) sc=60;
+    else { const w=t.split(' ').filter(Boolean); const hit=w.filter(z=>z.length>2 && nt.indexOf(z)>-1).length; sc=hit? Math.round(hit/w.length*40) : 0; }
+    if(sc>bs){ bs=sc; best=x; }
+  });
+  return bs>=40? best : null;
+}
+/* فهم الأمر: بيرجّع {kind,...} */
+function talkDigits(x){ return String(x||'').replace(/[\u0660-\u0669]/g,c=>String(c.charCodeAt(0)-0x660)).replace(/[\u06F0-\u06F9]/g,c=>String(c.charCodeAt(0)-0x6F0)); }
+function talkParse(raw){
+  const txt=talkDigits(String(raw||'')).trim();
+  const t=talkNorm(txt);
+  if(!t) return {kind:'none'};
+  let m;
+  /* المياه الأول — «سجلي ٢٥٠ مل» مش مهمة */
+  if((m=t.match(/(?:مياه|ميه|ماء)\s*(\d{2,4})/))) return {kind:'water', ml:+m[1]};
+  if((m=t.match(/سجلي\s*(\d{2,4})\s*مل/))) return {kind:'water', ml:+m[1]};
+  if(/مياه|ميه|\bمل\b/.test(t) && /^سجلي/.test(t)) return {kind:'unknown', q:txt};
+  if((m=t.match(/^(?:ضيفي|اضيفي|ضيف|زودي|سجلي)\s+(?:مهمه|مهمة)?\s*(.+)$/)) && m[1]) return {kind:'addTask', title:m[1]};
+  if((m=txt.match(/^(?:خلصت|انجزت|عملت)\s+(.+)$/))) return {kind:'doneTask', q:m[1]};
+  if((m=txt.match(/^(?:روحي|افتحي|فاتح|افتح|وديني|خديني)\s+(?:علي|على|ل|الي)?\s*(.+)$/))) return {kind:'nav', q:m[1]};
+  if(/^(?:ايه|اي)\s+(?:اهم|مهام)|^ملخص|النهارده فيه ايه|^ايه النهارده/.test(t)) return {kind:'summary'};
+  if(/(?:قولي|وريني|اقريلي|اعرضي)\s*(?:الاشعارات|التنبيهات)|الاشعارات/.test(t) && t.length<26) return {kind:'notifs'};
+  if(/^(?:صباح|مساء)\s*الخير|ازيك|عامله ايه|هاي|مرحبا/.test(t)) return {kind:'hello'};
+  return {kind:'unknown', q:txt};
+}
+/* التنفيذ: بيرجّع {say, ok, undo} */
+function talkRun(raw){
+  const cmd=talkParse(raw);
+  const t=todayISO();
+  const say=(s,ok,undo)=>{ talkPush(raw,s,ok); return {say:s, ok:ok!==false, undo:undo||null, cmd}; };
+  if(cmd.kind==='addTask'){
+    const title=String(cmd.title||'').trim();
+    if(!title) return say('مقولتيش اسم المهمة', false);
+    const rec={id:uid(), title, due:t, prio:'mid', done:false, src:'voice'};
+    S.tasks=(S.tasks||[]).concat([rec]); save();
+    if(typeof notifSync==='function') notifSync();
+    return say('ضفت مهمة: '+title+' — النهاردة', true, {kind:'delTask', id:rec.id, title});
+  }
+  if(cmd.kind==='doneTask'){
+    const x=talkFindTask(cmd.q);
+    if(!x) return say('مش لاقية مهمة اسمها كده', false);
+    x.done=true; x.doneAt=Date.now(); save();
+    if(typeof notifSync==='function') notifSync();
+    return say('تمام — '+x.title+' خلصت', true, {kind:'undone', id:x.id, title:x.title});
+  }
+  if(cmd.kind==='nav'){
+    const path=talkFindRoute(cmd.q);
+    if(!path) return say('مش عارفة الشاشة دي — جرّبي: المهام، الأكاديمية، الصحة', false);
+    setTimeout(()=>{ go(path); }, 900);
+    return say('بفتح '+String(cmd.q||'').trim(), true);
+  }
+  if(cmd.kind==='water'){
+    const ml=Math.min(2000, cmd.ml||0);
+    if(!ml) return say('مقولتيش كمية المياه', false);
+    if(typeof waterLog==='function'){ waterLog(ml); }
+    else { S.health=S.health||{}; if(!S.health.water || typeof S.health.water!=='object' || Array.isArray(S.health.water)) S.health.water={};
+      S.health.water[t]=(+S.health.water[t]||0)+ml; save(); }
+    const tot=(typeof waterToday==='function')? waterToday() : ml;
+    return say('سجلت '+arNum(ml)+' مل — مجموع النهاردة '+arNum(tot)+' مل', true);
+  }
+  if(cmd.kind==='summary'){
+    const dg=(typeof niDigest==='function')? niDigest() : {count:0,body:''};
+    if(!dg.count) return say('مفيش حاجة مستنياكي دلوقتي — يومك فاضي', true);
+    return say(dg.body, true);
+  }
+  if(cmd.kind==='notifs'){
+    const top=(typeof notifTop==='function')? notifTop(3) : [];
+    if(!top.length) return say('مفيش إشعارات', true);
+    return say(top.map(x=>x.title).join(' · '), true);
+  }
+  if(cmd.kind==='hello') return say('أهلاً بيكي — قوليلي: ضيفي مهمة، خلصت كذا، أو روحي للمهام', true);
+  return say('مش فاهمة الأمر ده. جرّبي: «ضيفي مهمة مراجعة كيمياء» أو «روحي للصحة»', false);
+}
+/* الرجوع عن آخر أمر */
+function talkUndo(u){
+  if(!u) return false;
+  if(u.kind==='delTask'){ S.tasks=(S.tasks||[]).filter(x=>x.id!==u.id); save(); toast('اتشالت المهمة'); return true; }
+  if(u.kind==='undone'){ const x=(S.tasks||[]).find(y=>y.id===u.id); if(x){ x.done=false; delete x.doneAt; save(); toast('رجّعتها مفتوحة'); return true; } }
+  return false;
+}
+/* النطق: بس بعد ما هي تضغط المايك — مفيش صوت بيشتغل لوحده */
+function talkSpeak(text){
+  try{
+    if(!window.speechSynthesis || !text) return false;
+    const u=new SpeechSynthesisUtterance(String(text).slice(0,220));
+    u.lang='ar-EG'; u.rate=1; u.pitch=1;
+    const vs=speechSynthesis.getVoices()||[];
+    const ar=vs.find(v=>/^ar/i.test(v.lang));
+    if(ar) u.voice=ar;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+let _talkRec=null, _talkOn=false;
+function talkListen(onText, onEnd){
+  if(!talkAvail()){ toast('المتصفح مش بيدعم الصوت — اكتبي الأمر'); return false; }
+  try{
+    const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+    _talkRec=new R(); _talkRec.lang='ar-EG'; _talkRec.continuous=false; _talkRec.interimResults=true; _talkRec.maxAlternatives=1;
+    _talkRec.onresult=ev=>{
+      let fin='', itr='';
+      for(let i=ev.resultIndex;i<ev.results.length;i++){ const r=ev.results[i]; if(r.isFinal) fin+=r[0].transcript; else itr+=r[0].transcript; }
+      onText(fin? fin : itr, !!fin);
+    };
+    _talkRec.onerror=ev=>{ _talkOn=false; onEnd&&onEnd(ev.error||'error'); };
+    _talkRec.onend=()=>{ _talkOn=false; onEnd&&onEnd(null); };
+    _talkRec.start(); _talkOn=true; return true;
+  }catch(e){ toast('مش قادرة أشغّل المايك'); return false; }
+}
+function talkStop(){ try{ if(_talkRec) _talkRec.stop(); }catch(e){} _talkOn=false; }
+
+/* ---------- الشاشة ---------- */
+function viewTalk(){
+  const log=talkLog().slice().reverse().slice(0,8);
+  const avail=talkAvail();
+  const html=`<div class="h1">كلّم أموول</div>
+  <p class="sub">اضغطي المايك وقولي الأمر — أموول بتنفّذه على بياناتك وبترد عليكي بالصوت.</p>
+  <div class="card talk-card">
+    <button class="talk-orb ${_talkOn?'on':''}" data-talkmic aria-label="ابدئي الكلام">
+      <span class="talk-mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/><path d="M6 11.5a6 6 0 0 0 12 0"/><path d="M12 17.5V21"/><path d="M9 21h6"/></svg></span>
+      <span class="talk-ring"></span>
+    </button>
+    <div class="talk-live" id="talkLive">${_talkOn? 'بسمعك…' : 'اضغطي واتكلمي'}</div>
+    ${avail? '' : `<p class="tiny mut" style="margin:6px 0 0">المتصفح ده مش بيدعم الصوت — اكتبي الأمر تحت وهيتنفّذ عادي.</p>`}
+    <div class="wq-row" style="margin-top:10px">
+      <input class="wq-inp" id="talkInput" placeholder="أو اكتبي: ضيفي مهمة مراجعة كيمياء">
+      <button class="btn sm pri" data-talksend>نفّذي</button>
+    </div>
+    <div class="talk-ex">
+      ${['ضيفي مهمة مراجعة كيمياء','خلصت مراجعة كيمياء','روحي للصحة','سجلي ٢٥٠ مل مياه','إيه أهم حاجة النهاردة'].map(x=>`<button class="chip" data-talkex="${esc(x)}">${esc(x)}</button>`).join('')}
+    </div>
+    <p class="tiny mut" style="margin:10px 0 0;line-height:1.7">الصوت بيشتغل بمحرك المتصفح المجاني — مفيش أي مفتاح ولا رفع للسيرفر. التسجيل بيتحوّل نص على جهازك.</p>
+  </div>
+  <div id="talkOut"></div>
+  ${log.length? `<div class="sec-head" style="margin-top:14px"><h2>آخر أوامرك</h2><span class="tiny mut">${arNum(log.length)}</span></div>
+    <div class="card pad0"><div class="list">${log.map(x=>`<div class="item"><span class="nf-ic p${x.ok?2:1}">${x.ok? icon('check') : icon('bell')}</span>
+      <div class="grow"><div class="t">${esc(x.txt||'—')}</div><div class="d">${esc(x.reply)}</div></div></div>`).join('')}</div></div>`:''}
+  <div style="height:16px"></div>`;
+  after(()=>{
+    const v=q('#view');
+    const out=txt=>{ const o=q('#talkOut'); if(o) o.innerHTML=`<div class="card talk-reply"><div class="tiny mut">أموول</div><div style="font-weight:600;margin-top:4px">${esc(txt)}</div></div>`; };
+    const live=txt=>{ const l=q('#talkLive'); if(l) l.textContent=txt; };
+    const run=(txt, speak)=>{ if(!String(txt||'').trim()) return;
+      const r=talkRun(txt); out(r.say); live(r.say);
+      if(speak) talkSpeak(r.say);
+      const o=q('#talkOut');
+      if(o && r.undo){ o.innerHTML+=`<button class="btn sm ghost" style="margin-top:8px" data-talkundo='${esc(JSON.stringify(r.undo))}'>تراجعي</button>`; }
+      if(typeof notifSync==='function') notifSync();
+    };
+    v.onclick=e=>{
+      if(e.target.closest('[data-talkmic]')){
+        if(_talkOn){ talkStop(); live('اتقفل المايك'); const b=q('[data-talkmic]'); if(b) b.classList.remove('on'); return; }
+        const started=talkListen((txt,final)=>{
+          live(txt||'بسمعك…');
+          if(final){ run(txt, true); const b=q('[data-talkmic]'); if(b) b.classList.remove('on'); }
+        },(err)=>{ const b=q('[data-talkmic]'); if(b) b.classList.remove('on');
+          if(err) live(err==='not-allowed'? 'لازم تسمحي بالمايك من المتصفح' : 'مش سمعت — جرّبي تاني أو اكتبي'); });
+        const b=q('[data-talkmic]'); if(b) b.classList.toggle('on', started);
+        if(started) live('بسمعك…');
+        return;
+      }
+      if(e.target.closest('[data-talksend]')){ const i=q('#talkInput'); run(i? i.value : '', true); if(i) i.value=''; return; }
+      const ex=e.target.closest('[data-talkex]'); if(ex){ run(ex.dataset.talkex, true); return; }
+      const un=e.target.closest('[data-talkundo]'); if(un){ try{ const u=JSON.parse(un.dataset.talkundo); if(talkUndo(u)){ out('تم الرجوع'); } }catch(err){} return; }
+    };
+    v.onkeydown=e=>{ if(e.key==='Enter' && e.target && e.target.id==='talkInput'){ run(e.target.value,true); e.target.value=''; } };
+  });
+  return html;
 }
 
 /* ---- view-aicenter.js ---- */
@@ -16998,6 +17223,7 @@ function registerRoutes(){
   route('/focus', viewFocus);
   route('/map', viewMap);
   route('/voice', viewVoice);
+  route('/talk', viewTalk);
   route('/curriculum', viewCurriculum);
   route('/curriculum/:id', viewCurriculum);
   route('/schedule', viewSchedule);
