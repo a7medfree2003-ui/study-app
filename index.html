@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311018">
+<meta name="amool-build" content="202612311020">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1985,6 +1985,64 @@ body[data-th="spirit"] .grain{opacity:.2}
 .tm-note{margin:6px 0 0;font-size:10.5px;color:#a99a80;line-height:1.8}
 .tm-foot{position:relative;z-index:2;margin-top:8px;font-size:10px;color:#8d7f68;text-align:center;line-height:1.8}
 
+/* ===== AMOL SKILL TREE ===== */
+.sk-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;
+  background:radial-gradient(80% 40% at 50% 0%,rgba(125,211,252,.13),transparent 62%),
+  radial-gradient(70% 45% at 90% 100%,rgba(46,230,196,.10),transparent 62%),
+  linear-gradient(180deg,#040a12,#050a14 58%,#03060b)}
+.sk-circuit{position:absolute;inset:0;pointer-events:none;opacity:.22;
+  background:linear-gradient(90deg,transparent 49.6%,rgba(125,211,252,.5) 49.6% 50.4%,transparent 50.4%),
+  repeating-linear-gradient(0deg,transparent 0 48px,rgba(125,211,252,.16) 48px 49px)}
+.sk-hero{position:relative;z-index:2;text-align:center;padding:8px 2px 2px}
+.sk-kick{display:inline-block;font-size:10.5px;letter-spacing:2px;color:#a9dfff;padding:4px 12px;border-radius:999px;
+  background:rgba(125,211,252,.1);border:1px solid rgba(125,211,252,.28)}
+.sk-score{margin:12px 0 4px}
+.sk-score b{display:block;font-size:38px;line-height:1;color:#f2faff;letter-spacing:-1.5px;font-variant-numeric:tabular-nums}
+.sk-score span{display:block;font-size:11.5px;color:#8fa8c0;margin-top:4px}
+.sk-stars{font-size:10.5px;color:#ffd98f}
+.sk-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;position:relative;z-index:2;scrollbar-width:none}
+.sk-chips::-webkit-scrollbar{display:none}
+.sk-chip{flex:0 0 auto;font:inherit;font-size:11px;padding:7px 13px;border-radius:999px;cursor:pointer;
+  color:#c2d6e8;background:rgba(255,255,255,.05);border:1px solid rgba(125,211,252,.18)}
+.sk-chip.on{color:#04121f;background:#7dd3fc;border-color:#7dd3fc;font-weight:700}
+.sk-path{position:relative;z-index:2;margin:6px 0 0}
+.sk-node{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.sk-rail{position:absolute;inset-inline-start:26px;top:0;bottom:0;width:2px;display:none}
+.sk-hex{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;font-size:11px;color:#eaf6ff;
+  background:rgba(255,255,255,.05);border:1px solid rgba(125,211,252,.28);
+  clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);font-variant-numeric:tabular-nums}
+.sk-hex svg{width:16px;height:16px;opacity:.6}
+.sk-hex.bronze{background:linear-gradient(160deg,rgba(205,127,50,.55),rgba(205,127,50,.2));border-color:rgba(255,180,120,.5)}
+.sk-hex.silver{background:linear-gradient(160deg,rgba(200,210,225,.5),rgba(200,210,225,.16));border-color:rgba(230,240,255,.55);color:#0a1420}
+.sk-hex.gold{background:linear-gradient(160deg,#ffd98f,#c9a227);border-color:#ffd98f;color:#2a1b06;
+  box-shadow:0 0 22px rgba(255,200,90,.4)}
+.sk-node.locked .sk-hex{opacity:.5;filter:grayscale(.6)}
+.sk-node.next .sk-hex{border-color:#2ee6c4;box-shadow:0 0 20px rgba(46,230,196,.45)}
+.sk-body{padding-top:4px}
+.sk-name{font-size:12.5px;color:#eaf6ff}
+.sk-meta{font-size:10px;color:#8fa8c0;margin-top:3px;line-height:1.6}
+.sk-nx{color:#2ee6c4;font-weight:400}
+.sk-st{display:flex;gap:3px;margin-top:5px}
+.sk-st span{color:rgba(255,255,255,.14)}
+.sk-st span svg{width:11px;height:11px}
+.sk-st span.on{color:#ffd98f}
+.sk-card{position:relative;z-index:2;margin:14px 0 0;padding:14px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid rgba(125,211,252,.14)}
+.sk-card h3{margin:0 0 10px;font-size:13px;color:#eaf6ff}
+.sk-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid rgba(255,255,255,.05)}
+.sk-row:first-of-type{border-top:0}
+.sk-t{font-size:12px;color:#e6f3fb}
+.sk-n{font-size:10px;color:#8fa8c0;margin-top:2px}
+.sk-m{font-size:11px;color:#a9dfff;font-variant-numeric:tabular-nums}
+.sk-btns{display:flex;gap:8px;margin-top:10px}
+.sk-btns button{flex:1;font:inherit;font-size:11px;padding:9px 6px;border-radius:12px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  color:#e9f7ff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.sk-btns svg{width:14px;height:14px}
+.sk-note{margin:6px 0;font-size:10.5px;color:#8fa8c0;line-height:1.8}
+.sk-foot{position:relative;z-index:2;margin-top:10px;font-size:10px;color:#76909f;text-align:center;line-height:1.8}
+
 </style>
 </head>
 <body>
@@ -2502,6 +2560,7 @@ const SECTIONS = [
   {k:'brain',    n:'عقل أمووول',            ic:'ai',       r:'/brain'},
   {k:'privacy',  n:'مركز الخصوصية',         ic:'lock',     r:'/privacy'},
   {k:'timemachine',n:'آلة الزمن',           ic:'clock',    r:'/timemachine'},
+  {k:'skilltree',n:'شجرة المهارات',        ic:'star',     r:'/skilltree'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2667,6 +2726,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/brain"><i class="dw-ic">🧠</i><span>عقل أمووول</span></a>
       <a class="dl" data-act="closemenu" href="#/privacy"><i class="dw-ic">🔐</i><span>مركز الخصوصية</span></a>
       <a class="dl" data-act="closemenu" href="#/timemachine"><i class="dw-ic">⏳</i><span>آلة الزمن</span></a>
+      <a class="dl" data-act="closemenu" href="#/skilltree"><i class="dw-ic">🌟</i><span>شجرة المهارات</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -12222,6 +12282,11 @@ function viewTimeMachine(){
   const maxM=Math.max(1,...months.map(m=>m.mins));
   const maxWd=Math.max(1,...wd.map(w=>w.avg));
   const sel=tmDay(TM_SEL||todayISO());
+  const selRel = (()=>{ const t=todayISO();
+    if(sel.d===t) return 'النهاردة';
+    if(sel.d===addDays(t,-1)) return 'امبارح';
+    if(sel.d<t) return 'قبل '+arNum(Math.round((parseISO(t)-parseISO(sel.d))/864e5))+' يوم';
+    return 'بعد '+arNum(Math.round((parseISO(sel.d)-parseISO(t))/864e5))+' يوم'; })();
   const best=cells.slice().sort((a,b)=>b.mins-a.mins)[0];
   const total=sum(cells,c=>c.mins);
   const weeks=[]; for(let i=0;i<12;i++) weeks.push(cells.slice(i*7,(i+1)*7));
@@ -12240,7 +12305,7 @@ function viewTimeMachine(){
      <p class="tm-note">كل مربع يوم حقيقي — لونه بعدد دقايق المذاكرة المسجّلة فيه.</p>
    </div>
 
-   <div class="tm-card tm-day"><h3>${esc(fmtD(sel.d))} <span class="tm-rel">${esc(relDay(sel.d))}</span></h3>
+   <div class="tm-card tm-day"><h3>${esc(fmtD(sel.d))} <span class="tm-rel">${esc(selRel)}</span></h3>
      ${sel.any? `
        <div class="tm-stats">
          <div><b>${arNum(sel.mins)}</b><span>دقيقة</span></div>
@@ -12270,6 +12335,83 @@ function viewTimeMachineRoute(){
   const h=viewTimeMachine();
   after(()=>{
     q('#view').onclick=e=>{ const c=e.target.closest('[data-tmday]'); if(c){ TM_SEL=c.dataset.tmday; render(); } };
+  });
+  return h;
+}
+
+/* ---- view-skilltree.js ---- */
+/* ================= AMOL SKILL TREE — شجرة المهارات + سجل الجلسات ================= */
+let ST_SUB=null;
+function stUnits(sid){
+  const rows=siRows().filter(r=>r.x.s.id===sid);
+  const subs=(S.subjects||[]).find(s=>s.id===sid);
+  if(!subs) return [];
+  return (subs.units||[]).map(u=>{
+    const items=rows.filter(r=>r.x.u.id===u.id);
+    const m=items.length? Math.round(sum(items,r=>r.st.m)/items.length) : 0;
+    const done=items.filter(r=>r.st.done>0).length;
+    const stars = m>=85?3: m>=65?2: m>=40?1:0;
+    return {u, n:items.length, m, done, stars};
+  });
+}
+function stState(list){
+  let unlocked=true;
+  return list.map((x,i)=>{
+    const locked = !unlocked && x.m===0 && i>0;
+    const st={...x, locked, next:false};
+    if(unlocked && x.m<40) unlocked=false;
+    return st;
+  }).map((x,i,a)=>{ const nextIdx=a.findIndex(y=>!y.locked && y.m<85); return {...x, next: i===nextIdx}; });
+}
+function viewSkillTree(){
+  const subs=(S.subjects||[]).filter(s=>(s.units||[]).length);
+  if(!ST_SUB || !subs.some(s=>s.id===ST_SUB)) ST_SUB=(subs[0]||{}).id;
+  const units=stState(stUnits(ST_SUB));
+  const cur=subs.find(s=>s.id===ST_SUB)||{};
+  const overall=units.length? Math.round(sum(units,u=>u.m)/units.length):0;
+  const stars=sum(units,u=>u.stars);
+  const maxStars=units.length*3;
+  const sess=(S.sessions||[]).slice().sort((a,b)=> String(b.date).localeCompare(String(a.date))).slice(0,10)
+    .map(x=>({...x, sname:((S.subjects||[]).find(y=>y.id===x.subjectId)||{}).name||'مذاكرة'}));
+  return `<div class="sk-wrap">
+   <div class="sk-circuit"></div>
+   <div class="sk-hero">
+     <span class="sk-kick">شجرة المهارات</span>
+     <div class="sk-score"><b>${arNum(overall)}٪</b><span>${esc(cur.name||'')}</span></div>
+     <div class="sk-stars">${arNum(stars)} / ${arNum(maxStars)} نجمة</div>
+   </div>
+   <div class="sk-chips">${subs.map(s=>`<button class="sk-chip${s.id===ST_SUB?' on':''}" data-sksub="${s.id}">${esc(s.name)}</button>`).join('')}</div>
+
+   ${units.length? `<div class="sk-path">
+     ${units.map((u,i)=>`<div class="sk-node ${u.locked?'locked':''} ${u.next?'next':''}">
+       <div class="sk-rail"><i></i></div>
+       <div class="sk-hex ${u.stars===3?'gold':u.stars===2?'silver':u.stars===1?'bronze':''}">
+         ${u.locked? icon('lock') : arNum(u.m)+'٪'}
+       </div>
+       <div class="grow sk-body">
+         <div class="sk-name">${esc(u.u.name||u.u.title||'وحدة')}</div>
+         <div class="sk-meta">${arNum(u.done)} من ${arNum(u.n)} درس${u.next? ' · <b class="sk-nx">دورها دلوقتي</b>':''}${u.locked? ' · مقفولة لحد ما توصل ٤٠٪ في اللي قبلها':''}</div>
+         <div class="sk-st">${[1,2,3].map(n=>`<span class="${u.stars>=n?'on':''}">${icon('star')}</span>`).join('')}</div>
+       </div>
+     </div>`).join('')}
+   </div>`: `<p class="sk-note">المادة دي لسه مفيهاش وحدات مسجّلة.</p>`}
+
+   <div class="sk-card"><h3>سجل جلسات المذاكرة</h3>
+     ${sess.length? sess.map(x=>`<div class="sk-row"><div class="grow"><div class="sk-t">${esc(x.sname)}</div>
+        <div class="sk-n">${esc(fmtD(x.date))}${x.note? ' · '+esc(x.note):''}</div></div><b class="sk-m">${arNum(+x.minutes||0)}د</b></div>`).join('')
+      : '<p class="sk-note">لسه مفيش جلسات مسجّلة.</p>'}
+     <div class="sk-btns"><button data-skgo="academy">${icon('play')} ابدئي جلسة</button><button data-skgo="studymap">${icon('book')} الخريطة</button></div>
+   </div>
+   <div class="sk-foot">المستويات والنجوم محسوبة من إتقانك الحقيقي (تقدّمك + ثقتك + غلطاتك). الوحدة بتفتح لما اللي قبلها توصل ٤٠٪.</div>
+  </div>`;
+}
+function viewSkillTreeRoute(){
+  const h=viewSkillTree();
+  after(()=>{
+    q('#view').onclick=e=>{
+      const s=e.target.closest('[data-sksub]'); if(s){ ST_SUB=s.dataset.sksub; render(); return; }
+      const g=e.target.closest('[data-skgo]'); if(g){ go(g.dataset.skgo); }
+    };
   });
   return h;
 }
@@ -13889,6 +14031,7 @@ function registerRoutes(){
   route('/brain', viewBrainRoute);
   route('/privacy', viewPrivacyRoute);
   route('/timemachine', viewTimeMachineRoute);
+  route('/skilltree', viewSkillTreeRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
