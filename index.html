@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311937">
+<meta name="amool-build" content="202612311943">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -9847,7 +9847,7 @@ function moneyHandlers(){
 const AI_PROXY = 'https://script.google.com/macros/s/AKfycbx5-ZKaiCgjZxxF3fT5sIDnqwaYkU6PrXDAbgpAY7po-eRP7xtsjsNX0Od3n4fH7w/exec';
 const AI_TOKEN = 'amool-7f3c9d21b64e4a58';
 const AI_DEFAULT = {
-  gemini:{model:'gemini-4-hydrogen', url:'https://generativelanguage.googleapis.com/v1beta/models/'},
+  gemini:{model:'gemini-3.8-flash', fallback:'gemini-3.5-flash-lite', url:'https://generativelanguage.googleapis.com/v1beta/models/'},
   openai:{model:'gpt-4o-mini', url:'https://api.openai.com/v1/chat/completions'},
   openrouter:{model:'google/gemini-2.0-flash-001', url:'https://openrouter.ai/api/v1/chat/completions'}
 };
@@ -9880,6 +9880,13 @@ async function callAI(prompt, opts){
         throw new Error(err && err.name==='AbortError'? 'الـAI اتأخر في الرد — جربي تاني أو اكتبي برومت أقصر' : 'مش قادر يوصل للمزوّد');
       }finally{ clearTimeout(to); }
       let j=null; try{ j=await res.json(); }catch(e){ throw new Error('رد غير متوقع من الخدمة'); }
+      if(j && j.error && /high demand|overloaded|try again/i.test(j.error.message||'') && AI_DEFAULT.gemini.fallback && model!==AI_DEFAULT.gemini.fallback){
+        try{
+          const u2=AI_PROXY+'?q='+encodeURIComponent(prompt)+'&model='+encodeURIComponent(AI_DEFAULT.gemini.fallback)+'&t='+encodeURIComponent(AI_TOKEN);
+          const r2=await fetch(u2); const j2=await r2.json();
+          if(j2 && j2.text && String(j2.text).indexOf('ERR:')!==0) return String(j2.text).trim();
+        }catch(e2){}
+      }
       if(j && j.error) throw new Error(j.error.message||'خطأ من الخدمة');
       let t2=String((j&&j.text)||'').trim();
       if(t2.indexOf('ERR:')===0) throw new Error(t2.slice(4));
@@ -9968,7 +9975,7 @@ const AI_TOOLS=[
 function viewAI(){
   const cfg=aiCfg();
   const html=`<div class="h1">المساعد الذكي</div>
-  <p class="sub">${aiReady()? 'متصل بـ'+esc(cfg.provider)+' · المفتاح على جهازك بس':'وضع بدون مفتاح — بجهّز لك البرومت وتنقليه بنفسك'}</p>
+  <p class="sub">${aiReady()? (cfg.key? 'متصل بـ'+esc(cfg.provider)+' · المفتاح على جهازك بس' : 'متصل عبر بروكسي أمووول · من غير مفتاح على جهازك') : 'وضع بدون مفتاح — بجهّز لك البرومت وتنقليه بنفسك'}</p>
   <a class="card" href="#/insight" style="display:flex;align-items:center;gap:12px;margin-bottom:12px;border-color:rgba(124,107,255,.35);text-decoration:none"><span style="font-size:1.3em">🧠</span><span class="grow"><b class="small">قراءة بياناتي + برومبت جاهز</b><div class="tiny mut">ملاحظات محلية وبرومبت تنسخيه لأي مساعد</div></span><span class="mut">›</span></a>
   ${aiReady()? '' : `<div class="card" style="margin-bottom:12px;border-color:rgba(251,191,36,.3)"><div class="row between"><div><b class="small">مفيش مفتاح AI</b><div class="tiny mut">كل زرار بيجهّز البرومت كامل + نسخ</div></div><button class="btn sm" data-aikey>${icon('gear')} إضافة</button></div></div>`}
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>اسألي أمووول عن أي حاجة في المنهج</h2></div>
