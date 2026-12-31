@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311900">
+<meta name="amool-build" content="202612311906">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -8436,7 +8436,7 @@ function viewCalendar(){
 let HEALTH_TAB='overview';
 
 /* ---------- سطح الصحة الغني (زجاجي) ---------- */
-const HEALTH_TABS=[['overview','نظرة'],['sleep','النوم'],['water','المياه'],['symptoms','أعراض'],['meds','أدوية'],['visits','مواعيد'],['cycle','الدورة'],['care','العناية']];
+const HEALTH_TABS=[['overview','نظرة'],['sleep','النوم'],['water','المياه'],['food','التغذية'],['activity','النشاط'],['symptoms','أعراض'],['meds','أدوية'],['visits','مواعيد'],['cycle','الدورة'],['care','العناية'],['report','تقرير']];
 function healthSurface(){
   const w=waterToday(), goal=S.settings.waterGoal||2000;
   const p=clamp(pct(w,goal),0,100);
@@ -8495,7 +8495,7 @@ function healthSurface(){
 }
 function viewHealth(){
   const w=waterToday(), goal=S.settings.waterGoal||2000;
-  const tabs=[['overview','نظرة عامة'],['sleep','النوم'],['water','المياه'],['symptoms','أعراض'],['meds','أدوية'],['visits','مواعيد'],['cycle','الدورة'],['care','العناية']];
+  const tabs=HEALTH_TABS.map(([k,n])=>[k, k==='overview'?'نظرة عامة':n]);
   let body='';
   if(HEALTH_TAB==='overview'){
     const sl=(S.health.sleep||[]).slice(-7);
@@ -8545,6 +8545,66 @@ function viewHealth(){
       </div>
       ${c.on?`<div class="card pad0"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">السجل</b><button class="btn sm" data-cyclecfg>إعدادات</button></div>
       <div class="list">${(c.entries||[]).slice().sort().reverse().map(e=>`<div class="item"><span class="chip pri">${esc(fmtD(e))}</span><div class="grow small">${esc(dowAr(e))}</div><button class="icon-btn" data-delcycle="${e}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش سجل</p>'}</div></div>`:''}`;
+  } else if(HEALTH_TAB==='food'){
+    const d=todayISO(), meals=(S.health.meals||[]);
+    const todayMeals=meals.filter(m=>m.date===d);
+    const wk=habitRange(7).map(x=>({v:meals.filter(m=>m.date===x).length, l:DAYS[parseISO(x).getDay()].slice(0,3)}));
+    body=`<div class="card" style="margin-bottom:12px">
+      <div class="row between"><b>وجبات النهاردة</b><button class="btn sm" data-addmeal>${icon('plus')} وجبة</button></div>
+      <div class="list" style="margin-top:6px">${todayMeals.length? todayMeals.map(m=>`<div class="item" style="padding:9px 0">
+        <span class="chip tiny">${esc(m.kind||'وجبة')}</span>
+        <div class="grow"><div class="t" style="font-size:.9em">${esc(m.items||'')}</div>
+          <div class="d">${m.time? esc(arNum(m.time))+' · ':''}${esc(m.note||'')}</div></div>
+        <button class="icon-btn" data-delmeal="${m.id}">${icon('trash')}</button></div>`).join('')
+        : '<p class="small mut" style="margin:8px 0 0">لسه مفيش وجبات مسجلة النهاردة.</p>'}</div></div>
+      <div class="card"><div class="sec-head"><h2>عدد الوجبات آخر ٧ أيام</h2><span class="chip tiny">${arNum(meals.filter(m=>m.date>=addDays(d,-6)).length)}</span></div>
+        ${chartBars(wk,{h:70,vals:true})}</div>
+      <p class="tiny mut" style="margin:10px 4px 0">ده سجل شخصي بس — مفيش أي حساب سعرات أو نصيحة طبية.</p>`;
+  } else if(HEALTH_TAB==='activity'){
+    const d=todayISO(), acts=(S.health.activity||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    const mins=(a)=>acts.filter(x=>x.date===a).reduce((s,x)=>s+(+x.min||0),0);
+    const wk=habitRange(7).map(x=>({v:mins(x), l:DAYS[parseISO(x).getDay()].slice(0,3)}));
+    const tot7=habitRange(7).reduce((s,x)=>s+mins(x),0);
+    body=`<div class="card" style="margin-bottom:12px">
+      <div class="row between"><b>نشاط النهاردة</b><button class="btn sm" data-addact>${icon('plus')} نشاط</button></div>
+      <div class="row" style="gap:10px;margin-top:8px"><b style="font-size:1.3em">${arNum(mins(d))}</b><span class="small mut">دقيقة النهاردة</span>
+        <span class="grow"></span><span class="chip">${arNum(tot7)} دقيقة / أسبوع</span></div>
+      <div style="margin-top:8px">${bar(pct(tot7,150),'ok')}</div></div>
+      <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>آخر ٧ أيام (دقايق)</h2></div>${chartBars(wk,{h:74,vals:true})}</div>
+      <div class="card pad0"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">السجل</b></div>
+        <div class="list">${acts.slice(0,30).map(a=>`<div class="item"><span class="chip tiny">${esc(a.kind||'مشي')}</span>
+          <div class="grow"><div class="t" style="font-size:.9em">${arNum(a.min||0)} دقيقة${a.steps? ' · '+arNum(a.steps)+' خطوة':''}</div>
+            <div class="d">${esc(fmtD(a.date))}${a.note? ' · '+esc(a.note):''}</div></div>
+          <button class="icon-btn" data-delact="${a.id}">${icon('trash')}</button></div>`).join('')
+          ||'<p class="small mut" style="padding:16px;margin:0">سجّلي أول نشاط</p>'}</div></div>`;
+  } else if(HEALTH_TAB==='report'){
+    const d=todayISO();
+    const avg=(arr)=>arr.length? (sum(arr,x=>+x)/arr.length) : 0;
+    const sleep7=habitRange(7).map(x=>{const s=(S.health.sleep||[]).find(v=>v.date===x); return s?+s.hours:0;}).filter(Boolean);
+    const water7=habitRange(7).map(x=>S.health.water[x]||0);
+    const sleep30=habitRange(30).map(x=>{const s=(S.health.sleep||[]).find(v=>v.date===x); return s?+s.hours:0;}).filter(Boolean);
+    const water30=habitRange(30).map(x=>S.health.water[x]||0);
+    const acts7=habitRange(7).reduce((s,x)=>s+(S.health.activity||[]).filter(a=>a.date===x).reduce((y,a)=>y+(+a.min||0),0),0);
+    const meals7=(S.health.meals||[]).filter(m=>m.date>=addDays(d,-6)).length;
+    const medsAll=(S.health.meds||[]).filter(m=>m.active!==false);
+    const medsDone=medsAll.filter(m=>(m.taken||{})[d]).length;
+    const pr=S.health.profile||{};
+    body=`<div class="grid g2" style="margin-bottom:12px">
+      <div class="stat"><div class="n">${arNum(avg(sleep7).toFixed(1))}</div><div class="l">متوسط النوم ٧ أيام</div></div>
+      <div class="stat"><div class="n">${arNum(Math.round(avg(water7)))}</div><div class="l">متوسط المياه ٧ أيام (مل)</div></div>
+      <div class="stat"><div class="n">${arNum(acts7)}</div><div class="l">دقايق نشاط / أسبوع</div></div>
+      <div class="stat"><div class="n">${arNum(meals7)}</div><div class="l">وجبات مسجلة / أسبوع</div></div></div>
+      <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>٣٠ يوم</h2></div>
+        <div class="row between"><span class="small">متوسط النوم</span><b class="small">${arNum(avg(sleep30).toFixed(1))} س</b></div>${bar(pct(avg(sleep30),8),'sm ok')}
+        <div class="row between" style="margin-top:10px"><span class="small">متوسط المياه</span><b class="small">${arNum(Math.round(avg(water30)))} مل</b></div>${bar(pct(avg(water30),S.settings.waterGoal||2000),'sm')}
+        <div class="row between" style="margin-top:10px"><span class="small">أدوية النهاردة</span><b class="small">${frac(arNum(medsDone),arNum(medsAll.length))}</b></div></div>
+      <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>ملف صحي شخصي</h2><button class="btn sm" data-hprofile>${icon('edit')}</button></div>
+        <div class="kv"><span>فصيلة الدم</span><b>${esc(pr.blood||'—')}</b></div>
+        <div class="kv"><span>حساسية</span><b>${esc(pr.allergy||'—')}</b></div>
+        <div class="kv"><span>حالات مزمنة</span><b>${esc(pr.chronic||'—')}</b></div>
+        <div class="kv"><span>ملاحظات</span><b>${esc(pr.note||'—')}</b></div>
+        <button class="btn block" style="margin-top:10px" data-hexport>${icon('download')} تصدير الملف والتقرير</button>
+        <p class="tiny mut" style="margin:8px 0 0">التصدير ملف نصي على جهازك — مفيش رفع لأي مكان.</p></div>`;
   } else {
     careSeed();
     const grp=(k)=> (S.care.routines||[]).filter(r=>(r.tod||'any')===k);
@@ -8611,6 +8671,8 @@ function cycleCalHtml(c){
 }
 function healthHandlers(){
   const v=q('#view');
+  // تبديل التبويبات بضمانة إضافية (مستقل عن أي معالج تاني على الصفحة)
+  qq('[data-ht]',v).forEach(b=>{ b.onclick=(ev)=>{ ev.preventDefault(); ev.stopPropagation(); HEALTH_TAB=b.dataset.ht; try{sfx('tap');}catch(_e){} render(); }; });
   v.onclick=e=>{
     if(e.target.closest('[data-sfxtoggle]')){ sfxToggle(); return; }
     const aq=e.target.closest('[data-aiask]');
@@ -8637,6 +8699,36 @@ function healthHandlers(){
     const dr=e.target.closest('[data-delroutine]'); if(dr){ S.care.routines=S.care.routines.filter(x=>x.id!==dr.dataset.delroutine); save(); render(); return; }
     if(e.target.closest('[data-addproduct]')){ formModal({title:'منتج',fields:[{k:'name',label:'اسم المنتج'},{k:'opened',label:'تاريخ الفتح',type:'date'},{k:'note',label:'ملاحظة'}],submit:d=>{if(!d.name)return false;S.care.products=S.care.products||[];S.care.products.push({id:uid(),...d});save();render();}}); return; }
     const dp=e.target.closest('[data-delproduct]'); if(dp){ S.care.products=S.care.products.filter(x=>x.id!==dp.dataset.delproduct); save(); render(); return; }
+    if(e.target.closest('[data-addmeal]')){ formModal({title:'وجبة',values:{date:todayISO(),time:new Date().toTimeString().slice(0,5)},fields:[
+      {k:'kind',label:'النوع',type:'select',def:'فطار',options:[{v:'فطار',n:'فطار'},{v:'غدا',n:'غدا'},{v:'عشا',n:'عشا'},{v:'سناك',n:'سناك'}]},
+      {k:'date',label:'التاريخ',type:'date'},{k:'time',label:'الوقت',type:'time'},
+      {k:'items',label:'إيه اللي أكلتيه',ph:'عيش وجبنة وخيار'},{k:'note',label:'ملاحظة'}],
+      submit:d=>{ if(!d.items || !d.items.trim()) return false; S.health.meals=S.health.meals||[]; S.health.meals.push({id:uid(),...d}); save(); render(); toast('اتسجلت'); }}); return; }
+    const dm2=e.target.closest('[data-delmeal]'); if(dm2){ S.health.meals=(S.health.meals||[]).filter(x=>x.id!==dm2.dataset.delmeal); save(); render(); return; }
+    if(e.target.closest('[data-addact]')){ formModal({title:'نشاط',values:{date:todayISO()},fields:[
+      {k:'kind',label:'النوع',type:'select',def:'مشي',options:[{v:'مشي',n:'مشي'},{v:'جري',n:'جري'},{v:'رياضة',n:'رياضة'},{v:'تمارين',n:'تمارين'},{v:'بيت',n:'شغل بيت'}]},
+      {k:'date',label:'التاريخ',type:'date'},{k:'min',label:'الدقايق',type:'number',min:1,def:20},
+      {k:'steps',label:'خطوات (اختياري)',type:'number'},{k:'note',label:'ملاحظة'}],
+      submit:d=>{ S.health.activity=S.health.activity||[]; S.health.activity.push({id:uid(),kind:d.kind,date:d.date,min:+d.min||0,steps:+d.steps||0,note:d.note||''}); addXP(2,'نشاط'); save(); render(); toast('اتسجل'); }}); return; }
+    const da=e.target.closest('[data-delact]'); if(da){ S.health.activity=(S.health.activity||[]).filter(x=>x.id!==da.dataset.delact); save(); render(); return; }
+    if(e.target.closest('[data-hprofile]')){ const pr=S.health.profile||{}; formModal({title:'ملف صحي',values:pr,fields:[
+      {k:'blood',label:'فصيلة الدم',ph:'O+'},{k:'allergy',label:'حساسية'},{k:'chronic',label:'حالات مزمنة'},{k:'note',label:'ملاحظات',type:'textarea'}],
+      submit:d=>{ S.health.profile=Object.assign({},S.health.profile||{},d); save(); render(); toast('اتحفظ'); }}); return; }
+    if(e.target.closest('[data-hexport]')){
+      const pr=S.health.profile||{}; const d=todayISO();
+      const lines=['ملف أمووول الصحي — '+fmtFull(d),'',
+        'فصيلة الدم: '+(pr.blood||'—'),'حساسية: '+(pr.allergy||'—'),'حالات مزمنة: '+(pr.chronic||'—'),'ملاحظات: '+(pr.note||'—'),'',
+        'آخر ٧ أيام:',
+        ...habitRange(7).map(x=>{ const s=(S.health.sleep||[]).find(v=>v.date===x); const w=S.health.water[x]||0;
+          const a=(S.health.activity||[]).filter(v=>v.date===x).reduce((y,v)=>y+(+v.min||0),0);
+          const m=(S.health.meals||[]).filter(v=>v.date===x).length;
+          return x+' — نوم '+(s?s.hours:'—')+' س · مياه '+w+' مل · نشاط '+a+' د · وجبات '+m; }),
+        '', 'الأدوية: '+((S.health.meds||[]).map(m=>m.name).join(' / ')||'—'),
+        '', 'اتولد من عالم أمووول — بيانات على جهازك بس.'];
+      const blob=new Blob([lines.join('\n')],{type:'text/plain;charset=utf-8'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='amool-health-'+d+'.txt';
+      document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+      toast('التقرير اتنزل على جهازك'); return; }
   };
 }
 /* ================= Fitness ================= */
