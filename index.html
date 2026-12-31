@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311319">
+<meta name="amool-build" content="202612311321">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -14938,24 +14938,45 @@ function cloudLoadScript(src){
     document.head.appendChild(sc);
   });
 }
-async function cloudSignInFlow(){
+async function cloudEnsureSdk(){
   const cfg=cloudCfg(); if(!cfg) throw new Error('المزامنة مش متفعّلة');
   const base='https://www.gstatic.com/firebasejs/10.12.2/';
   await cloudLoadScript(base+'firebase-app-compat.js');
   await cloudLoadScript(base+'firebase-auth-compat.js');
   if(!window.firebase) throw new Error('مكتبة الدخول مش اتحمّلت');
   if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(cfg);
-  const provider=new firebase.auth.GoogleAuthProvider();
-  provider.setCustomParameters({prompt:'select_account'});
-  const cred=await firebase.auth().signInWithPopup(provider);
-  const idToken=await cred.user.getIdToken();
-  const rt=cred.user.refreshToken||'';
-  const sess={ uid:cred.user.uid, idToken, refreshToken:rt, email:cred.user.email||'', name:cred.user.displayName||'', at:Date.now() };
-  cloudSetSess(sess);
+  return firebase;
+}
+async function cloudTakeUser(user){
+  const idToken=await user.getIdToken();
+  cloudSetSess({ uid:user.uid, idToken, refreshToken:user.refreshToken||'', email:user.email||'', name:user.displayName||'', at:Date.now() });
   const r=await cloudSyncOnce();
+  try{ localStorage.removeItem('amool_cloud_pending'); }catch(e){}
   toast(r.ok? 'اتسجلتي واتزامنت بياناتك' : 'اتسجلتي — المزامنة هتحصل لما النت يرجع');
   render();
-  return true;
+}
+/* الدخول بالتحويل (أثبت من النوافذ المنبثقة على الموبايل) */
+async function cloudSignInFlow(){
+  const fb=await cloudEnsureSdk();
+  const provider=new fb.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  try{ localStorage.setItem('amool_cloud_pending','1'); }catch(e){}
+  await fb.auth().signInWithRedirect(provider);
+}
+/* بنكمّل الدخول لما نرجع من جوجل */
+async function cloudResumeRedirect(){
+  let pending=false; try{ pending=localStorage.getItem('amool_cloud_pending')==='1'; }catch(e){}
+  if(!pending || !cloudOn()) return false;
+  try{
+    const fb=await cloudEnsureSdk();
+    const res=await fb.auth().getRedirectResult();
+    if(res && res.user){ await cloudTakeUser(res.user); return true; }
+    /* مفيش نتيجة — نسيب العلامة عشان المحاولة الجاية */
+    return false;
+  }catch(e){ try{ localStorage.removeItem('amool_cloud_pending'); }catch(_){} toast('الدخول مكملش: '+e.message); return false; }
+}
+if(typeof window!=='undefined'){
+  window.addEventListener('load', ()=>{ setTimeout(()=>{ cloudResumeRedirect().catch(()=>{}); }, 1200); });
 }
 
 /* ---- view-notif.js ---- */
