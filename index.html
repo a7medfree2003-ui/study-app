@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310649">
+<meta name="amool-build" content="202612310652">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1675,6 +1675,57 @@ body[data-th="spirit"] .grain{opacity:.2}
 .mm-done b{font-size:14px;color:#fbfaff}
 .mm-done p{font-size:11.5px;color:#a49ecb;margin:8px 0 0}
 
+/* ===== AMOL SMART LIBRARY — المكتبة الذكية ===== */
+.sl-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;
+  background:radial-gradient(85% 42% at 50% 0%,rgba(255,190,120,.14),transparent 62%),
+  radial-gradient(70% 40% at 88% 96%,rgba(255,95,162,.07),transparent 62%),
+  linear-gradient(180deg,#120c08,#0d0a0c 55%,#070507)}
+.sl-shelves{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(180deg,transparent 0 74px,rgba(255,200,140,.10) 74px 76px,transparent 76px 78px)}
+.sl-hero{position:relative;z-index:2;text-align:center;padding:6px 2px 0}
+.sl-kick{display:inline-block;font-size:10.5px;letter-spacing:2px;color:#ffd9ad;padding:4px 12px;border-radius:999px;
+  background:rgba(255,190,120,.12);border:1px solid rgba(255,190,120,.3)}
+.sl-search{position:relative;margin:12px 0 8px;display:flex;align-items:center}
+.sl-mag{position:absolute;inset-inline-start:12px;color:#c9a07a;display:flex}
+.sl-mag svg{width:17px;height:17px}
+.sl-input{width:100%;font:inherit;font-size:13px;padding:12px 40px 12px 40px;border-radius:16px;
+  color:#fdf6ee;background:rgba(255,255,255,.06);border:1px solid rgba(255,200,140,.22);outline:none}
+.sl-input::placeholder{color:#9c8571}
+.sl-input:focus{border-color:rgba(255,200,140,.5);box-shadow:0 0 0 3px rgba(255,190,120,.1)}
+.sl-clear{position:absolute;inset-inline-end:8px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.08);border:0;color:#e9d8c6;cursor:pointer}
+.sl-clear svg{width:14px;height:14px}
+.sl-count{font-size:10.5px;color:#9c8571}
+.sl-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;position:relative;z-index:2;scrollbar-width:none}
+.sl-chips::-webkit-scrollbar{display:none}
+.sl-chip{flex:0 0 auto;font:inherit;font-size:11px;padding:7px 12px;border-radius:999px;cursor:pointer;
+  color:#e6d6c6;background:rgba(255,255,255,.05);border:1px solid rgba(255,200,140,.18)}
+.sl-chip i{font-style:normal;opacity:.65;font-size:10px}
+.sl-chip.on{color:#120c08;background:linear-gradient(135deg,#ffcf8f,#ffb066);border-color:transparent;font-weight:700}
+.sl-card{position:relative;z-index:2;margin:12px 0;padding:14px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid rgba(255,200,140,.14);backdrop-filter:blur(14px)}
+.sl-card h3{margin:0 0 10px;font-size:13.5px;color:#fdf1e4}
+.sl-card.sl-dim{background:rgba(255,255,255,.03)}
+.sl-list{display:flex;flex-direction:column}
+.sl-row{display:flex;align-items:center;gap:10px;width:100%;text-align:start;font:inherit;cursor:pointer;
+  padding:9px 0;border:0;border-top:1px solid rgba(255,255,255,.05);background:transparent;color:inherit}
+.sl-row:first-child{border-top:0}
+.sl-row.sl-plain{cursor:default}
+.sl-ic{width:30px;height:30px;flex:0 0 30px;border-radius:10px;display:grid;place-items:center;
+  background:rgba(255,190,120,.12);color:#ffcf8f}
+.sl-ic svg{width:15px;height:15px}
+.sl-t{display:block;font-size:12.5px;color:#fdf1e4}
+.sl-n{display:block;font-size:10.5px;color:#9c8571;margin-top:2px;line-height:1.6}
+.sl-arrow{color:#c9a07a;font-size:13px}
+.sl-note{margin:6px 0 0;font-size:10.5px;color:#9c8571;line-height:1.8}
+.sl-grid{display:flex;gap:8px;flex-wrap:wrap}
+.sl-grid button{flex:1 1 30%;font:inherit;cursor:pointer;padding:10px 6px;border-radius:14px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,200,140,.16);color:#fdf1e4}
+.sl-grid b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.sl-grid span{font-size:9.5px;color:#9c8571}
+.sl-foot{position:relative;z-index:2;margin-top:8px;font-size:10px;color:#8b7462;text-align:center}
+
 </style>
 </head>
 <body>
@@ -2186,6 +2237,7 @@ const SECTIONS = [
   {k:'future', n:'غرفة المستقبل',         ic:'cal',      r:'/future'},
   {k:'studymap', n:'خريطة الدراسة',        ic:'book',     r:'/studymap'},
   {k:'memreview',n:'مراجعة الذاكرة',       ic:'reset',    r:'/memreview'},
+  {k:'smartlib', n:'المكتبة الذكية',       ic:'library',  r:'/smartlib'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2345,6 +2397,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/future"><i class="dw-ic">🔭</i><span>غرفة المستقبل</span></a>
       <a class="dl" data-act="closemenu" href="#/studymap"><i class="dw-ic">🗺️</i><span>خريطة الدراسة</span></a>
       <a class="dl" data-act="closemenu" href="#/memreview"><i class="dw-ic">🧠</i><span>مراجعة الذاكرة</span></a>
+      <a class="dl" data-act="closemenu" href="#/smartlib"><i class="dw-ic">📚</i><span>المكتبة الذكية</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -11275,6 +11328,113 @@ function viewMemReviewRoute(){
   return h;
 }
 
+/* ---- view-smartlib.js ---- */
+/* ================= AMOL SMART LIBRARY — المكتبة الذكية ================= */
+/* بحث واحد على كل محتواها المحلي: نوت + مكتبة (ملفات/روابط/ملاحظات) + كتب + ملفات المواد + الدروس. */
+let SL_Q='', SL_T='all';
+function slNorm(s){
+  return String(s||'')
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .toLowerCase().trim();
+}
+function slItems(){
+  const out=[];
+  const n=(S.notes&&S.notes.items)||[];
+  n.forEach(x=>out.push({t:'note', kind:'نوت', title:x.title||'ملاحظة', body:(x.text||'').slice(0,400), date:x.date||x.at||'', go:'notes', ic:'note'}));
+  (S.library||[]).forEach(x=>out.push({t:'lib', kind:x.kind||'ملف', title:x.title||'ملف', body:(x.text||x.url||'').slice(0,300), date:x.date||'', go:'library', ic:'library'}));
+  booksList().forEach(b=>out.push({t:'book', kind:'كتاب', title:b.title||'كتاب', body:(b.author||'')+(b.status? ' · '+(BOOK_ST[b.status]||{}).n : ''), date:b.added||'', go:'library', ic:'book'}));
+  (S.subjects||[]).forEach(s=>{
+    (s.files||[]).forEach(f=>out.push({t:'file', kind:'ملف مادة', title:f.name||f.title||'ملف', body:s.name, date:f.date||'', go:'academy', ic:'download'}));
+    (s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>out.push({t:'lec', kind:'درس', title:l.name||l.title||'درس', body:s.name+(u.name? ' · '+u.name:''), date:l.date||'', go:'academy', ic:'play'})));
+    (s.units||[]).forEach(u=>(u.lessons||[]).forEach(l=>out.push({t:'lec', kind:'درس', title:l.name||l.title||'درس', body:s.name+(u.name? ' · '+u.name:''), date:l.date||'', go:'academy', ic:'play'})));
+  });
+  return out;
+}
+function slMatch(it, q){
+  if(!q) return true;
+  const hay=slNorm(it.title+' '+(it.body||'')+' '+it.kind);
+  return q.split(/\s+/).filter(Boolean).every(w=>hay.indexOf(w)>=0);
+}
+function slCounts(all){
+  const c={all:all.length, note:0, lib:0, book:0, file:0, lec:0};
+  all.forEach(x=>c[x.t]++);
+  return c;
+}
+function viewSmartLib(){
+  const all=slItems();
+  const q=slNorm(SL_Q);
+  const counts=slCounts(all);
+  const rows=all.filter(x=>(SL_T==='all'||x.t===SL_T) && slMatch(x,q));
+  const recent=all.filter(x=>x.date).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,6);
+  const chips=[['all','الكل',counts.all],['note','نوت',counts.note],['lib','مكتبة',counts.lib],['book','كتب',counts.book],['file','ملفات مواد',counts.file],['lec','دروس',counts.lec]];
+  return `<div class="sl-wrap">
+   <div class="sl-shelves"></div>
+   <div class="sl-hero">
+     <span class="sl-kick">المكتبة الذكية</span>
+     <div class="sl-search">
+       <span class="sl-mag">${icon('search')}</span>
+       <input id="slq" class="sl-input" placeholder="دوّري في كل حاجة عندك…" value="${esc(SL_Q)}" autocomplete="off">
+       ${SL_Q? `<button class="sl-clear" data-slclear="1">${icon('close')}</button>`:''}
+     </div>
+     <div class="sl-count">${arNum(all.length)} حاجة محفوظة على جهازك · ${arNum(counts.note)} نوت · ${arNum(counts.lec)} درس</div>
+   </div>
+   <div class="sl-chips">${chips.map(([k,n,c])=>`<button class="sl-chip${SL_T===k?' on':''}" data-slt="${k}">${n} <i>${arNum(c)}</i></button>`).join('')}</div>
+
+   ${q || SL_T!=='all'
+     ? `<div class="sl-card"><h3>${rows.length? arNum(rows.length)+' نتيجة' : 'مفيش نتيجة'}</h3>
+        ${rows.length? `<div class="sl-list">${rows.slice(0,40).map(r=>`<button class="sl-row" data-slgo="${r.go}">
+            <span class="sl-ic">${icon(r.ic)}</span>
+            <span class="grow"><span class="sl-t">${esc(r.title)}</span>
+              <span class="sl-n">${esc(r.kind)}${r.body? ' · '+esc(String(r.body).slice(0,90)) : ''}</span></span>
+            <span class="sl-arrow">←</span></button>`).join('')}</div>`
+          : `<p class="sl-note">مفيش حاجة بالكلمة دي. جرّبي كلمة أقصر أو بداية اسم المادة.</p>`}</div>`
+     : `<div class="sl-card"><h3>آخر اللي حفظتيه</h3>
+        ${recent.length? `<div class="sl-list">${recent.map(r=>`<button class="sl-row" data-slgo="${r.go}">
+            <span class="sl-ic">${icon(r.ic)}</span>
+            <span class="grow"><span class="sl-t">${esc(r.title)}</span>
+              <span class="sl-n">${esc(r.kind)} · ${esc(fmtD(r.date))}</span></span>
+            <span class="sl-arrow">←</span></button>`).join('')}</div>`
+          : `<p class="sl-note">لسه مفيش حاجة محفوظة. أي نوت أو كتاب أو ملف بتضيفيه هيظهر هنا فورًا.</p>`}</div>
+
+        <div class="sl-card"><h3>الأقسام</h3>
+        <div class="sl-grid">
+          <button data-slt="note"><b>${arNum(counts.note)}</b><span>نوت</span></button>
+          <button data-slt="lib"><b>${arNum(counts.lib)}</b><span>مكتبة</span></button>
+          <button data-slt="book"><b>${arNum(counts.book)}</b><span>كتب</span></button>
+          <button data-slt="file"><b>${arNum(counts.file)}</b><span>ملفات مواد</span></button>
+          <button data-slt="lec"><b>${arNum(counts.lec)}</b><span>دروس</span></button>
+        </div></div>
+
+        <div class="sl-card sl-dim"><h3>محتاجة رجوع</h3>
+        ${(()=>{ const weak=siRows().filter(r=>r.st.done>0 && r.st.m<55).sort((a,b)=>a.st.m-b.st.m).slice(0,4);
+          return weak.length? weak.map(r=>`<div class="sl-row sl-plain"><span class="sl-ic">${icon('book')}</span>
+            <span class="grow"><span class="sl-t">${esc(r.x.l.name||r.x.l.title||'درس')}</span>
+            <span class="sl-n">${esc(r.x.s.name)} · ${arNum(r.st.m)}٪</span></span></div>`).join('')
+            : '<p class="sl-note">مفيش دروس ضعيفة مسجّلة.</p>'; })()}
+        <p class="sl-note">مقترح من مستواك الحقيقي في خريطة الدراسة.</p></div>`}
+
+   <div class="sl-foot">كل ده محفوظ على جهازك — البحث بيشتغل أوفلاين.</div>
+  </div>`;
+}
+function viewSmartLibRoute(){
+  const h=viewSmartLib();
+  after(()=>{
+    const v=q('#view');
+    const inp=q('#slq');
+    if(inp){
+      inp.oninput=()=>{ SL_Q=inp.value; const pos=inp.selectionStart; render();
+        const ni=q('#slq'); if(ni){ ni.focus(); try{ ni.setSelectionRange(pos,pos); }catch(e){} } };
+    }
+    v.onclick=e=>{
+      if(e.target.closest('[data-slclear]')){ SL_Q=''; render(); return; }
+      const t=e.target.closest('[data-slt]'); if(t){ SL_T=t.dataset.slt; render(); return; }
+      const g=e.target.closest('[data-slgo]'); if(g){ go(g.dataset.slgo); return; }
+    };
+  });
+  return h;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -12884,6 +13044,7 @@ function registerRoutes(){
   route('/future', viewFutureRoute);
   route('/studymap', viewStudyMapRoute);
   route('/memreview', viewMemReviewRoute);
+  route('/smartlib', viewSmartLibRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
