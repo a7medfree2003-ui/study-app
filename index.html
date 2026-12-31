@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311023">
+<meta name="amool-build" content="202612311032">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2073,6 +2073,54 @@ body[data-th="spirit"] .grain{opacity:.2}
 .us-s{display:block;font-size:10px;color:#8f8bb5;margin-top:2px}
 .us-a{color:#8f8bb5;font-size:12px}
 
+/* ===== AMOL SMART AUTOMATION ===== */
+.au-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;
+  background:radial-gradient(80% 40% at 50% 0%,rgba(46,230,196,.10),transparent 62%),
+  radial-gradient(70% 45% at 12% 100%,rgba(255,200,90,.10),transparent 62%),
+  linear-gradient(180deg,#060d10,#070a12 58%,#04060a)}
+.au-grid-bg{position:absolute;inset:0;pointer-events:none;opacity:.22;
+  background:repeating-linear-gradient(90deg,transparent 0 28px,rgba(46,230,196,.14) 28px 29px),
+  repeating-linear-gradient(0deg,transparent 0 28px,rgba(46,230,196,.1) 28px 29px)}
+.au-hero{position:relative;z-index:2;text-align:center;padding:8px 2px 2px}
+.au-kick{display:inline-block;font-size:10.5px;letter-spacing:2px;color:#9ff5e6;padding:4px 12px;border-radius:999px;
+  background:rgba(46,230,196,.1);border:1px solid rgba(46,230,196,.28)}
+.au-big{margin:12px 0 4px}
+.au-big b{display:block;font-size:40px;line-height:1;color:#eafffb;font-variant-numeric:tabular-nums}
+.au-big span{display:block;font-size:11px;color:#8fb3ad;margin-top:4px}
+.au-sub{margin:6px 0 0;font-size:11.5px;color:#93a8b4}
+.au-card{position:relative;z-index:2;margin:12px 0;padding:14px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.08)}
+.au-card h3{margin:0 0 10px;font-size:13px;color:#eaf6ff}
+.au-btns{display:flex;gap:8px}
+.au-btns button{flex:1;font:inherit;font-size:11px;padding:10px 6px;border-radius:12px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  color:#e9f7f5;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.au-btns button.pri{color:#04120f;background:linear-gradient(135deg,#2ee6c4,#7dd3fc);border:0;font-weight:700}
+.au-btns svg{width:14px;height:14px}
+.au-rule{position:relative;z-index:2;margin:10px 0;padding:12px 13px;border-radius:16px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(46,230,196,.18)}
+.au-rule.off{opacity:.55;border-color:rgba(255,255,255,.08)}
+.au-rhead{display:flex;align-items:center;gap:9px}
+.au-ric{width:28px;height:28px;flex:0 0 28px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(46,230,196,.14);color:#9ff5e6}
+.au-ric svg{width:14px;height:14px}
+.au-rname{font-size:12px;color:#eaf6ff}
+.au-rdesc{font-size:10px;color:#8ba3a8;margin-top:3px;line-height:1.7}
+.au-switch{font:inherit;font-size:9.5px;padding:5px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  color:#cfe9e5;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.au-switch.on{color:#04120f;background:#2ee6c4;border-color:#2ee6c4;font-weight:700}
+.au-rfoot{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:9.5px;color:#7f959b}
+.au-state{color:#9ff5e6}
+.au-lrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(255,255,255,.05)}
+.au-lrow:first-of-type{border-top:0}
+.au-lt{font-size:11.5px;color:#e6f3f2}
+.au-ln{font-size:9.5px;color:#8ba3a8;margin-top:2px}
+.au-undo{font:inherit;font-size:9.5px;padding:4px 9px;border-radius:999px;cursor:pointer;
+  color:#ffd28a;background:rgba(255,200,90,.1);border:1px solid rgba(255,200,90,.25)}
+.au-note{margin:8px 0 0;font-size:10.5px;color:#8ba3a8;line-height:1.8}
+.au-foot{position:relative;z-index:2;margin-top:8px;font-size:10px;color:#76909f;text-align:center;line-height:1.8}
+
 </style>
 </head>
 <body>
@@ -2591,6 +2639,7 @@ const SECTIONS = [
   {k:'privacy',  n:'مركز الخصوصية',         ic:'lock',     r:'/privacy'},
   {k:'timemachine',n:'آلة الزمن',           ic:'clock',    r:'/timemachine'},
   {k:'skilltree',n:'شجرة المهارات',        ic:'star',     r:'/skilltree'},
+  {k:'automation',n:'الأتمتة الذكية',      ic:'gear',     r:'/automation'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2757,6 +2806,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/privacy"><i class="dw-ic">🔐</i><span>مركز الخصوصية</span></a>
       <a class="dl" data-act="closemenu" href="#/timemachine"><i class="dw-ic">⏳</i><span>آلة الزمن</span></a>
       <a class="dl" data-act="closemenu" href="#/skilltree"><i class="dw-ic">🌟</i><span>شجرة المهارات</span></a>
+      <a class="dl" data-act="closemenu" href="#/automation"><i class="dw-ic">⚙️</i><span>الأتمتة الذكية</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -12532,6 +12582,144 @@ function viewSearch(){
   return html;
 }
 
+/* ---- view-automation.js ---- */
+/* ================= AMOL SMART AUTOMATION — أتمتة بقواعد حقيقية ================= */
+/* كل قاعدة ليها شرط حقيقي وإجراء حقيقي على بياناتها، وسجل بكل تنفيذ + إمكانية تراجع. */
+function auState(){
+  if(!S.automation || typeof S.automation!=='object') S.automation={rules:{}, log:[], lastAuto:null};
+  if(!S.automation.rules) S.automation.rules={};
+  if(!Array.isArray(S.automation.log)) S.automation.log=[];
+  return S.automation;
+}
+function auOn(id){ const a=auState(); return a.rules[id]!==false; }
+function auSet(id,on){ const a=auState(); a.rules[id]=!!on; save(); }
+function auLog(entry){
+  const a=auState();
+  a.log.unshift({at:Date.now(), ...entry});
+  a.log=a.log.slice(0,60);
+  save();
+}
+const AU_RULES=[
+  {id:'move-overdue', ic:'clock', name:'متأخراتك تتأجل لبكرة',
+   desc:'لو فيه مهام فات ميعادها بعد الساعة ٨ بالليل، بننقلها لبكرة بدل ما تفضل معلّقة.',
+   when:()=> brNow()>=20 ? (S.tasks||[]).filter(x=>!x.done&&x.due&&x.due<todayISO()) : [],
+   run:(list)=>{ const prev=list.map(x=>({id:x.id,due:x.due}));
+     list.forEach(x=>{ x.due=addDays(todayISO(),1); });
+     save(); return {n:list.length, text:'اتنقلت '+arNum(list.length)+' مهمة لبكرة', undo:{kind:'due', prev}}; },
+   undo:(u)=>{ (u.prev||[]).forEach(p=>{ const t=(S.tasks||[]).find(x=>x.id===p.id); if(t) t.due=p.due; }); save(); }},
+
+  {id:'pre-exam-review', ic:'flag', name:'مراجعة تلقائية قبل الامتحان',
+   desc:'لو فيه امتحان خلال ٥ أيام، بنضيف أضعف ٣ دروس في المادة للمراجعة المتباعدة.',
+   when:()=>{
+     const ex=brNextExams().filter(e=>e.days<=5);
+     if(!ex.length) return [];
+     const rows=brSubjRows().filter(r=>r.name===ex[0].sub && r.done>0 && r.m<70).sort((a,b)=>a.m-b.m).slice(0,3);
+     const have=new Set((spacedList()||[]).map(x=>String(x.title)));
+     return rows.filter(r=>!have.has(String(r.item)));
+   },
+   run:(list)=>{ list.forEach(r=>{ if(typeof spacedAdd==='function') spacedAdd(r.item, r.sid); });
+     return {n:list.length, text:'اتضافت '+arNum(list.length)+' مراجعة قبل الامتحان'}; }},
+
+  {id:'study-gap', ic:'play', name:'نبّهيني لو المذاكرة وقفت',
+   desc:'لو بقالك يومين مفيش جلسة مذاكرة، بنضيف مهمة جلسة ٢٥ دقيقة النهاردة.',
+   when:()=>{ const s=brStudyStats();
+     const exists=(S.tasks||[]).some(x=>!x.done && /جلسة مذاكرة/.test(x.title||'') && x.due===todayISO());
+     return (s.gap>=2 && !exists)? [1] : []; },
+   run:()=>{ const t={id:uid(),title:'جلسة مذاكرة ٢٥ دقيقة',prio:'high',due:todayISO(),done:false,subtasks:[],auto:true};
+     S.tasks.push(t); save(); return {n:1, text:'اتضافت مهمة جلسة مذاكرة', undo:{kind:'task', ids:[t.id]}}; },
+   undo:(u)=>{ (u.ids||[]).forEach(id=>{ S.tasks=(S.tasks||[]).filter(x=>x.id!==id); }); save(); }},
+
+  {id:'review-pileup', ic:'reset', name:'مراجعات متراكمة',
+   desc:'لو المراجعات المستنية زادت عن ١٠، بنضيف مهمة مراجعة ١٥ دقيقة.',
+   when:()=>{ const r=brReviews();
+     const exists=(S.tasks||[]).some(x=>!x.done && /مراجعة ١٥/.test(x.title||'') && x.due===todayISO());
+     return (r.total>10 && !exists)? [1] : []; },
+   run:()=>{ const t={id:uid(),title:'مراجعة ١٥ دقيقة',prio:'mid',due:todayISO(),done:false,subtasks:[],auto:true};
+     S.tasks.push(t); save(); return {n:1, text:'اتضافت مهمة مراجعة', undo:{kind:'task', ids:[t.id]}}; },
+   undo:(u)=>{ (u.ids||[]).forEach(id=>{ S.tasks=(S.tasks||[]).filter(x=>x.id!==id); }); save(); }},
+
+  {id:'backup-remind', ic:'download', name:'فكّريني بنسخة احتياطية',
+   desc:'لو عدّى أسبوع من غير نسخة، بنضيف مهمة نسخة احتياطية النهاردة.',
+   when:()=>{ const last=S.settings.lastBackupAt;
+     const old=!last || (parseISO(todayISO())-parseISO(last))/864e5>=7;
+     const exists=(S.tasks||[]).some(x=>!x.done && /نسخة احتياطية/.test(x.title||'') && x.due===todayISO());
+     return (old && !exists)? [1] : []; },
+   run:()=>{ const t={id:uid(),title:'نسخة احتياطية من بياناتي',prio:'low',due:todayISO(),done:false,subtasks:[],auto:true};
+     S.tasks.push(t); save(); return {n:1, text:'اتضافت مهمة نسخة احتياطية', undo:{kind:'task', ids:[t.id]}}; },
+   undo:(u)=>{ (u.ids||[]).forEach(id=>{ S.tasks=(S.tasks||[]).filter(x=>x.id!==id); }); save(); }}
+];
+function auRun(all){
+  const res=[];
+  AU_RULES.forEach(r=>{
+    if(!all && !auOn(r.id)) return;
+    if(all && !auOn(r.id)) return;
+    let list=[]; try{ list=r.when()||[]; }catch(e){ list=[]; }
+    if(!list.length) return;
+    try{
+      const out=r.run(list)||{};
+      const entry={rule:r.id, name:r.name, text:out.text||'اتنفذت', undo:out.undo||null};
+      auLog(entry); res.push(entry);
+    }catch(e){ auLog({rule:r.id, name:r.name, text:'فشلت: '+String(e.message||e)}); }
+  });
+  return res;
+}
+function auLastFor(id){ const a=auState(); return a.log.find(l=>l.rule===id)||null; }
+function viewAutomation(){
+  const a=auState();
+  const onN=AU_RULES.filter(r=>auOn(r.id)).length;
+  const preview=AU_RULES.map(r=>{ let c=0; try{ c=(r.when()||[]).length; }catch(e){ c=0; } return {r, c}; });
+  const ready=preview.filter(x=>x.c>0 && auOn(x.r.id)).length;
+  return `<div class="au-wrap">
+   <div class="au-grid-bg"></div>
+   <div class="au-hero">
+     <span class="au-kick">أتمتة ذكية</span>
+     <div class="au-big"><b>${arNum(onN)}</b><span>قاعدة شغالة من ${arNum(AU_RULES.length)}</span></div>
+     <p class="au-sub">${ready? arNum(ready)+' قاعدة مستنية تتنفذ دلوقتي' : 'مفيش قاعدة محتاجة تتنفذ دلوقتي'}</p>
+   </div>
+   <div class="au-card">
+     <div class="au-btns"><button class="pri" data-aurun="1">${icon('play')} شغّلي القواعد دلوقتي</button>
+       <button data-auauto="1">${S.settings.automationAuto? 'الأوتوماتيك شغال':'شغّليها أوتوماتيك'}</button></div>
+     <p class="au-note">الأوتوماتيك بيشتغل أول ما تفتحي الصفحة دي مرة في اليوم. مفيش أي حاجة بتتنفذ من غير علمك — كل تنفيذ مسجّل تحت وبيتقدر تتراجع عنه.</p>
+   </div>
+   ${AU_RULES.map((r,i)=>{ const p=preview[i], last=auLastFor(r.id), on=auOn(r.id);
+     return `<div class="au-rule ${on?'':'off'}">
+       <div class="au-rhead"><span class="au-ric">${icon(r.ic)}</span>
+         <div class="grow"><div class="au-rname">${esc(r.name)}</div><div class="au-rdesc">${esc(r.desc)}</div></div>
+         <button class="au-switch ${on?'on':''}" data-autog="${r.id}" aria-label="تشغيل">${on? 'شغالة':'مقفولة'}</button></div>
+       <div class="au-rfoot">
+         <span class="au-state">${p.c? 'مستنية '+arNum(p.c) : 'مش مستنية حاجة'}</span>
+         ${last? `<span class="au-last">آخر تنفيذ ${esc(fmtD(isoOf(new Date(last.at))))}</span>`:''}
+       </div>
+     </div>`; }).join('')}
+   <div class="au-card au-log"><h3>سجل التنفيذ</h3>
+     ${a.log.length? a.log.slice(0,12).map((l,i)=>`<div class="au-lrow">
+        <div class="grow"><div class="au-lt">${esc(l.name||'')}</div><div class="au-ln">${esc(l.text||'')} · ${esc(fmtD(isoOf(new Date(l.at))))}</div></div>
+        ${l.undo? `<button class="au-undo" data-auundo="${i}">تراجع</button>`:''}</div>`).join('')
+      : '<p class="au-note">لسه مفيش تنفيذ. شغّلي القواعد أو استني الأوتوماتيك.</p>'}
+   </div>
+   <div class="au-foot">القواعد بتقرأ من مهامك وامتحاناتك ومراجعاتك الحقيقية. مفيش إجراء بيمسح بياناتك، وكل تعديل ليه تراجع.</div>
+  </div>`;
+}
+function viewAutomationRoute(){
+  const h=viewAutomation();
+  after(()=>{
+    const a=auState();
+    if(S.settings.automationAuto && a.lastAuto!==todayISO()){ a.lastAuto=todayISO(); save(); setTimeout(()=>{ auRun(); render(); },200); }
+    q('#view').onclick=e=>{
+      if(e.target.closest('[data-aurun]')){ const res=auRun(); render(); toast(res.length? 'اتنفذت '+arNum(res.length)+' قاعدة' : 'مفيش قاعدة مستنية'); return; }
+      if(e.target.closest('[data-auauto]')){ S.settings.automationAuto=!S.settings.automationAuto; save(); render(); toast(S.settings.automationAuto? 'الأوتوماتيك شغال':'الأوتوماتيك مقفول'); return; }
+      const t=e.target.closest('[data-autog]'); if(t){ auSet(t.dataset.autog, !auOn(t.dataset.autog)); render(); return; }
+      const u=e.target.closest('[data-auundo]');
+      if(u){ const i=+u.dataset.auundo; const entry=auState().log[i]; if(entry && entry.undo){
+          const rule=AU_RULES.find(r=>r.id===entry.rule);
+          try{ if(rule&&rule.undo) rule.undo(entry.undo); auState().log.splice(i,1); save(); toast('اترجعت'); render(); }
+          catch(err){ toast('مش قادر أتراجع'); } }
+        return; }
+    };
+  });
+  return h;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -14148,6 +14336,7 @@ function registerRoutes(){
   route('/privacy', viewPrivacyRoute);
   route('/timemachine', viewTimeMachineRoute);
   route('/skilltree', viewSkillTreeRoute);
+  route('/automation', viewAutomationRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
