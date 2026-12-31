@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311926">
+<meta name="amool-build" content="202612311930">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -8855,6 +8855,128 @@ function sevenAdvance(st){
   }
 }
 
+/* ---- view-dash.js ---- */
+/* ================= لوحة التقارير الموحدة (DASH) =================
+   كل رقم بيتحسب من البيانات المسجلة فعلاً. مفيش تقدير ولا رقم وهمي. */
+let DASH_DAYS=7;
+function dashRange(days){ const t=todayISO(); return {from:addDays(t,-(days-1)), to:t}; }
+function dashIn(d,from,to){ return d && d>=from && d<=to; }
+function dashAgg(from,to){
+  const R={};
+  const sess=(S.sessions||[]).filter(x=>dashIn(x.date,from,to));
+  R.studyMin=sum(sess,x=>+x.minutes||0); R.studySessions=sess.length;
+  R.tasksDone=(S.tasks||[]).filter(t=>t.done && dashIn(String(t.doneAt||'').slice(0,10),from,to)).length;
+  let hDone=0,hTotal=0; (S.habits||[]).forEach(h=>{ if(h.paused) return; for(let i=0;i<=diffDays(from,to);i++){ const dd=addDays(from,i); hTotal++; const lg=(h.log||{})[dd]; if(lg&&lg.done) hDone++; } });
+  R.habitsDone=hDone; R.habitsTotal=hTotal;
+  let prayers=0; Object.keys(S.spirit&&S.spirit.prayers||{}).forEach(dd=>{ if(!dashIn(dd,from,to)) return; const p=S.spirit.prayers[dd]||{}; prayers+=PRAYERS.filter(x=>p[x.k]&&p[x.k]!=='missed').length; });
+  R.prayers=prayers; R.prayersMax=5*(diffDays(from,to)+1);
+  const sl=(S.health.sleep||[]).filter(x=>dashIn(x.date,from,to)).map(x=>+x.hours||0).filter(Boolean);
+  R.sleepAvg=sl.length? (sum(sl,x=>x)/sl.length) : 0;
+  const wt=[]; for(let i=0;i<=diffDays(from,to);i++){ wt.push(S.health.water[addDays(from,i)]||0); }
+  R.waterAvg=wt.length? Math.round(sum(wt,x=>x)/wt.length) : 0;
+  R.actMin=sum((S.health.activity||[]).filter(x=>dashIn(x.date,from,to)),x=>+x.min||0);
+  R.meals=(S.health.meals||[]).filter(x=>dashIn(x.date,from,to)).length;
+  const moods=(S.journal||[]).filter(j=>dashIn(j.date,from,to)&&+j.mood>0).map(j=>+j.mood);
+  R.moodAvg=moods.length? (sum(moods,x=>x)/moods.length) : 0;
+  const rout=(S.care&&S.care.routines)||[]; let careDone=0, careTotal=0;
+  rout.forEach(r=>{ for(let i=0;i<=diffDays(from,to);i++){ const dd=addDays(from,i); careTotal++; if((r.checks||{})[dd]) careDone++; } });
+  R.careDone=careDone; R.careTotal=careTotal;
+  const rl=S.spirit.readLog||{}; R.quranPages=Object.keys(rl).filter(dd=>dashIn(dd,from,to)).reduce((t,dd)=>t+(+rl[dd]||0),0);
+  R.hifzReps=(S.spirit.hifz||[]).filter(h=>dashIn(h.last,from,to)).length;
+  R.sadaqa=Object.keys(S.spirit.sadaqa||{}).filter(dd=>dashIn(dd,from,to)).reduce((t,dd)=>t+(S.spirit.sadaqa[dd].n||0),0);
+  return R;
+}
+function dashDelta(cur,prev){
+  if(!prev) return cur? '<span class="chip tiny ok">جديد</span>' : '<span class="chip tiny">—</span>';
+  const d=cur-prev, p=Math.round((d/Math.abs(prev))*100);
+  if(d===0) return '<span class="chip tiny">زي ما هو</span>';
+  return `<span class="chip tiny ${d>0?'ok':'warn'}">${d>0?'+':'−'}${arNum(Math.abs(p))}%</span>`;
+}
+function viewDash(){
+  const days=DASH_DAYS, r=dashRange(days);
+  const prevTo=addDays(r.from,-1), prevFrom=addDays(prevTo,-(days-1));
+  const cur=dashAgg(r.from,r.to), prev=dashAgg(prevFrom,prevTo);
+  const row=(label,val,key,unit)=>`<div class="kv"><span>${label}</span><b>${val}${unit?' '+unit:''}</b></div>`;
+  const tiles=[
+    ['دراسة', arNum(cur.studyMin), 'دقيقة', dashDelta(cur.studyMin,prev.studyMin)],
+    ['مهام خلصت', arNum(cur.tasksDone), '', dashDelta(cur.tasksDone,prev.tasksDone)],
+    ['عادات', cur.habitsTotal? arNum(pct(cur.habitsDone,cur.habitsTotal))+'%' : '—', '', dashDelta(cur.habitsDone,prev.habitsDone)],
+    ['صلوات', arNum(cur.prayers)+'/'+arNum(cur.prayersMax), '', dashDelta(cur.prayers,prev.prayers)],
+    ['نوم', cur.sleepAvg? arNum(cur.sleepAvg.toFixed(1)) : '—', 'س', dashDelta(Math.round(cur.sleepAvg*10),Math.round(prev.sleepAvg*10))],
+    ['مياه', cur.waterAvg? arNum(cur.waterAvg) : '—', 'مل', dashDelta(cur.waterAvg,prev.waterAvg)],
+    ['نشاط', arNum(cur.actMin), 'دقيقة', dashDelta(cur.actMin,prev.actMin)],
+    ['وجبات', arNum(cur.meals), '', dashDelta(cur.meals,prev.meals)],
+    ['مزاج', cur.moodAvg? arNum(cur.moodAvg.toFixed(1)) : '—', 'من ٥', dashDelta(Math.round(cur.moodAvg*10),Math.round(prev.moodAvg*10))],
+    ['عناية', cur.careTotal? arNum(pct(cur.careDone,cur.careTotal))+'%' : '—', '', dashDelta(cur.careDone,prev.careDone)],
+    ['قرآن', arNum(cur.quranPages), 'صفحة', dashDelta(cur.quranPages,prev.quranPages)],
+    ['تسميع', arNum(cur.hifzReps), 'مرة', dashDelta(cur.hifzReps,prev.hifzReps)]
+  ];
+  const anyData=cur.studyMin||cur.tasksDone||cur.habitsDone||cur.prayers||cur.sleepAvg||cur.meals||cur.moodAvg||cur.careDone||cur.quranPages;
+  return `<div class="h1">لوحة التقارير</div><p class="sub">كل حاجة في مكان واحد — من بياناتك المسجلة بس</p>
+  <div class="tabs"><button class="${days===7?'on':''}" data-dash="7">آخر ٧ أيام</button><button class="${days===30?'on':''}" data-dash="30">آخر ٣٠ يوم</button></div>
+  <div class="card" style="margin-bottom:12px"><div class="row between"><div><b>ملخص الفترة</b><div class="tiny mut">${esc(fmtD(r.from))} → ${esc(fmtD(r.to))}</div></div>
+      <span class="chip tiny">مقارنة بالفترة اللي قبلها</span></div>
+    <div class="grid g2" style="margin-top:10px">${tiles.map(([n,v,u,dd])=>`<div class="card" style="padding:12px"><div class="tiny mut">${n}</div><div style="font-size:1.35em;font-weight:800;margin:2px 0">${v}${u?` <span class="tiny mut">${u}</span>`:''}</div>${dd}</div>`).join('')}</div>
+    ${anyData? '' : '<p class="small mut" style="margin:12px 0 0">مفيش بيانات مسجلة في الفترة دي لسه — سجّلي أي حاجة وارجعي.</p>'}</div>
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>أرقام الفترة</h2></div>
+    ${row('جلسات دراسة', arNum(cur.studySessions))}
+    ${row('صفحات قرآن', arNum(cur.quranPages))}
+    ${row('صدقات', arNum(cur.sadaqa))}
+    ${row('مرات تسميع', arNum(cur.hifzReps))}
+    ${row('خطوات عناية اتعملت', arNum(cur.careDone)+' من '+arNum(cur.careTotal))}
+  </div>
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>تصدير</h2></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri sm" data-dexport="txt">تقرير نصي</button>
+      <button class="btn sm" data-dexport="json">نسخة كاملة (JSON)</button></div>
+    <p class="tiny mut" style="margin:10px 0 0">الملف بينزل على جهازك — مفيش رفع لأي مكان. النسخة الكاملة فيها كل بياناتك المسجلة.</p></div>
+  <p class="tiny mut" style="margin:8px 4px 0">المقارنة بين الفترة الحالية واللي قبلها بنفس الطول. لو رقم مش مسجل بيظهر «—».</p>`;
+}
+function dashExport(kind){
+  const days=DASH_DAYS, r=dashRange(days), cur=dashAgg(r.from,r.to);
+  const stamp=todayISO();
+  let blob, name;
+  if(kind==='json'){
+    blob=new Blob([JSON.stringify({exported:stamp, period:{from:r.from,to:r.to}, app:'AMOOL WORLD', state:S},null,1)],{type:'application/json'});
+    name='amool-full-'+stamp+'.json';
+  } else {
+    const L=['تقرير أمووول — '+fmtFull(r.from)+' إلى '+fmtFull(r.to),'',
+      'دراسة: '+cur.studyMin+' دقيقة في '+cur.studySessions+' جلسة',
+      'مهام خلصت: '+cur.tasksDone,
+      'عادات: '+cur.habitsDone+' من '+cur.habitsTotal,
+      'صلوات: '+cur.prayers+' من '+cur.prayersMax,
+      'نوم: '+(cur.sleepAvg? cur.sleepAvg.toFixed(1):'—')+' ساعة في المتوسط',
+      'مياه: '+cur.waterAvg+' مل في المتوسط',
+      'نشاط: '+cur.actMin+' دقيقة',
+      'وجبات: '+cur.meals,
+      'مزاج: '+(cur.moodAvg? cur.moodAvg.toFixed(1):'—')+' من ٥',
+      'عناية: '+cur.careDone+' من '+cur.careTotal+' خطوة',
+      'قرآن: '+cur.quranPages+' صفحة · تسميع: '+cur.hifzReps+' مرة · صدقات: '+cur.sadaqa,
+      '','اتولد من عالم أمووول — بيانات على جهازك بس.'];
+    blob=new Blob([L.join('\n')],{type:'text/plain;charset=utf-8'});
+    name='amool-report-'+stamp+'.txt';
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  toast('التقرير اتنزل على جهازك');
+}
+function dashHandlers(){
+  const view=q('#view'); if(!view || view.__dashBound) return; view.__dashBound=true;
+  view.addEventListener('click',e=>{
+    const t=e.target.closest('[data-dash]'); if(t){ DASH_DAYS=+t.dataset.dash||7; render(); return; }
+    const x=e.target.closest('[data-dexport]'); if(x){ dashExport(x.dataset.dexport); return; }
+  });
+}
+(function(){ try{
+  if(typeof registerRoutes==='function'){
+    const _rr=registerRoutes;
+    registerRoutes=function(){
+      const r=_rr.apply(this,arguments);
+      try{ route('/dash', function(){ const html=viewDash(); after(()=>dashHandlers()); return html; }); }catch(e){}
+      return r;
+    };
+  }
+}catch(e){} })();
+
 /* ---- view-mind.js ---- */
 /* ================= النفسية (MIND) =================
    بتقرا وتكتب على نفس S.journal الموجودة (مزاج/طاقة) — مفيش نسخة تانية من اليوميات.
@@ -10249,7 +10371,8 @@ function viewReports(){
   const goals=(S.goals||[]).map(g=>({name:g.title,p:goalPct(g)}));
   const m=moneyMonth();
   const wk=weekSections(), ov=reportOverall(wk.rows);
-  const body=`
+  const dashLink=`<a class="card" href="#/dash" style="display:flex;align-items:center;gap:12px;margin-bottom:12px;border-color:rgba(46,230,196,.35);text-decoration:none"><span style="font-size:1.3em">📊</span><span class="grow"><b class="small">لوحة التقارير الموحدة</b><div class="tiny mut">كل الأقسام في شاشة واحدة + تصدير</div></span><span class="mut">›</span></a>`;
+  const body=`${dashLink}
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>تقرير التزام الأسبوع</h2><span class="chip ok">${arNum(ov)}٪</span></div>
     ${wk.rows.map(r=>`<div style="padding:6px 0"><div class="row between small"><span>${r.e} ${esc(r.k)}</span><span class="mut">${arNum(r.p)}٪ · ${esc(r.note)}</span></div>${bar(r.p,'sm'+(r.p>=70?' ok':''))}</div>`).join('')}
     <button class="btn block" style="margin-top:10px" data-repimg>${icon('image')} نزّلي التقرير صورة</button></div>
