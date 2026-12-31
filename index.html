@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311012">
+<meta name="amool-build" content="202612311015">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1887,6 +1887,50 @@ body[data-th="spirit"] .grain{opacity:.2}
 .br-btns svg{width:14px;height:14px}
 .br-note{margin:6px 0 0;font-size:10.5px;color:#9c93bd;line-height:1.8}
 
+/* ===== AMOL PRIVACY CENTER ===== */
+.pv-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;
+  background:radial-gradient(85% 42% at 50% 0%,rgba(46,230,196,.12),transparent 62%),
+  radial-gradient(70% 40% at 88% 98%,rgba(124,107,255,.12),transparent 62%),
+  linear-gradient(180deg,#050f10,#060a12 58%,#03060a)}
+.pv-mesh{position:absolute;inset:0;pointer-events:none;opacity:.28;
+  background:repeating-linear-gradient(90deg,transparent 0 34px,rgba(46,230,196,.10) 34px 35px),
+  repeating-linear-gradient(0deg,transparent 0 34px,rgba(46,230,196,.07) 34px 35px)}
+.pv-hero{position:relative;z-index:2;text-align:center;padding:8px 2px 2px}
+.pv-kick{display:inline-block;font-size:10.5px;letter-spacing:2px;color:#9ff5e6;padding:4px 12px;border-radius:999px;
+  background:rgba(46,230,196,.1);border:1px solid rgba(46,230,196,.28)}
+.pv-big{margin:12px 0 4px}
+.pv-big b{display:block;font-size:34px;line-height:1.1;color:#eafffb;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.pv-big span{display:block;font-size:11px;color:#8fb3ad;margin-top:4px}
+.pv-sub{margin:6px 0 0;font-size:11.5px;color:#93a8b4}
+.pv-card{position:relative;z-index:2;margin:12px 0;padding:14px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.08)}
+.pv-card.pv-dim{background:rgba(255,255,255,.03)}
+.pv-card h3{margin:0 0 10px;font-size:13.5px;color:#eaf6ff}
+.pv-row{display:flex;align-items:center;gap:7px;padding:8px 0;border-top:1px solid rgba(255,255,255,.05)}
+.pv-row:first-of-type{border-top:0}
+.pv-t{font-size:12px;color:#e6f3f2}
+.pv-n{font-size:10px;color:#8ba3a8;margin-top:2px}
+.pv-mini{font:inherit;font-size:10px;padding:5px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  color:#cfe9e5;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.pv-red{color:#ffb3b3;border-color:rgba(255,120,120,.28);background:rgba(255,120,120,.08)}
+.pv-del{font:inherit;font-size:10px;padding:5px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  color:#1a0808;background:#ff8a8a;border:0;font-weight:700}
+.pv-chips{display:flex;gap:5px;flex-wrap:wrap}
+.pv-chips span{font-size:9.5px;padding:4px 9px;border-radius:999px;color:#ffd0d0;
+  background:rgba(255,120,120,.1);border:1px solid rgba(255,120,120,.25)}
+.pv-kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:11px;color:#c2d6d6;
+  border-top:1px solid rgba(255,255,255,.04)}
+.pv-kv:first-of-type{border-top:0}
+.pv-kv b{color:#eaf6ff;font-weight:400}
+.pv-btns{display:flex;gap:8px;margin-top:10px}
+.pv-btns button{flex:1;font:inherit;font-size:11px;padding:9px 6px;border-radius:12px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  color:#e9f7f5;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.pv-btns button.pri{color:#04120f;background:linear-gradient(135deg,#2ee6c4,#7dd3fc);border:0;font-weight:700}
+.pv-btns svg{width:14px;height:14px}
+.pv-note{margin:8px 0 0;font-size:10.5px;color:#8ba3a8;line-height:1.8}
+
 </style>
 </head>
 <body>
@@ -2402,6 +2446,7 @@ const SECTIONS = [
   {k:'museum',   n:'متحف الإنجازات',       ic:'star',     r:'/museum'},
   {k:'timeline', n:'الخط الزمني',           ic:'clock',    r:'/timeline'},
   {k:'brain',    n:'عقل أمووول',            ic:'ai',       r:'/brain'},
+  {k:'privacy',  n:'مركز الخصوصية',         ic:'lock',     r:'/privacy'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2565,6 +2610,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/museum"><i class="dw-ic">🏛️</i><span>متحف الإنجازات</span></a>
       <a class="dl" data-act="closemenu" href="#/timeline"><i class="dw-ic">🧭</i><span>الخط الزمني</span></a>
       <a class="dl" data-act="closemenu" href="#/brain"><i class="dw-ic">🧠</i><span>عقل أمووول</span></a>
+      <a class="dl" data-act="closemenu" href="#/privacy"><i class="dw-ic">🔐</i><span>مركز الخصوصية</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -11960,6 +12006,120 @@ function viewBrainRoute(){
   return h;
 }
 
+/* ---- view-privacy.js ---- */
+/* ================= AMOL PRIVACY CENTER — مركز الخصوصية ================= */
+/* جرد البيانات + اللي مستثنى من الذكاء الاصطناعي + نسخ/تصدير + مسح آمن بعد نسخة. */
+let PV_CONFIRM=null;
+function pvSize(o){ try{ return new Blob([JSON.stringify(o||null)]).size; }catch(e){ return (JSON.stringify(o||null)||'').length; } }
+function pvFmt(b){ if(b<1024) return arNum(b)+' بايت'; if(b<1048576) return arNum(Math.round(b/1024))+' ك.ب'; return (Math.round(b/1048576*10)/10)+' م.ب'; }
+const PV_ROWS=[
+  {k:'tasks',    n:'المهام',            get:()=>S.tasks,            clear:()=>{S.tasks=[];}},
+  {k:'sessions', n:'جلسات المذاكرة',     get:()=>S.sessions,         clear:()=>{S.sessions=[];}},
+  {k:'notes',    n:'النوت',              get:()=>((S.notes||{}).items||[]), clear:()=>{S.notes=S.notes||{}; S.notes.items=[];}},
+  {k:'journal',  n:'اليوميات',           get:()=>S.journal,          clear:()=>{S.journal=[];}},
+  {k:'habits',   n:'العادات',            get:()=>S.habits,           clear:()=>{S.habits=[];}},
+  {k:'books',    n:'كتبي',               get:()=>(S.books||[]),      clear:()=>{S.books=[];}},
+  {k:'library',  n:'المكتبة',            get:()=>S.library,          clear:()=>{S.library=[];}},
+  {k:'achWall',  n:'حيطة الإنجازات',     get:()=>(S.achWall||[]),    clear:()=>{S.achWall=[];}},
+  {k:'memories', n:'الذكريات',           get:()=>((S.personal||{}).memories||[]), clear:()=>{S.personal.memories=[];}},
+  {k:'health',   n:'الصحة (نوم/مياه/أعراض)', get:()=>S.health,      clear:()=>{S.health={sleep:[],water:{},symptoms:[],meds:[],visits:[],cycle:{on:false,len:28,period:5,entries:[]}};}},
+  {k:'finance',  n:'الفلوس',             get:()=>S.finance,          clear:()=>{S.finance={accounts:[],tx:[],budgets:[],savings:[],debts:[]};}}
+];
+function pvCount(v){
+  if(Array.isArray(v)) return v.length;
+  if(v && typeof v==='object'){
+    const keys=Object.keys(v);
+    let n=0; keys.forEach(k=>{ const x=v[k]; if(Array.isArray(x)) n+=x.length; else if(x && typeof x==='object') n+=Object.keys(x).length; });
+    return n;
+  }
+  return 0;
+}
+function pvTotals(){
+  const rows=PV_ROWS.map(r=>{ const v=r.get(); return {k:r.k, n:r.n, c:pvCount(v), b:pvSize(v), clear:r.clear, get:r.get}; });
+  return {rows, bytes:sum(rows,r=>r.b), count:sum(rows,r=>r.c)};
+}
+function pvExportSection(k){
+  const r=PV_ROWS.find(x=>x.k===k); if(!r) return;
+  const payload={app:'amool-world', part:k, exported:new Date().toISOString(), data:r.get()};
+  try{
+    const blob=new Blob([JSON.stringify(payload,null,1)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='amool-'+k+'-'+todayISO()+'.json'; document.body.appendChild(a); a.click(); a.remove();
+    toast('نزلت نسخة '+r.n);
+  }catch(e){ toast('مش عارف أعمل الملف'); }
+}
+function viewPrivacy(){
+  const t=pvTotals();
+  const blocked=(typeof AI_BLOCKED!=='undefined')? AI_BLOCKED : [];
+  const lastB=S.settings.lastBackupAt||null;
+  return `<div class="pv-wrap">
+   <div class="pv-mesh"></div>
+   <div class="pv-hero">
+     <span class="pv-kick">مركز الخصوصية</span>
+     <div class="pv-big"><b>${pvFmt(t.bytes)}</b><span>كل بياناتك على جهازك · ${arNum(t.count)} عنصر</span></div>
+     <p class="pv-sub">مفيش سيرفر ومفيش حساب. كل حاجة هنا انتي اللي بتتحكمي فيها.</p>
+   </div>
+
+   <div class="pv-card"><h3>جرد البيانات</h3>
+     ${t.rows.map(r=>`<div class="pv-row">
+        <div class="grow"><div class="pv-t">${esc(r.n)}</div><div class="pv-n">${arNum(r.c)} عنصر · ${pvFmt(r.b)}</div></div>
+        <button class="pv-mini" data-pvexp="${r.k}">نسخة</button>
+        ${PV_CONFIRM===r.k
+          ? `<button class="pv-del" data-pvdo="${r.k}">امسحي فعلاً</button><button class="pv-mini" data-pvcancel="1">إلغاء</button>`
+          : (r.c? `<button class="pv-mini pv-red" data-pvask="${r.k}">مسح</button>`:'')}
+      </div>`).join('')}
+     <p class="pv-note">المسح بيتعمل بعد ما بينزّل نسخة من القسم ده تلقائيًا، ومش بيلمس المنهج ولا بنك الأسئلة.</p>
+   </div>
+
+   <div class="pv-card"><h3>اللي مستثنى من الذكاء الاصطناعي</h3>
+     <div class="pv-chips">${blocked.length? blocked.map(k=>`<span>${esc(k)}</span>`).join('') : '<span>مفيش</span>'}</div>
+     <p class="pv-note">الأقسام دي بتتخطى بالكود قبل أي إرسال لأي مساعد — اليوميات والصحة والفلوس. والمساعد بيشتغل على بيانات محلية أولًا.</p>
+     <div class="pv-btns"><button data-pvgo="aicenter">مركز الذكاء</button><button data-pvgo="brain">عقل أمووول</button></div>
+   </div>
+
+   <div class="pv-card"><h3>نسخة احتياطية</h3>
+     <div class="pv-kv"><span>آخر نسخة</span><b>${lastB? esc(fmtD(lastB)) : 'مفيش نسخة لسه'}</b></div>
+     <div class="pv-btns">
+       <button class="pri" data-pvbackup="1">${icon('download')} نسخة كاملة</button>
+       <button data-pvrestore="1">${icon('upload')} استرجاع</button>
+     </div>
+     <p class="pv-note">النسخة ملف على جهازك — تحفظيه في Drive أو تبعتيها لنفسك. الاسترجاع بيقرأ نفس نوع الملف.</p>
+   </div>
+
+   <div class="pv-card pv-dim"><h3>إعدادات الخصوصية</h3>
+     <div class="pv-kv"><span>الذكاء الاصطناعي</span><b>${(typeof aiReady==='function' && aiReady())? 'متاح' : 'مش مفعّل'}</b></div>
+     <div class="pv-kv"><span>الأصوات</span><b>${S.settings.sound===false? 'مقفولة':'مفتوحة'}</b></div>
+     <div class="pv-kv"><span>الإشعارات</span><b>${S.settings.notif===false? 'مقفولة':'مفتوحة'}</b></div>
+     <div class="pv-btns"><button data-pvgo="settings">${icon('gear')} الإعدادات</button></div>
+     <p class="pv-note">كل المفاتيح بتتخزن على جهازك بس — مفيش مفتاح مكتوب في الكود.</p>
+   </div>
+  </div>`;
+}
+function viewPrivacyRoute(){
+  const h=viewPrivacy();
+  after(()=>{
+    q('#view').onclick=e=>{
+      const x=e.target.closest('[data-pvexp]'); if(x){ pvExportSection(x.dataset.pvexp); return; }
+      const a=e.target.closest('[data-pvask]'); if(a){ PV_CONFIRM=a.dataset.pvask; render(); return; }
+      if(e.target.closest('[data-pvcancel]')){ PV_CONFIRM=null; render(); return; }
+      const d=e.target.closest('[data-pvdo]');
+      if(d){
+        const k=d.dataset.pvdo, r=PV_ROWS.find(y=>y.k===k);
+        if(r){ pvExportSection(k); r.clear(); PV_CONFIRM=null; save(); render(); toast('اتمسح بعد ما نزلت نسخة'); }
+        return;
+      }
+      if(e.target.closest('[data-pvbackup]')){
+        try{ exportData(false); S.settings.lastBackupAt=todayISO(); save(); toast('نزلت نسخة كاملة'); setTimeout(()=>render(),600); }
+        catch(err){ toast('مش عارف أعمل النسخة'); }
+        return;
+      }
+      if(e.target.closest('[data-pvrestore]')){ try{ importData(); }catch(err){ toast('الملف مش مفهوم'); } return; }
+      const g=e.target.closest('[data-pvgo]'); if(g){ go(g.dataset.pvgo); }
+    };
+  });
+  return h;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -13573,6 +13733,7 @@ function registerRoutes(){
   route('/museum', viewMuseumRoute);
   route('/timeline', viewTimelineRoute);
   route('/brain', viewBrainRoute);
+  route('/privacy', viewPrivacyRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
