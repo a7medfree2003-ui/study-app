@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311035">
+<meta name="amool-build" content="202612311038">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2175,6 +2175,45 @@ body[data-th="spirit"] .grain{opacity:.2}
 .rd-actions button.pri{color:#0b0814;background:linear-gradient(135deg,#d8d4ff,#9b8cff);border:0;font-weight:700}
 .rd-actions svg{width:14px;height:14px}
 
+/* ===== AMOL AMBIENT ===== */
+.am-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;
+  background:radial-gradient(80% 45% at 50% 0%,rgba(124,107,255,.16),transparent 62%),
+  radial-gradient(60% 40% at 20% 100%,rgba(255,95,162,.10),transparent 62%),
+  linear-gradient(180deg,#080711,#08080f 58%,#04040a)}
+.am-aurora{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:radial-gradient(circle at 70% 12%,rgba(46,230,196,.12),transparent 40%),
+  radial-gradient(circle at 26% 30%,rgba(155,140,255,.16),transparent 42%)}
+.am-hero{position:relative;z-index:2;text-align:center;padding:8px 2px 2px}
+.am-kick{display:inline-block;font-size:10.5px;letter-spacing:2px;color:#d8d4ff;padding:4px 12px;border-radius:999px;
+  background:rgba(155,140,255,.12);border:1px solid rgba(155,140,255,.28)}
+.am-big{margin:12px 0 4px}
+.am-big b{display:block;font-size:30px;line-height:1.2;color:#f6f4ff}
+.am-big span{display:block;font-size:11px;color:#8f8bb5;margin-top:4px}
+.am-sub{margin:6px 0 0;font-size:11.5px;color:#9a96bd;line-height:1.8}
+.am-card{position:relative;z-index:2;margin:12px 0;padding:14px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.08)}
+.am-card.am-dim{background:rgba(255,255,255,.03)}
+.am-card h3{margin:0 0 10px;font-size:13px;color:#f1eeff}
+.am-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.05)}
+.am-row:first-of-type{border-top:0}
+.am-t{font-size:12px;color:#f1eeff}
+.am-n{font-size:10px;color:#8f8bb5;margin-top:2px;line-height:1.6}
+.am-sw{font:inherit;font-size:9.5px;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  color:#cfc9ee;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.am-sw.on{color:#0b0814;background:linear-gradient(135deg,#2ee6c4,#7dd3fc);border:0;font-weight:700}
+.am-tag{font-size:9.5px;color:#8f8bb5}
+.am-levels{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10px;color:#8f8bb5;flex-wrap:wrap}
+.am-lv{font:inherit;font-size:9.5px;padding:5px 10px;border-radius:999px;cursor:pointer;
+  color:#cfc9ee;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.am-lv.on{color:#0b0814;background:#d8d4ff;border-color:#d8d4ff;font-weight:700}
+.am-btns{display:flex;gap:8px}
+.am-btns button{flex:1;font:inherit;font-size:11px;padding:10px 6px;border-radius:12px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  color:#e9e5ff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.am-btns svg{width:14px;height:14px}
+.am-note{margin:8px 0 0;font-size:10.5px;color:#8f8bb5;line-height:1.8}
+
 </style>
 </head>
 <body>
@@ -2695,6 +2734,7 @@ const SECTIONS = [
   {k:'skilltree',n:'شجرة المهارات',        ic:'star',     r:'/skilltree'},
   {k:'automation',n:'الأتمتة الذكية',      ic:'gear',     r:'/automation'},
   {k:'reader',   n:'قارئ المستندات',       ic:'note',     r:'/reader'},
+  {k:'ambient',  n:'الأجواء',              ic:'play',     r:'/ambient'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2863,6 +2903,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/skilltree"><i class="dw-ic">🌟</i><span>شجرة المهارات</span></a>
       <a class="dl" data-act="closemenu" href="#/automation"><i class="dw-ic">⚙️</i><span>الأتمتة الذكية</span></a>
       <a class="dl" data-act="closemenu" href="#/reader"><i class="dw-ic">📄</i><span>قارئ المستندات</span></a>
+      <a class="dl" data-act="closemenu" href="#/ambient"><i class="dw-ic">🎧</i><span>الأجواء</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -12869,6 +12910,95 @@ function viewReaderRoute(){
   return h;
 }
 
+/* ---- view-ambient.js ---- */
+/* ================= AMOL AMBIENT — أجواء اختيارية بتحكم كامل ================= */
+/* مفيش تشغيل تلقائي لأي صوت. النغمة البيئية بتتولّد في المتصفح (WebAudio) وبس لما تدوسي. */
+let AMB_CTX=null, AMB_NODES=[], AMB_ON=false;
+function ambCfg(){ S.settings.ambient = S.settings.ambient || {level:'soft'}; return S.settings.ambient; }
+function ambStart(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
+    AMB_CTX=AMB_CTX||new AC();
+    if(AMB_CTX.state==='suspended') AMB_CTX.resume();
+    ambStopNodes();
+    const lv=ambCfg().level==='deep'? 1.6 : 1;
+    [110, 165, 220].forEach((f,i)=>{
+      const o=AMB_CTX.createOscillator(), g=AMB_CTX.createGain();
+      o.type= i===2? 'triangle':'sine'; o.frequency.value=f;
+      g.gain.value= 0.012*lv/(i+1);
+      const lfo=AMB_CTX.createOscillator(), lg=AMB_CTX.createGain();
+      lfo.frequency.value= 0.06+i*0.03; lg.gain.value= 0.006*lv;
+      lfo.connect(lg); lg.connect(g.gain);
+      o.connect(g); g.connect(AMB_CTX.destination);
+      o.start(); lfo.start();
+      AMB_NODES.push(o, lfo);
+    });
+    AMB_ON=true; return true;
+  }catch(e){ return false; }
+}
+function ambStopNodes(){ AMB_NODES.forEach(n=>{ try{ n.stop(); }catch(e){} }); AMB_NODES=[]; AMB_ON=false; }
+function ambStop(){ ambStopNodes(); }
+function viewAmbient(){
+  const cfg=ambCfg();
+  const sfxOnNow=!(S.settings.sfx===false);
+  const motionOn=!S.settings.reduceMotion;
+  return `<div class="am-wrap">
+   <div class="am-aurora"></div>
+   <div class="am-hero">
+     <span class="am-kick">الأجواء</span>
+     <div class="am-big"><b>${AMB_ON? 'شغالة':'هاداة'}</b><span>مفيش حاجة بتشتغل لوحدها</span></div>
+     <p class="am-sub">تحكم كامل في الصوت والحركة. كل حاجة اختيارية وبتتقفل من هنا في أي وقت.</p>
+   </div>
+
+   <div class="am-card"><h3>الصوت</h3>
+     <div class="am-row"><div class="grow"><div class="am-t">أصوات التطبيق</div><div class="am-n">نغمات صغيرة عند الحفظ والإنجاز</div></div>
+       <button class="am-sw ${sfxOnNow?'on':''}" data-amtog="sfx">${sfxOnNow?'مفتوحة':'مقفولة'}</button></div>
+     <div class="am-row"><div class="grow"><div class="am-t">نغمة بيئية هادية</div><div class="am-n">صوت خفيف بيتولّد في المتصفح، بيقف لوحد ما تسيبي الصفحة</div></div>
+       <button class="am-sw ${AMB_ON?'on':''}" data-amb="1">${AMB_ON?'شغالة':'شغّليها'}</button></div>
+     <div class="am-levels">
+       <span>شدّة النغمة:</span>
+       <button class="am-lv ${cfg.level==='soft'?'on':''}" data-amlevel="soft">هادية</button>
+       <button class="am-lv ${cfg.level==='deep'?'on':''}" data-amlevel="deep">أعمق</button>
+     </div>
+     <p class="am-note">مفيش تشغيل تلقائي — لازم تدوسي بنفسك، وده مطلب أساسي في أي متصفح.</p>
+   </div>
+
+   <div class="am-card"><h3>الحركة والمؤثرات</h3>
+     <div class="am-row"><div class="grow"><div class="am-t">حركات وتأثيرات</div><div class="am-n">انتقالات ناعمة وتوهجات في كل الصفحات</div></div>
+       <button class="am-sw ${motionOn?'on':''}" data-amtog="motion">${motionOn?'مفتوحة':'مقفولة'}</button></div>
+     <div class="am-row"><div class="grow"><div class="am-t">الوضع الهادي</div><div class="am-n">بيوقف الحركة اللي ممكن تزعج</div></div>
+       <span class="am-tag">${S.settings.reduceMotion? 'شغال':'مقفول'}</span></div>
+     <p class="am-note">لو جهازك مضبوط على «تقليل الحركة» في النظام، التطبيق بيحترمه لوحده.</p>
+   </div>
+
+   <div class="am-card am-dim"><h3>معاينة</h3>
+     <div class="am-btns"><button data-amtest="1">${icon('play')} اسمعي النغمة</button><button data-amgo="settings">${icon('gear')} الإعدادات</button></div>
+     <p class="am-note">النغمة بتتولّد لحظيًا — مفيش ملفات صوت بتتحمّل.</p>
+   </div>
+  </div>`;
+}
+function viewAmbientRoute(){
+  const h=viewAmbient();
+  if(!window.__ambHooked){ window.__ambHooked=true; window.addEventListener('hashchange', ambStop); }
+  after(()=>{
+    q('#view').onclick=e=>{
+      const t=e.target.closest('[data-amtog]');
+      if(t){
+        const k=t.dataset.amtog;
+        if(k==='sfx') S.settings.sfx = (S.settings.sfx===false);
+        if(k==='motion') S.settings.reduceMotion = !S.settings.reduceMotion;
+        save(); render(); return;
+      }
+      if(e.target.closest('[data-amb]')){ if(AMB_ON){ ambStop(); } else { if(!ambStart()) toast('المتصفح مش سامح بالصوت دلوقتي'); } render(); return; }
+      const lv=e.target.closest('[data-amlevel]');
+      if(lv){ ambCfg().level=lv.dataset.amlevel; save(); if(AMB_ON){ ambStart(); } render(); return; }
+      if(e.target.closest('[data-amtest]')){ const ok=ambStart(); setTimeout(ambStop, 2500); toast(ok? 'شغالة ٣ ثواني':'الصوت مش متاح'); return; }
+      const g=e.target.closest('[data-amgo]'); if(g){ ambStop(); go(g.dataset.amgo); }
+    };
+  });
+  return h;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -14487,6 +14617,7 @@ function registerRoutes(){
   route('/skilltree', viewSkillTreeRoute);
   route('/automation', viewAutomationRoute);
   route('/reader', viewReaderRoute);
+  route('/ambient', viewAmbientRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
