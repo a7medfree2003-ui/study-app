@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311933">
+<meta name="amool-build" content="202612311937">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -8861,6 +8861,119 @@ function sevenAdvance(st){
   }
 }
 
+/* ---- view-insight.js ---- */
+/* ================= قراءة بياناتي (INSIGHT) =================
+   مستشار محلي بقواعد صريحة + مولّد برومبت من البيانات المسموح بها فقط.
+   مفيش موديل جوه التطبيق ومفيش مفاتيح. اللي بيتحسب هنا رياضي على بياناتها. */
+const INSIGHT_BLOCKED=['journal','health.cycle','health.profile','health.symptoms','health.meds','health.visits','finance','notes','memories','dreams','capsule','library'];
+function insightRange(days){ const t=todayISO(); return {from:addDays(t,-(days-1)), to:t}; }
+function insightHabits(from,to){
+  let done=0,total=0, worst=[];
+  (S.habits||[]).forEach(h=>{ if(h.paused) return; let d1=0,t1=0;
+    for(let i=0;i<=diffDays(from,to);i++){ const dd=addDays(from,i); t1++; const lg=(h.log||{})[dd]; if(lg&&lg.done) d1++; }
+    done+=d1; total+=t1; if(t1) worst.push({name:h.name, pct:pct(d1,t1), d:d1, t:t1});
+  });
+  worst.sort((a,b)=>a.pct-b.pct);
+  return {done,total,worst};
+}
+function insightNotes(){
+  const r=insightRange(14), out=[];
+  const hab=insightHabits(r.from,r.to);
+  if(hab.total){
+    const p=pct(hab.done,hab.total);
+    if(p<50 && hab.worst.length) out.push({t:'عاداتك واقعة', d:'نسبة الالتزام '+arNum(p)+'% في آخر ١٤ يوم. أضعف عادة: '+hab.worst[0].name+' ('+arNum(hab.worst[0].pct)+'% · '+arNum(hab.worst[0].d)+' من '+arNum(hab.worst[0].t)+').', act:'صغّري العادة لأصغر خطوة ممكنة', href:'#/habits'});
+    else if(p>=80) out.push({t:'عاداتك ثابتة', d:'الالتزام '+arNum(p)+'% في آخر ١٤ يوم — كمّلي كده.', act:'', href:'#/habits'});
+  }
+  const sl=(S.health.sleep||[]).slice(-7).map(x=>+x.hours||0).filter(Boolean);
+  const slAvg=sl.length? sum(sl,x=>x)/sl.length : 0;
+  if(slAvg && slAvg<6.5) out.push({t:'نومك قليل', d:'متوسط آخر '+arNum(sl.length)+' تسجيل = '+arNum(slAvg.toFixed(1))+' ساعة (أقل من ٦.٥).', act:'جرّبي تنامي قبل ١٢ بالليل ٣ أيام وراقبي الفرق', href:'#/health'});
+  const overdue=(S.tasks||[]).filter(t=>!t.done&&t.due&&t.due<todayISO());
+  if(overdue.length>=3) out.push({t:'مهام متأخرة كتير', d:arNum(overdue.length)+' مهمة فات ميعادها، أقدمها من '+arNum(Math.max(...overdue.map(t=>diffDays(t.due,todayISO()))))+' يوم.', act:'اختاري ٣ بس وأجّلي الباقي', href:'#/tasks'});
+  const subs=(S.subjects||[]).map(s=>({name:s.name,p:subjectPct(s)})).filter(x=>x.p>0&&x.p<70).sort((a,b)=>a.p-b.p).slice(0,2);
+  if(subs.length) out.push({t:'مواد محتاجة دعم', d:subs.map(x=>x.name+' '+arNum(x.p)+'%').join(' · '), act:'جلسة ٢٥ دقيقة على أضعف مادة', href:'#/academy'});
+  const d=todayISO(); const p=(S.spirit.prayers||{})[d]||{};
+  const pDone=PRAYERS.filter(x=>p[x.k]&&p[x.k]!=='missed').length;
+  if(nowH()>=20 && pDone<5) out.push({t:'صلوات النهاردة ناقصة', d:arNum(pDone)+' من ٥ مسجلة لحد دلوقتي.', act:'سجّلي الباقي', href:'#/spirit'});
+  const hz=(S.spirit.hifz||[]).filter(h=>!h.next||h.next<=d).length;
+  if(hz) out.push({t:'تسميع مستحق', d:arNum(hz)+' مقطع محتاج تسميع النهاردة.', act:'ابدئي بأقصر مقطع', href:'#/spirit'});
+  const meals=(S.health.meals||[]).filter(m=>m.date===d).length;
+  if(nowH()>=16 && meals<2) out.push({t:'وجباتك مش متسجلة', d:'مسجلة '+arNum(meals)+' وجبة النهاردة — ده سجل مش حساب سعرات.', act:'سجّلي اللي أكلتيه', href:'#/health'});
+  return out;
+}
+function nowH(){ return new Date().getHours(); }
+function insightPrompt(){
+  const r=insightRange(7), hab=insightHabits(r.from,r.to);
+  const sl=(S.health.sleep||[]).slice(-7).map(x=>+x.hours||0).filter(Boolean);
+  const slAvg=sl.length? sum(sl,x=>x)/sl.length : 0;
+  const wt=[]; for(let i=0;i<7;i++) wt.push(S.health.water[addDays(todayISO(),-i)]||0);
+  const sess=(S.sessions||[]).filter(x=>x.date>=r.from);
+  const subs=(S.subjects||[]).map(s=>({name:s.name,p:subjectPct(s)})).filter(x=>x.p>0).sort((a,b)=>a.p-b.p).slice(0,3);
+  const overdue=(S.tasks||[]).filter(t=>!t.done&&t.due&&t.due<todayISO()).length;
+  const L=[];
+  L.push('أنا طالبة في ٣ ثانوي، بذاكر لوحدي. دي أرقامي المسجلة في تطبيقي (بدون أي بيانات شخصية أو يوميات أو صحة تفصيلية).');
+  L.push('');
+  L.push('الدراسة آخر ٧ أيام: '+arNum(sess.length)+' جلسة · '+arNum(sum(sess,x=>+x.minutes||0))+' دقيقة.');
+  if(subs.length) L.push('أقل ٣ مواد بالنسبة ليّ: '+subs.map(x=>x.name+' '+arNum(x.p)+'%').join(' · ')+'.');
+  if(hab.total) L.push('العادات آخر ٧ أيام: '+arNum(pct(hab.done,hab.total))+'% التزام'+(hab.worst[0]? ' (أضعفها: '+hab.worst[0].name+')':'')+'.');
+  if(slAvg) L.push('النوم: متوسط '+arNum(slAvg.toFixed(1))+' ساعة على '+arNum(sl.length)+' تسجيل.');
+  if(sum(wt,x=>x)>0) L.push('المياه: متوسط '+arNum(Math.round(sum(wt,x=>x)/7))+' مل يوميًا.');
+  L.push('مهام متأخرة: '+arNum(overdue)+'.');
+  L.push('');
+  L.push('المطلوب: خطة أسبوع واقعية (٥ أيام دراسة + يوم مراجعة) بحيث كل يوم فيه ٢–٣ أولويات بس، وابدأ بأضعف مادة، وخلي بالك من النوم. اكتبها بالعربي المصري وبشكل نقاط قصيرة.');
+  L.push('');
+  L.push('ملاحظة: النص ده اتولّد على جهازي من بياناتي، وهنسخه بنفسي لأي مساعد بستخدمه.');
+  return L.join('\n');
+}
+function insightCopy(text){
+  const done=()=>toast('اتنسخ — الصقيه في أي مساعد');
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(()=>insightFallbackCopy(text)); }
+  else insightFallbackCopy(text);
+}
+function insightFallbackCopy(text){
+  const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('اتنسخ'); }catch(e){ toast('مقدرتش أنسخ — حددي النص بإيدك'); }
+  ta.remove();
+}
+function viewInsight(){
+  const notes=insightNotes(), prompt=insightPrompt();
+  const hab=insightHabits(insightRange(14).from, insightRange(14).to);
+  return `<div class="h1">قراءة بياناتي</div><p class="sub">ملاحظات محسوبة على جهازك + برومبت جاهز تنسخيه لأي مساعد</p>
+  <div class="card" style="margin-bottom:12px;border-color:rgba(46,230,196,.3)"><div class="row between"><div><b class="small">إيه اللي بيدخل النص</b>
+      <div class="tiny mut">دراسة · عادات · نوم · مياه · مهام — بس</div></div><span class="chip ok tiny">مسموح</span></div>
+    <div class="tiny mut" style="margin-top:8px;line-height:1.9">مستبعد تمامًا: اليوميات والمشاعر · الدورة · الملف الصحي · الأدوية والمواعيد · الفلوس · الملاحظات والذكريات.</div></div>
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>ملاحظات</h2><span class="chip tiny">${arNum(notes.length)}</span></div>
+    ${notes.length? `<div class="list">${notes.map(n=>`<div class="item" style="align-items:flex-start">
+      <div class="grow"><div class="t">${esc(n.t)}</div><div class="d" style="line-height:1.8">${esc(n.d)}</div>
+        ${n.act? `<div class="tiny" style="color:#2ee6c4;margin-top:4px">اقتراح: ${esc(n.act)}</div>`:''}</div>
+      ${n.href? `<a class="btn sm ghost" href="${n.href}">روحي</a>`:''}</div>`).join('')}</div>`
+    : '<p class="small mut" style="margin:6px 0 0">مفيش حاجة محتاجة تنبيه دلوقتي — أرقامك في النطاق الحلو.</p>'}
+    <div class="kv" style="margin-top:10px"><span>التزام العادات (١٤ يوم)</span><b>${arNum(hab.total? pct(hab.done,hab.total):0)}%</b></div></div>
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>برومبت جاهز</h2><span class="chip tiny">${arNum(prompt.split('\n').length)} سطر</span></div>
+    <textarea id="insightText" class="inp" rows="9" style="width:100%;font-size:.85em;line-height:1.8">${esc(prompt)}</textarea>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri sm" data-icopy>انسخي البرومبت</button>
+      <button class="btn sm" data-irefresh>حدّثي الأرقام</button></div>
+    <p class="tiny mut" style="margin:10px 0 0">التطبيق مش بيتصل بأي موديل. انتي اللي بتنسخي النص وتلصقيه في المساعد اللي بتستخدميه — والنسخ بيتم على جهازك.</p></div>
+  <p class="tiny mut" style="margin:8px 4px 0">الملاحظات قواعد صريحة على أرقامك (مثال: نوم أقل من ٦.٥ ساعة، التزام أقل من ٥٠٪) — مش تشخيص ولا نصيحة طبية.</p>`;
+}
+function insightHandlers(){
+  const view=q('#view'); if(!view || view.__insBound) return; view.__insBound=true;
+  view.addEventListener('click',e=>{
+    if(e.target.closest('[data-icopy]')){ const ta=document.getElementById('insightText'); insightCopy(ta? ta.value : insightPrompt()); return; }
+    if(e.target.closest('[data-irefresh]')){ render(); toast('اتحدث'); return; }
+  });
+}
+(function(){ try{
+  if(typeof registerRoutes==='function'){
+    const _rr=registerRoutes;
+    registerRoutes=function(){
+      const r=_rr.apply(this,arguments);
+      try{ route('/insight', function(){ const html=viewInsight(); after(()=>insightHandlers()); return html; }); }catch(e){}
+      return r;
+    };
+  }
+}catch(e){} })();
+
 /* ---- view-today.js ---- */
 /* ================= مركز اليوم (TODAY) — ربط حقيقي بين الأقسام =================
    بيقرا من نفس البيانات الموجودة (عادات، أدوية، مواعيد، حفظ، منتجات) — مفيش تخزين جديد. */
@@ -9856,6 +9969,7 @@ function viewAI(){
   const cfg=aiCfg();
   const html=`<div class="h1">المساعد الذكي</div>
   <p class="sub">${aiReady()? 'متصل بـ'+esc(cfg.provider)+' · المفتاح على جهازك بس':'وضع بدون مفتاح — بجهّز لك البرومت وتنقليه بنفسك'}</p>
+  <a class="card" href="#/insight" style="display:flex;align-items:center;gap:12px;margin-bottom:12px;border-color:rgba(124,107,255,.35);text-decoration:none"><span style="font-size:1.3em">🧠</span><span class="grow"><b class="small">قراءة بياناتي + برومبت جاهز</b><div class="tiny mut">ملاحظات محلية وبرومبت تنسخيه لأي مساعد</div></span><span class="mut">›</span></a>
   ${aiReady()? '' : `<div class="card" style="margin-bottom:12px;border-color:rgba(251,191,36,.3)"><div class="row between"><div><b class="small">مفيش مفتاح AI</b><div class="tiny mut">كل زرار بيجهّز البرومت كامل + نسخ</div></div><button class="btn sm" data-aikey>${icon('gear')} إضافة</button></div></div>`}
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>اسألي أمووول عن أي حاجة في المنهج</h2></div>
     <div class="row" style="gap:8px"><input class="inp grow" id="askInp" placeholder="مثلاً: الاشتقاق، الباب التاني كيمياء..."><button class="btn pri" id="askGo">اسألي</button></div>
