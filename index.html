@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310715">
+<meta name="amool-build" content="202612311012">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1825,6 +1825,68 @@ body[data-th="spirit"] .grain{opacity:.2}
   background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);line-height:1.8}
 .tl-foot{position:relative;z-index:2;margin-top:8px;font-size:10px;color:#76909f;text-align:center;line-height:1.8}
 
+/* ===== AMOL BRAIN — العقل ===== */
+.br-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;
+  background:radial-gradient(85% 42% at 50% 0%,rgba(255,95,162,.14),transparent 62%),
+  radial-gradient(70% 45% at 85% 100%,rgba(124,107,255,.14),transparent 62%),
+  linear-gradient(180deg,#0c0714,#090a16 55%,#04060c)}
+.br-nodes{position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background:radial-gradient(circle at 18% 22%,rgba(255,95,162,.5) 0 2px,transparent 2px),
+  radial-gradient(circle at 72% 14%,rgba(124,107,255,.5) 0 2px,transparent 2px),
+  radial-gradient(circle at 84% 46%,rgba(46,230,196,.4) 0 2px,transparent 2px),
+  radial-gradient(circle at 30% 68%,rgba(255,255,255,.35) 0 2px,transparent 2px),
+  radial-gradient(circle at 62% 84%,rgba(255,95,162,.35) 0 2px,transparent 2px)}
+.br-hero{position:relative;z-index:2;text-align:center;padding:8px 4px 2px}
+.br-kick{display:inline-block;font-size:10px;letter-spacing:3px;color:#ffb3d1;padding:4px 12px;border-radius:999px;
+  background:rgba(255,95,162,.12);border:1px solid rgba(255,95,162,.3)}
+.br-orb{width:150px;height:150px;margin:12px auto 8px;border-radius:50%;display:grid;place-content:center;
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.18),rgba(124,107,255,.28) 42%,rgba(8,6,16,.92) 78%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.1) inset,0 0 44px rgba(124,107,255,.4),0 16px 40px rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.1)}
+.br-orb.br-hot{box-shadow:0 0 0 1px rgba(255,95,162,.3) inset,0 0 46px rgba(255,95,162,.45),0 16px 40px rgba(0,0,0,.5)}
+.br-orb b{display:block;font-size:44px;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(255,255,255,.35)}
+.br-orb span{display:block;font-size:10.5px;color:#e0d6ff;margin-top:6px}
+.br-sub{margin:4px 0 2px;font-size:11.5px;color:#9c93bd;line-height:1.8}
+.br-card{position:relative;z-index:2;margin:12px 0;padding:14px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px)}
+.br-card h3{margin:0 0 10px;font-size:13.5px;color:#f1edff}
+.br-card.br-dim{background:rgba(255,255,255,.03)}
+.br-warn{display:flex;align-items:center;gap:9px;padding:9px 0;border-top:1px solid rgba(255,255,255,.05)}
+.br-warn:first-of-type{border-top:0}
+.br-wic{width:28px;height:28px;flex:0 0 28px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(255,255,255,.06);color:#c9c1e6}
+.br-warn.high .br-wic{background:rgba(255,95,162,.16);color:#ff9cc4}
+.br-warn.mid .br-wic{background:rgba(255,200,90,.14);color:#ffd28a}
+.br-wic svg{width:14px;height:14px}
+.br-wt{font-size:12px;color:#f3f0ff}
+.br-wn{font-size:10.5px;color:#9c93bd;margin-top:2px}
+.br-go{font:inherit;font-size:10.5px;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  color:#f1edff;background:rgba(124,107,255,.16);border:1px solid rgba(124,107,255,.34)}
+.br-block{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid rgba(255,255,255,.05)}
+.br-block:first-child{border-top:0}
+.br-bn{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:grid;place-items:center;font-size:10px;
+  background:rgba(255,95,162,.16);color:#ffb3d1;font-variant-numeric:tabular-nums}
+.br-bt{font-size:12px;color:#f3f0ff}
+.br-bw{font-size:10px;color:#9c93bd;margin-top:2px}
+.br-bm{font-size:11px;color:#a8dcff;font-variant-numeric:tabular-nums}
+.br-total{margin-top:8px;font-size:10.5px;color:#9c93bd}
+.br-stats{display:flex;gap:7px;margin-bottom:8px}
+.br-stats>div{flex:1;padding:8px 3px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}
+.br-stats b{display:block;font-size:14px;color:#f7f4ff;font-variant-numeric:tabular-nums}
+.br-stats span{font-size:8.5px;color:#9c93bd}
+.br-kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:11px;color:#c9c1e6;
+  border-top:1px solid rgba(255,255,255,.04)}
+.br-kv:first-of-type{border-top:0}
+.br-kv b{color:#f3f0ff;font-weight:400;text-align:end}
+.br-btns{display:flex;gap:8px;margin-top:10px}
+.br-btns button{flex:1;font:inherit;font-size:11px;padding:9px 6px;border-radius:12px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  color:#eee9ff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.br-btns button.pri{color:#0b0714;background:linear-gradient(135deg,#ff9cc4,#9b8cff);border:0;font-weight:700}
+.br-btns svg{width:14px;height:14px}
+.br-note{margin:6px 0 0;font-size:10.5px;color:#9c93bd;line-height:1.8}
+
 </style>
 </head>
 <body>
@@ -2339,6 +2401,7 @@ const SECTIONS = [
   {k:'smartlib', n:'المكتبة الذكية',       ic:'library',  r:'/smartlib'},
   {k:'museum',   n:'متحف الإنجازات',       ic:'star',     r:'/museum'},
   {k:'timeline', n:'الخط الزمني',           ic:'clock',    r:'/timeline'},
+  {k:'brain',    n:'عقل أمووول',            ic:'ai',       r:'/brain'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2501,6 +2564,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/smartlib"><i class="dw-ic">📚</i><span>المكتبة الذكية</span></a>
       <a class="dl" data-act="closemenu" href="#/museum"><i class="dw-ic">🏛️</i><span>متحف الإنجازات</span></a>
       <a class="dl" data-act="closemenu" href="#/timeline"><i class="dw-ic">🧭</i><span>الخط الزمني</span></a>
+      <a class="dl" data-act="closemenu" href="#/brain"><i class="dw-ic">🧠</i><span>عقل أمووول</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -11695,6 +11759,207 @@ function viewTimelineRoute(){
   return h;
 }
 
+/* ---- core-brain.js ---- */
+/* ================= AMOL BRAIN — عقل مركزي واحد لكل الأنظمة ================= */
+/* بيجمع الأرقام من الأنظمة الموجودة كلها في مكان واحد. مفيش تخزين جديد ومفيش تكرار:
+   كل حقل هنا بيتقرأ من نفس البيانات اللي الأقسام بتقرأ منها. */
+function brNow(){ return new Date().getHours(); }
+function brStudyStats(){
+  const t=todayISO();
+  const mins=d=>sum((S.sessions||[]).filter(x=>x.date===d),x=>+x.minutes||0);
+  const days=[]; for(let i=0;i<14;i++) days.push(addDays(t,-i));
+  const d7=sum(days.slice(0,7),mins), prev7=sum(days.slice(7,14),mins);
+  let gap=0, d=t;
+  while(gap<30 && !mins(d) && d>addDays(t,-60)){ gap++; d=addDays(d,-1); }
+  const studiedToday=!!mins(t);
+  return {today:mins(t), d7, prev7, gap, studiedToday, total:sum(S.sessions||[],x=>+x.minutes||0)};
+}
+function brSubjRows(){
+  try{ return siRows().map(r=>({name:r.x.s.name, item:r.x.l.name||r.x.l.title||'درس', m:r.st.m, done:r.st.done, sid:r.x.s.id})); }
+  catch(e){ return []; }
+}
+function brNextExams(){
+  const t=todayISO(), out=[];
+  (S.subjects||[]).forEach(s=>(s.exams||[]).forEach(e=>{
+    if(e.date && e.date>=t) out.push({sub:s.name, sid:s.id, title:e.title||'امتحان', date:e.date,
+      days:Math.round((parseISO(e.date)-parseISO(t))/864e5)});
+  }));
+  return out.sort((a,b)=>a.days-b.days);
+}
+function brTasks(){
+  const t=todayISO();
+  const open=(S.tasks||[]).filter(x=>!x.done);
+  return {open:open.length, overdue:open.filter(x=>x.due&&x.due<t), today:open.filter(x=>x.due===t),
+    done7:(S.tasks||[]).filter(x=>x.done&&x.doneAt&&String(x.doneAt).slice(0,10)>=addDays(t,-6)).length};
+}
+function brReviews(){
+  let due=0, spaced=0;
+  try{ due=reviewDue().length; }catch(e){}
+  try{ spaced=spacedDue().length; }catch(e){}
+  return {due, spaced, total:due+spaced};
+}
+function brHabits(){
+  const t=todayISO(), hs=S.habits||[];
+  const done=hs.filter(h=>(h.checks||{})[t]).length;
+  const weak=hs.map(h=>({name:h.name, p:(()=>{let n=0; for(let i=0;i<30;i++) if((h.checks||{})[addDays(t,-i)]) n++; return Math.round(n/30*100);})()}))
+    .sort((a,b)=>a.p-b.p)[0]||null;
+  return {n:hs.length, done, weak};
+}
+function brSpirit(){
+  const t=todayISO(), p=(S.spirit&&S.spirit.prayers&&S.spirit.prayers[t])||{};
+  const doneNow=PRAYERS.filter(x=>p[x.k]&&p[x.k]!=='missed').length;
+  let week=0; for(let i=0;i<7;i++){ const q=(S.spirit.prayers||{})[addDays(t,-i)]||{};
+    if(PRAYERS.every(x=>q[x.k]&&q[x.k]!=='missed')) week++; }
+  return {doneNow, week};
+}
+function brGoals(){
+  const g=(S.goals||[]).filter(x=>!x.done).map(x=>({title:x.title, p:goalPct(x)}));
+  return {n:g.length, near:g.filter(x=>x.p>=70).sort((a,b)=>b.p-a.p)[0]||null, list:g};
+}
+function brUsage(){
+  try{ const top=usageTop(3); return top.map(x=>({k:x.k, n:(SECTIONS.find(s=>s.k===x.k)||{}).n||x.k, v:x.v})); }catch(e){ return []; }
+}
+function brainCtx(){
+  const study=brStudyStats(), subs=brSubjRows(), started=subs.filter(r=>r.done>0);
+  return {
+    at:Date.now(), hour:brNow(), study, tasks:brTasks(), reviews:brReviews(), habits:brHabits(),
+    spirit:brSpirit(), goals:brGoals(), exams:brNextExams(), usage:brUsage(),
+    weak:started.filter(r=>r.m<60).sort((a,b)=>a.m-b.m).slice(0,3),
+    strong:started.slice().sort((a,b)=>b.m-a.m).slice(0,2),
+    xp:(S.rewards&&S.rewards.xp)||0, level:levelOf((S.rewards&&S.rewards.xp)||0),
+    name:(S.settings&&S.settings.name)||'أمل'
+  };
+}
+/* ---------- تحذيرات حقيقية مرتّبة ---------- */
+function brainWarnings(){
+  const c=brainCtx(), h=c.hour, out=[];
+  const add=(sev,ic,title,why,go,label)=>out.push({sev,ic,title,why,go,label});
+  const ex7=c.exams.filter(e=>e.days<=7)[0];
+  if(ex7){
+    const rows=c.weak.filter(r=>r.name===ex7.sub);
+    if(rows.length) add('high','flag','امتحان قريب ومادة محتاجة شغل',
+      `${ex7.sub} · ${ex7.title} بعد ${arNum(ex7.days)} يوم · أقل درس ${arNum(rows[0].m)}٪`, 'studymap','الخريطة');
+    else add('high','flag','امتحان قريب', `${ex7.sub} · ${ex7.title} بعد ${arNum(ex7.days)} يوم`, 'future','غرفة المستقبل');
+  }
+  if(c.study.gap>=3) add('high','clock','مذاكرة واقفة',
+    `آخر جلسة قبل ${arNum(c.study.gap)} يوم`, 'academy','ابدئي جلسة');
+  if(c.tasks.overdue.length>0) add(c.tasks.overdue.length>=3?'high':'mid','check','مهام متأخرة',
+    `${arNum(c.tasks.overdue.length)} مهمة فات ميعادها`, 'tasks','المهام');
+  if(c.reviews.total>=8) add('mid','reset','مراجعات متراكمة',
+    `${arNum(c.reviews.total)} مراجعة مستنية`, 'memreview','راجعي');
+  if(!c.study.studiedToday && h>=16) add('mid','play','مفيش مذاكرة النهاردة',
+    `الساعة ${arNum(h%12===0?12:h%12)} ${h<12?'ص':'م'} ولسه مفيش جلسة`, 'focus','جلسة تركيز');
+  if(c.habits.n && c.habits.done===0 && h>=14) add('low','flame','عادات النهاردة صفر',
+    `${arNum(c.habits.n)} عادة مستنية`, 'tasks','العادات');
+  if(c.spirit.doneNow<5 && h>=20) add('low','moon','صلوات ناقصة النهاردة',
+    `${arNum(c.spirit.doneNow)} من ٥`, 'spirit','الروحانيات');
+  if(c.tasks.today.length>=3) add('mid','cal','يومك مزدحم',
+    `${arNum(c.tasks.today.length)} مهمة مستحقة النهاردة`, 'plan','الخطة');
+  const order={high:0,mid:1,low:2};
+  return out.sort((a,b)=>order[a.sev]-order[b.sev]).slice(0,5);
+}
+/* ---------- خطة يوم مقترحة من بياناتها ---------- */
+function brainPlan(){
+  const c=brainCtx(), blocks=[];
+  c.tasks.overdue.slice(0,3).forEach(t=>blocks.push({k:'task', t:t.title, m:20, why:'متأخرة '+relDay(t.due), go:'tasks'}));
+  const ex=c.exams[0];
+  if(ex){
+    const rows=c.weak.filter(r=>r.name===ex.sub);
+    blocks.push({k:'study', t:(rows[0]? rows[0].item : ex.sub), m:40, why:'امتحان '+ex.sub+' بعد '+arNum(ex.days)+' يوم', go:'academy'});
+  } else if(c.weak.length){
+    blocks.push({k:'study', t:c.weak[0].item, m:40, why:'أضعف درس عندك '+arNum(c.weak[0].m)+'٪', go:'academy'});
+  }
+  if(c.reviews.total) blocks.push({k:'review', t:'مراجعة الذاكرة', m:15, why:arNum(c.reviews.total)+' مستنية', go:'memreview'});
+  if(c.habits.n && c.habits.done<c.habits.n) blocks.push({k:'habit', t:'عادات النهاردة', m:10, why:arNum(c.habits.n-c.habits.done)+' فاضلة', go:'tasks'});
+  if(c.spirit.doneNow<5) blocks.push({k:'spirit', t:'صلوات وورد', m:15, why:arNum(5-c.spirit.doneNow)+' صلوات فاضلة', go:'spirit'});
+  const total=sum(blocks,b=>b.m);
+  return {blocks, total};
+}
+/* ---------- تقرير أسبوعي محسوب ---------- */
+function brainWeek(){
+  let p={mins:0,tasks:0,habits:0,prayers:0,xp:0,journal:0};
+  try{ p=cmpPeriods('week'); }catch(e){}
+  const c=brainCtx();
+  const topDay=(()=>{ const t=todayISO(); let best={d:'',v:0};
+    for(let i=0;i<7;i++){ const d=addDays(t,-i), v=sum((S.sessions||[]).filter(x=>x.date===d),x=>+x.minutes||0);
+      if(v>best.v) best={d,v}; } return best; })();
+  return {mins:p.mins||0, tasks:p.tasks||0, habits:p.habits||0, prayers:p.prayers||0, xp:p.xp||0,
+    topDay, weak:c.weak, exams:c.exams.slice(0,2), level:c.level};
+}
+
+/* ---- view-brain.js ---- */
+/* ================= AMOL BRAIN — صفحة العقل ================= */
+function brSevIcon(s){ return s==='high'?'flag': s==='mid'?'clock':'dot'; }
+function viewBrain(){
+  const c=brainCtx(), w=brainWarnings(), p=brainPlan(), wk=brainWeek();
+  const hi=w.filter(x=>x.sev==='high').length;
+  return `<div class="br-wrap">
+   <div class="br-nodes"></div>
+   <div class="br-hero">
+     <span class="br-kick">AMOL BRAIN</span>
+     <div class="br-orb ${hi? 'br-hot':''}"><b>${arNum(w.length)}</b><span>${hi? arNum(hi)+' تحذير مهم':'كله تحت السيطرة'}</span></div>
+     <p class="br-sub">عقل واحد بيقرأ المذاكرة والمهام والمراجعة والعادات والروحانيات والأهداف — ويقولك أهم حاجة دلوقتي.</p>
+   </div>
+
+   <div class="br-card"><h3>تحذيرات ذكية</h3>
+     ${w.length? w.map(x=>`<div class="br-warn ${x.sev}">
+        <span class="br-wic">${icon(brSevIcon(x.sev))}</span>
+        <div class="grow"><div class="br-wt">${esc(x.title)}</div><div class="br-wn">${esc(x.why)}</div></div>
+        <button class="br-go" data-brgo="${x.go}">${esc(x.label)}</button></div>`).join('')
+      : `<p class="br-note">مفيش تحذيرات دلوقتي: مفيش متأخرات، مفيش امتحان قريب محتاج شغل، ومذاكرتك منتظمة.</p>`}
+   </div>
+
+   <div class="br-card"><h3>خطة النهاردة المقترحة</h3>
+     <div class="br-plan">
+       ${p.blocks.length? p.blocks.map((b,i)=>`<div class="br-block">
+         <span class="br-bn">${arNum(i+1)}</span>
+         <div class="grow"><div class="br-bt">${esc(b.t)}</div><div class="br-bw">${esc(b.why)}</div></div>
+         <b class="br-bm">${arNum(b.m)}د</b></div>`).join('')
+        : '<p class="br-note">مفيش حاجة مستعجلة النهاردة — يوم مناسب للمراجعة الخفيفة أو الراحة.</p>'}
+     </div>
+     <div class="br-total">الإجمالي ${arNum(p.total)} دقيقة</div>
+     <div class="br-btns">
+       <button class="pri" data-brplan="1">${icon('cal')} اعملي خطة النهاردة</button>
+       <button data-brgo="memreview">${icon('reset')} المراجعة</button>
+     </div>
+     <p class="br-note">الخطة من مهامك الحقيقية وأضعف دروسك وميعاد امتحانك — مش اقتراحات عامة.</p>
+   </div>
+
+   <div class="br-card"><h3>تقرير الأسبوع</h3>
+     <div class="br-stats">
+       <div><b>${arNum(wk.mins)}</b><span>دقيقة مذاكرة</span></div>
+       <div><b>${arNum(wk.tasks)}</b><span>مهمة خلصت</span></div>
+       <div><b>${arNum(wk.prayers)}</b><span>صلوات في وقتها</span></div>
+       <div><b>${arNum(wk.xp)}</b><span>نقطة</span></div>
+     </div>
+     <p class="br-note">${wk.topDay.v? 'أقوى يوم: '+esc(fmtD(wk.topDay.d))+' بـ'+arNum(wk.topDay.v)+' دقيقة. ' : ''}${c.weak.length? 'أولوية المراجعة: '+esc(c.weak.map(x=>x.name).filter((v,i,a)=>a.indexOf(v)===i).slice(0,2).join(' و'))+'.' : ''}</p>
+     <div class="br-btns"><button data-brgo="reports">${icon('chart')} التقارير</button><button data-brgo="mirror">${icon('sparkle')} المرآة</button></div>
+   </div>
+
+   <div class="br-card br-dim"><h3>اللي العقل شايفه عنك</h3>
+     <div class="br-kv"><span>المستوى</span><b>${arNum(c.level)} · ${arNum(c.xp)} نقطة</b></div>
+     <div class="br-kv"><span>أكثر أقسامك استخدامًا</span><b>${c.usage.length? esc(c.usage.map(u=>u.n).join(' · ')) : 'لسه بيتعلّم استخدامك'}</b></div>
+     <div class="br-kv"><span>مذاكرة آخر ٧ أيام</span><b>${arNum(c.study.d7)} دقيقة</b></div>
+     <div class="br-kv"><span>مراجعات مستنية</span><b>${arNum(c.reviews.total)}</b></div>
+     <p class="br-note">العقل بيقرأ من بياناتك المحلية بس. اليوميات والصحة والفلوس مستثناة تمامًا ومش بتوصل لأي تحليل.</p>
+     <div class="br-btns"><button data-brgo="aicenter">${icon('ai')} مركز الذكاء</button><button data-brgo="os">${icon('home')} مركز القيادة</button></div>
+   </div>
+  </div>`;
+}
+function viewBrainRoute(){
+  const h=viewBrain();
+  after(()=>{
+    q('#view').onclick=e=>{
+      if(e.target.closest('[data-brplan]')){
+        try{ if(typeof makeTodayPlan==='function'){ makeTodayPlan(); toast('الخطة اتعملت'); go('plan'); return; } }catch(err){}
+        go('plan'); return;
+      }
+      const g=e.target.closest('[data-brgo]'); if(g){ go(g.dataset.brgo); }
+    };
+  });
+  return h;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -13307,6 +13572,7 @@ function registerRoutes(){
   route('/smartlib', viewSmartLibRoute);
   route('/museum', viewMuseumRoute);
   route('/timeline', viewTimelineRoute);
+  route('/brain', viewBrainRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
