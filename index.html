@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311919">
+<meta name="amool-build" content="202612311922">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2784,6 +2784,13 @@ body.reduce .h2-aurora i,body.reduce .h2-star{animation:none}
 [data-theme="light"] .hc{background:rgba(27,22,48,.06)}
 [data-theme="light"] .hc.on{color:#fff}
 [data-theme="light"] .hab-ic{background:rgba(27,22,48,.05)}
+
+/* ===== MIND — النفسية ===== */
+.mind-timer{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px;margin-bottom:12px;
+  border-radius:18px;background:radial-gradient(circle at 50% 30%,rgba(124,107,255,.22),rgba(46,230,196,.08) 70%);
+  border:1px solid rgba(124,107,255,.35)}
+.mind-timer b{font-size:1.5em;color:#c7bcff;letter-spacing:.02em}
+.mind-timer span{font-size:2.4em;font-weight:800;color:#2ee6c4;line-height:1}
 
 </style>
 </head>
@@ -8325,12 +8332,13 @@ function lifeView(it){
 const MOODS=[['😄','مبسوطة'],['🙂','كويسة'],['😐','عادي'],['😔','متضايقة'],['😣','مضغوطة']];
 function journalLocked(){ return !!(S.settings.journalLock && S.settings.lock) && sessionStorage.getItem('amool_journal')!=='1'; }
 function viewJournal(){
+  const mindLink=`<a class="card" href="#/mind" style="display:flex;align-items:center;gap:12px;margin-bottom:12px;border-color:rgba(124,107,255,.35);text-decoration:none"><span style="font-size:1.4em">🌿</span><span class="grow"><b class="small">النفسية</b><div class="tiny mut">تمارين تنفّس ومقياس ضغط ومزاجك في مكان واحد</div></span><span class="mut">›</span></a>`;
   const priv=`<div class="card" style="margin-bottom:12px;border-color:rgba(46,230,196,.28)"><div class="row between">
       <div class="grow"><b class="small">🔒 يومياتك سرية</b><div class="tiny mut" style="margin-top:4px">محفوظة على جهازك بس — مش بتتبعت لأي مكان، ومستبعدة تمامًا من أي ذكاء اصطناعي أو تقرير.</div></div>
       <button class="switch ${S.settings.journalLock?'on':''}" data-jlock></button></div>
       ${S.settings.journalLock&&!S.settings.lock? '<div class="tiny" style="color:#fbbf24;margin-top:8px">محتاجة تفعّلي قفل التطبيق الأول من الإعدادات عشان القفل يشتغل.</div>':''}</div>`;
   if(journalLocked()){
-    return `<div class="h1">اليوميات والمشاعر</div><p class="sub">مقفولة</p>${priv}
+    return `${mindLink}<div class="h1">اليوميات والمشاعر</div><p class="sub">مقفولة</p>${priv}
       <div class="card center"><div style="font-size:2em">🔒</div><b>اليوميات مقفولة</b>
       <p class="small mut">اكتبي الرقم السري بتاع التطبيق عشان تفتحيها</p>
       <button class="btn pri block" data-junlock>فتح</button></div>`;
@@ -8832,6 +8840,122 @@ function sevenAdvance(st){
     st.left=30; st.endAt=Date.now()+30000;
   }
 }
+
+/* ---- view-mind.js ---- */
+/* ================= النفسية (MIND) =================
+   بتقرا وتكتب على نفس S.journal الموجودة (مزاج/طاقة) — مفيش نسخة تانية من اليوميات.
+   الجديد: تمارين تنفّس بمؤقت حقيقي + مقياس ضغط + إحصاءات. */
+const MIND_MOODS=[[1,'تعبان'],[2,'مش ولا بد'],[3,'عادي'],[4,'كويس'],[5,'مبسوط']];
+const MIND_STRESS_WORDS={1:'هادي',2:'هادي',3:'متوتر شوية',4:'متوتر',5:'مضغوط',6:'مضغوط',7:'مضغوط جدًا',8:'مضغوط جدًا',9:'محتاج مساعدة',10:'محتاج مساعدة'};
+const MIND_BREATHS=[
+  {k:'478', n:'تنفّس ٤-٧-٨', d:'شهيق ٤ · حبس ٧ · زفير ٨ — ٤ دورات', phases:[['شهيق',4],['احبسي',7],['زفير',8]], rounds:4},
+  {k:'box', n:'تنفّس مربّع', d:'٤ شهيق · ٤ حبس · ٤ زفير · ٤ حبس — ٤ دورات', phases:[['شهيق',4],['احبسي',4],['زفير',4],['احبسي',4]], rounds:4},
+  {k:'deep', n:'تنفّس بطني', d:'شهيق ٥ · زفير ٥ — ٦ دورات', phases:[['شهيق',5],['زفير',5]], rounds:6}
+];
+const MIND_ACTS=[
+  {k:'body', n:'مسح جسدي', d:'دقيقة ونص', steps:['اقعدي مرتاحة وسيبي كتافك','ركّزي على رجليك ٥ ثواني','طلعي بتركيزك للرجلين والحوض','بعدين البطن والصدر','بعدين الكتفين والرقبة','وأخيرًا الوش والجبهة','خدي نفس عميق وارجعي']},
+  {k:'54321', n:'٥-٤-٣-٢-١', d:'دقيقة', steps:['شوفي ٥ حاجات حواليك وسمّيهم','اسمعي ٤ أصوات','المسي ٣ حاجات وحسّي بملمسهم','شمّي ريحتين','دوّقي حاجة واحدة']},
+  {k:'kind', n:'جملة لنفسك', d:'٣٠ ثانية', steps:['قولي لنفسك: اللي بحسّه دلوقتي حقيقي ومقبول','مش لازم أحل كل حاجة دلوقتي','أنا بعمل اللي أقدر عليه وده كفاية','هطلب دعم لو احتجت — وده قوة مش ضعف']}
+];
+function mindInit(){ const s=S; s.mind=s.mind||{breaths:[],stress:[],acts:[]}; s.mind.breaths=s.mind.breaths||[]; s.mind.stress=s.mind.stress||[]; s.mind.acts=s.mind.acts||[]; return s.mind; }
+function mindEntry(d){ d=d||todayISO(); let j=(S.journal||[]).find(x=>x.date===d); return j||null; }
+function mindMood(d){ const j=mindEntry(d); return j&&j.mood? +j.mood : 0; }
+function mindEnergy(d){ const j=mindEntry(d); return j&&j.energy? +j.energy : 0; }
+function mindSet(part,val){
+  const d=todayISO(); let j=(S.journal||[]).find(x=>x.date===d);
+  if(!j){ j={id:uid(),date:d,mood:0,text:'',tags:[],energy:3}; S.journal.unshift(j); }
+  j[part]=val; save(); render();
+}
+function viewMind(){
+  const m=mindInit(), d=todayISO();
+  const mood=mindMood(d), en=mindEnergy(d);
+  const days=[]; for(let i=13;i>=0;i--){ const dd=addDays(d,-i); days.push({v:mindMood(dd), l:arNum(parseISO(dd).getDate())}); }
+  const logged=days.filter(x=>x.v>0).length;
+  const avg=logged? (sum(days,x=>x.v)/logged).toFixed(1) : '0';
+  const stressToday=m.stress.filter(x=>x.date===d).slice(-1)[0];
+  const lastStress=m.stress.slice(-7).reverse();
+  const breathsToday=m.breaths.filter(x=>x.date===d).length;
+  const streak=(()=>{ let n=0; for(let i=0;i<400;i++){ const dd=addDays(d,-i); if(mindMood(dd)>0) n++; else if(i>0) break; } return n; })();
+  return `<div class="h1">النفسية</div><p class="sub">مساحة تهدي بيها — كل حاجة على جهازك</p>
+  <div class="card" style="margin-bottom:12px"><div class="row between"><div><b class="small">مزاجك النهاردة</b>
+      <div class="tiny mut">${mood? 'مسجل ✓' : 'لسه مسجلتيهوش'}</div></div>
+      <span class="chip tiny">${arNum(streak)} يوم متواصل</span></div>
+    <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${MIND_MOODS.map(([v,n])=>`<button class="chip ${String(mood)===String(v)?'on':''}" data-mind-mood="${v}">${n}</button>`).join('')}</div>
+    <div class="tiny mut" style="margin:12px 0 6px">طاقتك</div>
+    <div class="row" style="gap:6px">${[1,2,3,4,5].map(v=>`<button class="chip ${en===v?'on':''}" data-mind-energy="${v}">${arNum(v)}</button>`).join('')}</div></div>
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>المزاج آخر ١٤ يوم</h2><span class="chip ${logged>=10?'ok':''}">${arNum(logged)}/١٤</span></div>
+    ${chartBars(days,{h:78,vals:true})}
+    <div class="kv" style="margin-top:8px"><span>متوسط المزاج</span><b>${arNum(avg)} من ٥</b></div></div>
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>تمارين تنفّس</h2><span class="chip tiny">${arNum(breathsToday)} النهاردة</span></div>
+    <div id="mind-timer" class="mind-timer" hidden><b id="mt-phase">—</b><span id="mt-count">—</span><div class="tiny mut" id="mt-round"></div></div>
+    <div class="list">${MIND_BREATHS.map(b=>`<div class="item"><div class="grow"><div class="t">${esc(b.n)}</div><div class="d">${esc(b.d)}</div></div>
+      <button class="btn sm pri" data-breath="${b.k}">ابدأي</button></div>`).join('')}</div>
+    <div class="tiny mut" style="margin:10px 0 0">بدون صوت — مؤقت على الشاشة بس.</div></div>
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>تمارين سريعة</h2></div>
+    <div class="list">${MIND_ACTS.map(a=>`<div class="item"><div class="grow"><div class="t">${esc(a.n)}</div><div class="d">${esc(a.d)}</div></div>
+      <button class="btn sm" data-mind-act="${a.k}">افتحي</button></div>`).join('')}</div></div>
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>مقياس الضغط</h2><span class="chip tiny">${stressToday? arNum(stressToday.v)+'/١٠':'—'}</span></div>
+    <div class="row" style="gap:4px;flex-wrap:wrap">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="chip ${stressToday&&+stressToday.v===v?'on':''}" data-stress="${v}">${arNum(v)}</button>`).join('')}</div>
+    <div class="tiny mut" style="margin:10px 0 0">${stressToday? esc(MIND_STRESS_WORDS[+stressToday.v]||'') : 'اختاري من ١ (هادي) لـ ١٠ (مضغوط جدًا)'}</div>
+    ${lastStress.length? `<div class="list" style="margin-top:10px">${lastStress.map(x=>`<div class="item" style="padding:6px 0"><span class="chip tiny">${arNum(x.v)}/١٠</span><div class="grow small">${esc(relDay(x.date))}</div><button class="icon-btn" data-delstress="${x.id}">${icon('trash')}</button></div>`).join('')}</div>`:''}</div>
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>كلمة النهاردة</h2></div>
+    <p class="small" style="margin:0;line-height:1.9">${esc(MIND_KIND[(new Date().getDate()+new Date().getMonth())%MIND_KIND.length])}</p></div>
+  <p class="tiny mut" style="margin:8px 4px 0">ده مش تشخيص ولا بديل عن دكتور. لو ضيقك مستمر أو بيمنعك من يومك، كلّمي مختص أو حد تثقيه — وده مش ضعف.</p>`;
+}
+const MIND_KIND=[
+  'مش لازم تكوني منتجة عشان تستاهلي الراحة.',
+  'يوم وحش مش معناه إنك وحشة.',
+  'خذي الأمور خطوة واحدة، والباقي بكرة.',
+  'جسمك بيتكلم — اسمعيه قبل ما يصرخ.',
+  'طلبي مساعدة مش ضعف، ده اختيار ذكي.',
+  'لو مش قادرة تبدأي، صغّري الخطوة لنصها.',
+  'اللي فات مش هيتغير، بس طريقة شيلك ليه بتتغير.',
+  'نفس عميق واحد أحسن من خطة كاملة مش هتعمليها.'
+];
+function mindTimer(kind){
+  const box=document.getElementById('mind-timer'); if(!box) return;
+  const def=MIND_BREATHS.find(b=>b.k===kind)||MIND_BREATHS[0];
+  const phaseEl=document.getElementById('mt-phase'), cntEl=document.getElementById('mt-count'), roundEl=document.getElementById('mt-round');
+  box.hidden=false;
+  let round=1, pi=0, left=def.phases[0][1];
+  const draw=()=>{ phaseEl.textContent=def.phases[pi][0]; cntEl.textContent=arNum(left); roundEl.textContent='دورة '+arNum(round)+' من '+arNum(def.rounds); };
+  draw();
+  clearInterval(window.__mindT);
+  window.__mindT=setInterval(()=>{
+    if(!document.body.contains(box)){ clearInterval(window.__mindT); return; }
+    left--;
+    if(left<=0){
+      pi++;
+      if(pi>=def.phases.length){ pi=0; round++; if(round>def.rounds){ clearInterval(window.__mindT); mindInit().breaths.push({id:uid(),date:todayISO(),kind:def.k,rounds:def.rounds}); save(); toast('خلصت التمرين 🌿'); render(); return; } }
+      left=def.phases[pi][1];
+    }
+    draw();
+  },1000);
+}
+function mindHandlers(){
+  const view=q('#view'); if(!view || view.__mindBound) return; view.__mindBound=true;
+  view.addEventListener('click',e=>{
+    const mo=e.target.closest('[data-mind-mood]'); if(mo){ mindSet('mood',+mo.dataset.mindMood); addXP(2,'مزاج'); return; }
+    const en=e.target.closest('[data-mind-energy]'); if(en){ mindSet('energy',+en.dataset.mindEnergy); return; }
+    const br=e.target.closest('[data-breath]'); if(br){ mindTimer(br.dataset.breath); return; }
+    const st=e.target.closest('[data-stress]'); if(st){ const m=mindInit(); m.stress.push({id:uid(),date:todayISO(),v:+st.dataset.stress}); save(); render(); toast('اتسجل'); return; }
+    const ds=e.target.closest('[data-delstress]'); if(ds){ const m=mindInit(); m.stress=m.stress.filter(x=>x.id!==ds.dataset.delstress); save(); render(); return; }
+    const ac=e.target.closest('[data-mind-act]'); if(ac){ const a=MIND_ACTS.find(x=>x.k===ac.dataset.mindAct); if(!a) return;
+      const mm=modal({title:a.n,body:`<ol class="small" style="line-height:2;padding-inline-start:18px">${a.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`,footer:`<button class="btn pri" data-close>خلصت</button>`});
+      const b=q('[data-close]',mm); if(b) b.onclick=()=>{ mindInit().acts.push({id:uid(),date:todayISO(),k:a.k}); save(); closeModal(mm); toast('اتسجل'); render(); };
+      return; }
+  });
+}
+(function(){ try{
+  if(typeof registerRoutes==='function'){
+    const _rr=registerRoutes;
+    registerRoutes=function(){
+      const r=_rr.apply(this,arguments);
+      try{ route('/mind', function(){ const html=viewMind(); after(()=>mindHandlers()); return html; }); }catch(e){}
+      return r;
+    };
+  }
+}catch(e){} })();
 
 /* ---- spirit-quran.js ---- */
 /* فهرس المصحف — ١١٤ سورة: الاسم، أول صفحة، آخر صفحة، عدد الآيات (مصحف المدينة) */
