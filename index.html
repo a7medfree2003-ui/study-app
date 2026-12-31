@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311420">
+<meta name="amool-build" content="202612311428">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -411,7 +411,8 @@ body.reduce-motion .grain{display:none}
 [data-theme="dark"] .seg button.on{background:rgba(255,255,255,.1);color:var(--txt)}
 [data-theme="dark"] .bar{background:rgba(255,255,255,.07)}
 [data-theme="dark"] .ring:before{background:#141020}
-[data-theme="dark"] .switch{background:rgba(255,255,255,.08)}
+[data-theme="dark"] .switch:not(.on){background:rgba(255,255,255,.08)}
+[data-theme="dark"] .switch.on{background:var(--pri);border-color:var(--pri)}
 [data-theme="dark"] .btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
 [data-theme="dark"] .btn.pri{background:linear-gradient(135deg,var(--pri),var(--pri-2));border-color:transparent}
 [data-theme="dark"] .acc{background:rgba(255,255,255,.04)}
@@ -2573,6 +2574,16 @@ body[data-th="spirit"] .grain{opacity:.2}
 .wq-row .pri{font-size:.7em;padding:0 14px;border-radius:11px;border:0;cursor:pointer}
 .wh-btn{font-size:.62em;padding:5px 10px;border-radius:9px;cursor:pointer;color:#cfc9e6;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
 .wh-btn.on{background:rgba(46,230,196,.18);color:#5ff0d4;border-color:rgba(46,230,196,.4)}
+
+/* ===== ذكاء الإشعارات ===== */
+.ni-card{border-color:rgba(167,139,250,.28)}
+.ni-times{display:flex;align-items:center;gap:8px}
+.ni-times .wq-inp{flex:1;text-align:center;padding:8px 6px;font-size:.72em}
+.ni-times .wq-inp:disabled{opacity:.45}
+.ni-top{margin-top:11px;border-top:1px solid var(--line);padding-top:9px;display:flex;flex-direction:column;gap:7px}
+.ni-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.ni-t{font-size:.72em;color:#ded8ef;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ni-why{font-size:.6em;padding:3px 8px;border-radius:99px;background:rgba(255,95,162,.14);color:#ff9dc4;white-space:nowrap}
 
 </style>
 </head>
@@ -9421,14 +9432,19 @@ function notifState(){
   if(!('Notification' in window)) return 'unsupported';
   return Notification.permission; // granted | denied | default
 }
+/* بيرجّع Promise<boolean>: true يعني الإشعار اتبعت فعلاً (مش مجرد إننا حاولنا) */
 function fireNotify(title, body, tag){
+  const direct=()=>{ try{ new Notification(title,{body,tag}); return true; }catch(e){ return false; } };
   try{
     if(navigator.serviceWorker && navigator.serviceWorker.ready){
-      navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body, tag, dir:'rtl', lang:'ar', badge:'', data:{url:'./'}}))
-        .catch(()=>{ try{ new Notification(title,{body,tag}); }catch(e){} });
-    } else { new Notification(title,{body,tag}); }
-    return true;
-  }catch(e){ return false; }
+      const sw = Promise.race([
+        navigator.serviceWorker.ready.then(r=>{ r.showNotification(title,{body, tag, dir:'rtl', lang:'ar', data:{url:'./'}}); return true; }),
+        new Promise(res=>setTimeout(()=>res('timeout'), 1500))
+      ]).catch(()=> 'fail');
+      return sw.then(r=> (r===true)? true : direct());
+    }
+    return Promise.resolve(direct());
+  }catch(e){ return Promise.resolve(false); }
 }
 function notifySlot(sl, at, lead){
   const t = lead>=60 ? 'المنصة بعد '+arNum(Math.round(lead/60))+' ساعة' : 'المنصة بعد '+arNum(lead)+' دقيقة';
@@ -15276,7 +15292,11 @@ function nfSnoozed(id){
   return true;
 }
 function notifUnread(){ return notifEngine().filter(n=>!nfIsRead(n.id) && !nfSnoozed(n.id)); }
-function notifTop(n){ return notifEngine().filter(x=>!nfSnoozed(x.id)).slice(0, n||3); }
+function notifTop(n){
+  /* الترتيب بقى ذكي: أولوية + سبب + تعب القسم */
+  if(typeof niRanked==='function'){ return niRanked().slice(0, n||3).map(x=>x.n); }
+  return notifEngine().filter(x=>!nfSnoozed(x.id)).slice(0, n||3);
+}
 function nfMarkAll(){
   const st=nfState(); notifEngine().forEach(n=>{ st.read[n.id]=Date.now(); });
   save(); if(typeof notifSync==='function') notifSync();
@@ -15299,6 +15319,7 @@ function viewNotifications(){
     const tabs=[['all','الكل'],['unread','غير مقروء'],['tasks','المهام'],['study','المذاكرة'],['health','الصحة'],['spirit','العبادات'],['life','حياتي'],['money','الفلوس']];
     return `<div class="h1">الإشعارات</div>
     <p class="sub">${arNum(notifUnread().length)} غير مقروء · ${arNum(all.length)} إشعار من بياناتك</p>
+    ${(typeof niCardHTML==='function')? niCardHTML() : ''}
     <div class="tabs">${tabs.map(([k,n])=>`<button class="${tab===k?'on':''}" data-nftab="${k}">${n}</button>`).join('')}</div>
     <div style="margin-bottom:10px">
       <p class="tiny mut" style="margin:0 0 8px;line-height:1.7">مفيش إشعارات وهمية — كل حاجة محسوبة من بياناتك المسجلة.</p>
@@ -15323,12 +15344,21 @@ function viewNotifications(){
   after(()=>{
     const v=q('#view');
     const redraw=()=>{ v.innerHTML=`<div class="page">${render1()}</div>`; notifSync(); bind(); };
+    const secOf=id=>{ const it=notifEngine().find(x=>x.id===id); return it? it.sec : ''; };
     const bind=()=>{
+      v.onchange=e=>{
+        const f=e.target.closest('[data-nifrom]'); const t2=e.target.closest('[data-nito]');
+        if(f||t2){ const st=niState(); if(f) st.quiet.from=f.value; else st.quiet.to=t2.value; save(); niArm(); redraw(); toast('اتحفظت ساعات الهدوء'); }
+      };
       v.onclick=e=>{
+        if(e.target.closest('[data-nismart]')){ const st=niState(); st.smart=!st.smart; save(); st.smart? niArm() : niClearTimers(); redraw(); toast(st.smart? 'الإشعارات الذكية شغالة':'اتقفلت'); return; }
+        if(e.target.closest('[data-niquiet]')){ const st=niState(); st.quiet.on=!st.quiet.on; save(); niArm(); redraw(); return; }
+        if(e.target.closest('[data-nidigest]')){ const st=niState(); st.digest=!st.digest; save(); redraw(); return; }
+        if(e.target.closest('[data-ninow]')){ niSendDigestNow(); redraw(); return; }
         const tb=e.target.closest('[data-nftab]'); if(tb){ tab=tb.dataset.nftab; redraw(); return; }
         const ma=e.target.closest('[data-nfall]'); if(ma){ nfMarkAll(); redraw(); toast('اتقرأ الكل'); return; }
-        const rd1=e.target.closest('[data-nfread]'); if(rd1){ const st=nfState(); st.read[rd1.dataset.nfread]=Date.now(); save(); redraw(); return; }
-        const sn=e.target.closest('[data-nfsnooze]'); if(sn){ const st=nfState(); st.snooze[sn.dataset.nfsnooze]=Date.now()+864e5; save(); redraw(); toast('هنفكرك بكرة'); return; }
+        const rd1=e.target.closest('[data-nfread]'); if(rd1){ const st=nfState(); st.read[rd1.dataset.nfread]=Date.now(); niTouch(secOf(rd1.dataset.nfread),'read'); save(); redraw(); return; }
+        const sn=e.target.closest('[data-nfsnooze]'); if(sn){ const st=nfState(); st.snooze[sn.dataset.nfsnooze]=Date.now()+864e5; niTouch(secOf(sn.dataset.nfsnooze),'snooze'); save(); redraw(); toast('هنفكرك بكرة'); return; }
         const rs=e.target.closest('[data-nfresched]'); if(rs){
           const od=osOverdue(); const t=todayISO();
           if(!od.length){ toast('مفيش متأخرات'); return; }
@@ -15342,6 +15372,187 @@ function viewNotifications(){
     bind();
   });
   return html;
+}
+
+/* ---- core-notifintel.js ---- */
+/* ================= AMOL OS — ذكاء الإشعارات ================= */
+/* ترتيب ذكي + ساعات هدوء + ملخص واحد بدل زحمة. كله محسوب من بيانات حقيقية، مفيش إشعار وهمي. */
+function niState(){
+  if(!S.notifIntel || typeof S.notifIntel!=='object') S.notifIntel={};
+  const st=S.notifIntel;
+  if(!st.sent || typeof st.sent!=='object') st.sent={};
+  if(!st.stats || typeof st.stats!=='object') st.stats={};
+  if(!st.quiet || typeof st.quiet!=='object') st.quiet={on:true, from:'23:00', to:'07:00'};
+  if(typeof st.digest!=='boolean') st.digest=true;
+  if(typeof st.smart!=='boolean') st.smart=true;
+  return st;
+}
+function niMin(v){ if(!v) return null; const p=String(v).split(':'); const h=parseInt(p[0],10), m=parseInt(p[1],10);
+  if(isNaN(h)) return null; return h*60+(isNaN(m)?0:m); }
+function niFmt(min){
+  if(min==null) return '--:--';
+  let h=Math.floor(min/60)%24, m=min%60;
+  const sfx = h<12? 'ص' : 'م';
+  let hh = h%12; if(hh===0) hh=12;
+  return arNum(hh)+':'+(m<10?'0':'')+arNum(m)+' '+sfx;
+}
+/* هل الوقت ده جوه ساعات الهدوء؟ (بتلف على نص الليل عادي) */
+function niInQuiet(min){
+  const q=niState().quiet; if(!q.on) return false;
+  const a=niMin(q.from), b=niMin(q.to);
+  if(a==null||b==null||a===b) return false;
+  return a<b ? (min>=a && min<b) : (min>=a || min<b);
+}
+function niQuietNow(){ return niInQuiet(nowMin()); }
+/* عادات على وشك تكسر السلسلة */
+function niStreakRisk(){
+  const t=todayISO(), out=[];
+  (S.habits||[]).forEach(h=>{
+    if((h.checks||{})[t]) return;
+    const st=(typeof habitStreak==='function')? habitStreak(h) : 0;
+    if(st>=3) out.push({h, st});
+  });
+  return out;
+}
+/* سبب الترتيب — بيتعرض جنب الإشعار عشان تبقى فاهمة ليه ده فوق */
+function niReason(n){
+  const t=todayISO(), now=nowMin(), ris=niStreakRisk();
+  if(/^exam:/.test(n.id)) return {txt:'امتحان قريب', boost:6};
+  if(/^task-over:/.test(n.id)) return {txt:'متأخرة', boost:5};
+  if(n.sec==='study' && /^hw:/.test(n.id)) return {txt:'واجب', boost:3};
+  if(n.sec==='life' && /^habits:/.test(n.id) && ris.length) return {txt:'سلسلة '+arNum(ris[0].st)+' يوم في خطر', boost:5};
+  if(n.sec==='spirit') return {txt:'وقت فات', boost:4};
+  if(/^review:|^spaced:/.test(n.id)) return {txt:'مراجعة مستنية', boost:2};
+  if(/^water:|^sleep:|^journal:/.test(n.id) && now>=20*60) return {txt:'لسه النهاردة', boost:1};
+  return {txt:'', boost:0};
+}
+/* تعلم من سلوكها: كل ما تتجاهلي قسم، وزنه ينزل شوية */
+function niTouch(sec, kind){
+  if(!sec) return;
+  const st=niState();
+  const s=st.stats[sec] || (st.stats[sec]={read:0, snooze:0});
+  if(kind==='snooze') s.snooze=(s.snooze||0)+1;
+  else s.read=(s.read||0)+1;
+  save();
+}
+function niFatigue(sec){
+  const st=niState(), s=st.stats[sec]; if(!s) return 0;
+  return Math.min(4, (s.snooze||0));
+}
+/* الترتيب الذكي: أولوية + سبب + تعب القسم */
+function niRanked(){
+  if(typeof notifEngine!=='function') return [];
+  const list = notifEngine().filter(n=>!nfSnoozed(n.id));
+  const scored = list.map(n=>{
+    const r=niReason(n);
+    return {n, r, score:(n.pri||1)*10 + r.boost - niFatigue(n.sec)};
+  });
+  scored.sort((a,b)=> b.score-a.score || (b.n.pri||1)-(a.n.pri||1));
+  return scored;
+}
+/* الملخص: رسالة واحدة بدل عشر إشعارات */
+function niDigest(){
+  const sc=niRanked();
+  const unread=sc.filter(x=>!nfIsRead(x.n.id));
+  const src = unread.length? unread : sc;
+  const items = src.slice(0,3);
+  if(!items.length) return {count:0, title:'', body:''};
+  const head = src.length===1? 'حاجة واحدة مستنياكي' : arNum(src.length)+' حاجات مستنياكي';
+  const body = items.map(x=>x.n.title).join(' · ');
+  return {count:src.length, title:'أمووول · '+head, body, items};
+}
+function niTodayKey(){ return todayISO(); }
+function niSentToday(key){ const st=niState(); return !!st.sent[niTodayKey()+':'+key]; }
+function niMarkSent(key){ const st=niState(); st.sent[niTodayKey()+':'+key]=Date.now(); save(); }
+function niSentCount(){
+  const st=niState(), pre=niTodayKey()+':';
+  return Object.keys(st.sent).filter(k=>k.indexOf(pre)===0).length;
+}
+/* خطة النهاردة: مش أكتر من ٣ تنبيهات، وكل واحد له سبب حقيقي */
+function niPlan(){
+  const now=nowMin(), t=todayISO(), out=[];
+  const sc=niRanked(), dg=niDigest();
+  const ris=niStreakRisk();
+  const missHabits=(S.habits||[]).filter(h=>!(h.checks||{})[t]).length;
+  const examSoon=(myExams()||[]).filter(e=>{ const d=diffDays(t,e.date); return d===0||d===1; }).length;
+  const overdue=(S.tasks||[]).filter(taskOverdue).length;
+  if(dg.count) out.push({key:'morning', min:8*60+30, title:dg.title, body:dg.body});
+  if(dg.count>=3 || overdue) out.push({key:'midday', min:13*60+30,
+    title:'أمووول · نص اليوم', body: overdue? arNum(overdue)+' مهمة متأخرة · '+dg.body : dg.body});
+  if(missHabits || examSoon) out.push({key:'evening', min:20*60+30,
+    title:'أمووول · قبل ما تنامي',
+    body: examSoon? 'امتحان قريب — مراجعة سريعة تكفي' : (ris.length? 'سلسلة '+arNum(ris[0].st)+' يوم هتتكسر' : arNum(missHabits)+' عادة لسه')});
+  return out.filter(p=>!niInQuiet(p.min));
+}
+let _niTimers=[];
+function niClearTimers(){ _niTimers.forEach(x=>clearTimeout(x)); _niTimers=[]; }
+function niArm(){
+  niClearTimers();
+  const st=niState();
+  if(!st.smart) return;
+  if(typeof notifState!=='function' || notifState()!=='granted') return;
+  if(niSentCount()>=3) return;
+  const now=nowMin(), nowMs=Date.now();
+  const plan=niPlan();
+  plan.forEach(p=>{
+    if(niSentToday(p.key)) return;
+    const ms = (p.min-now)*60000;
+    if(ms>0 && ms<12*3600*1000){
+      _niTimers.push(setTimeout(()=>{
+        if(niInQuiet(nowMin())) return;
+        if(niSentCount()>=3) return;
+        if(typeof fireNotify==='function') fireNotify(p.title, p.body, 'ni-'+p.key);
+        niMarkSent(p.key);
+      }, ms));
+    } else if(ms<=0 && ms>-45*60000){
+      /* فاتت وهي قافلة التطبيق — نبّهها مرة واحدة لو لسه في وقتها */
+      if(typeof fireNotify==='function') fireNotify(p.title, p.body, 'ni-'+p.key);
+      niMarkSent(p.key);
+    }
+  });
+}
+/* زر: ابعتلي ملخص دلوقتي */
+function niSendDigestNow(){
+  const st=niState();
+  if(typeof notifState!=='function' || notifState()!=='granted'){
+    toast('التنبيهات مقفولة — افتحيها الأول');
+    return false;
+  }
+  const dg=niDigest();
+  if(!dg.count){ toast('مفيش حاجة محتاجة تنبيه دلوقتي'); return false; }
+  const res = (typeof fireNotify==='function')? fireNotify(dg.title, dg.body, 'ni-now-'+Date.now()) : Promise.resolve(false);
+  return Promise.resolve(res).then(ok=>{
+    st.lastManualAt=Date.now(); if(ok) st.manualSent=(st.manualSent||0)+1; save();
+    toast(ok? 'اتبعت الملخص' : 'المتصفح رفض الإشعار');
+    return ok;
+  });
+}
+
+/* بطاقة ذكاء الإشعارات جوه مركز الإشعارات */
+function niCardHTML(){
+  const st=niState(), perm=(typeof notifState==='function')? notifState() : 'unsupported';
+  const sc=niRanked().slice(0,3);
+  const plan=niPlan();
+  const sent=niSentCount();
+  const permTxt = perm==='granted'? 'التنبيهات شغالة' : perm==='denied'? 'التنبيهات مقفولة من المتصفح' : perm==='unsupported'? 'المتصفح مش بيدعمها' : 'لسه مأذنتيش';
+  return `<div class="card ni-card" style="margin-bottom:12px">
+    <div class="sec-head"><h2>ذكاء الإشعارات</h2><span class="chip ${perm==='granted'?'ok':'warn'}">${permTxt}</span></div>
+    <p class="tiny mut" style="margin:0 0 10px;line-height:1.7">بيرتّب اللي محتاج انتباهك الأول، وبيسكت في ساعات الهدوء، وبعتهالك ملخص واحد بدل زحمة.</p>
+    <div class="row between" style="margin-bottom:10px"><div><div class="small">إشعارات ذكية</div><div class="tiny mut">٣ تنبيهات بالكتير في اليوم</div></div>
+      <button class="switch ${st.smart?'on':''}" data-nismart></button></div>
+    <div class="row between" style="margin-bottom:8px"><div><div class="small">ساعات الهدوء</div><div class="tiny mut">مفيش تنبيهات في الوقت ده</div></div>
+      <button class="switch ${st.quiet.on?'on':''}" data-niquiet></button></div>
+    <div class="ni-times">
+      <input type="time" class="wq-inp" data-nifrom value="${esc(st.quiet.from)}" ${st.quiet.on?'':'disabled'}>
+      <span class="tiny mut">لحد</span>
+      <input type="time" class="wq-inp" data-nito value="${esc(st.quiet.to)}" ${st.quiet.on?'':'disabled'}>
+    </div>
+    <div class="row between" style="margin:10px 0"><div><div class="small">ملخص واحد بدل الزحمة</div><div class="tiny mut">رسالة واحدة فيها أهم ٣ حاجات</div></div>
+      <button class="switch ${st.digest?'on':''}" data-nidigest></button></div>
+    <button class="btn sm" data-ninow>${icon('bell')} ابعتلي ملخص دلوقتي</button>
+    <div class="tiny mut" style="margin-top:9px;line-height:1.7">خطة النهاردة: ${plan.length? plan.map(p=>niFmt(p.min)).join(' · ') : 'مفيش تنبيهات مستحقة'}${sent? ' — اتبعت '+arNum(sent)+' النهاردة':''}</div>
+    ${sc.length? `<div class="ni-top">${sc.map(x=>`<div class="ni-row"><span class="ni-t">${esc(x.n.title)}</span>${x.r.txt?`<span class="ni-why">${esc(x.r.txt)}</span>`:''}</div>`).join('')}</div>`:''}
+  </div>`;
 }
 
 /* ---- view-aicenter.js ---- */
@@ -16894,6 +17105,7 @@ async function boot(){
   setTimeout(()=>{ try{ if(S.settings.onboarded && typeof showMomentOfDay==='function') showMomentOfDay(0); }catch(e){} }, 3200);
   setTimeout(()=>{ try{ maybeNotifyRevision(); }catch(e){} }, 2500);
   setTimeout(()=>{ try{ armReminders(); syncNativeAlarms(); }catch(e){} }, 3000);
+  setTimeout(()=>{ try{ if(typeof niArm==='function') niArm(); }catch(e){} }, 3400);
 
   window.addEventListener('message', ev=>{
     const d=ev.data;
