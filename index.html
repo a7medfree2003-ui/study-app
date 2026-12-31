@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311113">
+<meta name="amool-build" content="202612311116">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -11171,7 +11171,13 @@ function osCfg(){
   if(!Array.isArray(S.settings.osCards.order)) S.settings.osCards.order=[];
   if(!Array.isArray(S.settings.osCards.hidden)) S.settings.osCards.hidden=[];
   const o=S.settings.osCards;
-  OS_DEFAULT_ORDER.forEach(k=>{ if(!o.order.includes(k)) o.order.push(k); });
+  /* الكروت الجديدة تاخد مكانها الطبيعي في الترتيب، مش آخر الصفحة */
+  OS_DEFAULT_ORDER.forEach((k,di)=>{
+    if(o.order.includes(k)) return;
+    let at=o.order.length;
+    for(let j=di-1;j>=0;j--){ const prev=OS_DEFAULT_ORDER[j]; const pi=o.order.indexOf(prev); if(pi>=0){ at=pi+1; break; } }
+    o.order.splice(at,0,k);
+  });
   o.order=o.order.filter(k=>OS_CARDS[k]);
   return o;
 }
