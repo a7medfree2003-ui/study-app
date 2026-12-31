@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310652">
+<meta name="amool-build" content="202612310711">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1726,6 +1726,61 @@ body[data-th="spirit"] .grain{opacity:.2}
 .sl-grid span{font-size:9.5px;color:#9c8571}
 .sl-foot{position:relative;z-index:2;margin-top:8px;font-size:10px;color:#8b7462;text-align:center}
 
+/* ===== AMOL ACHIEVEMENT MUSEUM — متحف الإنجازات (رخام وذهبي) ===== */
+.mu-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;
+  background:radial-gradient(90% 45% at 50% 0%,rgba(212,175,55,.16),transparent 62%),
+  linear-gradient(180deg,#170f0b,#120c0a 55%,#080506)}
+.mu-marble{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(115deg,transparent 0 40px,rgba(255,235,200,.05) 40px 41px,transparent 41px 90px),
+  repeating-linear-gradient(65deg,transparent 0 55px,rgba(255,235,200,.035) 55px 56px,transparent 56px 120px)}
+.mu-hero{position:relative;z-index:2;text-align:center;padding:8px 4px 2px}
+.mu-kick{display:inline-block;font-size:10.5px;letter-spacing:2px;color:#f3d98b;padding:4px 12px;border-radius:999px;
+  background:rgba(212,175,55,.14);border:1px solid rgba(212,175,55,.34)}
+.mu-hallnum{margin:12px 0 6px}
+.mu-hallnum b{display:block;font-size:50px;line-height:1;color:#fff6e0;letter-spacing:-2px;
+  text-shadow:0 0 32px rgba(212,175,55,.6);font-variant-numeric:tabular-nums}
+.mu-hallnum span{display:block;font-size:11.5px;color:#c3a97e;margin-top:4px}
+.mu-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:4px}
+.mu-chips span{font-size:10px;padding:4px 9px;border-radius:999px;color:#f0dcb4;
+  background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.22)}
+.mu-hall{position:relative;z-index:2;margin:12px 0;padding:14px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,246,224,.09),rgba(255,255,255,.02));
+  border:1px solid rgba(212,175,55,.26);backdrop-filter:blur(12px)}
+.mu-hhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.mu-hname{font-size:12.5px;font-weight:700;color:#ffe9b8;letter-spacing:.3px}
+.mu-hn{font-size:11px;color:#c3a97e;font-variant-numeric:tabular-nums}
+.mu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mu-piece{padding:11px 10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.mu-piece.got{background:linear-gradient(160deg,rgba(212,175,55,.20),rgba(255,255,255,.03));border-color:rgba(212,175,55,.45);
+  box-shadow:0 0 20px rgba(212,175,55,.16)}
+.mu-medal{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;margin-bottom:7px;
+  background:rgba(255,255,255,.07);color:#9d8a6b}
+.mu-piece.got .mu-medal{background:linear-gradient(135deg,#f3d98b,#c9a227);color:#2a1b06;box-shadow:0 0 16px rgba(212,175,55,.5)}
+.mu-medal svg{width:14px;height:14px}
+.mu-pname{font-size:12px;color:#fff3d6;margin-bottom:3px}
+.mu-cond{font-size:9.5px;color:#b09a78;line-height:1.6;min-height:24px}
+.mu-bar{height:5px;border-radius:999px;background:rgba(255,255,255,.08);margin:7px 0 4px;overflow:hidden}
+.mu-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#c9a227,#f3d98b)}
+.mu-prog{font-size:9px;color:#9d8a6b;font-variant-numeric:tabular-nums}
+.mu-rec{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid rgba(255,255,255,.05)}
+.mu-rec:first-child{border-top:0}
+.mu-ric{width:28px;height:28px;flex:0 0 28px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(212,175,55,.14);color:#f3d98b}
+.mu-ric svg{width:14px;height:14px}
+.mu-rk{font-size:12px;color:#fff3d6}
+.mu-rn{font-size:9.5px;color:#a8916f;margin-top:2px}
+.mu-rv{font-size:12px;color:#f3d98b;font-variant-numeric:tabular-nums}
+.mu-docs{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.mu-doc{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.mu-doc b{display:block;font-size:11.5px;color:#fff3d6}
+.mu-doc span{font-size:9.5px;color:#a8916f}
+.mu-note{margin:4px 0;font-size:10.5px;color:#a8916f;line-height:1.8}
+.mu-go{width:100%;font:inherit;font-size:11.5px;padding:9px;border-radius:12px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  color:#2a1b06;background:linear-gradient(135deg,#f3d98b,#c9a227);border:0;font-weight:700}
+.mu-go svg{width:14px;height:14px}
+.mu-foot{position:relative;z-index:2;margin-top:8px;font-size:10px;color:#8f7a5c;text-align:center;line-height:1.8}
+
 </style>
 </head>
 <body>
@@ -2238,6 +2293,7 @@ const SECTIONS = [
   {k:'studymap', n:'خريطة الدراسة',        ic:'book',     r:'/studymap'},
   {k:'memreview',n:'مراجعة الذاكرة',       ic:'reset',    r:'/memreview'},
   {k:'smartlib', n:'المكتبة الذكية',       ic:'library',  r:'/smartlib'},
+  {k:'museum',   n:'متحف الإنجازات',       ic:'star',     r:'/museum'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2398,6 +2454,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/studymap"><i class="dw-ic">🗺️</i><span>خريطة الدراسة</span></a>
       <a class="dl" data-act="closemenu" href="#/memreview"><i class="dw-ic">🧠</i><span>مراجعة الذاكرة</span></a>
       <a class="dl" data-act="closemenu" href="#/smartlib"><i class="dw-ic">📚</i><span>المكتبة الذكية</span></a>
+      <a class="dl" data-act="closemenu" href="#/museum"><i class="dw-ic">🏛️</i><span>متحف الإنجازات</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -11435,6 +11492,97 @@ function viewSmartLibRoute(){
   return h;
 }
 
+/* ---- view-museum.js ---- */
+/* ================= AMOL ACHIEVEMENT MUSEUM — متحف الإنجازات ================= */
+/* كل معروضة مربوطة بشرط حقيقي موجود في BADGES أو في بياناتها المسجّلة، وبانسبة تقدّم حقيقية. */
+const MUS_META={
+  'first-task': {hall:'بدايات', cond:'أول مهمة تتعلّم خلاص', cur:()=> S.tasks.filter(t=>t.done).length, tgt:1, unit:'مهمة'},
+  'ten-tasks':  {hall:'بدايات', cond:'١٠ مهام خلصت', cur:()=> S.tasks.filter(t=>t.done).length, tgt:10, unit:'مهمة'},
+  'study-10h':  {hall:'مذاكرة', cond:'١٠ ساعات مذاكرة مسجّلة', cur:()=> Math.floor(sum(S.sessions,s=>+s.minutes||0)/60), tgt:10, unit:'ساعة'},
+  'study-50h':  {hall:'مذاكرة', cond:'٥٠ ساعة مذاكرة مسجّلة', cur:()=> Math.floor(sum(S.sessions,s=>+s.minutes||0)/60), tgt:50, unit:'ساعة'},
+  'lesson-10':  {hall:'مذاكرة', cond:'١٠ دروس مذاكرة جدية', cur:()=> allLessons().filter(l=>l.status==='done').length, tgt:10, unit:'درس'},
+  'prayer-week':{hall:'روحانيات', cond:'٧ أيام صلوات كاملة', cur:()=> Object.keys(S.spirit.prayers||{}).filter(d=>['fajr','dhuhr','asr','maghrib','isha'].every(p=>S.spirit.prayers[d]&&S.spirit.prayers[d][p]&&S.spirit.prayers[d][p]!=='missed')).length, tgt:7, unit:'يوم'},
+  'journal-5':  {hall:'حياة', cond:'٥ تدوينات في اليوميات', cur:()=> (S.journal||[]).length, tgt:5, unit:'تدوينة'},
+  'goal-done':  {hall:'حياة', cond:'هدف كامل ١٠٠٪', cur:()=> (S.goals||[]).filter(g=>goalPct(g)===100).length, tgt:1, unit:'هدف'},
+  'budget':     {hall:'حياة', cond:'أول مصروف مسجّل', cur:()=> ((S.finance&&S.finance.tx)||[]).filter(t=>t.type==='out').length, tgt:1, unit:'حركة'},
+  'water':      {hall:'حياة', cond:'يوم كامل بمياه كفاية', cur:()=> (S.health.water[todayISO()]||0)>=(S.settings.waterGoal||2000)?1:0, tgt:1, unit:'يوم'},
+  'khatma':     {hall:'روحانيات', cond:'ختمة قرآن كاملة', cur:()=> (S.spirit.khatma&&S.spirit.khatma.read)||0, tgt:()=> (S.spirit.khatma&&S.spirit.khatma.pages)||604, unit:'صفحة'},
+  'level5':     {hall:'بدايات', cond:'المستوى ٥ في النقاط', cur:()=> levelOf(S.rewards.xp||0), tgt:5, unit:'مستوى'}
+};
+function musRecords(){
+  const t=todayISO(), out=[];
+  const byDay={};
+  (S.sessions||[]).forEach(x=>{ byDay[x.date]=(byDay[x.date]||0)+(+x.minutes||0); });
+  const bestDay=Object.keys(byDay).sort((a,b)=>byDay[b]-byDay[a])[0];
+  if(bestDay) out.push({k:'أفضل يوم مذاكرة', v:arNum(byDay[bestDay])+' دقيقة', n:fmtD(bestDay), ic:'flame'});
+  let streak=0, run=0, prev=null;
+  Object.keys(byDay).sort().forEach(d=>{ run = (prev && (parseISO(d)-parseISO(prev))===864e5)? run+1 : 1; prev=d; streak=Math.max(streak,run); });
+  if(streak>1) out.push({k:'أطول سلسلة مذاكرة', v:arNum(streak)+' يوم', n:'أيام متتالية فيها جلسات', ic:'star'});
+  const ex=[]; (S.subjects||[]).forEach(s=>(s.exams||[]).forEach(e=>{ if(e.score!=null && e.max) ex.push({n:e.title||'امتحان', p:Math.round(e.score/e.max*100), d:e.date}); }));
+  if(ex.length){ const b=ex.sort((a,b2)=>b2.p-a.p)[0]; out.push({k:'أعلى درجة', v:arNum(b.p)+'٪', n:b.n+(b.d? ' · '+fmtD(b.d):''), ic:'flag'}); }
+  const tasksByDay={}; (S.tasks||[]).filter(x=>x.done&&x.doneAt).forEach(x=>{ const d=String(x.doneAt).slice(0,10); tasksByDay[d]=(tasksByDay[d]||0)+1; });
+  const btd=Object.keys(tasksByDay).sort((a,b)=>tasksByDay[b]-tasksByDay[a])[0];
+  if(btd && tasksByDay[btd]>1) out.push({k:'أكتر مهام في يوم', v:arNum(tasksByDay[btd])+' مهمة', n:fmtD(btd), ic:'check'});
+  out.push({k:'إجمالي النقاط', v:arNum(S.rewards.xp||0), n:'المستوى '+arNum(levelOf(S.rewards.xp||0)), ic:'sparkle'});
+  return out;
+}
+function musHall(name, items, note){
+  return `<div class="mu-hall">
+    <div class="mu-hhead"><span class="mu-hname">${esc(name)}</span><span class="mu-hn">${arNum(items.length)}</span></div>
+    ${items.length? `<div class="mu-grid">${items.join('')}</div>`: `<p class="mu-note">${esc(note||'القاعة فاضية — لسه مفيش معروضات هنا.')}</p>`}
+  </div>`;
+}
+function musPiece(b){
+  const meta=MUS_META[b.id]||{cond:'شرط داخلي', cur:()=>0, tgt:1, unit:''};
+  const got=(S.rewards.badges||[]).indexOf(b.id)>=0;
+  const cur=Math.max(0,+meta.cur()||0);
+  const tgt=typeof meta.tgt==='function'? meta.tgt() : meta.tgt;
+  const pct=clamp(Math.round(cur/Math.max(1,tgt)*100),0,100);
+  return `<div class="mu-piece ${got?'got':''}">
+    <div class="mu-medal">${got? icon('star') : icon('lock')}</div>
+    <div class="mu-pname">${esc(b.name)}</div>
+    <div class="mu-cond">${esc(meta.cond)}</div>
+    <div class="mu-bar"><i style="width:${pct}%"></i></div>
+    <div class="mu-prog">${arNum(Math.min(cur,tgt))} / ${arNum(tgt)} ${esc(meta.unit)}${got? ' · اتفتحت':''}</div>
+  </div>`;
+}
+function viewMuseum(){
+  const halls={};
+  BADGES.forEach(b=>{ const h=(MUS_META[b.id]||{}).hall||'بدايات'; (halls[h]=halls[h]||[]).push(b); });
+  const gotN=(S.rewards.badges||[]).filter(id=>BADGES.some(b=>b.id===id)).length;
+  const recs=musRecords();
+  const ach=(typeof achList==='function')? achList() : [];
+  return `<div class="mu-wrap">
+   <div class="mu-marble"></div>
+   <div class="mu-hero">
+     <span class="mu-kick">متحف الإنجازات</span>
+     <div class="mu-hallnum"><b>${arNum(gotN)}</b><span>من ${arNum(BADGES.length)} وسام في الخزنة</span></div>
+     <div class="mu-chips"><span>${arNum(ach.length)} إنجاز موثّق</span><span>المستوى ${arNum(levelOf(S.rewards.xp||0))}</span><span>${arNum(S.rewards.xp||0)} نقطة</span></div>
+   </div>
+   ${musHall('قاعة الشرف', recs.map(r=>`<div class="mu-rec"><span class="mu-ric">${icon(r.ic)}</span>
+      <div class="grow"><div class="mu-rk">${esc(r.k)}</div><div class="mu-rn">${esc(r.n)}</div></div>
+      <b class="mu-rv">${esc(r.v)}</b></div>`))}
+   ${musHall('قاعة الأوسمة', (halls['بدايات']||[]).concat(halls['مذاكرة']||[]).map(musPiece), 'لسه مفيش أوسمة')}
+   ${musHall('قاعة الروحانيات والحياة', (halls['روحانيات']||[]).concat(halls['حياة']||[]).map(musPiece), 'لسه مفيش أوسمة')}
+   <div class="mu-hall">
+     <div class="mu-hhead"><span class="mu-hname">قاعة الموثّق</span><span class="mu-hn">${arNum(ach.length)}</span></div>
+     ${ach.length? `<div class="mu-docs">${ach.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,6).map(a=>`
+        <div class="mu-doc"><b>${esc(a.title||'إنجاز')}</b><span>${esc(a.from||'')}${a.from&&a.date?' · ':''}${esc(a.date?fmtD(a.date):'')}</span></div>`).join('')}</div>`
+       : `<p class="mu-note">لسه مفيش شهادات أو صور شكر على الحيطة. ضيفيها من صفحة المكافآت وحيطة الإنجازات.</p>`}
+     <button class="mu-go" data-mugo="rewards">${icon('gift')} حيطة الإنجازات</button>
+   </div>
+   <div class="mu-foot">كل معروضة هنا مربوطة بشرط حقيقي في التطبيق، والنسبة اللي تحتها من بياناتك انتي — مش زينة.</div>
+  </div>`;
+}
+function viewMuseumRoute(){
+  const h=viewMuseum();
+  after(()=>{
+    const v=q('#view');
+    v.onclick=e=>{ const g=e.target.closest('[data-mugo]'); if(g) go(g.dataset.mugo); };
+  });
+  return h;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -13045,6 +13193,7 @@ function registerRoutes(){
   route('/studymap', viewStudyMapRoute);
   route('/memreview', viewMemReviewRoute);
   route('/smartlib', viewSmartLibRoute);
+  route('/museum', viewMuseumRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
