@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311555">
+<meta name="amool-build" content="202612311900">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -36,6 +36,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
+html{overflow-x:hidden}
 body{
   background:
     radial-gradient(1100px 600px at 100% -8%, var(--pri-soft), transparent 62%),
@@ -2755,6 +2756,35 @@ body.reduce .h2-aurora i,body.reduce .h2-star{animation:none}
 [data-theme="light"] .h2-ex{background:#fff}
 [data-theme="light"] .h2-tile:before{opacity:.10}
 
+/* ================= HABITS — النظام المتقدم ================= */
+.hab-card{position:relative;overflow:hidden;margin-bottom:10px;border-inline-start:3px solid var(--c);cursor:pointer}
+.hab-card:before{content:'';position:absolute;inset:0;opacity:.10;pointer-events:none;
+  background:radial-gradient(160px 90px at 100% 0%,var(--c),transparent 70%)}
+.hab-ic{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-size:1.15em;flex:0 0 auto;
+  background:rgba(255,255,255,.07);border:1px solid var(--line-2)}
+.hab-ic.big{width:54px;height:54px;font-size:1.5em}
+.hab-hero{border-inline-start:3px solid var(--c)}
+.hb-dots{display:flex;gap:5px;margin-top:10px}
+.hb-d{width:100%;max-width:22px;height:6px;border-radius:99px;background:rgba(255,255,255,.12);display:inline-block}
+.hb-d.on{background:#2ee6c4}
+.hb-d.sk{background:#fbbf24}
+.hb-d.miss{background:rgba(251,113,133,.45)}
+.hb-d.off{background:rgba(255,255,255,.07)}
+.hcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:6px;overflow:hidden;direction:rtl}
+.hc{aspect-ratio:1;min-width:0;display:grid;place-items:center;font-size:.58em;border-radius:7px;
+  background:rgba(255,255,255,.06);color:var(--txt-2);border:1px solid transparent}
+.hc.dow{background:none;color:var(--mut);font-size:.5em;aspect-ratio:auto;height:14px;white-space:nowrap;overflow:hidden}
+.hc.empty{background:none}
+.hc.on{background:linear-gradient(140deg,#2ee6c4,#5ff0d4);color:#062018;font-weight:700}
+.hc.sk{background:rgba(251,191,36,.25);color:#fbbf24}
+.hc.miss{background:rgba(251,113,133,.16);color:#fb7185}
+.hc.today{box-shadow:0 0 0 1.5px var(--pri) inset}
+.hback{display:inline-flex;align-items:center;gap:6px;font-size:.78em;color:var(--txt-2);text-decoration:none;margin:10px 0 2px}
+.hback svg{width:14px;height:14px}
+[data-theme="light"] .hc{background:rgba(27,22,48,.06)}
+[data-theme="light"] .hc.on{color:#fff}
+[data-theme="light"] .hab-ic{background:rgba(27,22,48,.05)}
+
 </style>
 </head>
 <body>
@@ -4345,6 +4375,369 @@ function h2PatchRoutes(){
   }catch(e){}
 })();
 
+/* ---- view-habits.js ---- */
+/* ================= نظام العادات المتقدم (HABITS) =================
+   بيوسّع نفس S.habits الموجودة — مفيش نظام تاني ومفيش مسح لأي بيانات قديمة.
+   الحقول القديمة (name, checks) بتتحول لسجل كامل (log) مع الحفاظ على التاريخ. */
+const HAB_CATS = [
+  {k:'study', n:'دراسة', c:'#a78bfa'}, {k:'health', n:'صحة', c:'#2ee6c4'},
+  {k:'spirit', n:'روحانيات', c:'#e9c46a'}, {k:'care', n:'عناية', c:'#ff5fa2'},
+  {k:'life', n:'حياة', c:'#7dd3fc'}, {k:'mind', n:'نفسي', c:'#c084fc'}
+];
+const HAB_ICONS = ['💧','📖','🏃','🌙','🌿','✍️','🧘','☀️','💊','🕌','🔥','✨'];
+function habCat(k){ return HAB_CATS.find(x=>x.k===k) || HAB_CATS[0]; }
+function habitEnsure(h){
+  if(!h) return h;
+  h.cat = h.cat || 'life';
+  h.kind = h.kind || 'build';                 // build | reduce
+  h.icon = (h.icon && HAB_ICONS.includes(h.icon))? h.icon : '🔥';
+  h.freq = h.freq || 'daily';                 // daily | weekly | custom
+  h.days = Array.isArray(h.days) && h.days.length ? h.days : [0,1,2,3,4,5,6];
+  h.perWeek = h.perWeek || 7;
+  h.time = h.time || '20:00';
+  h.desc = h.desc || '';
+  h.why = h.why || '';
+  h.unit = h.unit || '';
+  h.target = h.target || 1;
+  h.created = h.created || todayISO();
+  h.paused = !!h.paused;
+  h.log = h.log || {};
+  h.checks = h.checks || {};
+  // ترحيل التاريخ القديم: checks -> log
+  Object.keys(h.checks).forEach(d=>{
+    if(h.checks[d] && !h.log[d]) h.log[d] = {done:1, at:'', note:'', migrated:1};
+  });
+  Object.keys(h.log).forEach(d=>{ if(h.log[d].done) h.checks[d]=true; });
+  h.challenges = Array.isArray(h.challenges)? h.challenges : [];
+  h.links = h.links || {tasks:[], goals:[]};
+  h.steps = Array.isArray(h.steps)? h.steps : [];
+  return h;
+}
+function habitsAll(){ (S.habits||[]).forEach(habitEnsure); return S.habits||[]; }
+function habitById(id){ return habitsAll().find(h=>h.id===id); }
+function habEntry(h, d){ habitEnsure(h); return h.log[d]||null; }
+function habitDone(h, d){ const e=habEntry(h,d); return !!(e && e.done); }
+function habitSkipped(h, d){ const e=habEntry(h,d); return !!(e && e.skipped); }
+function habitDue(h, d){
+  habitEnsure(h);
+  if(h.paused) return false;
+  const dt = d || todayISO();
+  if(h.freq==='daily') return true;
+  if(h.freq==='weekly') return (h.days||[]).includes(parseISO(dt).getDay());
+  return (h.days||[]).includes(parseISO(dt).getDay());
+}
+function habitSet(h, d, patch){
+  habitEnsure(h);
+  h.log[d] = Object.assign({}, h.log[d]||{}, patch);
+  if(patch.done){ h.checks[d]=true; } else if(patch.done===0){ delete h.checks[d]; }
+  save();
+}
+function habitToggleFull(id, d){
+  const h=habitById(id); if(!h) return;
+  const day=d||todayISO();
+  if(habitDone(h,day)) habitSet(h, day, {done:0, at:'', note:''});
+  else { habitSet(h, day, {done:1, at:new Date().toTimeString().slice(0,5), skipped:0, reason:''}); addXP(3,'عادة'); }
+  render();
+}
+function habitRange(n, end){
+  const out=[]; const e=end||todayISO();
+  for(let i=n-1;i>=0;i--) out.push(addDays(e,-i));
+  return out;
+}
+function habitStats(h){
+  habitEnsure(h);
+  const today=todayISO();
+  let cur=0, longest=0, run=0, first=null;
+  const days=habitRange(400);
+  days.forEach(d=>{
+    const due=habitDue(h,d);
+    const ok=habitDone(h,d);
+    if(ok){ run++; if(!first) first=d; if(run>longest) longest=run; } else if(due){ run=0; }
+  });
+  // السلسلة الحالية: من النهاردة/إمبارح ورجوعًا
+  let d0 = habitDone(h,today)? today : (habitDone(h,addDays(today,-1))? addDays(today,-1) : null);
+  if(d0){ let d=d0; while(habitDone(h,d)){ cur++; d=addDays(d,-1); } }
+  const w7=habitRange(7), m30=habitRange(30);
+  const dueCount=arr=>arr.filter(d=>habitDue(h,d)).length;
+  const doneCount=arr=>arr.filter(d=>habitDone(h,d)).length;
+  const p7=pct(doneCount(w7), Math.max(1,dueCount(w7)));
+  const p30=pct(doneCount(m30), Math.max(1,dueCount(m30)));
+  const dow=[[],[],[],[],[],[],[]];
+  m30.forEach(d=>{ const w=parseISO(d).getDay(); dow[w].push(habitDue(h,d)? (habitDone(h,d)?1:0) : null); });
+  const dowPct=dow.map(a=>{ const v=a.filter(x=>x!==null); return v.length? Math.round(v.reduce((x,y)=>x+y,0)/v.length*100) : null; });
+  const bestDow=dowPct.map((p,i)=>({p,i})).filter(x=>x.p!=null).sort((a,b)=>b.p-a.p)[0];
+  const worstDow=dowPct.map((p,i)=>({p,i})).filter(x=>x.p!=null).sort((a,b)=>a.p-b.p)[0];
+  const hours={};
+  Object.keys(h.log).forEach(d=>{ const e=h.log[d]; if(e.done && e.at){ const hh=e.at.slice(0,2); hours[hh]=(hours[hh]||0)+1; } });
+  const bestHour=Object.keys(hours).sort((a,b)=>hours[b]-hours[a])[0]||null;
+  const reasons={};
+  Object.keys(h.log).forEach(d=>{ const e=h.log[d]; if(e.skipped && e.reason) reasons[e.reason]=(reasons[e.reason]||0)+1; });
+  const skips=Object.keys(reasons).map(k=>({k,n:reasons[k]})).sort((a,b)=>b.n-a.n);
+  return {cur, longest, p7, p30, dowPct, bestDow, worstDow, bestHour, skips,
+          total: Object.keys(h.log).filter(d=>h.log[d].done).length, first};
+}
+function habitSuggestion(h, st){
+  if(h.paused) return 'العادة متوقفة مؤقتًا — ترجعيها وقت ما تحبي، تاريخها محفوظ.';
+  if(!st.total) return 'أول خطوة صغيرة النهاردة وتبدأ السلسلة. مفيش ضغط.';
+  if(st.cur>=7) return 'سلسلة '+arNum(st.cur)+' يوم — الاستمرار نفسه إنجاز. خليكي على نفس الوقت.';
+  if(st.p7>=80) return 'التزامك الأسبوع ده '+arNum(st.p7)+'٪ — ممتاز.';
+  if(st.bestHour) return 'أغلب مرات إنجازك حوالي الساعة '+arNum(st.bestHour)+':٠٠ — جرّبي تحطي العادة في الوقت ده.';
+  if(st.bestDow && st.bestDow.p>=60) return 'أحسن يوم عندك '+DAYS[st.bestDow.i]+' — ابدئي منه.';
+  return 'ابدئي بـ'+arNum(Math.min(h.target||1,2))+' مرة النهاردة. الصغير أهم من الكامل.';
+}
+
+/* ---------- هب العادات ---------- */
+let HAB_FILTER='all';
+function habDots(h, n){
+  return habitRange(n||7).map(d=>{
+    const done=habitDone(h,d), skip=habitSkipped(h,d), due=habitDue(h,d);
+    return `<i class="hb-d ${done?'on':skip?'sk':due?'':'off'}" title="${d}"></i>`;
+  }).join('');
+}
+function habCard(h){
+  const st=habitStats(h), c=habCat(h.cat), today=todayISO(), on=habitDone(h,today);
+  return `<div class="card hab-card" data-hab-open="${h.id}" style="--c:${c.c}">
+    <div class="row between" style="gap:10px;align-items:flex-start">
+      <div class="row" style="gap:9px;min-width:0;flex:1">
+        <span class="hab-ic">${h.icon||'🔥'}</span>
+        <div style="min-width:0">
+          <div class="row" style="gap:6px;flex-wrap:wrap"><b style="font-size:.95em">${esc(h.name)}</b>
+            <span class="chip tiny" style="background:${c.c}22;color:${c.c};border-color:transparent">${c.n}</span>
+            ${h.kind==='reduce'? '<span class="chip tiny warn">تقليل</span>':''}
+            ${h.paused? '<span class="chip tiny">متوقفة</span>':''}</div>
+          <div class="tiny mut" style="margin-top:3px">${st.cur? '🔥 سلسلة '+arNum(st.cur)+' يوم':'لسه من غير سلسلة'} · ${arNum(st.p7)}٪ آخر ٧ أيام${h.time?' · '+esc(h.time):''}</div>
+        </div>
+      </div>
+      <button class="check ${on?'on':''}" data-hab-toggle="${h.id}" aria-label="تسجيل">${icon('check')}</button>
+    </div>
+    <div class="hb-dots">${habDots(h,7)}</div>
+  </div>`;
+}
+function viewHabits(){
+  const hs=habitsAll(), today=todayISO();
+  const due=hs.filter(h=>habitDue(h,today)), done=hs.filter(h=>habitDone(h,today));
+  const p7avg = hs.length? Math.round(sum(hs,h=>habitStats(h).p7)/hs.length) : 0;
+  const best = hs.map(h=>({h,s:habitStats(h)})).sort((a,b)=>b.s.cur-a.s.cur)[0];
+  const list = hs.filter(h=> HAB_FILTER==='all'? true : HAB_FILTER==='daily'? h.freq==='daily' :
+      HAB_FILTER==='weekly'? h.freq!=='daily' : HAB_FILTER==='reduce'? h.kind==='reduce' : h.paused);
+  const html=`<div class="h1">العادات</div>
+  <p class="sub">${arNum(done.length)} من ${arNum(due.length)} النهاردة · التزامك آخر أسبوع ${arNum(p7avg)}٪${best&&best.s.cur? ' · أطول سلسلة '+esc(best.h.name)+' '+arNum(best.s.cur)+' يوم':''}</p>
+  <div class="seg" style="margin-bottom:12px">
+    ${[['all','الكل'],['daily','يومية'],['weekly','أسبوعية/مخصصة'],['reduce','تقليل'],['paused','متوقفة']]
+      .map(([k,n])=>`<button class="${HAB_FILTER===k?'on':''}" data-habf="${k}">${n}</button>`).join('')}
+  </div>
+  ${list.length? list.map(habCard).join('') : `<div class="card">${emptyBox('flame','مفيش عادات هنا','العادة الصغيرة المتكررة هي اللي بتفرق','<button class="btn pri" data-hab-new>'+icon('plus')+' عادة جديدة</button>')}</div>`}
+  <button class="btn block pri" style="margin-top:12px" data-hab-new>${icon('plus')} عادة جديدة</button>`;
+  after(()=>{
+    const v=q('#view');
+    v.onclick=e=>{
+      const f=e.target.closest('[data-habf]'); if(f){ HAB_FILTER=f.dataset.habf; render(); return; }
+      if(e.target.closest('[data-hab-new]')){ habitFormEdit(null); return; }
+      const tg=e.target.closest('[data-hab-toggle]'); if(tg){ e.stopPropagation(); habitToggleFull(tg.dataset.habToggle); return; }
+      const op=e.target.closest('[data-hab-open]'); if(op){ location.hash='#/habits/'+op.dataset.habOpen; return; }
+    };
+  });
+  return html;
+}
+/* ---------- صفحة العادة ---------- */
+function habCalendar(h){
+  const today=todayISO(), start=addDays(today,-29);
+  const firstDow=parseISO(start).getDay();
+  let cells='';
+  for(let i=0;i<firstDow;i++) cells+='<span class="hc empty"></span>';
+  habitRange(30).forEach(d=>{
+    const done=habitDone(h,d), skip=habitSkipped(h,d), due=habitDue(h,d);
+    cells+=`<span class="hc ${done?'on':skip?'sk':due?'miss':'off'} ${d===today?'today':''}" data-hab-day="${d}" title="${d}">${arNum(parseISO(d).getDate())}</span>`;
+  });
+  const SHORT=['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'];
+  return `<div class="hcal">${SHORT.map(d=>`<span class="hc dow">${d}</span>`).join('')}${cells}</div>`;
+}
+function viewHabitDetail(id){
+  const h=habitById(id);
+  if(!h) return `<div class="card">${emptyBox('flame','العادة مش موجودة','يمكن اتمسحت','<a class="btn pri" href="#/habits">رجوع</a>')}</div>`;
+  const st=habitStats(h), c=habCat(h.cat), today=todayISO();
+  const on=habitDone(h,today), sk=habitSkipped(h,today);
+  const ch=(h.challenges||[]).slice(-1)[0];
+  const chDays=ch? clamp(diffDays(ch.start,today)+1,0,ch.days) : 0;
+  const linkedTasks=(h.links.tasks||[]).map(tid=>S.tasks.find(t=>t.id===tid)).filter(Boolean);
+  const linkedGoals=(h.links.goals||[]).map(gid=>(S.goals||[]).find(g=>g.id===gid)).filter(Boolean);
+  const html=`<a class="hback" href="#/habits">${icon('back')} كل العادات</a>
+  <div class="card hab-hero" style="--c:${c.c}">
+    <div class="row" style="gap:12px;align-items:center">
+      <span class="hab-ic big">${h.icon||'🔥'}</span>
+      <div style="flex:1;min-width:0">
+        <b style="font-size:1.15em">${esc(h.name)}</b>
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:4px">
+          <span class="chip tiny" style="background:${c.c}22;color:${c.c};border-color:transparent">${c.n}</span>
+          <span class="chip tiny">${h.kind==='reduce'?'تقليل':'بناء'}</span>
+          <span class="chip tiny">${h.freq==='daily'?'يومية':h.freq==='weekly'?'أسبوعية':'مخصصة'}</span>
+          ${h.paused? '<span class="chip tiny warn">متوقفة</span>':''}
+        </div>
+        ${h.desc? `<p class="small" style="margin:8px 0 0;color:var(--txt-2)">${esc(h.desc)}</p>`:''}
+        ${h.why? `<p class="tiny mut" style="margin:4px 0 0">ليه: ${esc(h.why)}</p>`:''}
+      </div>
+    </div>
+    <div class="row" style="gap:6px;margin-top:12px">
+      ${on? `<button class="btn sm ok" data-hab-undo>تم النهاردة ✓</button>`
+          : `<button class="btn sm pri" data-hab-done>سجّلي إنجاز النهاردة</button>`}
+      <button class="btn sm ghost" data-hab-skip>${sk?'تعديل سبب التخطي':'مش هعملها النهاردة'}</button>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:12px">
+    <div class="stat"><div class="n">${arNum(st.cur)}</div><div class="l">سلسلة حالية</div></div>
+    <div class="stat"><div class="n">${arNum(st.longest)}</div><div class="l">أطول سلسلة</div></div>
+    <div class="stat"><div class="n">${arNum(st.total)}</div><div class="l">مرة إنجاز</div></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="row between"><span class="small">آخر ٧ أيام</span><b class="small">${arNum(st.p7)}٪</b></div>${bar(st.p7,'sm ok')}
+    <div class="row between" style="margin-top:10px"><span class="small">آخر ٣٠ يوم</span><b class="small">${arNum(st.p30)}٪</b></div>${bar(st.p30,'sm')}
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="sec-head"><h2>تقويم الالتزام</h2><span class="chip tiny">٣٠ يوم</span></div>
+    ${habCalendar(h)}
+    <div class="row tiny mut" style="gap:10px;margin-top:8px;flex-wrap:wrap">
+      <span><i class="hb-d on"></i> تم</span><span><i class="hb-d sk"></i> تخطي</span><span><i class="hb-d miss"></i> فات</span>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="sec-head"><h2>أيام الأسبوع</h2></div>
+    ${DAYS.map((d,i)=>{ const p=st.dowPct[i]; return `<div class="row" style="gap:8px;padding:4px 0">
+      <span class="tiny" style="width:44px">${d}</span>
+      <div style="flex:1">${bar(p==null?0:p,'sm'+(p>=60?' ok':''))}</div>
+      <span class="tiny mut" style="width:34px;text-align:end">${p==null?'—':arNum(p)+'٪'}</span></div>`; }).join('')}
+    ${st.bestHour? `<p class="tiny mut" style="margin:8px 0 0">أغلب إنجازك حوالي الساعة ${arNum(st.bestHour)}:٠٠</p>`:''}
+  </div>
+  ${st.skips.length? `<div class="card" style="margin-top:12px"><div class="sec-head"><h2>أسباب التخطي</h2></div>
+    ${st.skips.map(s=>`<div class="row between" style="padding:4px 0"><span class="small">${esc(s.k)}</span><span class="chip tiny">${arNum(s.n)}</span></div>`).join('')}
+    <p class="tiny mut" style="margin:8px 0 0">السبب مش عيب — ده معلومات تساعدنا نظبط الخطة.</p></div>`:''}
+  <div class="card" style="margin-top:12px;border-color:${c.c}44">
+    <div class="sec-head"><h2>اقتراح</h2></div>
+    <p class="small" style="margin:0;line-height:1.8">${esc(habitSuggestion(h,st))}</p>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="sec-head"><h2>تحدي</h2>${ch? `<span class="chip tiny">${arNum(chDays)}/${arNum(ch.days)} يوم</span>`:''}</div>
+    ${ch? `${bar(pct(chDays,ch.days),'sm ok')}<p class="tiny mut" style="margin:8px 0 0">بدأ ${esc(fmtD(ch.start))} · ${arNum(ch.days)} يوم</p>`
+        : `<p class="small mut" style="margin:0 0 8px">اختاري تحدي وابدئي من النهاردة.</p>
+           <div class="row" style="gap:6px">${[7,21,30,90].map(n=>`<button class="btn sm ghost" data-hab-ch="${n}">${arNum(n)} يوم</button>`).join('')}</div>`}
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="sec-head"><h2>خطة تدريجية</h2><button class="chip tiny" data-hab-step>+ خطوة</button></div>
+    ${(h.steps||[]).length? h.steps.map((s,i)=>`<div class="item" style="padding:8px 0"><button class="check ${s.done?'on':''}" data-hab-stepdone="${i}">${icon('check')}</button>
+      <div class="grow"><div class="t" style="font-size:.88em">${esc(s.t)}</div><div class="d">${esc(s.when||'')}</div></div></div>`).join('')
+      : '<p class="small mut" style="margin:0">لو العادة كبيرة، قسّميها خطوات صغيرة.</p>'}
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="sec-head"><h2>مرتبطة بـ</h2><button class="chip tiny" data-hab-link>+ ربط</button></div>
+    ${linkedTasks.length||linkedGoals.length? `
+      ${linkedTasks.map(t=>`<a class="item" href="#/tasks" style="padding:6px 0;color:inherit"><span class="chip tiny">مهمة</span><div class="grow small">${esc(t.title)}</div></a>`).join('')}
+      ${linkedGoals.map(g=>`<a class="item" href="#/goals" style="padding:6px 0;color:inherit"><span class="chip tiny">هدف</span><div class="grow small">${esc(g.title||'هدف')}</div></a>`).join('')}`
+      : '<p class="small mut" style="margin:0">اربطي العادة بمهمة أو هدف عشان تفضل في دماغك.</p>'}
+  </div>
+  <div class="row" style="gap:8px;margin-top:14px">
+    <button class="btn grow" data-hab-edit>${icon('edit')} تعديل</button>
+    <button class="btn grow ghost" data-hab-pause>${h.paused?'إرجاع':'إيقاف مؤقت'}</button>
+    <button class="btn grow ghost" data-hab-del style="color:var(--bad)">${icon('trash')}</button>
+  </div>`;
+  after(()=>{
+    const v=q('#view');
+    v.onclick=e=>{
+      if(e.target.closest('[data-hab-done]')){ habitDoneForm(h); return; }
+      if(e.target.closest('[data-hab-undo]')){ habitToggleFull(h.id); return; }
+      if(e.target.closest('[data-hab-skip]')){ habitSkipForm(h); return; }
+      if(e.target.closest('[data-hab-edit]')){ habitFormEdit(h); return; }
+      if(e.target.closest('[data-hab-pause]')){ h.paused=!h.paused; save(); render(); toast(h.paused?'اتوقفت مؤقتًا':'رجعت'); return; }
+      if(e.target.closest('[data-hab-del]')){ confirmBox('تحذفي العادة؟ تاريخها هيتمسح.',()=>{ S.habits=S.habits.filter(x=>x.id!==h.id); save(); location.hash='#/habits'; render(); },{danger:true}); return; }
+      const chb=e.target.closest('[data-hab-ch]'); if(chb){ h.challenges=h.challenges||[]; h.challenges.push({days:+chb.dataset.habCh, start:todayISO()}); save(); render(); toast('التحدي بدأ'); return; }
+      if(e.target.closest('[data-hab-step]')){ formModal({title:'خطوة جديدة',fields:[{k:'t',label:'الخطوة'},{k:'when',label:'إمتى',type:'text',ph:'الأسبوع الأول'}],submit:d=>{ if(!d.t.trim()) return false; h.steps=h.steps||[]; h.steps.push({t:d.t.trim(),when:d.when||'',done:false}); save(); render(); }}); return; }
+      const sd=e.target.closest('[data-hab-stepdone]'); if(sd){ const i=+sd.dataset.habStepdone; h.steps[i].done=!h.steps[i].done; save(); render(); return; }
+      const dl=e.target.closest('[data-hab-day]'); if(dl){ habitDoneForm(h, dl.dataset.habDay); return; }
+      if(e.target.closest('[data-hab-link]')){ habLinkForm(h); return; }
+    };
+  });
+  return html;
+}
+function habitDoneForm(h, day){
+  const d=day||todayISO();
+  formModal({title:'تسجيل إنجاز · '+h.name, submitLabel:'تم', fields:[
+      {k:'at', label:'الوقت', type:'time', def:new Date().toTimeString().slice(0,5)},
+      {k:'note', label:'ملاحظة (اختياري)', type:'textarea', ph:'كانت سهلة؟ صعبة؟ إيه اللي ساعدك؟'}
+    ], submit:v=>{
+      habitSet(h, d, {done:1, at:v.at||'', note:v.note||'', skipped:0, reason:''});
+      addXP(3,'عادة'); render(); toast('اتسجل ✓');
+    }});
+}
+function habitSkipForm(h, day){
+  const d=day||todayISO();
+  formModal({title:'مش هعملها النهاردة', submitLabel:'حفظ', fields:[
+      {k:'reason', label:'السبب', type:'select', def:'وقت', options:[
+        {v:'وقت',n:'مفيش وقت'},{v:'تعب',n:'تعب/إرهاق'},{v:'نسيان',n:'نسيت'},{v:'ظروف',n:'ظروف خارجة عن إرادتي'},{v:'مزاج',n:'مزاج مش مساعد'},{v:'تاني',n:'سبب تاني'}]},
+      {k:'note', label:'تفاصيل (اختياري)', type:'textarea'}
+    ], submit:v=>{
+      habitSet(h, d, {done:0, skipped:1, reason:v.reason||'تاني', note:v.note||''});
+      render(); toast('اتسجل — بكرة يوم جديد');
+    }});
+}
+function habitFormEdit(h){
+  const isNew=!h;
+  const vals = h? {name:h.name, desc:h.desc, why:h.why, cat:h.cat, kind:h.kind, freq:h.freq, time:h.time, icon:h.icon, target:h.target, unit:h.unit} : {};
+  formModal({title:isNew?'عادة جديدة':'تعديل العادة', values:vals, submitLabel:'حفظ', fields:[
+      {k:'name', label:'اسم العادة', ph:'مثلاً: أشرب ٨ كوبايات مياه'},
+      {k:'icon', label:'الشكل', type:'select', def:h?h.icon:'💧', options:HAB_ICONS.map(x=>({v:x,n:x}))},
+      {k:'cat', label:'الفئة', type:'select', def:h?h.cat:'life', options:HAB_CATS.map(c=>({v:c.k,n:c.n}))},
+      {k:'kind', label:'النوع', type:'select', def:h?h.kind:'build', options:[{v:'build',n:'عادة عايزة أبنيها'},{v:'reduce',n:'عادة عايزة أقللها'}]},
+      {k:'freq', label:'التكرار', type:'select', def:h?h.freq:'daily', options:[{v:'daily',n:'كل يوم'},{v:'weekly',n:'أيام محددة'},{v:'custom',n:'مخصص'}]},
+      {k:'time', label:'الوقت المفضل', type:'time'},
+      {k:'target', label:'الهدف في المرة', type:'number', min:1, def:h?h.target:1},
+      {k:'unit', label:'الوحدة (اختياري)', ph:'كوباية / صفحة / دقيقة'},
+      {k:'desc', label:'وصف', type:'textarea'},
+      {k:'why', label:'ليه العادة دي مهمة ليكي؟', type:'textarea'}
+    ], submit:v=>{
+      if(!v.name || !v.name.trim()) return false;
+      if(isNew){
+        const nh={id:uid(), name:v.name.trim(), icon:v.icon, cat:v.cat, kind:v.kind, freq:v.freq, time:v.time,
+                  target:+v.target||1, unit:v.unit||'', desc:v.desc||'', why:v.why||'', checks:{}, log:{}, created:todayISO()};
+        S.habits.push(nh); save(); location.hash='#/habits/'+nh.id; render(); toast('اتضافت');
+      } else {
+        Object.assign(h, {name:v.name.trim(), icon:v.icon, cat:v.cat, kind:v.kind, freq:v.freq, time:v.time,
+                          target:+v.target||1, unit:v.unit||'', desc:v.desc||'', why:v.why||''});
+        save(); render(); toast('اتحفظت');
+      }
+    }});
+}
+function habLinkForm(h){
+  const tasks=(S.tasks||[]).filter(t=>!t.done).slice(0,30);
+  const goals=(S.goals||[]).slice(0,20);
+  const body=`<div class="small mut" style="margin-bottom:8px">اختاري مهمة أو هدف يتربط بالعادة.</div>
+    ${tasks.map(t=>`<div class="row between" style="padding:6px 0"><span class="small">${esc(t.title)}</span>
+      <button class="chip tiny ${((h.links.tasks||[]).includes(t.id))?'ok':''}" data-lt="${t.id}">${((h.links.tasks||[]).includes(t.id))?'مربوطة':'ربط'}</button></div>`).join('')||'<p class="small mut">مفيش مهام مفتوحة</p>'}
+    ${goals.map(g=>`<div class="row between" style="padding:6px 0"><span class="small">${esc(g.title||'هدف')}</span>
+      <button class="chip tiny ${((h.links.goals||[]).includes(g.id))?'ok':''}" data-lg="${g.id}">${((h.links.goals||[]).includes(g.id))?'مربوط':'ربط'}</button></div>`).join('')||''}`;
+  const m=modal({title:'ربط العادة', body, footer:`<button class="btn" data-close>تم</button>`});
+  q('[data-close]',m).onclick=()=>{ closeModal(m); render(); };
+  m.addEventListener('click',e=>{
+    const lt=e.target.closest('[data-lt]');
+    if(lt){ const id=lt.dataset.lt; h.links.tasks=h.links.tasks||[];
+      const i=h.links.tasks.indexOf(id); i<0? h.links.tasks.push(id) : h.links.tasks.splice(i,1);
+      save(); lt.classList.toggle('ok'); lt.textContent=i<0?'مربوطة':'ربط'; return; }
+    const lg=e.target.closest('[data-lg]');
+    if(lg){ const id=lg.dataset.lg; h.links.goals=h.links.goals||[];
+      const i=h.links.goals.indexOf(id); i<0? h.links.goals.push(id) : h.links.goals.splice(i,1);
+      save(); lg.classList.toggle('ok'); lg.textContent=i<0?'مربوط':'ربط'; return; }
+  });
+}
+/* تسجيل سريع من صفحة المهام — بيحافظ على نفس السلوك القديم */
+function habitQuickToggle(id){ habitToggleFull(id); }
+(function(){ try{
+  if(typeof registerRoutes==='function'){
+    const _rr=registerRoutes;
+    registerRoutes=function(){
+      const r=_rr.apply(this,arguments);
+      try{ route('/habits', viewHabits); route('/habits/:id', viewHabitDetail); }catch(e){}
+      return r;
+    };
+  }
+}catch(e){} })();
+
 /* ---- view-tasks.js ---- */
 /* ================= Tasks ================= */
 let TASK_FILTER='today', TASK_VIEW='list';
@@ -4491,6 +4884,7 @@ function habitsBlock(){
       <div class="grow"><div class="t">${esc(h.name)}</div><div class="d">${st? 'سلسلة '+arNum(st)+' يوم':'ابدأي النهاردة'}</div></div>
       <button class="icon-btn" data-delhabit="${h.id}">${icon('trash')}</button></div>`;
   }).join('')}</div></div>
+  <a class="btn block" href="#/habits" style="margin-top:10px">${icon('flame')} نظام العادات الكامل</a>
   <button class="btn block" style="margin-top:12px" data-newhabit>${icon('plus')} عادة جديدة</button>`;
 }
 function habitForm(){
@@ -4499,8 +4893,10 @@ function habitForm(){
 }
 function toggleHabit(id){
   const h=S.habits.find(x=>x.id===id); if(!h) return;
-  h.checks=h.checks||{}; const d=todayISO();
-  if(h.checks[d]) delete h.checks[d]; else { h.checks[d]=true; addXP(3,'عادة'); }
+  const d=todayISO();
+  h.checks=h.checks||{}; h.log=h.log||{};
+  if(h.checks[d]){ delete h.checks[d]; h.log[d]={done:0}; }
+  else { h.checks[d]=true; h.log[d]={done:1, at:new Date().toTimeString().slice(0,5)}; addXP(3,'عادة'); }
   save(); render();
 }
 /* ---------- shared quick actions ---------- */
