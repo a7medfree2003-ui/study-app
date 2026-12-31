@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311930">
+<meta name="amool-build" content="202612311932">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2791,6 +2791,12 @@ body.reduce .h2-aurora i,body.reduce .h2-star{animation:none}
   border:1px solid rgba(124,107,255,.35)}
 .mind-timer b{font-size:1.5em;color:#c7bcff;letter-spacing:.02em}
 .mind-timer span{font-size:2.4em;font-weight:800;color:#2ee6c4;line-height:1}
+
+/* جدول تقرير الطباعة/PDF */
+.ps-table{width:100%;border-collapse:collapse;margin:10px 0 0;font-size:11pt}
+.ps-table th{text-align:right;font-weight:700;color:#222;padding:7px 4px;border-bottom:1px solid #d8d8d8;width:42%}
+.ps-table td{text-align:right;color:#111;padding:7px 4px;border-bottom:1px solid #e6e6e6}
+body.printing .print-sheet{display:block}
 
 </style>
 </head>
@@ -8926,7 +8932,8 @@ function viewDash(){
     ${row('خطوات عناية اتعملت', arNum(cur.careDone)+' من '+arNum(cur.careTotal))}
   </div>
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>تصدير</h2></div>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri sm" data-dexport="txt">تقرير نصي</button>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn pri sm" data-dexport="pdf">PDF</button>
+      <button class="btn sm" data-dexport="txt">تقرير نصي</button>
       <button class="btn sm" data-dexport="json">نسخة كاملة (JSON)</button></div>
     <p class="tiny mut" style="margin:10px 0 0">الملف بينزل على جهازك — مفيش رفع لأي مكان. النسخة الكاملة فيها كل بياناتك المسجلة.</p></div>
   <p class="tiny mut" style="margin:8px 4px 0">المقارنة بين الفترة الحالية واللي قبلها بنفس الطول. لو رقم مش مسجل بيظهر «—».</p>`;
@@ -8959,11 +8966,39 @@ function dashExport(kind){
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500);
   toast('التقرير اتنزل على جهازك');
 }
+function dashPrint(){
+  const days=DASH_DAYS, r=dashRange(days), cur=dashAgg(r.from,r.to);
+  const rows=[
+    ['دراسة', arNum(cur.studyMin)+' دقيقة · '+arNum(cur.studySessions)+' جلسة'],
+    ['مهام خلصت', arNum(cur.tasksDone)],
+    ['عادات', arNum(cur.habitsDone)+' من '+arNum(cur.habitsTotal)+(cur.habitsTotal?' ('+arNum(pct(cur.habitsDone,cur.habitsTotal))+'%)':'')],
+    ['صلوات', arNum(cur.prayers)+' من '+arNum(cur.prayersMax)],
+    ['نوم', (cur.sleepAvg? arNum(cur.sleepAvg.toFixed(1)):'—')+' ساعة متوسط'],
+    ['مياه', arNum(cur.waterAvg)+' مل متوسط'],
+    ['نشاط', arNum(cur.actMin)+' دقيقة'],
+    ['وجبات', arNum(cur.meals)],
+    ['مزاج', (cur.moodAvg? arNum(cur.moodAvg.toFixed(1)):'—')+' من ٥'],
+    ['عناية', arNum(cur.careDone)+' من '+arNum(cur.careTotal)+' خطوة'],
+    ['قرآن', arNum(cur.quranPages)+' صفحة'],
+    ['تسميع', arNum(cur.hifzReps)+' مرة · صدقات '+arNum(cur.sadaqa)]
+  ];
+  const sheet=document.createElement('div'); sheet.id='printSheet'; sheet.className='print-sheet';
+  sheet.innerHTML=`<div class="ps-head"><div class="ps-brand">عالم أمووول · AMMOOL WORLD</div>
+      <div class="ps-title">تقرير الفترة</div>
+      <div class="ps-meta">${esc(fmtFull(r.from))} — ${esc(fmtFull(r.to))} · ${esc(hijri())}</div></div>
+    <table class="ps-table"><tbody>${rows.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
+    <div class="ps-foot">اتولد من عالم أمووول — بيانات على جهازك بس</div>`;
+  document.body.appendChild(sheet);
+  document.body.classList.add('printing');
+  const clean=()=>{ document.body.classList.remove('printing'); sheet.remove(); window.removeEventListener('afterprint',clean); };
+  window.addEventListener('afterprint', clean);
+  setTimeout(()=>{ try{ window.print(); }catch(e){ toast('المتصفح مش سامح بالطبع — جرّبي من متصفح تاني'); clean(); } }, 140);
+}
 function dashHandlers(){
   const view=q('#view'); if(!view || view.__dashBound) return; view.__dashBound=true;
   view.addEventListener('click',e=>{
     const t=e.target.closest('[data-dash]'); if(t){ DASH_DAYS=+t.dataset.dash||7; render(); return; }
-    const x=e.target.closest('[data-dexport]'); if(x){ dashExport(x.dataset.dexport); return; }
+    const x=e.target.closest('[data-dexport]'); if(x){ if(x.dataset.dexport==='pdf') dashPrint(); else dashExport(x.dataset.dexport); return; }
   });
 }
 (function(){ try{
