@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311337">
+<meta name="amool-build" content="202612311343">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2688,6 +2688,8 @@ function seedSubjects(){
 }
 function save(now){
   _dirty = true;
+  /* مزامنة تلقائية بعد أي تعديل (بتتأجل شوية عشان ميعملش كتابة مع كل حرف) */
+  try{ if(typeof cloudAutoSync==='function') cloudAutoSync(); }catch(e){}
   clearTimeout(_saveTimer);
   const doSave = ()=>{
     _dirty=false; S._savedAt=Date.now();
@@ -14904,8 +14906,14 @@ async function cloudPush(state){
 }
 
 /* ---------- دورة مزامنة واحدة: اسحب ← ادمج ← احفظ ---------- */
+let _cloudBusy=false;
 async function cloudSyncOnce(){
   if(!cloudOn()||!cloudSess()) return {ok:false, reason:'مش مسجل دخول'};
+  if(_cloudBusy) return {ok:false, reason:'مزامنة شغالة'};
+  _cloudBusy=true;
+  try{ return await _cloudSyncOnce(); } finally { _cloudBusy=false; }
+}
+async function _cloudSyncOnce(){
   try{
     const remote=await cloudPull();
     const res=syncMerge(S, remote||{});
@@ -14976,6 +14984,18 @@ async function cloudSignInFlow(){
   });
 }
 async function cloudResumeRedirect(){ return false; }
+
+/* ---------- مزامنة تلقائية (debounce 8 ثواني) ---------- */
+let _autoTimer=null;
+function cloudAutoSync(){
+  if(!cloudOn()||!cloudSess()) return;
+  if(_autoTimer) clearTimeout(_autoTimer);
+  _autoTimer=setTimeout(async ()=>{
+    _autoTimer=null;
+    if(_cloudBusy) { cloudAutoSync(); return; }
+    try{ await cloudSyncOnce(); }catch(e){}
+  }, 8000);
+}
 
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
