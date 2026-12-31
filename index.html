@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311059">
+<meta name="amool-build" content="202612311103">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2296,6 +2296,90 @@ body[data-th="spirit"] .grain{opacity:.2}
 .xl{font-size:.68em;color:#b9b3cc;text-decoration:none;padding:5px 10px;border-radius:999px;background:rgba(124,107,255,.12);border:1px solid rgba(155,140,255,.22)}
 .xl:active{background:rgba(124,107,255,.25)}
 
+/* ================= AMOL COURSES ================= */
+.cw-head{position:relative;border-radius:24px;padding:18px 16px;margin:12px 0 14px;overflow:hidden;
+  background:radial-gradient(130% 120% at 0% 0%,rgba(167,139,250,.28),transparent 58%),radial-gradient(120% 120% at 100% 100%,rgba(125,211,252,.16),transparent 60%),linear-gradient(165deg,#141127,#08070f);
+  border:1px solid rgba(167,139,250,.24)}
+.cw-hl h1{font-size:1.4em;margin:8px 0 6px;font-weight:700}
+.cw-hl p{font-size:.76em;line-height:1.7;color:#b7b1cc;margin:0}
+.cw-tag{font-size:.6em;letter-spacing:.16em;color:#c7b8ff;background:rgba(167,139,250,.16);
+  border:1px solid rgba(167,139,250,.32);padding:4px 9px;border-radius:999px;font-weight:700}
+.cw-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:13px}
+.cw-stats div{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:8px 4px;text-align:center}
+.cw-stats b{display:block;font-size:.98em;color:#e8e4ff}
+.cw-stats s{display:block;text-decoration:none;font-size:.56em;color:#9691ad;margin-top:2px}
+.cw-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.cw-filters{display:flex;gap:6px;overflow-x:auto;flex:1;padding-bottom:2px}
+.cw-f{flex:0 0 auto;font-size:.66em;padding:6px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);color:#b5afc9;cursor:pointer}
+.cw-f.on{background:rgba(167,139,250,.22);border-color:rgba(167,139,250,.5);color:#efeaff}
+.cw-add{flex:0 0 auto;font-size:.7em;font-weight:700;padding:8px 13px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,#a78bfa,#7c6bff);color:#0b0915}
+.cw-add.big{padding:11px 20px;font-size:.8em;margin-top:12px}
+.cw-grid{display:grid;gap:11px}
+.cw-card{display:flex;gap:11px;text-decoration:none;color:inherit;padding:11px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08)}
+.cw-card:active{transform:scale(.99)}
+.cw-cov{position:relative;flex:0 0 58px;height:58px;border-radius:14px;display:grid;place-items:center;font-size:1.5em;
+  background:linear-gradient(150deg,var(--cov),rgba(0,0,0,.35))}
+.cw-cov em{position:absolute;bottom:-6px;right:-4px;font-style:normal;font-size:.42em;padding:2px 6px;border-radius:999px;white-space:nowrap}
+.cw-cbody{flex:1;min-width:0}
+.cw-cbody b{display:block;font-size:.9em;line-height:1.4}
+.cw-cbody s{display:block;text-decoration:none;font-size:.66em;color:#9892b0;margin-top:2px}
+.cw-track{height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin:8px 0 5px}
+.cw-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5ff0d4,#a78bfa)}
+.cw-track.big{height:9px}
+.cw-meta{display:flex;gap:9px;font-size:.62em;color:#8d87a3;align-items:center}
+.cw-paid{color:#ffd479}
+.cw-empty{text-align:center;padding:26px 18px;border-radius:20px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.13)}
+.cw-empty span{font-size:1.8em;display:block;margin-bottom:7px}
+.cw-empty b{display:block;font-size:.92em;margin-bottom:5px}
+.cw-empty p{font-size:.72em;color:#918aa8;line-height:1.7;margin:0 auto;max-width:280px}
+.cw-foot{display:flex;gap:8px;margin:14px 0}
+.cw-foot .btn{flex:1}
+.cw-hero{border-radius:24px;padding:16px 15px;margin:10px 0 14px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--cov) 34%,transparent),rgba(10,8,18,.85) 65%);
+  border:1px solid rgba(255,255,255,.12)}
+.cw-back{font-size:.68em;color:#cfc9e6;text-decoration:none}
+.cw-hero-b{display:flex;gap:11px;align-items:center;margin:10px 0 10px}
+.cw-emoji{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:1.5em;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+.cw-hero-b h1{font-size:1.16em;margin:0 0 3px;line-height:1.35}
+.cw-hero-b p{font-size:.7em;color:#c2bcd8;margin:0}
+.cw-hero-m{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+.cw-chip{font-size:.6em;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.09);color:#d6d0ea}
+.cw-prog-m{display:flex;justify-content:space-between;gap:6px;font-size:.64em;color:#b6b0cb;margin-top:5px}
+.cw-prog-m b{color:#efeaff}
+.cw-desc{font-size:.72em;line-height:1.75;color:#aaa4c0;margin:10px 0 0}
+.cw-acts{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.cw-a{font-size:.68em;padding:8px 12px;border-radius:12px;cursor:pointer;color:#ded9f2;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.cw-a:active{background:rgba(167,139,250,.24)}
+.cw-unit{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.075);border-radius:18px;padding:12px;margin-bottom:11px}
+.cw-unit-h{display:flex;align-items:center;gap:8px;font-size:.82em;margin-bottom:9px}
+.cw-unit-h b{flex:1}
+.cw-unit-h span{font-size:.8em;color:#9b95b2}
+.cw-mini{font-size:.62em;padding:5px 9px;border-radius:9px;cursor:pointer;color:#c8c2de;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);text-decoration:none}
+.cw-mini.del{color:#ff9dc4}
+.cw-lesson{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-top:1px solid rgba(255,255,255,.06)}
+.cw-check{flex:0 0 22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.22);background:transparent;
+  color:#0b0915;cursor:pointer;font-size:.8em;font-weight:700;margin-top:1px}
+.cw-lesson.done .cw-check{background:linear-gradient(135deg,#5ff0d4,#2ee6c4);border-color:transparent}
+.cw-lbody{flex:1;min-width:0}
+.cw-lbody b{display:block;font-size:.8em;line-height:1.45;font-weight:600}
+.cw-lesson.done .cw-lbody b{color:#9d97b4;text-decoration:line-through}
+.cw-lbody s{display:block;text-decoration:none;font-size:.62em;color:#8a84a0;margin-top:2px}
+.cw-lnote{font-size:.66em;color:#b9b3cc;line-height:1.6;margin:5px 0 0;background:rgba(255,255,255,.04);padding:6px 8px;border-radius:8px}
+.cw-lacts{display:flex;flex-direction:column;gap:4px}
+.cw-hint{font-size:.68em;color:#8a84a0;margin:6px 0 0}
+.cw-cert{margin:16px 0;border-radius:22px;padding:2px;background:linear-gradient(135deg,#ffd479,#a78bfa,#5ff0d4)}
+.cw-cert-in{border-radius:20px;padding:20px 16px;text-align:center;background:#0b0915}
+.cw-cert-in span{font-size:2em;display:block;margin-bottom:6px}
+.cw-cert-in b{display:block;font-size:.98em;letter-spacing:.04em}
+.cw-cert-in p{font-size:1.02em;margin:6px 0 3px;background:linear-gradient(90deg,#ffd479,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.cw-cert-in s{display:block;text-decoration:none;font-size:.64em;color:#9b95b2}
+
 </style>
 </head>
 <body>
@@ -2784,6 +2868,7 @@ const LOGO_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const SECTIONS = [
   {k:'home',  n:'الرئيسية ومركز القيادة', ic:'home',     r:'/'},
   {k:'academy',n:'الأكاديمية والمذاكرة', ic:'book',      r:'/academy'},
+  {k:'courses',n:'عالم الكورسات',        ic:'book',      r:'/courses'},
   {k:'tasks', n:'المهام والتخطيط',        ic:'check',    r:'/tasks'},
   {k:'calendar',n:'التقويم والمواعيد',    ic:'cal',      r:'/calendar'},
   {k:'life',  n:'حياتي الشخصية',          ic:'heart',    r:'/life'},
@@ -13119,6 +13204,279 @@ function viewAmbientRoute(){
   return h;
 }
 
+/* ---- view-courses.js ---- */
+/* ================= AMOL COURSES · عالم الكورسات ================= */
+/* منفصل منطقيًا عن مقررات الثانوية: بياناته في S.acad مش في S.subjects. */
+
+const CRS_CATS = [
+  {k:'prog',  n:'برمجة',        e:'💻'},
+  {k:'lang',  n:'لغات',          e:'🗣️'},
+  {k:'design',n:'تصميم',        e:'🎨'},
+  {k:'market',n:'تسويق',        e:'📈'},
+  {k:'dein',  n:'دين',           e:'🕌'},
+  {k:'soft',  n:'مهارات شخصية', e:'🌱'},
+  {k:'sci',   n:'علمي',          e:'🔬'},
+  {k:'other', n:'تاني',          e:'✨'}
+];
+const CRS_STATES = [
+  {k:'active', n:'شغّال',        c:'#5ff0d4'},
+  {k:'paused', n:'متوقف مؤقتًا', c:'#ffd479'},
+  {k:'done',   n:'خلص',          c:'#9b8cff'},
+  {k:'later',  n:'مؤجل',         c:'#918aa8'}
+];
+const CRS_COVERS = ['#7c6bff','#2ee6c4','#ff5fa2','#7dd3fc','#ffb35c','#a78bfa'];
+
+function acad(){
+  if(!S.acad || typeof S.acad!=='object') S.acad={};
+  const a=S.acad;
+  ['courses','projects','skills'].forEach(k=>{ if(!Array.isArray(a[k])) a[k]=[]; });
+  if(!a.ws || typeof a.ws!=='object') a.ws={};
+  ['notes','links','files','folders'].forEach(k=>{ if(!Array.isArray(a.ws[k])) a.ws[k]=[]; });
+  return a;
+}
+function crsAll(){ return acad().courses; }
+function crsFind(id){ return crsAll().find(c=>c.id===id) || null; }
+function crsCat(k){ return CRS_CATS.find(x=>x.k===k) || CRS_CATS[CRS_CATS.length-1]; }
+function crsState(k){ return CRS_STATES.find(x=>x.k===k) || CRS_STATES[0]; }
+function crsLessons(c){ const out=[]; (c.units||[]).forEach(u=>(u.lessons||[]).forEach(l=>out.push({u,l}))); return out; }
+function crsPct(c){ const all=crsLessons(c); if(!all.length) return 0;
+  return Math.round(all.filter(x=>x.l.done).length/all.length*100); }
+function crsDoneMin(c){ return sum(crsLessons(c).filter(x=>x.l.done), x=>+x.l.min||0); }
+function crsTotalMin(c){ return sum(crsLessons(c), x=>+x.l.min||0); }
+function crsTouch(c){ if(crsPct(c)===100 && !c.certAt){ c.certAt=todayISO(); save(); } }
+
+function viewCoursesRoute(){ return viewCourses(); }
+function viewCourseRoute(id){ return viewCourse(id); }
+
+function viewCourses(){
+  const list = crsAll();
+  const f = S.settings.crsFilter || 'all';
+  const shown = list.filter(c=> f==='all' ? true : (c.status||'active')===f)
+    .slice().sort((a,b)=>{
+      const o={active:0,paused:1,later:2,done:3};
+      const d=(o[a.status||'active']??1)-(o[b.status||'active']??1);
+      return d || ((b.prio||0)-(a.prio||0)) || crsPct(b)-crsPct(a);
+    });
+  const doneN = list.filter(c=>crsPct(c)===100).length;
+  const mins = sum(list, crsDoneMin);
+  const allL = sum(list, c=>crsLessons(c).length);
+  const doneL = sum(list, c=>crsLessons(c).filter(x=>x.l.done).length);
+  const avg = allL? Math.round(doneL/allL*100) : 0;
+
+  const html = `<div class="cw-head">
+    <div class="cw-hl"><span class="cw-tag">ACADEMY WORLDS</span>
+      <h1>عالم الكورسات</h1>
+      <p>كورساتك انتي اللي بتضيفيها — بمحاضراتها ودروسها وملفاتها. منفصلة عن مقررات الثانوية، وكلها محفوظة على جهازك.</p></div>
+    <div class="cw-stats">
+      <div><b>${arNum(list.length)}</b><s>كورس</s></div>
+      <div><b>${arNum(doneN)}</b><s>خلص</s></div>
+      <div><b>${arNum(Math.round(mins/60))}</b><s>ساعة تعلّم</s></div>
+      <div><b>${arNum(avg)}٪</b><s>متوسط الإنجاز</s></div>
+    </div>
+  </div>
+
+  <div class="cw-bar">
+    <div class="cw-filters">${[{k:'all',n:'الكل'},...CRS_STATES.map(s=>({k:s.k,n:s.n}))].map(x=>
+      `<button class="cw-f ${f===x.k?'on':''}" data-cf="${x.k}">${x.n}</button>`).join('')}</div>
+    <button class="cw-add" data-cnew>+ كورس</button>
+  </div>
+
+  ${shown.length? `<div class="cw-grid">${shown.map(c=>{
+    const p=crsPct(c), st=crsState(c.status||'active'), cat=crsCat(c.cat);
+    const l=crsLessons(c), dn=l.filter(x=>x.l.done).length;
+    return `<a class="cw-card" href="#/courses/${c.id}" style="--cov:${c.cover||CRS_COVERS[0]}">
+      <div class="cw-cov"><span>${c.emoji||cat.e}</span><em style="background:${st.c}22;color:${st.c}">${st.n}</em></div>
+      <div class="cw-cbody">
+        <b>${esc(c.name)}</b>
+        <s>${esc(cat.n)}${c.provider? ' · '+esc(c.provider):''}</s>
+        <div class="cw-track"><i style="width:${p}%"></i></div>
+        <div class="cw-meta"><span>${arNum(p)}٪</span><span>${arNum(dn)}/${arNum(l.length)} درس</span>${c.paid? `<span class="cw-paid">مدفوع</span>`:''}</div>
+      </div>
+    </a>`;
+  }).join('')}</div>`
+  : `<div class="cw-empty">
+      <span>🎓</span><b>${list.length? 'مفيش كورسات بالحالة دي':'لسه مفيش كورسات'}</b>
+      <p>ابدئي بأول كورس: اسمه، المحاضر، وتقسيمه لوحدات ودروس. بعدها كل درس بتعلّميه بيتحسب في تقدمك.</p>
+      <button class="cw-add big" data-cnew>أضيفي كورس</button>
+    </div>`}
+
+  <div class="cw-foot"><a class="btn ghost" href="#/academy">الأكاديمية</a>
+    <a class="btn ghost" href="#/os">مركز القيادة</a></div>
+  <div style="height:18px"></div>`;
+
+  after(()=>{
+    q('#view').onclick = e=>{
+      const f2=e.target.closest('[data-cf]'); if(f2){ S.settings.crsFilter=f2.dataset.cf; save(); render(); return; }
+      if(e.target.closest('[data-cnew]')) crsNewCourse();
+    };
+  });
+  return html;
+}
+
+function crsNewCourse(){
+  formModal({title:'كورس جديد', fields:[
+    {k:'name', label:'اسم الكورس'},
+    {k:'cat', label:'المجال', type:'select', options:CRS_CATS.map(c=>({v:c.k,n:c.n}))},
+    {k:'provider', label:'المنصة أو المحاضر'},
+    {k:'instructor', label:'اسم المحاضر (اختياري)'},
+    {k:'status', label:'الحالة', type:'select', options:CRS_STATES.map(s=>({v:s.k,n:s.n}))},
+    {k:'prio', label:'الأولوية (١-٥)', type:'number'},
+    {k:'paid', label:'مدفوع؟', type:'check'},
+    {k:'cost', label:'التكلفة (اختياري)', type:'number'},
+    {k:'startDate', label:'تاريخ البداية', type:'date'},
+    {k:'endDate', label:'تاريخ النهاية (اختياري)', type:'date'},
+    {k:'desc', label:'وصف قصير', type:'textarea'}
+  ], submit:d=>{
+    if(!d.name) return false;
+    const c={ id:uid(), name:d.name.trim(), cat:d.cat||'other', provider:(d.provider||'').trim(),
+      instructor:(d.instructor||'').trim(), status:d.status||'active', prio:d.prio||0,
+      paid:!!d.paid, cost:d.cost||null, startDate:d.startDate||todayISO(), endDate:d.endDate||'',
+      desc:(d.desc||'').trim(), emoji:crsCat(d.cat||'other').e, cover:CRS_COVERS[crsAll().length%CRS_COVERS.length],
+      units:[], rating:0, notes:'', created:Date.now() };
+    acad().courses.push(c); save(); toast('اتضاف الكورس'); go('/courses/'+c.id);
+  }});
+}
+
+function crsNewUnit(c){
+  formModal({title:'وحدة جديدة', fields:[{k:'title',label:'اسم الوحدة'}], submit:d=>{
+    if(!d.title) return false;
+    c.units=c.units||[]; c.units.push({id:uid(), title:d.title.trim(), lessons:[]});
+    save(); render();
+  }});
+}
+
+function crsNewLesson(c, uidv){
+  const u=(c.units||[]).find(x=>x.id===uidv); if(!u) return;
+  formModal({title:'درس جديد', fields:[
+    {k:'title', label:'اسم الدرس'},
+    {k:'min', label:'المدة بالدقايق', type:'number'},
+    {k:'url', label:'رابط الفيديو أو المحاضرة (اختياري)'}
+  ], submit:d=>{
+    if(!d.title) return false;
+    u.lessons=u.lessons||[];
+    u.lessons.push({id:uid(), title:d.title.trim(), min:d.min||0, url:(d.url||'').trim(), done:false, notes:''});
+    save(); render();
+  }});
+}
+
+function viewCourse(id){
+  const c = crsFind(id);
+  if(!c) return `<div class="cw-empty"><span>🔍</span><b>الكورس مش موجود</b><p>ممكن يكون اتحذف.</p><a class="cw-add big" href="#/courses">رجوع للكورسات</a></div>`;
+  const p=crsPct(c), st=crsState(c.status||'active'), cat=crsCat(c.cat);
+  const lessons=crsLessons(c), dn=lessons.filter(x=>x.l.done).length;
+  const dm=crsDoneMin(c), tm=crsTotalMin(c);
+
+  const html = `<div class="cw-hero" style="--cov:${c.cover||CRS_COVERS[0]}">
+    <a class="cw-back" href="#/courses">← الكورسات</a>
+    <div class="cw-hero-b">
+      <div class="cw-emoji">${c.emoji||cat.e}</div>
+      <div>
+        <h1>${esc(c.name)}</h1>
+        <p>${esc(cat.n)}${c.provider? ' · '+esc(c.provider):''}${c.instructor? ' · '+esc(c.instructor):''}</p>
+      </div>
+    </div>
+    <div class="cw-hero-m">
+      <span class="cw-chip" style="background:${st.c}22;color:${st.c}">${st.n}</span>
+      ${c.paid? `<span class="cw-chip">مدفوع${c.cost? ' · '+arNum(c.cost):''}</span>`: `<span class="cw-chip">مجاني</span>`}
+      ${c.startDate? `<span class="cw-chip">بدأ ${esc(fmtD(c.startDate))}</span>`:''}
+      ${c.endDate? `<span class="cw-chip">ينتهي ${esc(fmtD(c.endDate))}</span>`:''}
+    </div>
+    <div class="cw-prog">
+      <div class="cw-track big"><i style="width:${p}%"></i></div>
+      <div class="cw-prog-m"><b>${arNum(p)}٪</b><span>${arNum(dn)} من ${arNum(lessons.length)} درس</span>
+        <span>${arNum(dm)} من ${arNum(tm)} دقيقة</span></div>
+    </div>
+    ${c.desc? `<p class="cw-desc">${esc(c.desc)}</p>`:''}
+  </div>
+
+  <div class="cw-acts">
+    <button class="cw-a" data-cstate>${(c.status||'active')==='paused'? '▶️ كمّلي الكورس':'⏸️ وقفيه مؤقتًا'}</button>
+    <button class="cw-a" data-cunit>+ وحدة</button>
+    <button class="cw-a" data-crate>⭐ تقييمي${c.rating? ' · '+arNum(c.rating)+'/٥':''}</button>
+    <button class="cw-a" data-cnote>📝 ملاحظات الكورس</button>
+  </div>
+
+  ${(c.units||[]).length? (c.units).map((u,ui)=>{
+    const ul=(u.lessons||[]), ud=ul.filter(l=>l.done).length;
+    return `<div class="cw-unit">
+      <div class="cw-unit-h"><b>${esc(u.title)}</b><span>${arNum(ud)}/${arNum(ul.length)}</span>
+        <button class="cw-mini" data-cnewlesson="${u.id}">+ درس</button></div>
+      ${ul.length? ul.map(l=>`
+        <div class="cw-lesson ${l.done?'done':''}">
+          <button class="cw-check" data-cdone="${u.id}:${l.id}">${l.done? '✓':''}</button>
+          <div class="cw-lbody">
+            <b>${esc(l.title)}</b>
+            <s>${l.min? arNum(l.min)+' دقيقة':''}${l.notes? ' · فيها ملاحظة':''}</s>
+            ${l.notes? `<p class="cw-lnote">${esc(l.notes)}</p>`:''}
+          </div>
+          <div class="cw-lacts">
+            ${l.url? `<a class="cw-mini" href="${esc(l.url)}" target="_blank" rel="noopener">فتح</a>`:''}
+            <button class="cw-mini" data-clnote="${u.id}:${l.id}">ملاحظة</button>
+            <button class="cw-mini del" data-cldel="${u.id}:${l.id}">حذف</button>
+          </div>
+        </div>`).join('') : `<p class="cw-hint">مفيش دروس في الوحدة دي — ضيفي أول درس.</p>`}
+    </div>`;
+  }).join('') : `<div class="cw-empty"><span>📚</span><b>لسه مفيش وحدات</b><p>قسّمي الكورس لوحدات، وجوّه كل وحدة الدروس — والتقدم بيتحسب لوحده.</p><button class="cw-add big" data-cunit>أضيفي أول وحدة</button></div>`}
+
+  ${p===100? `<div class="cw-cert">
+      <div class="cw-cert-in"><span>🏅</span><b>شهادة إتمام</b>
+        <p>${esc(c.name)}</p><s>خلصتيه ${esc(fmtD(c.certAt||todayISO()))} · ${arNum(lessons.length)} درس</s></div>
+    </div>`:''}
+
+  <div class="cw-foot"><a class="btn ghost" href="#/courses">كل الكورسات</a>
+    <a class="btn ghost" href="#/tasks">المهام</a></div>
+  <div style="height:18px"></div>`;
+
+  after(()=>{
+    q('#view').onclick = e=>{
+      const t=e.target;
+      if(t.closest('[data-cunit]')){ crsNewUnit(c); return; }
+      const nl=t.closest('[data-cnewlesson]'); if(nl){ crsNewLesson(c, nl.dataset.cnewlesson); return; }
+      const dk=t.closest('[data-cdone]');
+      if(dk){
+        const [uId,lId]=dk.dataset.cdone.split(':');
+        const u=(c.units||[]).find(x=>x.id===uId); const l=u && (u.lessons||[]).find(x=>x.id===lId);
+        if(l){ l.done=!l.done; l.doneAt=l.done? todayISO(): null;
+          if(l.done){ addXP(6,'درس كورس'); } crsTouch(c); save(); render(); }
+        return;
+      }
+      const ln=t.closest('[data-clnote]');
+      if(ln){
+        const [uId,lId]=ln.dataset.clnote.split(':');
+        const u=(c.units||[]).find(x=>x.id===uId); const l=u && (u.lessons||[]).find(x=>x.id===lId);
+        if(l) formModal({title:'ملاحظة الدرس', fields:[{k:'notes',label:'الملاحظة أو الملخص',type:'textarea'}],
+          values:{notes:l.notes||''}, submit:d=>{ l.notes=(d.notes||'').trim(); save(); render(); }});
+        return;
+      }
+      const ld=t.closest('[data-cldel]');
+      if(ld){
+        const [uId,lId]=ld.dataset.cldel.split(':');
+        confirmBox('تحذفي الدرس؟', ()=>{
+          const u=(c.units||[]).find(x=>x.id===uId);
+          if(u) u.lessons=(u.lessons||[]).filter(x=>x.id!==lId);
+          save(); render();
+        }, {danger:true});
+        return;
+      }
+      if(t.closest('[data-cstate]')){
+        c.status = (c.status==='paused') ? 'active' : 'paused';
+        save(); render(); toast(c.status==='paused'? 'اتوقف مؤقتًا — هيكمل من مكانه':'رجع شغّال'); return;
+      }
+      if(t.closest('[data-crate]')){
+        formModal({title:'تقييمك للكورس', fields:[{k:'rating',label:'من ٥',type:'number'}],
+          values:{rating:c.rating||''}, submit:d=>{ c.rating=Math.max(0,Math.min(5,Number(d.rating)||0)); save(); render(); }});
+        return;
+      }
+      if(t.closest('[data-cnote]')){
+        formModal({title:'ملاحظات الكورس', fields:[{k:'notes',label:'ملاحظاتك',type:'textarea'}],
+          values:{notes:c.notes||''}, submit:d=>{ c.notes=(d.notes||'').trim(); save(); render(); }});
+        return;
+      }
+    };
+  });
+  return html;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -14738,6 +15096,8 @@ function registerRoutes(){
   route('/automation', viewAutomationRoute);
   route('/reader', viewReaderRoute);
   route('/ambient', viewAmbientRoute);
+  route('/courses', viewCoursesRoute);
+  route('/courses/:id', viewCourseRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
