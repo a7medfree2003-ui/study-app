@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311107">
+<meta name="amool-build" content="202612311110">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2380,6 +2380,88 @@ body[data-th="spirit"] .grain{opacity:.2}
 .cw-cert-in p{font-size:1.02em;margin:6px 0 3px;background:linear-gradient(90deg,#ffd479,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
 .cw-cert-in s{display:block;text-decoration:none;font-size:.64em;color:#9b95b2}
 
+/* ================= PROJECTS & SKILLS ================= */
+.pj-head{position:relative;border-radius:24px;padding:18px 16px;margin:12px 0 14px;overflow:hidden;
+  background:radial-gradient(120% 120% at 100% 0%,rgba(46,230,196,.2),transparent 55%),radial-gradient(120% 120% at 0% 100%,rgba(124,107,255,.24),transparent 60%),linear-gradient(160deg,#101624,#08070f);
+  border:1px solid rgba(46,230,196,.2)}
+.pj-head h1{font-size:1.4em;margin:8px 0 6px}
+.pj-head p{font-size:.76em;line-height:1.7;color:#aeb6c6;margin:0}
+.pj-tag{font-size:.6em;letter-spacing:.16em;color:#8ff3e0;background:rgba(46,230,196,.14);border:1px solid rgba(46,230,196,.3);padding:4px 9px;border-radius:999px;font-weight:700}
+.pj-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.pj-stats div{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:8px 4px;text-align:center}
+.pj-stats b{display:block;font-size:.98em;color:#e6f6f2}
+.pj-stats s{display:block;text-decoration:none;font-size:.56em;color:#8f9aab;margin-top:2px}
+.pj-add{margin-top:12px;font-size:.72em;font-weight:700;padding:9px 16px;border-radius:999px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,#2ee6c4,#7c6bff);color:#06120f}
+.pj-grid{display:grid;gap:11px}
+.pj-card{display:block;text-decoration:none;color:inherit;padding:13px;border-radius:18px;
+  background:linear-gradient(140deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09)}
+.pj-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.pj-emo{font-size:1.3em}
+.pj-emo.big{font-size:1.6em}
+.pj-top em{font-style:normal;font-size:.58em;padding:2px 8px;border-radius:999px}
+.pj-card b{display:block;font-size:.92em;margin-bottom:3px}
+.pj-card s{display:block;text-decoration:none;font-size:.68em;color:#98a1b2;line-height:1.5;margin-bottom:8px}
+.pj-track{height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin:6px 0}
+.pj-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2ee6c4,#7c6bff)}
+.pj-track.big{height:9px}
+.pj-meta{display:flex;gap:10px;font-size:.62em;color:#8d97a8;flex-wrap:wrap}
+.pj-empty{text-align:center;padding:26px 18px;border-radius:20px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.13)}
+.pj-empty span{font-size:1.8em;display:block;margin-bottom:7px}
+.pj-empty b{display:block;font-size:.92em;margin-bottom:5px}
+.pj-empty p{font-size:.72em;color:#8f9aab;line-height:1.7;margin:0 auto 4px;max-width:290px}
+.pj-foot{display:flex;gap:8px;margin:14px 0}
+.pj-foot .btn{flex:1}
+.pj-hero{border-radius:22px;padding:15px;margin:10px 0 12px;
+  background:linear-gradient(150deg,rgba(46,230,196,.18),rgba(124,107,255,.14) 50%,rgba(8,7,15,.9));
+  border:1px solid rgba(255,255,255,.12)}
+.pj-back{font-size:.68em;color:#cfd8e4;text-decoration:none}
+.pj-hb{display:flex;gap:10px;align-items:center;margin:10px 0}
+.pj-hb h1{font-size:1.14em;margin:0 0 3px}
+.pj-hb p{font-size:.68em;color:#b6c0cf;margin:0}
+.pj-final{font-size:.72em;color:#c8d2e0;line-height:1.6;margin:4px 0 10px;background:rgba(255,255,255,.06);padding:8px 10px;border-radius:10px}
+.pj-acts{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.pj-a{font-size:.66em;padding:8px 11px;border-radius:11px;cursor:pointer;color:#dbe6e2;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.pj-sec{margin-bottom:16px}
+.pj-sec h2{font-size:.92em;margin:0 0 8px}
+.pj-ms{display:flex;gap:9px;align-items:center;padding:9px 10px;border-radius:12px;margin-bottom:7px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.pj-ms.done{opacity:.65}
+.pj-check{flex:0 0 22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.22);background:transparent;color:#06120f;cursor:pointer;font-size:.8em;font-weight:700}
+.pj-ms.done .pj-check{background:linear-gradient(135deg,#2ee6c4,#5ff0d4);border-color:transparent}
+.pj-mb{flex:1;min-width:0}
+.pj-mb b{display:block;font-size:.78em;font-weight:600}
+.pj-ms.done .pj-mb b{text-decoration:line-through;color:#98a1b2}
+.pj-mb s{display:block;text-decoration:none;font-size:.62em;color:#8d97a8;margin-top:2px}
+.pj-mini{font-size:.6em;padding:4px 8px;border-radius:8px;cursor:pointer;color:#c8d2e0;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.pj-mini.del{color:#ff9dc4}
+.pj-hint{font-size:.68em;color:#8d97a8;margin:4px 0}
+.pj-log{display:flex;gap:8px;font-size:.68em;color:#aeb8c8;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.pj-log s{text-decoration:none;color:#7d8798;flex:0 0 70px}
+.sk-head{border-radius:24px;padding:18px 16px;margin:12px 0 14px;
+  background:radial-gradient(120% 130% at 0% 0%,rgba(255,212,121,.18),transparent 55%),linear-gradient(160deg,#181428,#08070f);
+  border:1px solid rgba(255,212,121,.18)}
+.sk-head h1{font-size:1.4em;margin:8px 0 6px}
+.sk-head p{font-size:.76em;line-height:1.7;color:#b3accc;margin:0}
+.sk-tag{font-size:.6em;letter-spacing:.16em;color:#ffd479;background:rgba(255,212,121,.14);border:1px solid rgba(255,212,121,.3);padding:4px 9px;border-radius:999px;font-weight:700}
+.sk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.sk-stats div{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:8px 4px;text-align:center}
+.sk-stats b{display:block;font-size:.98em;color:#f6efdc}
+.sk-stats s{display:block;text-decoration:none;font-size:.56em;color:#9a93ae;margin-top:2px}
+.sk-add{margin-top:12px;font-size:.72em;font-weight:700;padding:9px 16px;border-radius:999px;border:0;cursor:pointer;background:linear-gradient(135deg,#ffd479,#ff9f5a);color:#1a1206}
+.sk-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px;margin-bottom:10px}
+.sk-ct{display:flex;justify-content:space-between;align-items:center;font-size:.86em;margin-bottom:7px}
+.sk-lv{font-size:.78em;font-weight:700;color:#ff9dc4}
+.sk-lv.mid{color:#ffd479}
+.sk-lv.high{color:#5ff0d4}
+.sk-track{height:6px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-bottom:7px}
+.sk-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd479,#ff9f5a)}
+.sk-meta{display:flex;gap:10px;font-size:.6em;color:#918aa8;flex-wrap:wrap;margin-bottom:8px}
+.sk-acts{display:flex;flex-wrap:wrap;gap:6px}
+.sk-a{font-size:.62em;padding:6px 10px;border-radius:9px;cursor:pointer;color:#ded9f2;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.sk-a.del{color:#ff9dc4}
+
 </style>
 </head>
 <body>
@@ -2869,6 +2951,8 @@ const SECTIONS = [
   {k:'home',  n:'الرئيسية ومركز القيادة', ic:'home',     r:'/'},
   {k:'academy',n:'الأكاديمية والمذاكرة', ic:'book',      r:'/academy'},
   {k:'courses',n:'عالم الكورسات',        ic:'book',      r:'/courses'},
+  {k:'projects',n:'المشاريع',            ic:'target',    r:'/projects'},
+  {k:'skills',  n:'المهارات',             ic:'chart',     r:'/skills'},
   {k:'tasks', n:'المهام والتخطيط',        ic:'check',    r:'/tasks'},
   {k:'calendar',n:'التقويم والمواعيد',    ic:'cal',      r:'/calendar'},
   {k:'life',  n:'حياتي الشخصية',          ic:'heart',    r:'/life'},
@@ -3158,7 +3242,11 @@ const XRELATED = {
   '/studymap':[['/map','خريطة المنهج'],['/studyintel','تحليل المذاكرة']],
   '/automation':[['/notifications','الإشعارات']],
   '/ambient':[['/settings','الإعدادات']],
-  '/future':[['/mirror','المرآة'],['/journey','رحلة التقدم']]
+  '/future':[['/mirror','المرآة'],['/journey','رحلة التقدم']],
+  '/courses':[['/projects','المشاريع'],['/skills','المهارات']],
+  '/projects':[['/tasks','المهام'],['/skills','المهارات'],['/goals','الأهداف']],
+  '/skills':[['/courses','الكورسات'],['/projects','المشاريع']],
+  '/goals':[['/tasks','المهام'],['/projects','المشاريع']]
 };
 function xlinksHTML(raw){
   const list = XRELATED[raw];
@@ -13528,6 +13616,272 @@ function viewCourse(id){
   return html;
 }
 
+/* ---- view-projects.js ---- */
+/* ================= AMOL PROJECTS & SKILLS ================= */
+/* فوق نفس طبقة S.acad — مشروع بمهام ومراحل، ومهارة بمستوى إتقان مربوط بالكورسات والمشاريع. */
+
+const PRJ_STATES = [
+  {k:'idea',   n:'فكرة',       c:'#918aa8'},
+  {k:'active', n:'شغّال',      c:'#5ff0d4'},
+  {k:'paused', n:'متوقف',      c:'#ffd479'},
+  {k:'done',   n:'خلص',        c:'#9b8cff'}
+];
+function prjAll(){ return acad().projects; }
+function prjFind(id){ return prjAll().find(p=>p.id===id) || null; }
+function prjState(k){ return PRJ_STATES.find(x=>x.k===k) || PRJ_STATES[0]; }
+function prjTasks(id){ return (S.tasks||[]).filter(t=>t.projectId===id); }
+function prjPct(p){
+  const ms=p.milestones||[];
+  if(ms.length) return Math.round(ms.filter(m=>m.done).length/ms.length*100);
+  const ts=prjTasks(p.id);
+  if(ts.length) return Math.round(ts.filter(t=>t.done).length/ts.length*100);
+  return p.status==='done'? 100 : 0;
+}
+function prjLog(p, text){ p.log=p.log||[]; p.log.unshift({id:uid(), at:Date.now(), text}); save(); }
+
+function viewProjectsRoute(){ return viewProjects(); }
+function viewProjectRoute(id){ return viewProject(id); }
+function viewSkillsRoute(){ return viewSkills(); }
+
+function viewProjects(){
+  const list=prjAll();
+  const active=list.filter(p=>(p.status||'active')==='active').length;
+  const done=list.filter(p=>p.status==='done').length;
+  const openTasks=sum(list, p=>prjTasks(p.id).filter(t=>!t.done).length);
+  const html=`<div class="pj-head">
+    <span class="pj-tag">PROJECTS</span>
+    <h1>مشاريعي</h1>
+    <p>كل مشروع بمراحله ومهامه وعقباته، وكل خطوة بتتسجل في سجل المشروع.</p>
+    <div class="pj-stats">
+      <div><b>${arNum(list.length)}</b><s>مشروع</s></div>
+      <div><b>${arNum(active)}</b><s>شغّال</s></div>
+      <div><b>${arNum(done)}</b><s>خلص</s></div>
+      <div><b>${arNum(openTasks)}</b><s>مهمة مفتوحة</s></div>
+    </div>
+    <button class="pj-add" data-pnew>+ مشروع جديد</button>
+  </div>
+  ${list.length? `<div class="pj-grid">${list.map(p=>{
+    const pct=prjPct(p), st=prjState(p.status||'active');
+    return `<a class="pj-card" href="#/projects/${p.id}">
+      <div class="pj-top"><span class="pj-emo">${p.emoji||'🚀'}</span>
+        <em style="background:${st.c}22;color:${st.c}">${st.n}</em></div>
+      <b>${esc(p.name)}</b>
+      ${p.desc? `<s>${esc(p.desc.slice(0,70))}</s>`:''}
+      <div class="pj-track"><i style="width:${pct}%"></i></div>
+      <div class="pj-meta"><span>${arNum(pct)}٪</span><span>${arNum((p.milestones||[]).filter(m=>m.done).length)}/${arNum((p.milestones||[]).length)} مرحلة</span>
+        <span>${arNum(prjTasks(p.id).length)} مهمة</span></div>
+    </a>`;
+  }).join('')}</div>`
+  : `<div class="pj-empty"><span>🚀</span><b>لسه مفيش مشاريع</b><p>أي حاجة كبيرة عندك — مشروع تخرّج، كورس عملي، حاجة بتجهزيها — قسّميها مراحل ومهام وابدئي.</p>
+      <button class="pj-add" data-pnew>أضيفي مشروع</button></div>`}
+  <div class="pj-foot"><a class="btn ghost" href="#/courses">الكورسات</a><a class="btn ghost" href="#/skills">المهارات</a></div>
+  <div style="height:18px"></div>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      if(e.target.closest('[data-pnew]')){
+        formModal({title:'مشروع جديد', fields:[
+          {k:'name', label:'اسم المشروع'},
+          {k:'desc', label:'وصف قصير', type:'textarea'},
+          {k:'status', label:'الحالة', type:'select', options:PRJ_STATES.map(s=>({v:s.k,n:s.n}))},
+          {k:'start', label:'تاريخ البداية', type:'date'},
+          {k:'end', label:'تاريخ النهاية (اختياري)', type:'date'},
+          {k:'goalId', label:'مرتبط بهدف', type:'select', options:[{v:'',n:'بدون'}].concat((S.goals||[]).map(g=>({v:g.id,n:g.title})))},
+          {k:'final', label:'الهدف النهائي من المشروع', type:'textarea'}
+        ], submit:d=>{
+          if(!d.name) return false;
+          const p={ id:uid(), name:d.name.trim(), desc:(d.desc||'').trim(), status:d.status||'active',
+            start:d.start||todayISO(), end:d.end||'', goalId:d.goalId||'', final:(d.final||'').trim(),
+            emoji:'🚀', milestones:[], blockers:[], notes:'', log:[{id:uid(),at:Date.now(),text:'اتعمل المشروع'}] };
+          prjAll().push(p); save(); toast('اتضاف المشروع'); go('/projects/'+p.id);
+        }});
+      }
+    };
+  });
+  return html;
+}
+
+function viewProject(id){
+  const p=prjFind(id);
+  if(!p) return `<div class="pj-empty"><span>🔍</span><b>المشروع مش موجود</b><a class="pj-add" href="#/projects">رجوع</a></div>`;
+  const pct=prjPct(p), st=prjState(p.status||'active');
+  const ts=prjTasks(p.id), ms=p.milestones||[], bl=p.blockers||[];
+  const html=`<div class="pj-hero">
+    <a class="pj-back" href="#/projects">← المشاريع</a>
+    <div class="pj-hb"><span class="pj-emo big">${p.emoji||'🚀'}</span>
+      <div><h1>${esc(p.name)}</h1><p>${st.n}${p.start? ' · بدأ '+esc(fmtD(p.start)):''}${p.end? ' · ينتهي '+esc(fmtD(p.end)):''}</p></div></div>
+    ${p.final? `<p class="pj-final">🎯 ${esc(p.final)}</p>`:''}
+    <div class="pj-track big"><i style="width:${pct}%"></i></div>
+    <div class="pj-meta"><span>${arNum(pct)}٪</span><span>${arNum(ms.filter(m=>m.done).length)}/${arNum(ms.length)} مرحلة</span><span>${arNum(ts.filter(t=>t.done).length)}/${arNum(ts.length)} مهمة</span></div>
+  </div>
+  <div class="pj-acts">
+    <button class="pj-a" data-pstate>${p.status==='paused'? '▶️ رجّعيه شغّال' : p.status==='done'? '🔁 رجّعيه للتنفيذ' : '⏸️ وقفيه مؤقتًا'}</button>
+    <button class="pj-a" data-pms>+ مرحلة</button>
+    <button class="pj-a" data-ptask>+ مهمة</button>
+    <button class="pj-a" data-pblock>+ عقبة</button>
+    <button class="pj-a" data-pnote>📝 ملاحظات</button>
+  </div>
+
+  <div class="pj-sec"><h2>المراحل</h2>
+    ${ms.length? ms.map(m=>`<div class="pj-ms ${m.done?'done':''}">
+        <button class="pj-check" data-mdone="${m.id}">${m.done?'✓':''}</button>
+        <div class="pj-mb"><b>${esc(m.title)}</b>${m.notes? `<s>${esc(m.notes)}</s>`:''}</div>
+        <button class="pj-mini del" data-mdel="${m.id}">حذف</button>
+      </div>`).join('') : `<p class="pj-hint">مفيش مراحل — ضيفي أول مرحلة وابدئي تقسّم المشروع.</p>`}
+  </div>
+
+  <div class="pj-sec"><h2>المهام</h2>
+    ${ts.length? ts.map(t=>`<div class="pj-ms ${t.done?'done':''}">
+        <button class="pj-check" data-ptoggle="${t.id}">${t.done?'✓':''}</button>
+        <div class="pj-mb"><b>${esc(t.title)}</b><s>${t.due? esc(relDay(t.due)):''}</s></div>
+      </div>`).join('') : `<p class="pj-hint">مفيش مهام مرتبطة بالمشروع.</p>`}
+  </div>
+
+  <div class="pj-sec"><h2>العقبات</h2>
+    ${bl.length? bl.map(b=>`<div class="pj-ms ${b.done?'done':''}">
+        <button class="pj-check" data-bdone="${b.id}">${b.done?'✓':''}</button>
+        <div class="pj-mb"><b>${esc(b.text)}</b></div>
+      </div>`).join('') : `<p class="pj-hint">مفيش عقبات مسجلة — لو حاجة وقفتك سجّليها هنا.</p>`}
+  </div>
+
+  ${(p.log||[]).length? `<div class="pj-sec"><h2>سجل التطور</h2>
+    ${(p.log||[]).slice(0,10).map(l=>`<div class="pj-log"><s>${esc(fmtD(new Date(l.at).toISOString().slice(0,10)))}</s><b>${esc(l.text)}</b></div>`).join('')}
+  </div>`:''}
+
+  <div class="pj-foot"><a class="btn ghost" href="#/tasks">كل المهام</a><a class="btn ghost" href="#/skills">المهارات</a></div>
+  <div style="height:18px"></div>`;
+
+  after(()=>{
+    q('#view').onclick=e=>{
+      const t=e.target;
+      if(t.closest('[data-pstate]')){
+        p.status = p.status==='done'? 'active' : p.status==='paused'? 'active' : 'paused';
+        prjLog(p, p.status==='active'? 'رجع شغّال':'اتوقف مؤقتًا'); save(); render(); return;
+      }
+      if(t.closest('[data-pms]')){
+        formModal({title:'مرحلة جديدة', fields:[{k:'title',label:'اسم المرحلة'},{k:'notes',label:'تفاصيل',type:'textarea'}], submit:d=>{
+          if(!d.title) return false;
+          p.milestones=p.milestones||[]; p.milestones.push({id:uid(),title:d.title.trim(),notes:(d.notes||'').trim(),done:false});
+          prjLog(p,'مرحلة جديدة: '+d.title.trim()); save(); render();
+        }}); return;
+      }
+      if(t.closest('[data-ptask]')){
+        formModal({title:'مهمة في المشروع', fields:[{k:'title',label:'المهمة'},{k:'due',label:'الاستحقاق',type:'date'}], submit:d=>{
+          if(!d.title) return false;
+          S.tasks=S.tasks||[];
+          S.tasks.unshift({id:uid(),title:d.title.trim(),notes:'من مشروع: '+p.name,prio:'mid',due:d.due||todayISO(),
+            rec:'none',list:'',subtasks:[],done:false,projectId:p.id});
+          prjLog(p,'مهمة جديدة: '+d.title.trim()); save(); render(); toast('اتضافت مهمة في المشروع');
+        }}); return;
+      }
+      if(t.closest('[data-pblock]')){
+        formModal({title:'عقبة أو مشكلة', fields:[{k:'text',label:'العقبة'}], submit:d=>{
+          if(!d.text) return false;
+          p.blockers=p.blockers||[]; p.blockers.push({id:uid(),text:d.text.trim(),done:false});
+          prjLog(p,'عقبة: '+d.text.trim()); save(); render();
+        }}); return;
+      }
+      if(t.closest('[data-pnote]')){
+        formModal({title:'ملاحظات المشروع', fields:[{k:'notes',label:'ملاحظات وقرارات',type:'textarea'}], values:{notes:p.notes||''}, submit:d=>{
+          p.notes=(d.notes||'').trim(); save(); render();
+        }}); return;
+      }
+      const md=t.closest('[data-mdone]');
+      if(md){ const m=(p.milestones||[]).find(x=>x.id===md.dataset.mdone);
+        if(m){ m.done=!m.done; if(m.done){ addXP(8,'مرحلة مشروع'); prjLog(p,'خلصت مرحلة: '+m.title); }
+          if(prjPct(p)===100 && p.status!=='done'){ p.status='done'; p.end=todayISO(); prjLog(p,'المشروع اكتمل 🎉'); }
+          save(); render(); } return; }
+      const mdel=t.closest('[data-mdel]');
+      if(mdel){ confirmBox('تحذفي المرحلة؟',()=>{ p.milestones=(p.milestones||[]).filter(x=>x.id!==mdel.dataset.mdel); save(); render(); },{danger:true}); return; }
+      const pt=t.closest('[data-ptoggle]');
+      if(pt){ const task=(S.tasks||[]).find(x=>x.id===pt.dataset.ptoggle);
+        if(task){ task.done=!task.done; task.doneAt=task.done? new Date().toISOString():null;
+          if(task.done){ addXP(10,'إنجاز مهمة'); prjLog(p,'خلصت مهمة: '+task.title); } save(); render(); } return; }
+      const bd=t.closest('[data-bdone]');
+      if(bd){ const b=(p.blockers||[]).find(x=>x.id===bd.dataset.bdone); if(b){ b.done=!b.done; save(); render(); } return; }
+    };
+  });
+  return html;
+}
+
+function viewSkills(){
+  const list=acad().skills;
+  const avg=list.length? Math.round(sum(list,s=>+s.level||0)/list.length):0;
+  const weak=list.filter(s=>(+s.level||0)<50).length;
+  const html=`<div class="sk-head">
+    <span class="sk-tag">SKILL TREE</span>
+    <h1>مهاراتي</h1>
+    <p>كل مهارة بمستوى إتقانها، والكورسات والمشاريع اللي بتثبتها، وتطبيقاتك العملية.</p>
+    <div class="sk-stats"><div><b>${arNum(list.length)}</b><s>مهارة</s></div>
+      <div><b>${arNum(avg)}٪</b><s>متوسط الإتقان</s></div>
+      <div><b>${arNum(weak)}</b><s>محتاجة تطوير</s></div></div>
+    <button class="sk-add" data-snew>+ مهارة</button>
+  </div>
+  ${list.length? list.slice().sort((a,b)=>(+b.level||0)-(+a.level||0)).map(s=>{
+    const lv=Math.max(0,Math.min(100,+s.level||0));
+    const cs=(s.courseIds||[]).map(cid=>(acad().courses.find(c=>c.id===cid)||{}).name).filter(Boolean);
+    const ps=(s.projectIds||[]).map(pid=>(prjAll().find(p=>p.id===pid)||{}).name).filter(Boolean);
+    return `<div class="sk-card">
+      <div class="sk-ct"><b>${esc(s.name)}</b><span class="sk-lv ${lv<50?'low':lv<80?'mid':'high'}">${arNum(lv)}٪</span></div>
+      <div class="sk-track"><i style="width:${lv}%"></i></div>
+      <div class="sk-meta">
+        ${cs.length? `<span>🎓 ${cs.length} كورس</span>`:''}
+        ${ps.length? `<span>🚀 ${ps.length} مشروع</span>`:''}
+        <span>${arNum((s.practice||[]).length)} تطبيق عملي</span>
+      </div>
+      <div class="sk-acts">
+        <button class="sk-a" data-slvl="${s.id}">تحديث المستوى</button>
+        <button class="sk-a" data-slink="${s.id}">ربط</button>
+        <button class="sk-a" data-sprac="${s.id}">+ تطبيق</button>
+        <button class="sk-a del" data-sdel="${s.id}">حذف</button>
+      </div>
+    </div>`;
+  }).join('') : `<div class="pj-empty"><span>🌱</span><b>مفيش مهارات بعد</b><p>ابدئي بمهارة واحدة بتحبي تتقنيها، واربطيها بكورس أو مشروع.</p><button class="sk-add" data-snew>أضيفي مهارة</button></div>`}
+  <div class="pj-foot"><a class="btn ghost" href="#/courses">الكورسات</a><a class="btn ghost" href="#/projects">المشاريع</a></div>
+  <div style="height:18px"></div>`;
+
+  after(()=>{
+    q('#view').onclick=e=>{
+      const t=e.target;
+      const addSkill=()=>formModal({title:'مهارة جديدة', fields:[
+        {k:'name',label:'اسم المهارة'},
+        {k:'level',label:'مستوى الإتقان من ١٠٠',type:'number'},
+        {k:'note',label:'ملاحظة',type:'textarea'}
+      ], submit:d=>{
+        if(!d.name) return false;
+        acad().skills.push({id:uid(), name:d.name.trim(), level:Math.max(0,Math.min(100,+d.level||0)), note:(d.note||'').trim(),
+          courseIds:[], projectIds:[], practice:[]});
+        save(); render(); toast('اتضافت المهارة');
+      }});
+      if(t.closest('[data-snew]')){ addSkill(); return; }
+      const lv=t.closest('[data-slvl]');
+      if(lv){ const s=acad().skills.find(x=>x.id===lv.dataset.slvl);
+        formModal({title:'مستوى الإتقان', fields:[{k:'level',label:'من ١٠٠',type:'number'}], values:{level:s.level||0}, submit:d=>{
+          s.level=Math.max(0,Math.min(100,+d.level||0)); save(); render();
+        }}); return; }
+      const lk=t.closest('[data-slink]');
+      if(lk){ const s=acad().skills.find(x=>x.id===lk.dataset.slink);
+        formModal({title:'ربط المهارة', fields:[
+          {k:'courseId',label:'كورس',type:'select',options:[{v:'',n:'بدون'}].concat(acad().courses.map(c=>({v:c.id,n:c.name})))},
+          {k:'projectId',label:'مشروع',type:'select',options:[{v:'',n:'بدون'}].concat(prjAll().map(p=>({v:p.id,n:p.name})))}
+        ], submit:d=>{
+          if(d.courseId){ s.courseIds=s.courseIds||[]; if(!s.courseIds.includes(d.courseId)) s.courseIds.push(d.courseId); }
+          if(d.projectId){ s.projectIds=s.projectIds||[]; if(!s.projectIds.includes(d.projectId)) s.projectIds.push(d.projectId); }
+          save(); render();
+        }}); return; }
+      const pr=t.closest('[data-sprac]');
+      if(pr){ const s=acad().skills.find(x=>x.id===pr.dataset.sprac);
+        formModal({title:'تطبيق عملي', fields:[{k:'note',label:'إيه اللي عملتيه؟'}], submit:d=>{
+          if(!d.note) return false;
+          s.practice=s.practice||[]; s.practice.unshift({id:uid(),note:d.note.trim(),at:todayISO()});
+          addXP(5,'تطبيق مهارة'); save(); render();
+        }}); return; }
+      const sd=t.closest('[data-sdel]');
+      if(sd){ confirmBox('تحذفي المهارة؟',()=>{ S.acad.skills=acad().skills.filter(x=>x.id!==sd.dataset.sdel); save(); render(); },{danger:true}); return; }
+    };
+  });
+  return html;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -15149,6 +15503,9 @@ function registerRoutes(){
   route('/ambient', viewAmbientRoute);
   route('/courses', viewCoursesRoute);
   route('/courses/:id', viewCourseRoute);
+  route('/projects', viewProjectsRoute);
+  route('/projects/:id', viewProjectRoute);
+  route('/skills', viewSkillsRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
