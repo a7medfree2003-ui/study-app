@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311032">
+<meta name="amool-build" content="202612311035">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2121,6 +2121,60 @@ body[data-th="spirit"] .grain{opacity:.2}
 .au-note{margin:8px 0 0;font-size:10.5px;color:#8ba3a8;line-height:1.8}
 .au-foot{position:relative;z-index:2;margin-top:8px;font-size:10px;color:#76909f;text-align:center;line-height:1.8}
 
+/* ===== AMOL DOCUMENT READER ===== */
+.rd-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;
+  background:radial-gradient(80% 40% at 50% 0%,rgba(255,255,255,.07),transparent 62%),
+  radial-gradient(70% 40% at 15% 100%,rgba(155,140,255,.10),transparent 62%),
+  linear-gradient(180deg,#0a0a12,#080810 58%,#05050a)}
+.rd-lines{position:absolute;inset:0;pointer-events:none;opacity:.25;
+  background:repeating-linear-gradient(0deg,transparent 0 26px,rgba(255,255,255,.07) 26px 27px)}
+.rd-hero{position:relative;z-index:2;text-align:center;padding:8px 2px 2px}
+.rd-kick{display:inline-block;font-size:10.5px;letter-spacing:2px;color:#d8d4ff;padding:4px 12px;border-radius:999px;
+  background:rgba(155,140,255,.12);border:1px solid rgba(155,140,255,.28)}
+.rd-big{margin:12px 0 4px}
+.rd-big b{display:block;font-size:40px;line-height:1;color:#f6f4ff;font-variant-numeric:tabular-nums}
+.rd-big span{display:block;font-size:11px;color:#8f8bb5;margin-top:4px}
+.rd-sub{margin:6px 0 10px;font-size:11.5px;color:#9a96bd;line-height:1.8}
+.rd-add{font:inherit;font-size:12px;font-weight:700;padding:11px 18px;border-radius:14px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;color:#0b0814;
+  background:linear-gradient(135deg,#d8d4ff,#9b8cff);border:0}
+.rd-add svg{width:15px;height:15px}
+.rd-card{position:relative;z-index:2;margin:12px 0;padding:14px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.08)}
+.rd-card.rd-dim{background:rgba(255,255,255,.03)}
+.rd-card h3{margin:0 0 10px;font-size:13px;color:#f1eeff}
+.rd-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:1px solid rgba(255,255,255,.05)}
+.rd-row:first-of-type{border-top:0}
+.rd-ic{width:28px;height:28px;flex:0 0 28px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(155,140,255,.14);color:#d8d4ff}
+.rd-ic svg{width:14px;height:14px}
+.rd-t{font-size:12px;color:#f1eeff}
+.rd-n{font-size:10px;color:#8f8bb5;margin-top:2px}
+.rd-mini{font:inherit;font-size:9.5px;padding:5px 9px;border-radius:999px;cursor:pointer;
+  color:#ffb3b3;background:rgba(255,120,120,.08);border:1px solid rgba(255,120,120,.25)}
+.rd-note{margin:6px 0 0;font-size:10.5px;color:#8f8bb5;line-height:1.9}
+.rd-foot{position:relative;z-index:2;margin-top:8px;font-size:10px;color:#7b77a0;text-align:center}
+.rd-top{position:relative;z-index:2;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rd-back{font:inherit;font-size:11px;padding:7px 12px;border-radius:999px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;color:#e9e5ff;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.1)}
+.rd-back svg{width:13px;height:13px;transform:rotate(180deg)}
+.rd-name{font-size:12px;color:#d8d4ff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-search{position:relative;z-index:2;margin-bottom:8px}
+.rd-inp{width:100%;font:inherit;font-size:12.5px;padding:11px 14px;border-radius:14px;outline:none;
+  color:#f4f1ff;background:rgba(255,255,255,.06);border:1px solid rgba(155,140,255,.24)}
+.rd-hit{position:relative;z-index:2;font-size:10.5px;color:#d8d4ff;margin-bottom:8px}
+.rd-body{position:relative;z-index:2;max-height:52vh;overflow:auto;padding:13px;border-radius:16px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);
+  font-size:12.5px;line-height:2;color:#e9e5f5;white-space:pre-wrap;word-break:break-word}
+.rd-actions{position:relative;z-index:2;display:flex;gap:8px;margin-top:12px}
+.rd-actions button{flex:1;font:inherit;font-size:11px;padding:10px 6px;border-radius:12px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  color:#e9e5ff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.rd-actions button.pri{color:#0b0814;background:linear-gradient(135deg,#d8d4ff,#9b8cff);border:0;font-weight:700}
+.rd-actions svg{width:14px;height:14px}
+
 </style>
 </head>
 <body>
@@ -2640,6 +2694,7 @@ const SECTIONS = [
   {k:'timemachine',n:'آلة الزمن',           ic:'clock',    r:'/timemachine'},
   {k:'skilltree',n:'شجرة المهارات',        ic:'star',     r:'/skilltree'},
   {k:'automation',n:'الأتمتة الذكية',      ic:'gear',     r:'/automation'},
+  {k:'reader',   n:'قارئ المستندات',       ic:'note',     r:'/reader'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2807,6 +2862,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/timemachine"><i class="dw-ic">⏳</i><span>آلة الزمن</span></a>
       <a class="dl" data-act="closemenu" href="#/skilltree"><i class="dw-ic">🌟</i><span>شجرة المهارات</span></a>
       <a class="dl" data-act="closemenu" href="#/automation"><i class="dw-ic">⚙️</i><span>الأتمتة الذكية</span></a>
+      <a class="dl" data-act="closemenu" href="#/reader"><i class="dw-ic">📄</i><span>قارئ المستندات</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -12720,6 +12776,99 @@ function viewAutomationRoute(){
   return h;
 }
 
+/* ---- view-reader.js ---- */
+/* ================= AMOL DOCUMENT READER — قارئ المستندات ================= */
+/* استيراد ملفات نصية من الجهاز، قراءة وبحث داخلي، وتحويلها لنوت أو لسؤال للمساعد.
+   PDF مش بيتقرأ هنا (محتاج مكتبة خارجية) — بنقولها بصراحة ونوجّه لطريق شغال. */
+let RD_OPEN=null, RD_Q='';
+function rdDocs(){ if(!Array.isArray(S.docs)) S.docs=[]; return S.docs; }
+function rdFmt(n){ return n<1024? arNum(n)+' بايت' : n<1048576? arNum(Math.round(n/1024))+' ك.ب' : (Math.round(n/1048576*10)/10)+' م.ب'; }
+function rdImport(){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='.txt,.md,.csv,.json,.log,text/plain';
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{
+      const text=String(r.result||'').slice(0,120000);
+      rdDocs().unshift({id:uid(), name:f.name, size:text.length, at:Date.now(), text});
+      save(); render(); toast('اتضاف: '+f.name);
+    };
+    r.onerror=()=>toast('مش قادر أقرا الملف');
+    r.readAsText(f);
+  };
+  inp.click();
+}
+function rdToNote(d){
+  S.notes=S.notes||{}; S.notes.items=S.notes.items||[];
+  S.notes.items.unshift({id:uid(), title:'من المستند: '+d.name, text:d.text.slice(0,20000), folderId:((S.notes.folders||[{}])[0]||{}).id||'', date:todayISO()});
+  save(); toast('اتحوّل لنوت'); go('notes');
+}
+function rdAskAI(d){
+  const txt=('لخّص لي المستند ده بالعربي، وطلع أهم ٥ نقاط، و٣ أسئلة محتملة عليه:\n\n'+d.text.slice(0,6000));
+  const done=()=>{ toast('النص اتنسخ — الصقيه في المساعد'); go('ai'); };
+  try{ navigator.clipboard.writeText(txt).then(done).catch(done); }catch(e){ done(); }
+}
+function viewReader(){
+  const docs=rdDocs();
+  const d=RD_OPEN? docs.find(x=>x.id===RD_OPEN) : null;
+  if(d){
+    const q=rdNorm(RD_Q);
+    const body=String(d.text||'');
+    const idx=q? body.toLowerCase().indexOf(RD_Q.toLowerCase()) : -1;
+    return `<div class="rd-wrap">
+      <div class="rd-top"><button class="rd-back" data-rdback="1">${icon('chev')} رجوع</button>
+        <span class="rd-name">${esc(d.name)}</span></div>
+      <div class="rd-search"><input id="rdq" class="rd-inp" placeholder="دوّري جوه المستند…" value="${esc(RD_Q)}"></div>
+      ${q? `<div class="rd-hit">${idx>=0? 'أول ظهور للكلمة عند الحرف '+arNum(idx) : 'الكلمة مش موجودة في المستند'}</div>`:''}
+      <div class="rd-body">${esc(body.slice(0, 6000))}${body.length>6000? '\n\n… (باقي المستند متسجل بس مش معروض كله)' : ''}</div>
+      <div class="rd-actions">
+        <button class="pri" data-rdnote="${d.id}">${icon('note')} حوّليه لنوت</button>
+        <button data-rdai="${d.id}">${icon('ai')} لخّصيه بالمساعد</button>
+      </div>
+      <p class="rd-note">التلخيص بيحصل في صفحة المساعد — بننسخلك النص وانتِ تبعتي هناك.</p>
+    </div>`;
+  }
+  return `<div class="rd-wrap">
+   <div class="rd-lines"></div>
+   <div class="rd-hero">
+     <span class="rd-kick">قارئ المستندات</span>
+     <div class="rd-big"><b>${arNum(docs.length)}</b><span>مستند محفوظ على جهازك</span></div>
+     <p class="rd-sub">استوردي ملزمة أو نوت بصيغة نص، اقرئيها وبحثي جواها، وحوّليها لنوت بضغطة.</p>
+     <button class="rd-add" data-rdimport="1">${icon('upload')} استوردي ملف نصي</button>
+   </div>
+   <div class="rd-card"><h3>مستنداتك</h3>
+     ${docs.length? docs.map(x=>`<div class="rd-row">
+        <span class="rd-ic">${icon('note')}</span>
+        <div class="grow" data-rdopen="${x.id}"><div class="rd-t">${esc(x.name)}</div>
+          <div class="rd-n">${rdFmt(x.size)} · ${esc(fmtD(isoOf(new Date(x.at))))}</div></div>
+        <button class="rd-mini" data-rddel="${x.id}">مسح</button></div>`).join('')
+      : '<p class="rd-note">مفيش مستندات لسه. اضغطي «استوردي ملف نصي» واختاري ملف من جهازك.</p>'}
+   </div>
+   <div class="rd-card rd-dim"><h3>عن PDF</h3>
+     <p class="rd-note" style="margin:0">قراءة PDF جوه التطبيق محتاجة مكتبة خارجية، ومش هنحمّل حاجة من النت عشان التطبيق يفضل شغال أوفلاين. الطريق الشغال دلوقتي: افتحي الـPDF على جهازك وانسخي النص والصقيه هنا في نوت، أو استخدمي «تلخيص PDF» في مركز الذكاء (بيشتغل مع الملفات المرفوعة في المكتبة).</p></div>
+   <div class="rd-foot">كل حاجة محفوظة على جهازك — الملفات مش بتترفع لأي مكان.</div>
+  </div>`;
+}
+function rdNorm(s){ return String(s||'').toLowerCase().trim(); }
+function viewReaderRoute(){
+  const h=viewReader();
+  after(()=>{
+    const inp=q('#rdq');
+    if(inp){ inp.oninput=()=>{ RD_Q=inp.value; const pos=inp.selectionStart; render(); const ni=q('#rdq'); if(ni){ ni.focus(); try{ni.setSelectionRange(pos,pos);}catch(e){} } }; }
+    q('#view').onclick=e=>{
+      if(e.target.closest('[data-rdimport]')){ rdImport(); return; }
+      if(e.target.closest('[data-rdback]')){ RD_OPEN=null; RD_Q=''; render(); return; }
+      const o=e.target.closest('[data-rdopen]'); if(o){ RD_OPEN=o.dataset.rdopen; RD_Q=''; render(); return; }
+      const del=e.target.closest('[data-rddel]');
+      if(del){ const id=del.dataset.rddel; S.docs=rdDocs().filter(x=>x.id!==id); save(); if(RD_OPEN===id) RD_OPEN=null; render(); return; }
+      const n=e.target.closest('[data-rdnote]'); if(n){ const d=rdDocs().find(x=>x.id===n.dataset.rdnote); if(d) rdToNote(d); return; }
+      const a=e.target.closest('[data-rdai]'); if(a){ const d=rdDocs().find(x=>x.id===a.dataset.rdai); if(d) rdAskAI(d); return; }
+    };
+  });
+  return h;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -14337,6 +14486,7 @@ function registerRoutes(){
   route('/timemachine', viewTimeMachineRoute);
   route('/skilltree', viewSkillTreeRoute);
   route('/automation', viewAutomationRoute);
+  route('/reader', viewReaderRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
