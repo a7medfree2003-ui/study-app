@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310020">
+<meta name="amool-build" content="202612310023">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1336,6 +1336,45 @@ body[data-th="spirit"] .grain{opacity:.2}
 #view.th-noir .u-bars i{background:linear-gradient(180deg,#e0c78d,rgba(200,169,106,.12))}
 #view.th-noir .u-top .grow span{color:#a99a7e}
 #view.th-noir .u-back{background:rgba(200,169,106,.1);border-color:rgba(200,169,106,.3);color:#e9dcc0}
+
+/* ===== حيطة الإنجازات ===== */
+.aw-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px;margin-bottom:14px;
+  background:linear-gradient(155deg,#1b1424,#0b0810 60%,#120d18);border:1px solid rgba(212,175,55,.28)}
+.aw-glow{position:absolute;inset:-30%;background:radial-gradient(circle at 75% 15%,rgba(212,175,55,.28),transparent 55%),
+  radial-gradient(circle at 15% 90%,rgba(124,92,255,.22),transparent 55%);pointer-events:none}
+.aw-hero-in{position:relative;text-align:center}
+.aw-big{font-size:2.6em;font-weight:800;line-height:1;background:linear-gradient(120deg,#f4e2b0,#d4af37 60%,#ffe9b8);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.aw-lb{font-size:.7em;color:#bda77c;margin-top:6px;letter-spacing:.5px}
+.aw-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.aw-chips span{font-size:.62em;color:#e6d8b6;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.22);
+  border-radius:999px;padding:4px 10px}
+.aw-add{margin-top:14px;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:14px;border:0;
+  font-family:inherit;font-weight:700;font-size:.84em;color:#1a1408;cursor:pointer;
+  background:linear-gradient(120deg,#f4e2b0,#d4af37);box-shadow:0 10px 24px -12px rgba(212,175,55,.8)}
+.aw-add svg{width:16px;height:16px}
+.aw-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:620px){.aw-grid{grid-template-columns:repeat(3,1fr)}}
+.aw-card{position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#171320,#0c0a11);
+  border:1px solid rgba(212,175,55,.18);cursor:pointer}
+.aw-img{height:104px;background:rgba(255,255,255,.04);display:grid;place-items:center;overflow:hidden}
+.aw-img.has{background:none}
+.aw-ph{font-size:1.8em;opacity:.6}
+.aw-body{padding:9px 10px 11px}
+.aw-kind{font-size:.56em;color:#c8a96a}
+.aw-title{font-size:.78em;font-weight:700;color:#f2ecdd;margin-top:3px;line-height:1.5}
+.aw-meta{font-size:.58em;color:#9d927e;margin-top:3px}
+.aw-note{font-size:.6em;color:#b8ae98;margin-top:5px;line-height:1.6;max-height:2.9em;overflow:hidden}
+.aw-del{position:absolute;top:6px;inset-inline-start:6px;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(8,6,10,.6);border:1px solid rgba(255,255,255,.12);color:#e6b3c6}
+.aw-del svg{width:13px;height:13px}
+.aw-empty{text-align:center;padding:26px 16px;border-radius:20px;border:1px dashed rgba(212,175,55,.28);
+  background:rgba(212,175,55,.03)}
+.aw-empty-ic{font-size:2.2em}
+.aw-empty b{display:block;margin-top:8px;color:#f0e5cf}
+.aw-empty p{font-size:.72em;color:#a99a7e;margin:8px 0 0;line-height:1.8}
+.aw-bigimg{margin-top:4px}
+.aw-foot{font-size:.6em;color:#8f8574;text-align:center;margin-top:12px;line-height:1.7}
 
 </style>
 </head>
@@ -7116,7 +7155,7 @@ function viewGoals(){
 let REW_TAB='xp';
 function viewRewards(){
   const R=S.rewards, ls=levelSpan(R.xp||0);
-  const tabs=[['xp','نقاطي'],['badges','الشارات'],['challenges','تحديات'],['fun','ترفيه']];
+  const tabs=[['xp','نقاطي'],['badges','الشارات'],['wall','حيطة الإنجازات'],['challenges','تحديات'],['fun','ترفيه']];
   let body='';
   if(REW_TAB==='xp'){
     const st=treeStage(), nx=treeNext();
@@ -7145,6 +7184,9 @@ function viewRewards(){
           ${r.used? '<span class="chip">اتاخدت ✓</span>' : `<button class="btn sm" data-takerew="${r.id}">خديها</button>`}</div>`).join('')}</div></div>`:''}
       <div class="card"><div class="sec-head"><h2>آخر الأنشطة</h2></div>
         <div class="list">${(R.log||[]).slice(0,8).map(l=>`<div class="item" style="padding-inline:0"><span class="chip ok">+${arNum(l.n)}</span><div class="grow small">${esc(l.reason)}</div></div>`).join('')||'<p class="small mut" style="margin:0">لسه مفيش نشاط</p>'}</div></div>`;
+  } else if(REW_TAB==='wall'){
+    body=achWallHTML();
+    setTimeout(()=>{ try{ hydrateAchPhotos(); }catch(e){} }, 350);
   } else if(REW_TAB==='badges'){
     body=`<div class="grid g2">${BADGES.map(b=>{ const got=(R.badges||[]).includes(b.id);
       return `<div class="card center" style="opacity:${got?1:.5}"><div class="ic" style="width:44px;height:44px;border-radius:14px;background:var(--card-2);display:grid;place-items:center;margin:0 auto 8px;color:${got?'var(--pri)':'var(--mut)'}">${icon(got?'star':'lock')}</div>
@@ -9973,6 +10015,149 @@ function smartSettingsBind(root){
     if(uc){ confirmBox('تمسحي سجل الاستخدام؟ الترتيب والاختصارات هتفضل زي ما هي.',()=>{ S.usage={v:{},d:{},last:{}}; save(); render(); toast('اتمسح'); }); return; }
   });
 }
+
+/* ---- view-achwall.js ---- */
+/* ================= حيطة الإنجازات — شهادات وصور شكر ================= */
+/* صور حقيقية ترفعها بنفسها، بتاريخ ومصدر ووصف. مربوطة بنظام المكافآت والشارات الموجود. */
+function achList(){
+  if(!Array.isArray(S.achWall)) S.achWall=[];
+  return S.achWall;
+}
+const ACH_KINDS={cert:{n:'شهادة',e:'🏅'},thanks:{n:'كلام شكر',e:'💌'},award:{n:'تكريم',e:'🏆'}};
+function achStats(){
+  const l=achList();
+  return {n:l.length, cert:l.filter(a=>a.kind==='cert').length, thanks:l.filter(a=>a.kind==='thanks').length,
+    withPhoto:l.filter(a=>a.photoId).length};
+}
+function achWallHTML(){
+  const l=achList().slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const st=achStats();
+  const badges=(S.rewards&&S.rewards.badges)||[];
+  return `<div class="aw-wrap">
+    <div class="aw-hero">
+      <div class="aw-glow"></div>
+      <div class="aw-hero-in">
+        <div class="aw-big">${arNum(st.n)}</div>
+        <div class="aw-lb">إنجاز على الحيطة</div>
+        <div class="aw-chips">
+          <span>${arNum(st.cert)} شهادة</span><span>${arNum(st.thanks)} كلام شكر</span><span>${arNum(badges.length)} شارة</span>
+        </div>
+        <button class="aw-add" data-achadd>${icon('plus')} ضيفي إنجاز</button>
+      </div>
+    </div>
+    ${l.length? `<div class="aw-grid">${l.map(a=>{
+      const k=ACH_KINDS[a.kind]||ACH_KINDS.cert;
+      return `<div class="aw-card" data-achopen="${a.id}">
+        <div class="aw-img" data-achimg="${a.photoId||''}">${a.photoId?'':'<span class="aw-ph">'+k.e+'</span>'}</div>
+        <div class="aw-body">
+          <div class="aw-kind">${k.e} ${esc(k.n)}</div>
+          <div class="aw-title">${esc(a.title||'')}</div>
+          <div class="aw-meta">${esc(a.from||'')}${a.from&&a.date?' · ':''}${esc(a.date?fmtD(a.date):'')}</div>
+          ${a.note? `<div class="aw-note">${esc(a.note)}</div>`:''}
+        </div>
+        <button class="aw-del" data-achdel="${a.id}" aria-label="حذف">${icon('trash')}</button>
+      </div>`; }).join('')}</div>`
+    : `<div class="aw-empty">
+        <div class="aw-empty-ic">🏅</div>
+        <b>حيطتك لسه فاضية</b>
+        <p>ارفعي أول شهادة أو صورة كلام شكر — كل إنجاز بيتحفظ بتاريخه ومصدره.</p>
+        <button class="aw-add" data-achadd>${icon('plus')} ضيفي أول إنجاز</button></div>`}
+    <p class="aw-foot">الصور بتتحفظ على جهازك بنفس نظام صور المعرض، وبتدخل في النسخة الاحتياطية.</p>
+  </div>`;
+}
+function achPickPhoto(aid){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=async()=>{
+    const f=(inp.files||[])[0]; if(!f) return;
+    try{
+      const out=await shrink(f);
+      const rec={id:uid(),blob:out.full,thumb:out.thumb,title:'',caption:'',album:'achievements',fav:false,created:Date.now(),w:out.w,h:out.h,size:out.full.size};
+      await photoPut(rec); await loadPhotos();
+      const a=achList().find(x=>x.id===aid); if(a){ a.photoId=rec.id; save(); }
+      toast('الصورة اتضافت'); render();
+    }catch(e){ toast('الصورة مش اتضافت'); }
+  };
+  inp.click();
+}
+function achForm(){
+  const id=uid();
+  const m=modal({title:'إنجاز جديد', body:`
+    <div class="field"><label>النوع</label><div class="chips" id="achKind">
+      ${Object.keys(ACH_KINDS).map((k,i)=>`<button type="button" class="chip ${i===0?'on':''}" data-akind="${k}">${ACH_KINDS[k].e} ${ACH_KINDS[k].n}</button>`).join('')}
+    </div></div>
+    <div class="field"><label>عنوان الإنجاز</label><input class="inp" id="achTitle" placeholder="مثلاً: شهادة تفوق في الكيمياء"></div>
+    <div class="field"><label>مين/إيه المصدر</label><input class="inp" id="achFrom" placeholder="مثلاً: المدرسة — أ. محمد"></div>
+    <div class="field"><label>التاريخ</label><input class="inp" type="date" id="achDate" value="${todayISO()}"></div>
+    <div class="field"><label>وصف قصير</label><textarea class="inp" id="achNote" rows="3" placeholder="حاجة تفتكريها بعدين"></textarea></div>
+    <div class="field"><label>الصورة</label>
+      <button class="btn block" id="achPhoto">${icon('upload')} ارفعي صورة الشهادة</button>
+      <div class="tiny mut" id="achPhotoState" style="margin-top:6px">لسه مفيش صورة</div></div>`,
+    footer:`<button class="btn" data-c>إلغاء</button><button class="btn pri" data-s>احفظي</button>`});
+  const mm=_modalStack[_modalStack.length-1];
+  let kind='cert', photoId=null;
+  q('[data-c]',mm).onclick=()=>closeModal(mm);
+  q('#achKind',mm).onclick=e=>{
+    const b=e.target.closest('[data-akind]'); if(!b) return;
+    kind=b.dataset.akind; qq('#achKind .chip',mm).forEach(c=>c.classList.remove('on')); b.classList.add('on');
+  };
+  q('#achPhoto',mm).onclick=()=>{
+    const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+    inp.onchange=async()=>{
+      const f=(inp.files||[])[0]; if(!f) return;
+      try{
+        const out=await shrink(f);
+        const rec={id:uid(),blob:out.full,thumb:out.thumb,title:'',caption:'',album:'achievements',fav:false,created:Date.now(),w:out.w,h:out.h,size:out.full.size};
+        await photoPut(rec); await loadPhotos();
+        photoId=rec.id;
+        q('#achPhotoState',mm).textContent='الصورة جاهزة ✓';
+        q('#achPhotoState',mm).style.color='#2ee6c4';
+      }catch(e){ q('#achPhotoState',mm).textContent='الصورة مش اترفعت — جرّبي تانية'; }
+    };
+    inp.click();
+  };
+  q('[data-s]',mm).onclick=()=>{
+    const title=q('#achTitle',mm).value.trim();
+    if(!title){ toast('اكتبي عنوان الإنجاز'); return; }
+    achList().unshift({id, title, kind, from:q('#achFrom',mm).value.trim(), date:q('#achDate',mm).value||todayISO(),
+      note:q('#achNote',mm).value.trim(), photoId, created:Date.now()});
+    save(); closeModal(mm); render();
+    toast('اتضاف على حيطتك 🏅');
+    try{ addXP(3,'إنجاز على الحيطة'); }catch(e){}
+  };
+}
+function achView(a){
+  if(!a) return;
+  const k=ACH_KINDS[a.kind]||ACH_KINDS.cert;
+  const m=modal({title:esc(a.title||'إنجاز'), body:`
+    ${a.photoId? `<div id="achBig" class="aw-bigimg"></div>` : ''}
+    <div class="chips" style="margin:10px 0"><span class="chip">${k.e} ${esc(k.n)}</span>${a.from?`<span class="chip">${esc(a.from)}</span>`:''}${a.date?`<span class="chip">${esc(fmtFull(a.date))}</span>`:''}</div>
+    ${a.note? `<p class="small" style="color:var(--txt-2);white-space:pre-wrap;line-height:1.9;margin:0">${esc(a.note)}</p>`:''}`,
+    footer:`<button class="btn" data-c>إغلاق</button>`});
+  const mm=_modalStack[_modalStack.length-1];
+  q('[data-c]',mm).onclick=()=>closeModal(mm);
+  if(a.photoId) ensureURL({id:a.photoId},'full').then(u=>{ const b=document.getElementById('achBig'); if(b&&u) b.innerHTML=`<img src="${u}" alt="" style="width:100%;display:block;border-radius:14px">`; });
+}
+async function hydrateAchPhotos(){
+  const els=[...document.querySelectorAll('[data-achimg]')];
+  for(const el of els){
+    const id=el.dataset.achimg; if(!id) continue;
+    const u=await ensureURL({id},'thumb');
+    if(u){ el.innerHTML=`<img src="${u}" alt="" style="width:100%;height:100%;object-fit:cover">`; el.classList.add('has'); }
+  }
+}
+document.addEventListener('click',e=>{
+  const add=e.target.closest('[data-achadd]');
+  if(add){ e.preventDefault(); achForm(); return; }
+  const op=e.target.closest('[data-achopen]');
+  if(op && !e.target.closest('[data-achdel]')){ achView(achList().find(x=>x.id===op.dataset.achopen)); return; }
+  const del=e.target.closest('[data-achdel]');
+  if(del){ e.preventDefault(); e.stopPropagation();
+    confirmBox('تحذفي الإنجاز من الحيطة؟',()=>{
+      const a=achList().find(x=>x.id===del.dataset.achdel);
+      S.achWall=achList().filter(x=>x.id!==del.dataset.achdel); save(); render(); toast('اتشال');
+    },{danger:true});
+    return; }
+});
 
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
