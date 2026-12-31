@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310255">
+<meta name="amool-build" content="202612310258">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1391,6 +1391,19 @@ body[data-th="spirit"] .grain{opacity:.2}
   background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35)}
 .gal-cell .gal-play{font-size:.9em}
 .v-stage video{border-radius:14px;background:#000}
+
+/* ===== مقارنة الفترات ===== */
+.cmp-card{background:linear-gradient(160deg,rgba(124,107,255,.1),rgba(46,230,196,.05) 60%,transparent),var(--card)}
+.cmp-head,.cmp-row{display:grid;grid-template-columns:1.4fr .7fr .7fr .7fr;gap:6px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line)}
+.cmp-head{border-bottom:1px solid var(--line);font-size:.62em;color:var(--mut);padding-bottom:5px}
+.cmp-row:last-of-type{border-bottom:0}
+.cmp-lb{font-size:.74em;color:var(--txt-2)}
+.cmp-now{font-size:.78em;font-weight:700;text-align:center}
+.cmp-prev{font-size:.72em;color:var(--mut);text-align:center}
+.cmp-d{font-size:.66em;text-align:center;color:var(--mut)}
+.cmp-d.ok{color:#2ee6c4}
+.cmp-d.warn{color:#fbbf24}
+.cmp-foot{font-size:.58em;color:var(--mut);margin-top:8px;text-align:center;letter-spacing:.2px}
 
 </style>
 </head>
@@ -7562,6 +7575,7 @@ function viewReports(){
     ${r.habitRows.length? r.habitRows.map(h=>`<div class="kv"><span>${esc(h.name)}</span><b>${arNum(h.n)}/${arNum(r.days)} · سلسلة ${arNum(h.streak)}</b></div>`).join('') : '<p class="small mut" style="margin:0">مفيش عادات</p>'}</div>
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>الأهداف</h2></div>
     ${goals.length? goals.map(g=>`<div style="padding:6px 0"><div class="row between small"><span>${esc(g.name)}</span><span class="mut">${arNum(g.p)}%</span></div>${bar(g.p,'sm')}</div>`).join('') : '<p class="small mut" style="margin:0">مفيش أهداف</p>'}</div>
+  ${(typeof reportCompareHTML==='function')? reportCompareHTML() : ''}
   <div class="card"><div class="sec-head"><h2>ملخص مالي</h2></div>
     <div class="kv"><span>مصروف الشهر</span><b class="money-neg">${arNum(Math.round(m.out))}</b></div>
     <div class="kv"><span>دخل الشهر</span><b class="money-pos">${arNum(Math.round(m.inc))}</b></div>
@@ -10373,6 +10387,69 @@ document.addEventListener('click',e=>{
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-importbank]')){ e.preventDefault(); if(typeof importBankFile==='function') importBankFile(); }
 });
+
+/* ---- view-reportcmp.js ---- */
+/* ================= مقارنة الفترات — الفترة الحالية مقابل اللي فاتت ================= */
+/* كل رقم من بيانات مسجّلة. مفيش تقدير ولا رقم مخترع. */
+function cmpStats(from, to){
+  const inR = d => d && d>=from && d<=to;
+  const sess=(S.sessions||[]).filter(x=>inR(x.date));
+  const mins=sum(sess,x=>+x.minutes||0);
+  const tasks=(S.tasks||[]).filter(t=>t.done && t.doneAt && inR(String(t.doneAt).slice(0,10)));
+  let habits=0; (S.habits||[]).forEach(h=>{ Object.keys(h.checks||{}).forEach(d=>{ if(h.checks[d] && inR(d)) habits++; }); });
+  let prayers=0; Object.keys(S.spirit&&S.spirit.prayers||{}).forEach(d=>{ if(!inR(d)) return; const p=S.spirit.prayers[d]||{};
+    prayers += PRAYERS.filter(x=>p[x.k]&&p[x.k]!=='missed').length; });
+  const xp=sum((S.rewards&&S.rewards.log)||[],l=>{ const d=new Date(l.at||0); const iso=isoOf(d); return inR(iso)? (+l.n||0) : 0; });
+  const journal=(S.journal||[]).filter(j=>inR(j.date)).length;
+  const fajr=(()=>{ let n=0; Object.keys(S.spirit&&S.spirit.prayers||{}).forEach(d=>{ if(inR(d) && (S.spirit.prayers[d]||{}).fajr) n++; }); return n; })();
+  return {mins, tasks:tasks.length, habits, prayers, xp, journal, fajr, days:0};
+}
+function cmpPeriods(tab){
+  const days = tab==='day'?1: tab==='week'?7:30;
+  const t=todayISO();
+  const curTo=t, curFrom=addDays(t,-(days-1));
+  const prevTo=addDays(curFrom,-1), prevFrom=addDays(prevTo,-(days-1));
+  return {days, curFrom, curTo, prevFrom, prevTo, cur:cmpStats(curFrom,curTo), prev:cmpStats(prevFrom,prevTo)};
+}
+function cmpRow(label, a, b, unit){
+  const d=a-b;
+  const pctv = b>0? Math.round(d/b*100) : (a>0? 100 : 0);
+  const up = d>0, flat = d===0;
+  const cls = flat? '' : (up? 'ok' : 'warn');
+  const arrow = flat? '=' : (up? '▲' : '▼');
+  return `<div class="cmp-row">
+    <span class="cmp-lb">${esc(label)}</span>
+    <span class="cmp-now">${arNum(a)}${unit||''}</span>
+    <span class="cmp-prev">${arNum(b)}${unit||''}</span>
+    <span class="cmp-d ${cls}">${arrow} ${arNum(Math.abs(pctv))}٪</span>
+  </div>`;
+}
+function reportCompareHTML(){
+  const tab=REP_TAB||'week';
+  const c=cmpPeriods(tab);
+  const name=tab==='day'?'النهاردة':tab==='week'?'الأسبوع ده':'الشهر ده';
+  const before=tab==='day'?'إمبارح':tab==='week'?'الأسبوع اللي فات':'الشهر اللي فات';
+  const noData = c.prev.mins===0 && c.prev.tasks===0 && c.prev.habits===0;
+  const strong=[], weak=[];
+  [['وقت المذاكرة',c.cur.mins,c.prev.mins,' دقيقة'],['مهام خلصتيها',c.cur.tasks,c.prev.tasks,''],
+   ['عادات علّمتيها',c.cur.habits,c.prev.habits,''],['صلوات في وقتها',c.cur.prayers,c.prev.prayers,''],
+   ['نقاط كسبتيها',c.cur.xp,c.prev.xp,''],['تدوينات',c.cur.journal,c.prev.journal,'']].forEach(([l,a,b,u])=>{
+    if(a>b && a>0) strong.push(l); else if(a<b) weak.push(l);
+  });
+  return `<div class="card cmp-card" style="margin-bottom:12px">
+    <div class="sec-head"><h2>${esc(name)} مقابل ${esc(before)}</h2><span class="chip">${arNum(c.days)} يوم</span></div>
+    <div class="cmp-head"><span class="cmp-lb"></span><span class="cmp-now">${esc(name)}</span><span class="cmp-prev">${esc(before)}</span><span class="cmp-d"></span></div>
+    ${cmpRow('وقت المذاكرة',c.cur.mins,c.prev.mins,' د')}
+    ${cmpRow('مهام خلصتيها',c.cur.tasks,c.prev.tasks,'')}
+    ${cmpRow('عادات علّمتيها',c.cur.habits,c.prev.habits,'')}
+    ${cmpRow('صلوات في وقتها',c.cur.prayers,c.prev.prayers,'')}
+    ${cmpRow('نقاط كسبتيها',c.cur.xp,c.prev.xp,'')}
+    ${cmpRow('تدوينات',c.cur.journal,c.prev.journal,'')}
+    ${noData? `<p class="u-note" style="color:#a99a7e">مفيش بيانات كفاية في الفترة اللي فاتت عشان المقارنة تبقى عادلة — لسه بدري.</p>`
+      : `<p class="u-note">${strong.length? 'أحسن من اللي فات: '+esc(strong.slice(0,3).join(' · ')) : 'مفيش حاجة زادت عن الفترة اللي فاتت.'}${weak.length? ' · أقل: '+esc(weak.slice(0,3).join(' · ')) : ''}</p>`}
+    <div class="cmp-foot">${esc(fmtD(c.prevFrom))} — ${esc(fmtD(c.prevTo))} مقابل ${esc(fmtD(c.curFrom))} — ${esc(fmtD(c.curTo))}</div>
+  </div>`;
+}
 
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
