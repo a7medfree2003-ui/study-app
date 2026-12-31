@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311238">
+<meta name="amool-build" content="202612311241">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2502,6 +2502,37 @@ body[data-th="spirit"] .grain{opacity:.2}
 .ws-foot .btn{flex:1}
 .ws-res{margin-bottom:14px}
 
+/* ================= ADVISOR ================= */
+.ad-head{border-radius:24px;padding:18px 16px;margin:12px 0 14px;
+  background:radial-gradient(120% 120% at 0% 0%,rgba(155,140,255,.26),transparent 55%),radial-gradient(120% 120% at 100% 100%,rgba(255,212,121,.14),transparent 60%),linear-gradient(160deg,#141129,#08070f);
+  border:1px solid rgba(155,140,255,.22)}
+.ad-head h1{font-size:1.38em;margin:8px 0 6px}
+.ad-head p{font-size:.76em;line-height:1.7;color:#b2abc9;margin:0}
+.ad-tag{font-size:.6em;letter-spacing:.14em;color:#d6caff;background:rgba(155,140,255,.16);border:1px solid rgba(155,140,255,.32);padding:4px 9px;border-radius:999px;font-weight:700}
+.ad-sec{margin-bottom:18px}
+.ad-sec h2{font-size:.95em;margin:0 0 9px}
+.ad-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:12px;margin-bottom:9px}
+.ad-ct{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85em}
+.ad-chip{font-size:.62em;color:#cfc4ff;background:rgba(155,140,255,.16);padding:2px 8px;border-radius:999px}
+.ad-p{font-size:.7em;color:#a9a3c0;line-height:1.65;margin:6px 0 8px}
+.ad-prev{background:rgba(0,0,0,.22);border-radius:11px;padding:8px 10px;margin-bottom:9px}
+.ad-pv{display:flex;gap:8px;font-size:.66em;padding:3px 0;align-items:center}
+.ad-pv s{text-decoration:none;color:#8d87a3;flex:0 0 76px}
+.ad-pv b{font-weight:500;color:#ddd8ee}
+.ad-btns{display:flex;gap:7px}
+.ad-ok{flex:1;font-size:.72em;font-weight:700;padding:9px;border-radius:11px;border:0;cursor:pointer;background:linear-gradient(135deg,#9b8cff,#7c6bff);color:#0b0915}
+.ad-no{flex:1;font-size:.72em;padding:9px;border-radius:11px;cursor:pointer;color:#c9c3de;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
+.ad-row{display:flex;gap:8px;align-items:center;padding:9px 10px;border-radius:12px;margin-bottom:7px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.ad-rb{flex:1;min-width:0}
+.ad-rb b{display:block;font-size:.78em}
+.ad-rb s{display:block;text-decoration:none;font-size:.62em;color:#8d87a3}
+.ad-mini{font-size:.62em;padding:5px 9px;border-radius:8px;cursor:pointer;color:#c9c3de;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.ad-line{font-size:.72em;line-height:1.85;color:#c2bcd6;margin:0 0 3px}
+.ad-hint{font-size:.7em;color:#8d87a3;margin:4px 0}
+.ad-note{font-size:.66em;color:#ffd479;margin:4px 0 0}
+.ad-foot{display:flex;gap:8px;margin:14px 0}
+.ad-foot .btn{flex:1;font-size:.66em}
+
 </style>
 </head>
 <body>
@@ -2994,6 +3025,7 @@ const SECTIONS = [
   {k:'projects',n:'المشاريع',            ic:'target',    r:'/projects'},
   {k:'skills',  n:'المهارات',             ic:'chart',     r:'/skills'},
   {k:'workspace',n:'مساحة العمل',          ic:'note',      r:'/workspace'},
+  {k:'advisor', n:'مستشار الأكاديمية',     ic:'ai',        r:'/advisor'},
   {k:'tasks', n:'المهام والتخطيط',        ic:'check',    r:'/tasks'},
   {k:'calendar',n:'التقويم والمواعيد',    ic:'cal',      r:'/calendar'},
   {k:'life',  n:'حياتي الشخصية',          ic:'heart',    r:'/life'},
@@ -3289,6 +3321,9 @@ const XRELATED = {
   '/skills':[['/courses','الكورسات'],['/projects','المشاريع']],
   '/goals':[['/tasks','المهام'],['/projects','المشاريع']],
   '/workspace':[['/notes','الملاحظات'],['/library','المكتبة'],['/courses','الكورسات']],
+  '/advisor':[['/ai','المساعد الذكي'],['/courses','الكورسات'],['/tasks','المهام']],
+  '/ai':[['/advisor','مستشار الأكاديمية']],
+  '/courses':[['/advisor','مستشار الأكاديمية'],['/projects','المشاريع'],['/skills','المهارات']],
   '/notes':[['/workspace','مساحة العمل'],['/reader','قارئ المستندات']],
   '/library':[['/workspace','مساحة العمل'],['/reader','قارئ المستندات']]
 };
@@ -14131,6 +14166,168 @@ function viewWorkspace(){
   return html;
 }
 
+/* ---- view-advisor.js ---- */
+/* ================= AMOL ADVISOR · اقتراحات بموافقة ================= */
+/* كل حاجة هنا بتتحسب محليًا من بياناتها. مفيش أي تعديل للبيانات قبل ضغط «اعتماد».
+   مفيش مفاتيح ولا اتصال بأي خدمة خارجية. */
+
+function advDismissed(){ if(!Array.isArray(S.settings.advDismissed)) S.settings.advDismissed=[]; return S.settings.advDismissed; }
+
+function viewAdvisorRoute(){ return viewAdvisor(); }
+
+/* ---------- ١) خطة تعلّم لكورس: من وحداته ودروسه الحقيقية ---------- */
+function advCoursePlan(cid){
+  const c=(acad().courses||[]).find(x=>x.id===cid); if(!c) return null;
+  const lessons=crsLessons(c).filter(x=>!x.l.done);
+  if(!lessons.length) return null;
+  const perDay=Math.min(3, Math.max(1, Math.ceil(lessons.length/7)));
+  const items=[];
+  let day=todayISO(), i=0;
+  lessons.slice(0,21).forEach(x=>{
+    if(i && i%perDay===0) day=addDays(day,1);
+    items.push({kind:'task', title:'درس: '+x.l.title+' — '+c.name, due:day, min:x.l.min||0});
+    i++;
+  });
+  return {cid, name:c.name, items};
+}
+
+/* ---------- ٢) اكتشاف ضغط الجدول ---------- */
+function advOverload(){
+  const t=todayISO();
+  const days={};
+  (S.tasks||[]).filter(x=>!x.done && x.due).forEach(x=>{
+    const k=x.due; (days[k]=days[k]||[]).push(x);
+  });
+  const heavy=Object.keys(days).filter(k=>days[k].length>=4 && diffDays(t,k)>=0 && diffDays(t,k)<=14)
+    .sort().map(k=>({d:k, n:days[k].length, tasks:days[k]}));
+  const overdue=(S.tasks||[]).filter(x=>!x.done && x.due && x.due<t);
+  const moves=[];
+  heavy.forEach(h=>{
+    const extra=h.tasks.slice().sort((a,b)=>({high:0,mid:1,low:2}[a.prio||'mid']-({high:0,mid:1,low:2}[b.prio||'mid'])))
+      .slice(Math.ceil(h.n/2));
+    extra.forEach(x=>{ moves.push({id:x.id, title:x.title, from:x.due, to:addDays(x.due,1)}); });
+  });
+  return {heavy, overdue, moves};
+}
+
+/* ---------- ٣) تقرير أسبوعي من البيانات ---------- */
+function advWeekly(){
+  const t=todayISO();
+  const inWeek=d=>diffDays(t,d)>=0 && diffDays(t,d)<7;
+  const mins=sum((S.sessions||[]).filter(x=>inWeek(x.date)), x=>+x.minutes||0);
+  const doneTasks=(S.tasks||[]).filter(x=>x.done && x.doneAt && inWeek(String(x.doneAt).slice(0,10))).length;
+  const openTasks=(S.tasks||[]).filter(x=>!x.done).length;
+  const late=(S.tasks||[]).filter(x=>!x.done && x.due && x.due<t).length;
+  const courses=(acad().courses||[]).map(c=>({n:c.name, p:crsPct(c)}));
+  const best=courses.slice().sort((a,b)=>b.p-b.p)[0];
+  const projs=(prjAll()||[]).filter(p=>(p.status||'active')==='active').map(p=>({n:p.name,p:prjPct(p)}));
+  const skills=(acad().skills||[]).filter(s=>(+s.level||0)<50).map(s=>s.name);
+  const lines=[];
+  lines.push('مذاكرة الأسبوع: '+arNum(Math.round(mins/60))+' ساعة ('+arNum(mins)+' دقيقة).');
+  lines.push('مهام خلصتيها: '+arNum(doneTasks)+' · مفتوحة: '+arNum(openTasks)+(late? ' · متأخرة: '+arNum(late):'')+'.');
+  if(best) lines.push('أقوى كورس عندك دلوقتي: '+best.n+' ('+arNum(best.p)+'٪).');
+  if(projs.length) lines.push('مشاريع شغّالة: '+arNum(projs.length)+' — أقربها للخلاص: '+projs.sort((a,b)=>b.p-a.p)[0].n+' ('+arNum(projs[0].p)+'٪).');
+  if(skills.length) lines.push('مهارات محتاجة دفع: '+skills.slice(0,3).join(' · ')+'.');
+  lines.push(mins>=300? 'إيقاعك حلو — حافظي عليه.' : 'لو تقدري تضيفي جلسة مذاكرة واحدة كمان، الفرق هيبان الأسبوع الجاي.');
+  return lines;
+}
+
+function viewAdvisor(){
+  const plans=(acad().courses||[]).filter(c=>(c.status||'active')==='active')
+    .map(c=>({c, plan:advCoursePlan(c.id)})).filter(x=>x.plan);
+  const ov=advOverload();
+  const report=advWeekly();
+  const dis=advDismissed();
+
+  const html=`<div class="ad-head">
+    <span class="ad-tag">ADVISOR · بموافقتك</span>
+    <h1>مستشار الأكاديمية</h1>
+    <p>اقتراحات محسوبة من بياناتك انتي، على جهازك. مفيش أي حاجة بتتغيّر غير لما تدوسي «اعتماد».</p>
+  </div>
+
+  <div class="ad-sec"><h2>📘 خطة تعلّم للكورسات الشغّالة</h2>
+    ${plans.length? plans.map(({c,plan})=>{
+      const key='plan:'+c.id;
+      if(dis.includes(key)) return `<div class="ad-row"><div class="ad-rb"><b>${esc(c.name)}</b><s>اتجاهلت</s></div>
+        <button class="ad-mini" data-adundo="${key}">رجّعيها</button></div>`;
+      return `<div class="ad-card">
+        <div class="ad-ct"><b>${esc(c.name)}</b><span class="ad-chip">${arNum(plan.items.length)} مهمة</span></div>
+        <p class="ad-p">خطة مقترحة: ${arNum(plan.items.length)} درس على ${arNum(new Set(plan.items.map(i=>i.due)).size)} يوم، بترتيب وحدات الكورس.</p>
+        <div class="ad-prev">${plan.items.slice(0,4).map(i=>`<div class="ad-pv"><s>${esc(fmtD(i.due))}</s><b>${esc(i.title.slice(0,44))}</b></div>`).join('')}
+          ${plan.items.length>4? `<div class="ad-pv"><s>…</s><b>+${arNum(plan.items.length-4)} كمان</b></div>`:''}</div>
+        <div class="ad-btns"><button class="ad-ok" data-adplan="${c.id}">اعتماد الخطة</button>
+          <button class="ad-no" data-addis="${key}">تجاهل</button></div>
+      </div>`;
+    }).join('') : `<p class="ad-hint">مفيش كورسات شغّالة بدروس لسه — ضيفي كورس أو دروس الأول.</p>`}
+  </div>
+
+  <div class="ad-sec"><h2>🗓️ ضغط الجدول</h2>
+    ${ov.heavy.length? `<div class="ad-card">
+      <div class="ad-ct"><b>${arNum(ov.heavy.length)} يوم مزدحم</b><span class="ad-chip">${arNum(ov.moves.length)} اقتراح نقل</span></div>
+      <p class="ad-p">أيام فيها ٤ مهام أو أكتر خلال أسبوعين. الاقتراح: تنقلي أقل حاجة أولوية لبكرة.</p>
+      <div class="ad-prev">${ov.moves.slice(0,5).map(m=>`<div class="ad-pv"><s>${esc(fmtD(m.from))} → ${esc(fmtD(m.to))}</s><b>${esc((m.title||'').slice(0,40))}</b></div>`).join('')}</div>
+      <div class="ad-btns"><button class="ad-ok" data-admoves>اعتماد النقل</button></div>
+    </div>` : `<p class="ad-hint">مفيش أيام مزدحمة خلال أسبوعين 👍</p>`}
+    ${ov.overdue.length? `<p class="ad-note">عندك ${arNum(ov.overdue.length)} مهمة متأخرة — التأجيل متاح من صفحة المهام.</p>`:''}
+  </div>
+
+  <div class="ad-sec"><h2>📊 تقرير الأسبوع</h2>
+    <div class="ad-card report">
+      ${report.map(l=>`<p class="ad-line">• ${esc(l)}</p>`).join('')}
+      <div class="ad-btns"><button class="ad-no" data-adcopy>حفظ التقرير في ملاحظاتي</button></div>
+    </div>
+  </div>
+
+  <div class="ad-foot"><a class="btn ghost" href="#/ai">المساعد الذكي</a>
+    <a class="btn ghost" href="#/courses">الكورسات</a>
+    <a class="btn ghost" href="#/tasks">المهام</a></div>
+  <div style="height:18px"></div>`;
+
+  after(()=>{
+    q('#view').onclick=e=>{
+      const t=e.target;
+      const ap=t.closest('[data-adplan]');
+      if(ap){
+        const plan=advCoursePlan(ap.dataset.adplan); if(!plan) return;
+        confirmBox('هيتضاف '+arNum(plan.items.length)+' مهمة لمهامك بمواعيد الخطة — موافقة؟',()=>{
+          S.tasks=S.tasks||[];
+          let n=0;
+          plan.items.forEach(i=>{
+            if(S.tasks.some(x=>!x.done && x.title===i.title)) return;
+            S.tasks.push({id:uid(),title:i.title,notes:'من خطة مستشار الأكاديمية',prio:'mid',due:i.due,
+              rec:'none',list:'',subtasks:[],done:false,courseId:plan.cid});
+            n++;
+          });
+          save(); render(); toast('اتضافت '+arNum(n)+' مهمة من الخطة');
+        });
+        return;
+      }
+      const mv=t.closest('[data-admoves]');
+      if(mv){
+        const ov2=advOverload();
+        if(!ov2.moves.length) return;
+        confirmBox('هيتغيّر موعد '+arNum(ov2.moves.length)+' مهمة — موافقة؟',()=>{
+          ov2.moves.forEach(m=>{ const x=(S.tasks||[]).find(y=>y.id===m.id); if(x){ x.due=m.to; x.deferred=(x.deferred||0)+1; } });
+          save(); render(); toast('اتظبط الجدول');
+        });
+        return;
+      }
+      if(t.closest('[data-adcopy]')){
+        const d=notesD();
+        const body=advWeekly().map(l=>'• '+l).join('\n');
+        d.items.unshift({id:uid(), title:'تقرير الأسبوع — '+fmtD(todayISO()), body, folder:(d.folders[0]||{}).id||'all',
+          pin:false, created:Date.now(), updated:Date.now()});
+        save(); toast('التقرير اتحفظ في ملاحظاتك'); return;
+      }
+      const di=t.closest('[data-addis]');
+      if(di){ advDismissed().push(di.dataset.addis); save(); render(); return; }
+      const un=t.closest('[data-adundo]');
+      if(un){ S.settings.advDismissed=advDismissed().filter(x=>x!==un.dataset.adundo); save(); render(); return; }
+    };
+  });
+  return html;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -15756,6 +15953,7 @@ function registerRoutes(){
   route('/projects/:id', viewProjectRoute);
   route('/skills', viewSkillsRoute);
   route('/workspace', viewWorkspaceRoute);
+  route('/advisor', viewAdvisorRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
