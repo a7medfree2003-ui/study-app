@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311015">
+<meta name="amool-build" content="202612311018">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1931,6 +1931,60 @@ body[data-th="spirit"] .grain{opacity:.2}
 .pv-btns svg{width:14px;height:14px}
 .pv-note{margin:8px 0 0;font-size:10.5px;color:#8ba3a8;line-height:1.8}
 
+/* ===== AMOL TIME MACHINE ===== */
+.tm-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;
+  background:radial-gradient(85% 42% at 50% 0%,rgba(255,200,90,.12),transparent 62%),
+  radial-gradient(70% 40% at 12% 100%,rgba(46,230,196,.10),transparent 62%),
+  linear-gradient(180deg,#0e0b06,#0a0b12 58%,#05060a)}
+.tm-rings{position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background:repeating-radial-gradient(circle at 50% -10%,transparent 0 44px,rgba(255,200,90,.08) 44px 45px,transparent 45px 90px)}
+.tm-hero{position:relative;z-index:2;text-align:center;padding:8px 2px 2px}
+.tm-kick{display:inline-block;font-size:10.5px;letter-spacing:2px;color:#ffd98f;padding:4px 12px;border-radius:999px;
+  background:rgba(255,200,90,.12);border:1px solid rgba(255,200,90,.3)}
+.tm-clock{margin:12px 0 4px}
+.tm-clock b{display:block;font-size:40px;line-height:1;color:#fff8e8;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 30px rgba(255,200,90,.5)}
+.tm-clock span{display:block;font-size:11px;color:#c0aa7f;margin-top:4px}
+.tm-sub{margin:6px 0 0;font-size:11.5px;color:#a99a80}
+.tm-card{position:relative;z-index:2;margin:12px 0;padding:14px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid rgba(255,200,90,.14)}
+.tm-card h3{margin:0 0 10px;font-size:13.5px;color:#fff3d9}
+.tm-rel{font-size:10px;color:#a99a80;margin-inline-start:6px}
+.tm-grid{display:flex;flex-direction:column;gap:3px}
+.tm-week{display:flex;gap:3px;flex-direction:row-reverse}
+.tm-cell{flex:1;height:16px;border-radius:4px;border:0;cursor:pointer;background:rgba(255,255,255,.06)}
+.tm-cell.l1{background:rgba(255,200,90,.25)}
+.tm-cell.l2{background:rgba(255,200,90,.5)}
+.tm-cell.l3{background:rgba(255,200,90,.78)}
+.tm-cell.l4{background:#ffc85a;box-shadow:0 0 10px rgba(255,200,90,.5)}
+.tm-cell.sel{outline:2px solid #fff;outline-offset:1px}
+.tm-legend{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:9px;color:#a99a80}
+.tm-legend i{width:12px;height:12px;border-radius:3px;display:inline-block;background:rgba(255,255,255,.06)}
+.tm-legend i.l1{background:rgba(255,200,90,.25)}.tm-legend i.l2{background:rgba(255,200,90,.5)}
+.tm-legend i.l3{background:rgba(255,200,90,.78)}.tm-legend i.l4{background:#ffc85a}
+.tm-stats{display:flex;gap:7px;margin-bottom:8px}
+.tm-stats>div{flex:1;padding:8px 3px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}
+.tm-stats b{display:block;font-size:14px;color:#fff8e8;font-variant-numeric:tabular-nums}
+.tm-stats span{font-size:8.5px;color:#a99a80}
+.tm-kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:11px;color:#cbbda3;
+  border-top:1px solid rgba(255,255,255,.04)}
+.tm-kv:first-child{border-top:0}
+.tm-kv b{color:#fff3d9;font-weight:400}
+.tm-subs{margin:4px 0}
+.tm-bars{display:flex;align-items:flex-end;gap:8px;height:110px}
+.tm-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.tm-bar i{width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#ffc85a,rgba(255,200,90,.15))}
+.tm-bar span{font-size:9px;color:#a99a80}
+.tm-bar b{font-size:9.5px;color:#fff3d9;font-variant-numeric:tabular-nums}
+.tm-wd{display:flex;align-items:flex-end;gap:6px;height:92px}
+.tm-wd>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.tm-wd i{width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#2ee6c4,rgba(46,230,196,.12))}
+.tm-wd span{font-size:8.5px;color:#a99a80}
+.tm-wd b{font-size:9px;color:#dff7f2;font-variant-numeric:tabular-nums}
+.tm-note{margin:6px 0 0;font-size:10.5px;color:#a99a80;line-height:1.8}
+.tm-foot{position:relative;z-index:2;margin-top:8px;font-size:10px;color:#8d7f68;text-align:center;line-height:1.8}
+
 </style>
 </head>
 <body>
@@ -2447,6 +2501,7 @@ const SECTIONS = [
   {k:'timeline', n:'الخط الزمني',           ic:'clock',    r:'/timeline'},
   {k:'brain',    n:'عقل أمووول',            ic:'ai',       r:'/brain'},
   {k:'privacy',  n:'مركز الخصوصية',         ic:'lock',     r:'/privacy'},
+  {k:'timemachine',n:'آلة الزمن',           ic:'clock',    r:'/timemachine'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2611,6 +2666,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/timeline"><i class="dw-ic">🧭</i><span>الخط الزمني</span></a>
       <a class="dl" data-act="closemenu" href="#/brain"><i class="dw-ic">🧠</i><span>عقل أمووول</span></a>
       <a class="dl" data-act="closemenu" href="#/privacy"><i class="dw-ic">🔐</i><span>مركز الخصوصية</span></a>
+      <a class="dl" data-act="closemenu" href="#/timemachine"><i class="dw-ic">⏳</i><span>آلة الزمن</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -12120,6 +12176,104 @@ function viewPrivacyRoute(){
   return h;
 }
 
+/* ---- view-timemachine.js ---- */
+/* ================= AMOL TIME MACHINE — آلة الزمن ================= */
+/* استعراض بصري للأيام اللي فاتت من البيانات المسجّلة: خريطة حرارية ١٢ أسبوع + تفاصيل أي يوم. */
+let TM_SEL=null;
+function tmDay(d){
+  const sess=(S.sessions||[]).filter(x=>x.date===d);
+  const mins=sum(sess,x=>+x.minutes||0);
+  const bySub={}; sess.forEach(x=>{ const s=(S.subjects||[]).find(y=>y.id===x.subjectId); const k=s?s.name:'مذاكرة'; bySub[k]=(bySub[k]||0)+(+x.minutes||0); });
+  const tasks=(S.tasks||[]).filter(x=>x.done&&x.doneAt&&String(x.doneAt).slice(0,10)===d).length;
+  const habits=(S.habits||[]).filter(h=>(h.checks||{})[d]).length;
+  const p=(S.spirit&&S.spirit.prayers&&S.spirit.prayers[d])||{};
+  const prayers=PRAYERS.filter(x=>p[x.k]&&p[x.k]!=='missed').length;
+  const xp=sum(((S.rewards&&S.rewards.log)||[]).filter(l=>isoOf(new Date(l.at||0))===d),l=>+l.n||0);
+  const journal=(S.journal||[]).some(j=>j.date===d);
+  const notes=((S.notes&&S.notes.items)||[]).filter(n=>n.date===d).length;
+  return {d, mins, bySub, tasks, habits, prayers, xp, journal, notes, any: !!(mins||tasks||habits||prayers||xp||journal||notes)};
+}
+function tmHeat(){
+  const t=todayISO(), cells=[];
+  for(let i=83;i>=0;i--) cells.push(tmDay(addDays(t,-i)));
+  return cells;
+}
+function tmLevel(m){ return m===0?0: m<30?1: m<60?2: m<120?3: 4; }
+function tmMonths(){
+  const t=parseISO(todayISO()), out=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(t.getFullYear(), t.getMonth()-i, 1);
+    const y=d.getFullYear(), mo=d.getMonth()+1;
+    const pref=y+'-'+pad(mo);
+    const mins=sum((S.sessions||[]).filter(x=>String(x.date||'').indexOf(pref)===0),x=>+x.minutes||0);
+    out.push({label:MONTHS? MONTHS[mo-1] : pref, mins, key:pref});
+  }
+  return out;
+}
+function tmWeekdays(){
+  const t=todayISO(), out=[0,1,2,3,4,5,6].map(()=>({sum:0,n:0}));
+  for(let i=0;i<56;i++){ const d=addDays(t,-i), wd=parseISO(d).getDay();
+    const m=sum((S.sessions||[]).filter(x=>x.date===d),x=>+x.minutes||0);
+    out[wd].sum+=m; out[wd].n++; }
+  return out.map((x,i)=>({wd:i, avg: x.n? Math.round(x.sum/x.n):0}));
+}
+function viewTimeMachine(){
+  const cells=tmHeat(), months=tmMonths(), wd=tmWeekdays();
+  const maxM=Math.max(1,...months.map(m=>m.mins));
+  const maxWd=Math.max(1,...wd.map(w=>w.avg));
+  const sel=tmDay(TM_SEL||todayISO());
+  const best=cells.slice().sort((a,b)=>b.mins-a.mins)[0];
+  const total=sum(cells,c=>c.mins);
+  const weeks=[]; for(let i=0;i<12;i++) weeks.push(cells.slice(i*7,(i+1)*7));
+  return `<div class="tm-wrap">
+   <div class="tm-rings"></div>
+   <div class="tm-hero">
+     <span class="tm-kick">آلة الزمن</span>
+     <div class="tm-clock"><b>${arNum(total)}</b><span>دقيقة في ١٢ أسبوع</span></div>
+     <p class="tm-sub">${best&&best.mins? 'أقوى يوم: '+esc(fmtD(best.d))+' بـ'+arNum(best.mins)+' دقيقة' : 'لسه مفيش جلسات مسجّلة'}</p>
+   </div>
+
+   <div class="tm-card"><h3>خريطة ١٢ أسبوع</h3>
+     <div class="tm-grid">${weeks.map(w=>`<div class="tm-week">${w.map(c=>`
+        <button class="tm-cell l${tmLevel(c.mins)}${(TM_SEL||todayISO())===c.d?' sel':''}" data-tmday="${c.d}" title="${esc(fmtD(c.d))}"></button>`).join('')}</div>`).join('')}</div>
+     <div class="tm-legend"><span>أقل</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>أكتر</span></div>
+     <p class="tm-note">كل مربع يوم حقيقي — لونه بعدد دقايق المذاكرة المسجّلة فيه.</p>
+   </div>
+
+   <div class="tm-card tm-day"><h3>${esc(fmtD(sel.d))} <span class="tm-rel">${esc(relDay(sel.d))}</span></h3>
+     ${sel.any? `
+       <div class="tm-stats">
+         <div><b>${arNum(sel.mins)}</b><span>دقيقة</span></div>
+         <div><b>${arNum(sel.tasks)}</b><span>مهمة</span></div>
+         <div><b>${arNum(sel.prayers)}/٥</b><span>صلوات</span></div>
+         <div><b>${arNum(sel.xp)}</b><span>نقطة</span></div>
+       </div>
+       ${Object.keys(sel.bySub).length? `<div class="tm-subs">${Object.keys(sel.bySub).map(k=>`<div class="tm-kv"><span>${esc(k)}</span><b>${arNum(sel.bySub[k])} دقيقة</b></div>`).join('')}</div>`:''}
+       <div class="tm-kv"><span>عادات</span><b>${arNum(sel.habits)}</b></div>
+       <div class="tm-kv"><span>يوميات</span><b>${sel.journal? 'كتبتي':'مفيش'}</b></div>
+       ${sel.notes? `<div class="tm-kv"><span>نوت</span><b>${arNum(sel.notes)}</b></div>`:''}
+     ` : `<p class="tm-note">اليوم ده مفيهوش أي نشاط مسجّل.</p>`}
+   </div>
+
+   <div class="tm-card"><h3>آخر ٦ شهور</h3>
+     <div class="tm-bars">${months.map(m=>`<div class="tm-bar"><i style="height:${Math.max(6,Math.round(m.mins/maxM*100))}%"></i><span>${esc(m.label)}</span><b>${arNum(m.mins)}</b></div>`).join('')}</div>
+   </div>
+
+   <div class="tm-card"><h3>أنسب أيامك</h3>
+     <div class="tm-wd">${wd.map(w=>`<div><i style="height:${Math.max(6,Math.round(w.avg/maxWd*100))}%"></i><span>${esc(DAYS[w.wd].replace('ال',''))}</span><b>${arNum(w.avg)}</b></div>`).join('')}</div>
+     <p class="tm-note">متوسط دقايق المذاكرة لكل يوم في آخر ٨ أسابيع.</p>
+   </div>
+   <div class="tm-foot">كل ده من بياناتك المحلية — مفيش أي تخمين. الأيام اللي قبل ما تبدأي تستخدمي التطبيق هتظهر فاضية.</div>
+  </div>`;
+}
+function viewTimeMachineRoute(){
+  const h=viewTimeMachine();
+  after(()=>{
+    q('#view').onclick=e=>{ const c=e.target.closest('[data-tmday]'); if(c){ TM_SEL=c.dataset.tmday; render(); } };
+  });
+  return h;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -13734,6 +13888,7 @@ function registerRoutes(){
   route('/timeline', viewTimelineRoute);
   route('/brain', viewBrainRoute);
   route('/privacy', viewPrivacyRoute);
+  route('/timemachine', viewTimeMachineRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
