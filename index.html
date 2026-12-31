@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310307">
+<meta name="amool-build" content="202612310311">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1471,6 +1471,7 @@ body[data-th="spirit"] .grain{opacity:.2}
 .fu-count b{display:block;font-size:52px;line-height:1;color:#fff;letter-spacing:-2px;
   text-shadow:0 0 30px rgba(124,107,255,.6);font-variant-numeric:tabular-nums}
 .fu-count span{display:block;font-size:14px;color:#dcd6ff;margin-top:4px}
+.fu-empty b{font-size:32px!important;letter-spacing:0!important;opacity:.85;text-shadow:0 0 22px rgba(124,107,255,.45)!important}
 .fu-count i{display:block;font-size:11px;color:#8b93b8;font-style:normal;margin-top:4px}
 .fu-sub{font-size:12px;color:#8b93b8;margin:8px 0 2px}
 .fu-card{position:relative;z-index:2;margin:12px 0;padding:14px;border-radius:18px;
@@ -10754,7 +10755,7 @@ function viewFuture(){
      <span class="fu-kick">غرفة المستقبل</span>
      ${near? `<div class="fu-count"><b>${arNum(Math.max(0,Math.round((parseISO(near.date)-parseISO(todayISO()))/864e5)))}</b><span>يوم على ${esc(near.title)}</span>
         <i>${esc(fmtD(near.date))} · ${esc(near.sub)}</i></div>`
-      : `<div class="fu-count"><b>—</b><span>مفيش امتحان أو مناسبة مسجّلة</span><i>ضيفي امتحان من الأكاديمية أو مناسبة من حياتي</i></div>`}
+      : `<div class="fu-count fu-empty"><b>لسه</b><span>مفيش امتحان أو مناسبة مسجّلة</span><i>ضيفي امتحان من الأكاديمية أو مناسبة من حياتي</i></div>`}
      <p class="fu-sub">كل اللي جاي من بياناتك: امتحاناتك، مناسباتك، مهامك، وجدولك.</p>
    </div>
 
