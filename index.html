@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311334">
+<meta name="amool-build" content="202612311337">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -14943,17 +14943,28 @@ async function cloudSignInFlow(){
   const cfg=cloudCfg(); if(!cfg||!cfg.clientId) throw new Error('إعداد الدخول ناقص');
   await cloudLoadScript('https://accounts.google.com/gsi/client');
   if(!window.google||!google.accounts||!google.accounts.id) throw new Error('مكتبة جوجل مش اتحمّلت');
+  /* بنعرض زرار جوجل الرسمي — أوثق من الـprompt في كل المتصفحات */
   return new Promise((resolve,reject)=>{
     let done=false;
+    const host=document.getElementById('gsiHost')||document.createElement('div');
+    host.id='gsiHost';
+    host.style.cssText='position:fixed;inset:0;display:grid;place-items:center;background:rgba(4,3,10,.72);z-index:9999;padding:20px';
+    host.innerHTML='<div style="background:#12101f;border:1px solid rgba(167,139,250,.35);border-radius:18px;padding:22px 18px;text-align:center;max-width:300px">'
+      + '<b style="display:block;font-size:.95em;margin-bottom:6px">تسجيل الدخول بجوجل</b>'
+      + '<p style="font-size:.7em;color:#a9a3c0;margin:0 0 14px;line-height:1.6">عشان بياناتك تتزامن بين أجهزتك</p>'
+      + '<div id="gsiBtn"></div>'
+      + '<button id="gsiCancel" style="margin-top:12px;background:transparent;border:0;color:#8d87a3;font-size:.7em;cursor:pointer">إلغاء</button></div>';
+    if(!host.parentNode) document.body.appendChild(host);
+    host.querySelector('#gsiCancel').onclick=()=>{ host.remove(); reject(new Error('اتلغى الدخول')); };
     google.accounts.id.initialize({
       client_id: cfg.clientId,
       ux_mode: 'popup',
       auto_select: false,
-      cancel_on_tap_outside: true,
       callback: async (resp)=>{
         if(done) return; done=true;
         try{
           if(!resp || !resp.credential) throw new Error('الدخول اتلغى');
+          host.remove();
           await cloudSignInWithGoogleIdToken(resp.credential);
           const r=await cloudSyncOnce();
           toast(r.ok? 'اتسجلتي واتزامنت بياناتك' : 'اتسجلتي — المزامنة هتحصل لما النت يرجع');
@@ -14961,16 +14972,7 @@ async function cloudSignInFlow(){
         }catch(e){ reject(e); }
       }
     });
-    google.accounts.id.prompt((n)=>{
-      if(n && n.isNotDisplayed && n.isNotDisplayed() && !done){
-        /* لو الـprompt اتقفل، نعرض الزرار ونضغطه برمجيًا */
-        const host=document.getElementById('gsiHost')||document.createElement('div');
-        host.id='gsiHost'; host.style.cssText='position:fixed;inset-inline-end:8px;top:8px;z-index:9999;opacity:.01';
-        if(!host.parentNode) document.body.appendChild(host);
-        google.accounts.id.renderButton(host,{theme:'outline',size:'large',locale:'ar'});
-        setTimeout(()=>{ const b=host.querySelector('div[role=button],button'); if(b) b.click(); }, 400);
-      }
-    });
+    google.accounts.id.renderButton(host.querySelector('#gsiBtn'), {theme:'filled_blue', size:'large', text:'signin_with', locale:'ar', width:240});
   });
 }
 async function cloudResumeRedirect(){ return false; }
