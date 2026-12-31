@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311321">
+<meta name="amool-build" content="202612311334">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -14839,7 +14839,8 @@ const CLOUD_CFG = {
   projectId: "amool-world",
   storageBucket: "amool-world.firebasestorage.app",
   messagingSenderId: "1092549012900",
-  appId: "1:1092549012900:web:4e2365a467913fd4fc6531"
+  appId: "1:1092549012900:web:4e2365a467913fd4fc6531",
+  clientId: "1092549012900-js9g9k90va856f0uqu8vvljcqosaqk2d.apps.googleusercontent.com"
 };
 
 /* ---- core-cloud.js ---- */
@@ -14928,56 +14929,51 @@ if(typeof window!=='undefined'){
   window.addEventListener('online', ()=>{ cloudSyncOnce().catch(()=>{}); });
 }
 
-/* ---------- واجهة الدخول بجوجل (Firebase Auth SDK — بيتحمّل وقت الدخول بس) ---------- */
+/* ---------- الدخول بجوجل عبر Google Identity Services + Firebase REST ---------- */
 function cloudLoadScript(src){
   return new Promise((res,rej)=>{
     if(document.querySelector('script[data-cloud="'+src+'"]')) return res();
     const sc=document.createElement('script');
-    sc.src=src; sc.async=true; sc.dataset.cloud=src;
+    sc.src=src; sc.async=true; sc.defer=true; sc.dataset.cloud=src;
     sc.onload=()=>res(); sc.onerror=()=>rej(new Error('مش قادرة أحمّل تسجيل جوجل — اتأكدي من النت'));
     document.head.appendChild(sc);
   });
 }
-async function cloudEnsureSdk(){
-  const cfg=cloudCfg(); if(!cfg) throw new Error('المزامنة مش متفعّلة');
-  const base='https://www.gstatic.com/firebasejs/10.12.2/';
-  await cloudLoadScript(base+'firebase-app-compat.js');
-  await cloudLoadScript(base+'firebase-auth-compat.js');
-  if(!window.firebase) throw new Error('مكتبة الدخول مش اتحمّلت');
-  if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(cfg);
-  return firebase;
-}
-async function cloudTakeUser(user){
-  const idToken=await user.getIdToken();
-  cloudSetSess({ uid:user.uid, idToken, refreshToken:user.refreshToken||'', email:user.email||'', name:user.displayName||'', at:Date.now() });
-  const r=await cloudSyncOnce();
-  try{ localStorage.removeItem('amool_cloud_pending'); }catch(e){}
-  toast(r.ok? 'اتسجلتي واتزامنت بياناتك' : 'اتسجلتي — المزامنة هتحصل لما النت يرجع');
-  render();
-}
-/* الدخول بالتحويل (أثبت من النوافذ المنبثقة على الموبايل) */
 async function cloudSignInFlow(){
-  const fb=await cloudEnsureSdk();
-  const provider=new fb.auth.GoogleAuthProvider();
-  provider.setCustomParameters({prompt:'select_account'});
-  try{ localStorage.setItem('amool_cloud_pending','1'); }catch(e){}
-  await fb.auth().signInWithRedirect(provider);
+  const cfg=cloudCfg(); if(!cfg||!cfg.clientId) throw new Error('إعداد الدخول ناقص');
+  await cloudLoadScript('https://accounts.google.com/gsi/client');
+  if(!window.google||!google.accounts||!google.accounts.id) throw new Error('مكتبة جوجل مش اتحمّلت');
+  return new Promise((resolve,reject)=>{
+    let done=false;
+    google.accounts.id.initialize({
+      client_id: cfg.clientId,
+      ux_mode: 'popup',
+      auto_select: false,
+      cancel_on_tap_outside: true,
+      callback: async (resp)=>{
+        if(done) return; done=true;
+        try{
+          if(!resp || !resp.credential) throw new Error('الدخول اتلغى');
+          await cloudSignInWithGoogleIdToken(resp.credential);
+          const r=await cloudSyncOnce();
+          toast(r.ok? 'اتسجلتي واتزامنت بياناتك' : 'اتسجلتي — المزامنة هتحصل لما النت يرجع');
+          render(); resolve(true);
+        }catch(e){ reject(e); }
+      }
+    });
+    google.accounts.id.prompt((n)=>{
+      if(n && n.isNotDisplayed && n.isNotDisplayed() && !done){
+        /* لو الـprompt اتقفل، نعرض الزرار ونضغطه برمجيًا */
+        const host=document.getElementById('gsiHost')||document.createElement('div');
+        host.id='gsiHost'; host.style.cssText='position:fixed;inset-inline-end:8px;top:8px;z-index:9999;opacity:.01';
+        if(!host.parentNode) document.body.appendChild(host);
+        google.accounts.id.renderButton(host,{theme:'outline',size:'large',locale:'ar'});
+        setTimeout(()=>{ const b=host.querySelector('div[role=button],button'); if(b) b.click(); }, 400);
+      }
+    });
+  });
 }
-/* بنكمّل الدخول لما نرجع من جوجل */
-async function cloudResumeRedirect(){
-  let pending=false; try{ pending=localStorage.getItem('amool_cloud_pending')==='1'; }catch(e){}
-  if(!pending || !cloudOn()) return false;
-  try{
-    const fb=await cloudEnsureSdk();
-    const res=await fb.auth().getRedirectResult();
-    if(res && res.user){ await cloudTakeUser(res.user); return true; }
-    /* مفيش نتيجة — نسيب العلامة عشان المحاولة الجاية */
-    return false;
-  }catch(e){ try{ localStorage.removeItem('amool_cloud_pending'); }catch(_){} toast('الدخول مكملش: '+e.message); return false; }
-}
-if(typeof window!=='undefined'){
-  window.addEventListener('load', ()=>{ setTimeout(()=>{ cloudResumeRedirect().catch(()=>{}); }, 1200); });
-}
+async function cloudResumeRedirect(){ return false; }
 
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
