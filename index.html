@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310023">
+<meta name="amool-build" content="202612310026">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1375,6 +1375,13 @@ body[data-th="spirit"] .grain{opacity:.2}
 .aw-empty p{font-size:.72em;color:#a99a7e;margin:8px 0 0;line-height:1.8}
 .aw-bigimg{margin-top:4px}
 .aw-foot{font-size:.6em;color:#8f8574;text-align:center;margin-top:12px;line-height:1.7}
+
+/* ===== كتبي ===== */
+.bk-cover{width:38px;height:50px;border-radius:8px;flex:0 0 auto;display:grid;place-items:center;font-weight:800;color:#1a1408;
+  background:linear-gradient(150deg,#e9d3a1,#c8a96a);box-shadow:inset -3px 0 0 rgba(0,0,0,.18)}
+.bk-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:6px}
+.bk-bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5ff0d4,#9b8cff)}
+.bk-bar.big{height:8px;margin-top:8px}
 
 </style>
 </head>
@@ -7281,6 +7288,7 @@ function checkChallenges(){
 function viewLibrary(){
   const lib=S.library||[];
   const html=`<div class="h1">المكتبة والملفات</div><p class="sub">${arNum(lib.length)} عنصر محفوظ على جهازك</p>
+  ${(typeof booksBlockHTML==='function')? booksBlockHTML() : ''}
   <div class="card pad0"><div class="list">${lib.slice().reverse().map(f=>`<div class="item">
     <span class="chip pri">${esc((f.kind||'ملف'))}</span>
     <div class="grow" data-openlib="${f.id}"><div class="t nowrap">${esc(f.title)}</div><div class="d">${f.kind==='رابط'?esc(f.url||''):Math.round((f.size||0)/1024)+' ك.ب'} · ${esc(fmtD(f.date))}</div></div>
@@ -10157,6 +10165,120 @@ document.addEventListener('click',e=>{
       S.achWall=achList().filter(x=>x.id!==del.dataset.achdel); save(); render(); toast('اتشال');
     },{danger:true});
     return; }
+});
+
+/* ---- view-books.js ---- */
+/* ================= كتبي — مكتبة قراءة شخصية ================= */
+function booksList(){ if(!Array.isArray(S.books)) S.books=[]; return S.books; }
+const BOOK_ST={want:{n:'عايزه',c:''},reading:{n:'بقرأه',c:'pri'},done:{n:'خلصته',c:'ok'}};
+function bookPct(b){
+  if(b.status==='done') return 100;
+  const p=+b.pages||0, r=+b.read||0;
+  if(!p) return 0;
+  return clamp(Math.round(r/p*100),0,100);
+}
+function booksStats(){
+  const l=booksList();
+  return {n:l.length, reading:l.filter(b=>b.status==='reading').length, done:l.filter(b=>b.status==='done').length,
+    want:l.filter(b=>b.status==='want').length, pages:sum(l,b=>+b.read||0)};
+}
+function readingHabit(){
+  return (S.habits||[]).find(h=>/قراء|كتاب/.test(h.name||''))||null;
+}
+function booksBlockHTML(){
+  const l=booksList();
+  const st=booksStats();
+  const hb=readingHabit();
+  const doneToday=hb && (hb.checks||{})[todayISO()];
+  return `<div class="card" style="margin-bottom:12px">
+    <div class="sec-head"><h2>كتبي</h2><span class="chip">${arNum(st.n)}</span></div>
+    ${l.length? `<div class="row between tiny mut" style="margin-bottom:8px"><span>${arNum(st.reading)} بقرأه · ${arNum(st.done)} خلصته</span><span>${arNum(st.pages)} صفحة مقروءة</span></div>`:''}
+    ${l.length? `<div class="list">${l.map(b=>{
+      const k=BOOK_ST[b.status]||BOOK_ST.want, p=bookPct(b);
+      return `<div class="item bk" style="padding-inline:0">
+        <div class="bk-cover">${esc((b.title||'ك').trim().slice(0,1))}</div>
+        <div class="grow" data-bkopen="${b.id}">
+          <div class="t" style="font-size:.88em">${esc(b.title)}</div>
+          <div class="d">${esc(b.author||'بدون مؤلف')} · <span class="chip ${k.c}" style="padding:2px 8px;font-size:.9em">${k.n}</span></div>
+          ${b.status!=='want'? `<div class="bk-bar"><i style="width:${p}%"></i></div><div class="tiny mut" style="margin-top:3px">${arNum(+b.read||0)} / ${arNum(+b.pages||0)} صفحة · ${arNum(p)}٪</div>`:''}
+        </div>
+      </div>`; }).join('')}</div>`
+    : `<p class="small mut" style="margin:0 0 8px">لسه مفيش كتب. ضيفي أول كتاب وابدئي تسجّلي صفحاتك واقتباساتك.</p>`}
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="btn sm pri grow" data-bkadd>${icon('plus')} كتاب جديد</button>
+      ${hb? `<button class="btn sm grow ${doneToday?'ghost':''}" data-bkhabit>${icon('check')} ${doneToday?'قراءة النهاردة ✓':'سجّلي القراءة'}</button>`:''}
+    </div>
+    ${hb? `<p class="tiny mut" style="margin:8px 0 0">مربوط بعادة «${esc(hb.name)}» — نفس العادة اللي في المهام.</p>`:''}
+  </div>`;
+}
+function bookForm(b){
+  const isNew=!b;
+  b=b||{id:uid(),title:'',author:'',status:'want',pages:0,read:0,notes:[],quotes:[],created:Date.now()};
+  formModal({title:isNew?'كتاب جديد':'تعديل الكتاب', values:b, submitLabel:isNew?'إضافة':'حفظ',
+    fields:[
+      {k:'title',label:'العنوان',ph:'اسم الكتاب'},
+      {k:'author',label:'المؤلف',ph:'مين كاتبه'},
+      {k:'status',label:'الحالة',type:'select',options:[{v:'want',n:'عايزه'},{v:'reading',n:'بقرأه'},{v:'done',n:'خلصته'}]},
+      {k:'pages',label:'عدد الصفحات',type:'number',def:0},
+      {k:'read',label:'قرأت كام صفحة',type:'number',def:0}
+    ],
+    submit:d=>{
+      if(!(d.title||'').trim()){ toast('اكتبي عنوان الكتاب'); return false; }
+      b.title=d.title.trim(); b.author=(d.author||'').trim(); b.status=d.status||'want';
+      b.pages=Math.max(0,+d.pages||0); b.read=clamp(+d.read||0,0,b.pages||9999);
+      if(isNew) booksList().unshift(b);
+      save(); render(); toast(isNew?'اتضاف لمكتبتك':'اتحفظ');
+    }});
+}
+function bookView(b){
+  if(!b) return;
+  const k=BOOK_ST[b.status]||BOOK_ST.want, p=bookPct(b);
+  const m=modal({title:esc(b.title), body:`
+    <div class="row between" style="margin-bottom:8px"><span class="chip ${k.c}">${k.n}</span><span class="tiny mut">${esc(b.author||'')}</span></div>
+    <div class="bk-bar big"><i style="width:${p}%"></i></div>
+    <div class="row between tiny mut" style="margin-top:6px"><span>${arNum(+b.read||0)} من ${arNum(+b.pages||0)} صفحة</span><span>${arNum(p)}٪</span></div>
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="btn sm grow" data-bkpages="-10">−١٠</button>
+      <button class="btn sm grow" data-bkpages="10">+١٠</button>
+      <button class="btn sm grow pri" data-bkpages="0">خلصت الكتاب</button>
+    </div>
+    <div class="sec-head" style="margin-top:16px"><h2>اقتباسات وملاحظات</h2><button class="btn sm" data-bkquote>${icon('plus')} اقتباس</button></div>
+    <div class="list">${(b.quotes||[]).map((q,i)=>`<div class="item" style="padding-inline:0"><span class="chip">ص ${arNum(q.page||0)}</span>
+      <div class="grow"><div class="small" style="line-height:1.8">${esc(q.text)}</div><div class="d">${esc(q.at?fmtD(q.at):'')}</div></div>
+      <button class="icon-btn" data-bkqdel="${i}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="margin:0">لسه مفيش اقتباسات</p>'}</div>`,
+    footer:`<button class="btn" data-c>إغلاق</button><button class="btn danger" data-bkdel>حذف الكتاب</button>`});
+  const mm=_modalStack[_modalStack.length-1];
+  q('[data-c]',mm).onclick=()=>closeModal(mm);
+  mm.addEventListener('click',e=>{
+    const pg=e.target.closest('[data-bkpages]');
+    if(pg){
+      if(pg.dataset.bkpages==='0'){ b.status='done'; b.read=+b.pages||b.read||0; }
+      else { const d=+pg.dataset.bkpages; b.read=clamp((+b.read||0)+d,0,+b.pages||99999); if(b.status==='want') b.status='reading'; if(b.pages && b.read>=+b.pages) b.status='done'; }
+      save(); closeModal(mm); render(); bookView(booksList().find(x=>x.id===b.id)); return;
+    }
+    if(e.target.closest('[data-bkquote]')){
+      formModal({title:'اقتباس',fields:[{k:'text',label:'الاقتباس',type:'textarea'},{k:'page',label:'رقم الصفحة',type:'number',def:b.read||0}],
+        submit:d=>{ if(!(d.text||'').trim()) return false;
+          b.quotes=b.quotes||[]; b.quotes.unshift({id:uid(),text:d.text.trim(),page:+d.page||0,at:todayISO()});
+          save(); closeModal(mm); render(); bookView(booksList().find(x=>x.id===b.id)); }});
+      return;
+    }
+    const qd=e.target.closest('[data-bkqdel]');
+    if(qd){ b.quotes.splice(+qd.dataset.bkqdel,1); save(); closeModal(mm); render(); bookView(booksList().find(x=>x.id===b.id)); return; }
+    if(e.target.closest('[data-bkdel]')){
+      confirmBox('تحذفي الكتاب من مكتبتك؟',()=>{ S.books=booksList().filter(x=>x.id!==b.id); save(); closeModal(mm); render(); },{danger:true});
+    }
+  });
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-bkadd]')){ e.preventDefault(); bookForm(null); return; }
+  const op=e.target.closest('[data-bkopen]');
+  if(op){ bookView(booksList().find(x=>x.id===op.dataset.bkopen)); return; }
+  if(e.target.closest('[data-bkhabit]')){
+    const h=readingHabit(); if(!h){ toast('مفيش عادة قراءة'); return; }
+    h.checks=h.checks||{}; h.checks[todayISO()]=1; save(); render(); toast('اتسجلت قراءة النهاردة');
+    try{ addXP(5,'قراءة'); }catch(err){}
+  }
 });
 
 /* ---- view-notif.js ---- */
