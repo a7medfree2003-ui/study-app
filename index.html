@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311922">
+<meta name="amool-build" content="202612311926">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -8616,17 +8616,31 @@ function viewHealth(){
         <p class="tiny mut" style="margin:8px 0 0">التصدير ملف نصي على جهازك — مفيش رفع لأي مكان.</p></div>`;
   } else {
     careSeed();
+    const d=todayISO();
     const grp=(k)=> (S.care.routines||[]).filter(r=>(r.tod||'any')===k);
+    const allR=(S.care.routines||[]);
+    const doneToday=allR.filter(r=>(r.checks||{})[d]).length;
+    const careStreak=(()=>{ let n=0; for(let i=0;i<400;i++){ const dd=addDays(d,-i); const ok=allR.length && allR.every(r=>(r.checks||{})[dd]); if(ok) n++; else if(i>0) break; } return n; })();
+    const week=habitRange(7).map(x=>({v:allR.filter(r=>(r.checks||{})[x]).length, l:SD[parseISO(x).getDay()]}));
+    const soon=(S.care.products||[]).map(p=>{ const left=p.expiry? diffDays(d,p.expiry):null; return {p,left}; }).filter(x=>x.left!==null && x.left<=30).sort((a,b)=>a.left-b.left);
     const block=(k,title,ic)=>`<div class="card pad0" style="margin-bottom:12px"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">${ic} ${title}</b><button class="btn sm" data-addroutine="${k}">${icon('plus')}</button></div>
       <div class="list">${grp(k).map(r=>{
         const done=(r.checks||{})[todayISO()];
         return `<div class="item"><button class="check ${done?'on':''}" data-routine="${r.id}">${icon('check')}</button>
         <div class="grow"><div class="t">${esc(r.name)}</div><div class="d">${r.freq==='weekly'?'أسبوعي':'يومي'}${(r.items||[]).length?' · '+esc(r.items.join(' · ')):''}</div></div>
         <button class="icon-btn" data-delroutine="${r.id}">${icon('trash')}</button></div>`;}).join('')||'<p class="small mut" style="padding:14px;margin:0">فاضي — ضيفي خطوة</p>'}</div></div>`;
-    body=`${block('morning','روتين الصباح','🌅')}${block('evening','روتين المساء','🌙')}${block('any','عناية عامة','✨')}
+    body=`<div class="card" style="margin-bottom:12px"><div class="row between"><div><b>عناية النهاردة</b>
+        <div class="tiny mut">${arNum(doneToday)} من ${arNum(allR.length)} خطوة${careStreak? ' · متواصلة '+arNum(careStreak)+' يوم':''}</div></div>
+        <span class="chip ${allR.length&&doneToday>=allR.length?'ok':''}">${arNum(allR.length? pct(doneToday,allR.length):0)}%</span></div>
+      <div style="margin-top:10px">${bar(allR.length? pct(doneToday,allR.length):0,'ok')}</div>
+      ${soon.length? `<div class="tiny" style="color:#fbbf24;margin-top:10px">⏳ ${soon.map(x=>esc(x.p.name)+' ('+(x.left<0?'منتهي':'باقي '+arNum(x.left)+' يوم')+')').join(' · ')}</div>`:''}</div>
+      <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>التزامك آخر ٧ أيام</h2><span class="chip tiny">${arNum(week.reduce((t,x)=>t+x.v,0))} خطوة</span></div>${chartBars(week,{h:66,vals:true})}</div>
+      ${block('morning','روتين الصباح','🌅')}${block('evening','روتين المساء','🌙')}${block('any','عناية عامة','✨')}
       <div class="card pad0"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">المنتجات</b><button class="btn sm" data-addproduct>${icon('plus')}</button></div>
-      <div class="list">${(S.care.products||[]).map(p=>`<div class="item"><div class="grow"><div class="t">${esc(p.name)}</div><div class="d">${p.opened?'فتحتيه '+esc(fmtD(p.opened)):''}${p.note?' · '+esc(p.note):''}</div></div>
-        <button class="icon-btn" data-delproduct="${p.id}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">سجّلي المنتجات اللي بتستخدميها</p>'}</div></div>`;
+      <div class="list">${(S.care.products||[]).map(p=>{ const left=p.expiry? diffDays(d,p.expiry):null; const chipTxt=left===null? '':(left<0? 'منتهي':(left<=30? 'باقي '+arNum(left)+' يوم':'صالح')); const chipCls=left!==null&&left<=30? 'warn':'ok';
+        return `<div class="item"><div class="grow"><div class="t">${esc(p.name)}</div><div class="d">${p.opened?'فتحتيه '+esc(fmtD(p.opened)):''}${p.expiry?' · ينتهي '+esc(fmtD(p.expiry)):''}${p.note?' · '+esc(p.note):''}</div></div>
+        ${chipTxt? `<span class="chip tiny ${chipCls}">${chipTxt}</span>`:''}
+        <button class="icon-btn" data-delproduct="${p.id}">${icon('trash')}</button></div>`;}).join('')||'<p class="small mut" style="padding:16px;margin:0">سجّلي المنتجات اللي بتستخدميها</p>'}</div></div>`;
   }
   const lbl=(HEALTH_TABS.find(x=>x[0]===HEALTH_TAB)||['','نظرة'])[1];
   const html = HEALTH_TAB==='overview'? healthSurface() : `<div class="dp-head">
@@ -8706,7 +8720,7 @@ function healthHandlers(){
     if(ar0){ const tod=ar0.dataset.addroutine||'any'; formModal({title:tod==='morning'?'روتين صباحي':tod==='evening'?'روتين مسائي':'روتين عناية',fields:[{k:'name',label:'اسم الروتين',ph:'غسول + مرطب'},{k:'items',label:'الخطوات (بفاصلة)',ph:'غسول، تونر، مرطب'},{k:'freq',label:'التكرار',type:'select',options:[{v:'daily',n:'يومي'},{v:'weekly',n:'أسبوعي'}]}],submit:d=>{if(!d.name)return false;S.care.routines=S.care.routines||[];S.care.routines.push({id:uid(),tod,name:d.name,freq:d.freq||'daily',items:(d.items||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean),checks:{}});save();render();}}); return; }
     const rt=e.target.closest('[data-routine]'); if(rt){ const r=S.care.routines.find(x=>x.id===rt.dataset.routine); r.checks=r.checks||{}; r.checks[todayISO()]=!r.checks[todayISO()]; save(); render(); return; }
     const dr=e.target.closest('[data-delroutine]'); if(dr){ S.care.routines=S.care.routines.filter(x=>x.id!==dr.dataset.delroutine); save(); render(); return; }
-    if(e.target.closest('[data-addproduct]')){ formModal({title:'منتج',fields:[{k:'name',label:'اسم المنتج'},{k:'opened',label:'تاريخ الفتح',type:'date'},{k:'note',label:'ملاحظة'}],submit:d=>{if(!d.name)return false;S.care.products=S.care.products||[];S.care.products.push({id:uid(),...d});save();render();}}); return; }
+    if(e.target.closest('[data-addproduct]')){ formModal({title:'منتج',fields:[{k:'name',label:'اسم المنتج'},{k:'opened',label:'تاريخ الفتح',type:'date'},{k:'expiry',label:'تاريخ الانتهاء (اختياري)',type:'date'},{k:'note',label:'ملاحظة'}],submit:v=>{if(!v.name)return false;S.care.products=S.care.products||[];S.care.products.push({id:uid(),...v});save();render();}}); return; }
     const dp=e.target.closest('[data-delproduct]'); if(dp){ S.care.products=S.care.products.filter(x=>x.id!==dp.dataset.delproduct); save(); render(); return; }
     if(e.target.closest('[data-addmeal]')){ formModal({title:'وجبة',values:{date:todayISO(),time:new Date().toTimeString().slice(0,5)},fields:[
       {k:'kind',label:'النوع',type:'select',def:'فطار',options:[{v:'فطار',n:'فطار'},{v:'غدا',n:'غدا'},{v:'عشا',n:'عشا'},{v:'سناك',n:'سناك'}]},
