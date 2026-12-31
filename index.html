@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311349">
+<meta name="amool-build" content="202612311418">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -5346,6 +5346,49 @@ function cardForm(){
       save(); render(); toast('اتضافت');
     }});
 }
+/* مصدر البطاقة: درس أو ملاحظة أو كورس — مربوط بالعنصر الحقيقي */
+function cardSrcLabel(c){
+  const s=c&&c.src; if(!s||!s.type) return '';
+  if(s.type==='note') return '📝 '+String(s.title||'ملاحظة').slice(0,22);
+  if(s.type==='lesson') return '📚 '+String(s.title||'درس').slice(0,22);
+  if(s.type==='course') return '🎓 '+String(s.title||'كورس').slice(0,22);
+  return '';
+}
+function cardFromNote(nid){
+  const d=(typeof notesD==='function')? notesD() : (S.notes||{items:[]});
+  const n=(d.items||[]).find(x=>x.id===nid); if(!n) return false;
+  cards().push({id:uid(), lid:'', lt:'من ملاحظة', sid:(studySubj()||{}).id,
+    front:String(n.title||'ملاحظة'), back:String(n.body||'').slice(0,600),
+    box:0, due:todayISO(), at:Date.now(), src:{type:'note', id:n.id, title:n.title||'ملاحظة'}});
+  save(); toast('اتعملت بطاقة من الملاحظة'); return true;
+}
+function cardFromLesson(sid, lid){
+  const s=subj(sid); const f=s? findLecture(s,lid):null; const l=f&&f.l; if(!l) return false;
+  const notes=(l.items||[]).filter(i=>i.note||i.notes).map(i=>i.note||i.notes).join(' ');
+  cards().push({id:uid(), lid:l.id, lt:l.title||'', sid:sid,
+    front:String(l.title||'درس'), back:String(notes||l.title||'').slice(0,600),
+    box:0, due:todayISO(), at:Date.now(), src:{type:'lesson', id:l.id, title:l.title||'درس'}});
+  save(); toast('اتعملت بطاقة من الدرس'); return true;
+}
+function cardsPickerModal(kind){
+  if(kind==='note'){
+    const d=(typeof notesD==='function')? notesD() : (S.notes||{items:[]});
+    const items=(d.items||[]).slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,30);
+    if(!items.length){ toast('مفيش ملاحظات لسه'); return; }
+    const m=modal({title:'بطاقة من ملاحظة', body:`<div class="list">${items.map(n=>`<div class="item" data-note="${n.id}" style="cursor:pointer"><div class="grow"><div class="t">${esc(n.title||'بدون عنوان')}</div><div class="d">${esc(String(n.body||'').slice(0,50))}</div></div></div>`).join('')}</div>`, footer:`<button class="btn" data-close>قفل</button>`});
+    q('[data-close]',m).onclick=()=>closeModal(m);
+    m.addEventListener('click',e=>{ const it=e.target.closest('[data-note]'); if(it){ closeModal(m); if(cardFromNote(it.dataset.note)) render(); } });
+    return;
+  }
+  /* دروس */
+  const rows=[];
+  (S.subjects||[]).filter(isCourseSubject).forEach(s2=>courseLectures(s2).forEach(({l})=>rows.push({s:s2,l})));
+  if(!rows.length){ toast('مفيش دروس لسه'); return; }
+  const m=modal({title:'بطاقة من درس', body:`<div class="list">${rows.slice(0,40).map(r=>`<div class="item" data-les="${r.s.id}:${r.l.id}" style="cursor:pointer"><div class="grow"><div class="t">${esc((r.l.title||'').slice(0,40))}</div><div class="d">${esc(r.s.name||'')}</div></div></div>`).join('')}</div>`, footer:`<button class="btn" data-close>قفل</button>`});
+  q('[data-close]',m).onclick=()=>closeModal(m);
+  m.addEventListener('click',e=>{ const it=e.target.closest('[data-les]'); if(it){ const [a,b]=it.dataset.les.split(':'); closeModal(m); if(cardFromLesson(a,b)) render(); } });
+}
+
 let _cardIx=0, _cardShow=false;
 function viewCards(){
   cardsEnsure();
@@ -5354,10 +5397,14 @@ function viewCards(){
   const html=`${neoHead('31 · FLASHCARDS','فلاش كاردس','بتتولد لوحدها من أسئلة المحاضرات اللي ضفتيها — وبترجعلك بالتكرار المتباعد قبل الامتحان.')}
   <div class="row between" style="margin-bottom:10px">
     <span class="tiny mut">مستنية النهاردة <b class="neo-num">${arNum(due.length)}</b> من <b class="neo-num">${arNum(total)}</b></span>
-    <button class="btn sm ghost" data-cardnew>${icon('plus')} بطاقة</button>
+    <span class="row" style="gap:6px">
+      <button class="btn sm ghost" data-cardsrc="note">من ملاحظة</button>
+      <button class="btn sm ghost" data-cardsrc="lesson">من درس</button>
+      <button class="btn sm ghost" data-cardnew>${icon('plus')} بطاقة</button>
+    </span>
   </div>
   ${c? `<div class="neo-pan">
-    <div class="row between"><span class="neo-tag"><i></i>${esc((c.lt||'').slice(0,34))}</span><span class="tiny mut neo-num">${arNum(Math.min(_cardIx+1,due.length))} / ${arNum(due.length)}</span></div>
+    <div class="row between"><span class="neo-tag"><i></i>${esc(cardSrcLabel(c)|| (c.lt||'').slice(0,34))}</span><span class="tiny mut neo-num">${arNum(Math.min(_cardIx+1,due.length))} / ${arNum(due.length)}</span></div>
     <div class="neo-flip ${_cardShow?'on':''}" data-flip>
       <div class="neo-flip-in">
         <div class="neo-face"><div class="neo-q">${esc(c.front)}</div><div class="tiny mut" style="margin-top:10px">دوسي على البطاقة تشوفي الإجابة</div></div>
@@ -5378,6 +5425,7 @@ function viewCards(){
   after(()=>{
     q('#view').onclick=e=>{
       if(e.target.closest('[data-cardnew]')){ cardForm(); return; }
+      const cs2=e.target.closest('[data-cardsrc]'); if(cs2){ cardsPickerModal(cs2.dataset.cardsrc); return; }
       if(e.target.closest('[data-flip]')){ _cardShow=!_cardShow; render(); return; }
       const ck=e.target.closest('[data-ck]'); if(ck){ if(!c) return; _cardShow=false; if(_cardIx>=due.length-1) _cardIx=0; cardAnswer(c, ck.dataset.ck); return; }
     };
@@ -14127,6 +14175,7 @@ function viewWorkspace(){
         ${n.link&&n.link.id? `<span class="ws-chip">${esc(wsLinkLabel(n))}</span>`:''}</div>
       ${n.body? `<p>${esc((n.body||'').slice(0,140))}</p>`:''}
       <div class="ws-nf"><span>${esc(noteWhen(n.updated))}</span>
+        <button class="ws-mini" data-wscard="${n.id}">بطاقة معرفة</button>
         <button class="ws-mini" data-wslink="${n.id}">${n.link&&n.link.id? 'تغيير الربط':'ربط'}</button>
         <a class="ws-mini" href="#/notes/f/${n.folder||'all'}">فتح</a></div>
     </div>`;
@@ -14213,6 +14262,8 @@ function viewWorkspace(){
           save(); render(); toast('اتحفظ في مكتبتك'); });
         return;
       }
+      const wc=e.target.closest('[data-wscard]');
+      if(wc){ if(typeof cardFromNote==='function'){ cardFromNote(wc.dataset.wscard); } else toast('مش متاح'); return; }
       const lk=e.target.closest('[data-wslink]');
       if(lk){
         const n=wsNotes().find(x=>x.id===lk.dataset.wslink); if(!n) return;
