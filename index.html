@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612302341">
+<meta name="amool-build" content="202612310020">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1309,6 +1309,34 @@ body[data-th="spirit"] .grain{opacity:.2}
   font-family:inherit;background:linear-gradient(120deg,#5ff0d4,#9b8cff 60%,#ff9ecb);cursor:pointer}
 .qm-out{opacity:0;transition:opacity .28s ease}
 
+/* ===== AMOL OS — تخصيص المركز + الطبقات الذكية ===== */
+.os-slot{position:relative}
+.os-edit{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;padding:6px 10px;border-radius:12px;
+  background:rgba(255,255,255,.05);border:1px dashed rgba(185,166,255,.28)}
+.os-edit button{width:30px;height:28px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(185,166,255,.22);
+  color:#cfc6f5;font-size:.8em;font-family:inherit;cursor:pointer}
+.os-edit .os-ename{flex:1;font-size:.66em;color:#a9a2c9;text-align:start}
+.u-prog{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px}
+.u-prog > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5ff0d4,#9b8cff)}
+.linkbtn{background:none;border:0;color:#9b8cff;font-family:inherit;font-size:1em;text-decoration:underline;cursor:pointer;padding:0}
+
+/* ===== AMOL OS — هوية سوداء-ذهبية لمركز القيادة (فوق خلفية العالم) ===== */
+#view.th-noir .u-bg{background:radial-gradient(120% 80% at 100% 0,#1a1220 0%,#0c0a11 48%,#050409 100%)}
+#view.th-noir .u-l1{background:radial-gradient(circle at 80% 10%,#8a6a2f,transparent 62%);opacity:.32}
+#view.th-noir .u-l2{background:radial-gradient(circle at 10% 70%,#2a2350,transparent 62%);opacity:.38}
+#view.th-noir .u-garden{opacity:.35}
+#view.th-noir .u-card{background:linear-gradient(160deg,rgba(26,22,18,.88),rgba(9,8,11,.94));
+  border-color:rgba(200,169,106,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+#view.th-noir .u-card h3{color:#f0e5cf}
+#view.th-noir .u-kv{border-color:rgba(200,169,106,.13)}
+#view.th-noir .u-kv span{color:#e6dcc6}
+#view.th-noir .u-note{color:#a99a7e}
+#view.th-noir .u-btns button{background:rgba(200,169,106,.09);border:1px solid rgba(200,169,106,.26);color:#e9dcc0}
+#view.th-noir .u-btns button.pri{background:linear-gradient(120deg,#e9d3a1,#c8a96a);color:#1a1408;border-color:transparent;font-weight:700}
+#view.th-noir .u-bars i{background:linear-gradient(180deg,#e0c78d,rgba(200,169,106,.12))}
+#view.th-noir .u-top .grow span{color:#a99a7e}
+#view.th-noir .u-back{background:rgba(200,169,106,.1);border-color:rgba(200,169,106,.3);color:#e9dcc0}
+
 </style>
 </head>
 <body>
@@ -2042,6 +2070,7 @@ function render(){
     if(ok){ view=r.fn; params=ps; break; }
   }
   try{ if(raw && raw!=='/' && !raw.startsWith('/os')){ S.settings.lastRoute=raw; } }catch(e){}
+  try{ if(typeof usageTick==='function' && S.settings.onboarded) usageTick(raw); }catch(e){}
   const v=q('#view');
   const th=themeFor(raw);
   if(v){ v.className='wrap'+(th?' th-'+th:''); }
@@ -7265,6 +7294,8 @@ function viewSettings(){
     <button class="btn pri block" style="margin-top:12px" data-saveme>حفظ</button>
   </div>
 
+  ${(typeof smartSettingsCard==='function')? smartSettingsCard() : ''}
+
   ${(typeof quoteSettingsCard==='function')? quoteSettingsCard() : ''}
 
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>ترتيب الرئيسية</h2></div>
@@ -7307,7 +7338,7 @@ function viewSettings(){
     <p class="small" style="margin:0;color:var(--txt-2)">على أندرويد: افتحي الصفحة في Chrome، وبعدين من القائمة (⋮) اختاري «إضافة إلى الشاشة الرئيسية». كده بيفتح زي أي تطبيق، وبيشتغل من غير نت.</p>
     <p class="tiny mut" style="margin:8px 0 0">لو فتحتيه من ملف محفوظ، خليه في مكان ثابت ومتمسحيهوش — البيانات متخزنة في المتصفح ومربوطة بالملف.</p></div>
   <p class="tiny mut center" style="margin:16px 0 0">عالم أمووول · نسخة ١ · بيانات محلية بدون تسجيل دخول</p>`;
-  after(()=>{ settingsHandlers(); try{ if(typeof quoteSettingsBind==='function') quoteSettingsBind(q('#view')); }catch(e){} });
+  after(()=>{ settingsHandlers(); try{ if(typeof quoteSettingsBind==='function') quoteSettingsBind(q('#view')); }catch(e){} try{ if(typeof smartSettingsBind==='function') smartSettingsBind(q('#view')); }catch(e){} });
   return html;
 }
 function settingsHandlers(){
@@ -9681,39 +9712,31 @@ function osCard(){
     <div class="u-btns" style="margin-top:10px"><button data-osgo="os">مركز القيادة</button><button class="pri" data-osgo="tasks">المهام</button></div></div>`;
 }
 
+let OS_EDIT=false;
 function viewOS(){
-  const t=todayISO(), od=osOverdue(), up=osUpcoming(), pv=osPlanVsActual(), load=osLoadNext7();
-  const maxLoad=Math.max(1,...load.map(x=>x.load));
-  const groups={};
-  up.forEach(x=>{ (groups[x.d]=groups[x.d]||[]).push(x); });
+  const order=osOrder();
+  const bodies=order.map(k=>{ try{ return (OS_CARDS[k]? OS_CARDS[k]() : '')||''; }catch(e){ return ''; } });
+  const rows=[];
+  order.forEach((k,i)=>{ const h=bodies[i]; if(!h) return;
+    rows.push(`<div class="os-slot" data-osc="${k}">${h}
+      ${OS_EDIT? `<div class="os-edit">
+        <button data-osup="${k}" aria-label="فوق">▲</button>
+        <button data-osdown="${k}" aria-label="تحت">▼</button>
+        <button data-oshide="${k}" aria-label="إخفاء">✕</button>
+        <span class="os-ename">${esc(OS_NAMES[k]||k)}</span></div>`:''}</div>`);
+  });
+  const hidden=osCfg().hidden.filter(k=>OS_CARDS[k]);
   return `<div class="u-wrap">${uniBg('#f2c766')}
    <div class="u-top"><div class="u-av" style="background:linear-gradient(150deg,#f2c766,#ff9f45);color:#20160a">${icon('gear')}</div>
-     <div class="grow"><b>AMOL OS — مركز القيادة</b><span>ملخص · أحداث · ضغط · متأخرات</span></div></div>
+     <div class="grow"><b>AMOL OS — مركز القيادة</b><span>ملخص · أحداث · أهداف · ذكاء</span></div>
+     <button class="u-back" data-osedit="${OS_EDIT?'0':'1'}">${OS_EDIT?'خلصت':'تخصيص'}</button></div>
 
-   <div class="u-card u-in" style="margin-top:0"><h3>ملخص النهاردة</h3>
-     <p class="small" style="margin:0 0 10px;line-height:1.7">${esc(osSummary())}</p>
-     <div class="u-btns"><button class="pri" data-osai="اعمليلي خطة النهاردة من بياناتي">خطة النهاردة بالـAI</button><button data-osgo="reports">التقرير الأسبوعي</button></div></div>
+   ${OS_EDIT? `<div class="u-card" style="margin-top:0"><h3>تخصيص المركز</h3>
+     <p class="small mut" style="margin:0 0 8px">رتّبي الكروت بالأسهم، أو خبي اللي مش محتاجاه.</p>
+     <div class="u-btns"><button class="pri" data-osmart="1">ترتيب ذكي حسب استخدامي</button><button data-osreset="1">إرجاع الأصلي</button></div>
+     ${hidden.length? `<p class="u-note">مخفي: ${esc(hidden.map(k=>OS_NAMES[k]||k).join(' · '))} — <button class="linkbtn" data-oshows>رجّعيهم</button></p>`:''}</div>`:''}
 
-   ${osResumeHTML()}
-
-   <div class="u-card u-in"><h3>المتأخرات <span class="chip">${arNum(od.length)}</span></h3>
-     ${od.slice(0,6).map(x=>`<div class="u-task"><div class="grow"><b>${esc(x.title)}</b><span>${esc(relDay(x.due))}</span></div></div>`).join('')||'<p class="small mut" style="margin:0">مفيش مهام متأخرة</p>'}
-     ${od.length?`<div class="u-btns"><button class="pri" data-osresched="1">أجّليها للنهاردة (${arNum(od.length)})</button><button data-osgo="tasks">افتحيها بنفسي</button></div>`:''}</div>
-
-   <div class="u-card u-in"><h3>ضغط الأيام الجاية</h3>
-     <div class="u-bars">${load.map(x=>`<i style="height:${Math.max(8,Math.round(x.load/maxLoad*100))}%;background:linear-gradient(180deg,${x.load>=4?'#ff6fb5':'#7c5cff'},rgba(124,92,255,.15))" title="${esc(x.d)}"></i>`).join('')}</div>
-     <div style="display:flex;justify-content:space-between;font-size:.58em;color:#a9a2c9;margin-top:4px">${load.map(x=>`<span>${esc(DAYS[parseISO(x.d).getDay()].replace('ال',''))}</span>`).join('')}</div>
-     <p class="u-note">${load.some(x=>x.load>=4)?'فيه أيام مزدحمة — يفضل تقدّمي حاجة منها بدري.':'الأسبوع متوازن.'}</p></div>
-
-   <div class="u-card u-in"><h3>خطة vs إنجاز (٧ أيام)</h3>
-     <div class="u-kv"><span>مخطط</span><b>${arNum(pv.plan)} دقيقة</b></div>
-     <div class="u-kv"><span>منفذ فعليًا</span><b>${arNum(pv.actual)} دقيقة</b></div>
-     <div class="u-kv"><span>النسبة</span><b>${arNum(pv.pct)}٪</b></div>
-     <p class="u-note">المخطط من جدول المذاكرة، والمنفذ من جلسات المذاكرة المسجلة — مش أرقام تقديرية.</p></div>
-
-   <div class="u-card u-in"><h3>أهم الأحداث (٧ أيام)</h3>
-     ${Object.keys(groups).sort().map(d=>`<div style="margin-bottom:8px"><div class="tiny mut" style="margin-bottom:4px">${esc(relDay(d))} · ${esc(fmtD(d))}</div>
-       ${groups[d].slice(0,4).map(x=>`<div class="u-kv"><span>${esc(x.k)} — ${esc(x.n)}</span><b></b></div>`).join('')}</div>`).join('')||'<p class="small mut" style="margin:0">مفيش أحداث قريبة</p>'}</div>
+   ${rows.join('')}
 
    <div class="u-btns" style="margin-bottom:8px"><button data-osgo="life">حياتي</button><button data-osgo="academy">الأكاديمية</button><button data-osgo="settings">الإعدادات</button></div>
   </div>`;
@@ -9723,6 +9746,14 @@ function osAfter(){
   if(uniReduce()) v.classList.add('u-rm');
   qq('.u-in',v).forEach(e=>e.classList.add('in'));
   v.onclick=e=>{
+    const ed=e.target.closest('[data-osedit]'); if(ed){ OS_EDIT=ed.dataset.osedit==='1'; render(); return; }
+    const up=e.target.closest('[data-osup]'); if(up){ osMove(up.dataset.osup,-1); return; }
+    const dn=e.target.closest('[data-osdown]'); if(dn){ osMove(dn.dataset.osdown,1); return; }
+    const hd=e.target.closest('[data-oshide]'); if(hd){ osToggleCard(hd.dataset.oshide); return; }
+    const rs0=e.target.closest('[data-osreset]'); if(rs0){ osResetCfg(); return; }
+    const sh0=e.target.closest('[data-oshows]'); if(sh0){ osCfg().hidden=[]; save(); render(); return; }
+    const sm=e.target.closest('[data-osmart]'); if(sm){ osApplySmartOrder(); return; }
+    const qk=e.target.closest('[data-qk2]'); if(qk){ if(typeof osActRun==='function') osActRun(qk.dataset.qk2); return; }
     const go1=e.target.closest('[data-osgo]'); if(go1){ go(go1.dataset.osgo); return; }
     const rs=e.target.closest('[data-osresched]'); if(rs){
       const od=osOverdue(), t=todayISO();
@@ -9736,6 +9767,212 @@ function osAfter(){
   };
 }
 function viewOSRoute(){ const h=viewOS(); after(osAfter); return h; }
+
+/* ---- view-os3.js ---- */
+/* ================= AMOL OS — مركز القيادة الموسّع + طبقات ذكية ================= */
+/* الطبقات الذكية بتتعلم من استخدامها الحقيقي جوه التطبيق (عدد فتح كل قسم) — مفيش أي بيانات بتطلع بره الجهاز. */
+
+/* ---------- استخدام حقيقي ---------- */
+function usageState(){
+  if(!S.usage || typeof S.usage!=='object') S.usage={v:{},d:{},last:{}};
+  if(!S.usage.v) S.usage.v={};
+  if(!S.usage.d) S.usage.d={};
+  if(!S.usage.last) S.usage.last={};
+  return S.usage;
+}
+function usageTick(raw){
+  try{
+    const key=String(raw||'/').split('/').filter(Boolean)[0]||'home';
+    const u=usageState();
+    u.v[key]=(u.v[key]||0)+1;
+    const d=todayISO();
+    u.d[d]=(u.d[d]||0)+1;
+    u.last[key]=Date.now();
+    const days=Object.keys(u.d).sort();
+    if(days.length>120) days.slice(0,days.length-120).forEach(k=>{ delete u.d[k]; });
+  }catch(e){}
+}
+function usageTotal(){ const u=usageState(); return sum(Object.keys(u.v),k=>u.v[k]); }
+function usageTop(n){
+  const u=usageState();
+  return Object.keys(u.v).map(k=>({k, n:u.v[k], name:(SECTIONS.find(s=>s.k===k)||{}).n || k}))
+    .sort((a,b)=>b.n-a.n).slice(0, n||5);
+}
+function usageStreakDays(){
+  const u=usageState(); let n=0, d=todayISO();
+  if(!u.d[d]) d=addDays(d,-1);
+  while(u.d[d]){ n++; d=addDays(d,-1); }
+  return n;
+}
+function smartLayersOn(){ return S.settings.smartLayers!==false; }
+
+/* ---------- ترتيب بطاقات مركز القيادة ---------- */
+const OS_CARDS={
+  summary:    ()=>osSummaryCard(),
+  resume:     ()=>osResumeHTML(),
+  alerts:     ()=>osAlertsCard(),
+  overdue:    ()=>osOverdueCard(),
+  load:       ()=>osLoadCard(),
+  plan:       ()=>osPlanCard(),
+  events:     ()=>osEventsCard(),
+  goals:      ()=>osGoalsCard(),
+  achievements:()=>osAchCard(),
+  smart:      ()=>osSmartCard(),
+  shortcuts:  ()=>osShortcutsCard()
+};
+const OS_NAMES={summary:'ملخص النهاردة',resume:'استكمال من آخر نقطة',alerts:'تنبيهات مهمة',overdue:'المتأخرات',
+  load:'ضغط الأيام الجاية',plan:'خطة vs إنجاز',events:'أهم الأحداث',goals:'تقدّم الأهداف',
+  achievements:'آخر إنجازاتك',smart:'ذكاء الاستخدام',shortcuts:'اختصاراتك'};
+const OS_DEFAULT_ORDER=['summary','resume','alerts','overdue','load','plan','events','goals','achievements','smart','shortcuts'];
+function osCfg(){
+  if(!S.settings.osCards || typeof S.settings.osCards!=='object') S.settings.osCards={order:[],hidden:[]};
+  if(!Array.isArray(S.settings.osCards.order)) S.settings.osCards.order=[];
+  if(!Array.isArray(S.settings.osCards.hidden)) S.settings.osCards.hidden=[];
+  const o=S.settings.osCards;
+  OS_DEFAULT_ORDER.forEach(k=>{ if(!o.order.includes(k)) o.order.push(k); });
+  o.order=o.order.filter(k=>OS_CARDS[k]);
+  return o;
+}
+function osOrder(){ return osCfg().order.filter(k=>!osCfg().hidden.includes(k)); }
+function osMove(k,dir){
+  const o=osCfg(), i=o.order.indexOf(k), j=i+dir;
+  if(i<0||j<0||j>=o.order.length) return;
+  const t=o.order[i]; o.order[i]=o.order[j]; o.order[j]=t;
+  save(); render();
+}
+function osToggleCard(k){
+  const o=osCfg();
+  o.hidden = o.hidden.includes(k)? o.hidden.filter(x=>x!==k) : o.hidden.concat([k]);
+  save(); render();
+}
+function osApplySmartOrder(){
+  const top=usageTop(20);
+  const rank={}; top.forEach((x,i)=>rank[x.k]=i);
+  const o=osCfg();
+  o.order=o.order.slice().sort((a,b)=>{
+    const ra=(rank[a]==null?99:rank[a]), rb=(rank[b]==null?99:rank[b]);
+    return ra-rb;
+  });
+  save(); render(); toast('اتطبّق ترتيب ذكي حسب استخدامك');
+}
+function osResetCfg(){
+  S.settings.osCards={order:OS_DEFAULT_ORDER.slice(),hidden:[]};
+  save(); render(); toast('رجعت للترتيب الأصلي');
+}
+
+/* ---------- بطاقات ---------- */
+function osSummaryCard(){
+  const pv=osPlanVsActual(), od=osOverdue().length;
+  return `<div class="u-card u-in" style="margin-top:0"><h3>ملخص النهاردة</h3>
+    <p class="small" style="margin:0 0 10px;line-height:1.7">${esc(osSummary())}</p>
+    <div class="u-btns"><button class="pri" data-osai="اعمليلي خطة النهاردة من بياناتي">خطة النهاردة بالـAI</button><button data-osgo="reports">التقرير الأسبوعي</button></div>
+    <p class="u-note">${od? arNum(od)+' مهمة متأخرة · ':''}خطة الأسبوع ${arNum(pv.plan)} دقيقة والمنفذ ${arNum(pv.actual)}</p></div>`;
+}
+function osAlertsCard(){
+  if(typeof notifTop!=='function') return '';
+  const top=notifTop(3), un=notifUnread().length;
+  if(!top.length) return '';
+  return `<div class="u-card u-in"><h3>تنبيهات مهمة ${un?`<span class="chip">${arNum(un)}</span>`:''}</h3>
+    ${top.map(n=>`<div class="u-kv"><span>${esc(n.title)}</span><b></b></div>`).join('')}
+    <div class="u-btns"><button data-osgo="notifications">كل الإشعارات</button></div></div>`;
+}
+function osOverdueCard(){
+  const od=osOverdue();
+  return `<div class="u-card u-in"><h3>المتأخرات <span class="chip">${arNum(od.length)}</span></h3>
+    ${od.slice(0,6).map(x=>`<div class="u-task"><div class="grow"><b>${esc(x.title)}</b><span>${esc(relDay(x.due))}</span></div></div>`).join('')||'<p class="small mut" style="margin:0">مفيش مهام متأخرة</p>'}
+    ${od.length?`<div class="u-btns"><button class="pri" data-osresched="1">أجّليها للنهاردة (${arNum(od.length)})</button><button data-osgo="tasks">افتحيها بنفسي</button></div>`:''}</div>`;
+}
+function osLoadCard(){
+  const load=osLoadNext7(), maxLoad=Math.max(1,...load.map(x=>x.load));
+  return `<div class="u-card u-in"><h3>ضغط الأيام الجاية</h3>
+    <div class="u-bars">${load.map(x=>`<i style="height:${Math.max(8,Math.round(x.load/maxLoad*100))}%;background:linear-gradient(180deg,${x.load>=4?'#ff6fb5':'#7c5cff'},rgba(124,92,255,.15))" title="${esc(x.d)}"></i>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between;font-size:.58em;color:#a9a2c9;margin-top:4px">${load.map(x=>`<span>${esc(DAYS[parseISO(x.d).getDay()].replace('ال',''))}</span>`).join('')}</div>
+    <p class="u-note">${load.some(x=>x.load>=4)?'فيه أيام مزدحمة — يفضل تقدّمي حاجة منها بدري.':'الأسبوع متوازن.'}</p></div>`;
+}
+function osPlanCard(){
+  const pv=osPlanVsActual();
+  return `<div class="u-card u-in"><h3>خطة vs إنجاز (٧ أيام)</h3>
+    <div class="u-kv"><span>مخطط</span><b>${arNum(pv.plan)} دقيقة</b></div>
+    <div class="u-kv"><span>منفذ فعليًا</span><b>${arNum(pv.actual)} دقيقة</b></div>
+    <div class="u-kv"><span>النسبة</span><b>${arNum(pv.pct)}٪</b></div>
+    <p class="u-note">المخطط من جدول المذاكرة، والمنفذ من جلسات المذاكرة المسجلة — مش أرقام تقديرية.</p></div>`;
+}
+function osEventsCard(){
+  const up=osUpcoming(), groups={};
+  up.forEach(x=>{ (groups[x.d]=groups[x.d]||[]).push(x); });
+  return `<div class="u-card u-in"><h3>أهم الأحداث (٧ أيام)</h3>
+    ${Object.keys(groups).sort().map(d=>`<div style="margin-bottom:8px"><div class="tiny mut" style="margin-bottom:4px">${esc(relDay(d))} · ${esc(fmtD(d))}</div>
+      ${groups[d].slice(0,4).map(x=>`<div class="u-kv"><span>${esc(x.k)} — ${esc(x.n)}</span><b></b></div>`).join('')}</div>`).join('')||'<p class="small mut" style="margin:0">مفيش أحداث قريبة</p>'}</div>`;
+}
+function osGoalsCard(){
+  const gs=(S.goals||[]).filter(g=>!g.done).slice(0,4);
+  if(!gs.length) return '';
+  return `<div class="u-card u-in"><h3>تقدّم الأهداف</h3>
+    ${gs.map(g=>{ const p=goalPct(g); return `<div style="margin-bottom:8px">
+      <div class="u-kv"><span>${esc(g.title)}</span><b>${arNum(p)}٪</b></div>
+      <div class="u-prog"><i style="width:${clamp(p,0,100)}%"></i></div></div>`; }).join('')}
+    <div class="u-btns"><button data-osgo="goals">كل الأهداف</button></div></div>`;
+}
+function osAchCard(){
+  const log=(S.rewards&&S.rewards.log)||[], badges=(S.rewards&&S.rewards.badges)||[];
+  if(!log.length && !badges.length) return '';
+  return `<div class="u-card u-in"><h3>آخر إنجازاتك</h3>
+    ${log.slice(0,3).map(x=>`<div class="u-kv"><span>${esc(x.reason||'إنجاز')}</span><b>+${arNum(x.n||0)}</b></div>`).join('')}
+    <p class="u-note">${arNum(badges.length)} شارة · ${arNum(log.length)} حركة مسجّلة</p>
+    <div class="u-btns"><button data-osgo="rewards">المكافآت</button></div></div>`;
+}
+function osSmartCard(){
+  const top=usageTop(4), total=usageTotal();
+  if(!total) return '';
+  const pinned=(typeof osShortcuts==='function')? osShortcuts():[];
+  const sug=[];
+  top.forEach(x=>{
+    const sec=SECTIONS.find(s=>s.k===x.k);
+    if(sec && !pinned.includes(x.k) && sug.length<2) sug.push(x);
+  });
+  const streak=usageStreakDays();
+  return `<div class="u-card u-in"><h3>ذكاء الاستخدام</h3>
+    <p class="small mut" style="margin:0 0 8px">أكتر الأقسام اللي بتفتحيها (${arNum(total)} فتحة${streak>1?' · '+arNum(streak)+' يوم متتالي':''})</p>
+    ${top.map(x=>`<div class="u-kv"><span>${esc(x.name)}</span><b>${arNum(x.n)}</b></div>`).join('')}
+    ${smartLayersOn()? `<div class="u-btns" style="margin-top:8px">
+      ${sug.length? `<button class="pri" data-osmart="1">رتّبي مركز القيادة حسب استخدامي</button>`:''}
+      <button data-osgo="quick">اختصاراتي</button></div>
+      <p class="u-note">${sug.length? 'أكتر حاجة بتفتحيها: '+esc(sug.map(s=>s.name).join(' · ')) : 'اختصاراتك مغطية أكتر الأقسام.'}</p>`
+    : `<p class="u-note">التخصيص الذكي متوقف — تقدر تشغّله من الإعدادات.</p>`}</div>`;
+}
+function osShortcutsCard(){
+  if(typeof osShortcuts!=='function') return '';
+  const pin=osShortcuts().slice(0,4).map(k=>OS_ACTIONS.find(a=>a.k===k)).filter(Boolean);
+  if(!pin.length) return '';
+  return `<div class="u-card u-in"><h3>اختصاراتك</h3>
+    <div class="u-btns">${pin.map(a=>`<button data-qk2="${a.k}">${esc(a.n)}</button>`).join('')}</div></div>`;
+}
+
+/* ---------- إعدادات التخصيص الذكي ---------- */
+function smartSettingsCard(){
+  return `<div class="card" style="margin-bottom:12px">
+    <div class="sec-head"><h2>التخصيص الذكي</h2><span class="chip">${arNum(usageTotal())} فتحة</span></div>
+    <div class="row between"><div class="grow"><b class="small">طبقات ذكية</b>
+      <div class="tiny mut" style="margin-top:4px">بتتعلم أكتر الأقسام اللي بتفتحيها وتقترح ترتيب واختصارات. كل الحساب على جهازك.</div></div>
+      <button class="switch ${smartLayersOn()?'on':''}" data-smarttoggle></button></div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="btn sm" data-osreset2>إرجاع ترتيب مركز القيادة</button>
+      <button class="btn sm ghost" data-usageclear>مسح سجل الاستخدام</button>
+    </div>
+    <p class="tiny mut" style="margin:8px 0 0">سجل الاستخدام ده مجرد عدّاد لكل قسم — مش بيسجّل أي محتوى ولا بيطلع من الجهاز.</p>
+  </div>`;
+}
+function smartSettingsBind(root){
+  if(!root || root.dataset.smb==='1') return;
+  root.dataset.smb='1';
+  root.addEventListener('click',e=>{
+    const tg=e.target.closest('[data-smarttoggle]');
+    if(tg){ S.settings.smartLayers = !smartLayersOn(); save(); render(); toast(smartLayersOn()? 'التخصيص الذكي اتفعّل':'اتوقف'); return; }
+    const rs=e.target.closest('[data-osreset2]'); if(rs){ osResetCfg(); return; }
+    const uc=e.target.closest('[data-usageclear]');
+    if(uc){ confirmBox('تمسحي سجل الاستخدام؟ الترتيب والاختصارات هتفضل زي ما هي.',()=>{ S.usage={v:{},d:{},last:{}}; save(); render(); toast('اتمسح'); }); return; }
+  });
+}
 
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
