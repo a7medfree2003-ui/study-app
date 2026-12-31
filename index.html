@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311932">
+<meta name="amool-build" content="202612311933">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -8861,6 +8861,72 @@ function sevenAdvance(st){
   }
 }
 
+/* ---- view-today.js ---- */
+/* ================= مركز اليوم (TODAY) — ربط حقيقي بين الأقسام =================
+   بيقرا من نفس البيانات الموجودة (عادات، أدوية، مواعيد، حفظ، منتجات) — مفيش تخزين جديد. */
+function todayMinutes(hhmm){ const p=String(hhmm||'').split(':'); return (+p[0]||0)*60+(+p[1]||0); }
+function nowMinutes(){ const n=new Date(); return n.getHours()*60+n.getMinutes(); }
+function todayItems(){
+  const d=todayISO(), out=[];
+  // صلوات
+  try{ const t=todayPrayers(); PRAYERS.forEach(p=>{ if(t[p.k]) out.push({t:todayMinutes(t[p.k]), label:'صلاة '+p.n, src:'المواقيت', href:'#/spirit', ic:'🕌', kind:'prayer', key:p.k}); }); }catch(e){}
+  // عادات بوقت
+  (S.habits||[]).forEach(h=>{ if(h.paused) return; const lg=(h.log||{})[d]; if(lg&&(lg.done||lg.skipped)) return;
+    if(h.time) out.push({t:todayMinutes(h.time), label:h.name, src:'عادات', href:'#/habits/'+h.id, ic:h.icon||'🔥', kind:'habit', id:h.id}); });
+  // أدوية
+  (S.health.meds||[]).filter(m=>m.active!==false).forEach(m=>{
+    const norm=String(m.times||'').replace(/[٠-٩]/g,ch=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch)));
+    const first=norm.split(/[\/،,·]/)[0].trim();
+    const mm=first.match(/(\d{1,2})\s*([صم]?)/);
+    if(mm){ let hh=+mm[1]%12; if(String(mm[2]).indexOf('م')>=0) hh+=12; out.push({t:hh*60, label:'دواء: '+m.name+(m.dose?' · '+m.dose:''), src:'أدوية', href:'#/health', ic:'💊', kind:'med', id:m.id}); }
+  });
+  // مواعيد طبية
+  (S.health.visits||[]).filter(v=>v.date===d).forEach(v=>out.push({t:todayMinutes(v.time||'09:00'), label:'موعد: '+(v.title||v.doctor||'زيارة'), src:'مواعيد', href:'#/health', ic:'🩺', kind:'visit', id:v.id}));
+  // حفظ مستحق
+  (S.spirit.hifz||[]).filter(h=>!h.next||h.next<=d).forEach(h=>out.push({t:19*60, label:'تسميع: '+h.surah+' '+arNum(h.from)+(h.to&&+h.to!==+h.from?'–'+arNum(h.to):''), src:'الحفظ', href:'#/spirit', ic:'📖', kind:'hifz', id:h.id}));
+  // منتجات هتنتهي
+  (S.care&&S.care.products||[]).forEach(p=>{ if(!p.expiry) return; const left=diffDays(d,p.expiry); if(left<=7) out.push({t:21*60, label:(left<0?'منتج منتهي: ':'منتج قرب يخلص: ')+p.name, src:'العناية', href:'#/health', ic:'🧴', kind:'prod', id:p.id}); });
+  return out.sort((a,b)=>a.t-b.t);
+}
+function todayDone(kind,id){
+  const d=todayISO();
+  if(kind==='habit'){ const h=(S.habits||[]).find(x=>x.id===id); return !!(h&&(h.log||{})[d]&&(h.log[d].done||h.log[d].skipped)); }
+  if(kind==='med'){ const m=(S.health.meds||[]).find(x=>x.id===id); return !!(m&&(m.taken||{})[d]); }
+  if(kind==='prayer'){ const p=(S.spirit.prayers||{})[d]||{}; return !!(p[id]&&p[id]!=='missed'); }
+  if(kind==='hifz'){ const h=(S.spirit.hifz||[]).find(x=>x.id===id); return !!(h&&h.last===d); }
+  return false;
+}
+function viewToday(){
+  const d=todayISO(), items=todayItems(), now=nowMinutes();
+  const upcoming=items.filter(x=>x.t>=now-30).slice(0,10), past=items.filter(x=>x.t<now-30);
+  const doneCount=items.filter(x=>todayDone(x.kind,x.key||x.id)).length;
+  const fmt=(m)=>arNum(Math.floor(m/60))+':'+arNum(String(m%60).padStart(2,'0'));
+  const row=(x)=>`<div class="item" style="${todayDone(x.kind,x.key||x.id)?'opacity:.55':''}">
+      <span class="chip tiny">${fmt(x.t)}</span>
+      <div class="grow"><div class="t" style="font-size:.92em">${esc(x.label)}</div><div class="d">${esc(x.src)}</div></div>
+      <a class="btn sm ghost" href="${x.href}">افتحي</a></div>`;
+  return `<div class="h1">مركز اليوم</div><p class="sub">${esc(fmtD(d))} · ${esc(hijri())}</p>
+  <div class="card" style="margin-bottom:12px"><div class="row between"><div><b>النهاردة</b>
+      <div class="tiny mut">${arNum(items.length)} حاجة · خلصتي ${arNum(doneCount)}</div></div>
+      <span class="chip ${items.length&&doneCount>=items.length?'ok':''}">${arNum(items.length? pct(doneCount,items.length):0)}%</span></div>
+    <div style="margin-top:10px">${bar(items.length? pct(doneCount,items.length):0,'ok')}</div></div>
+  <div class="card pad0" style="margin-bottom:12px"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">الجاي</b><span class="tiny mut">مرتّب بالوقت</span></div>
+    <div class="list">${upcoming.map(row).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش حاجة جاية — استمتعي بيومك</p>'}</div></div>
+  ${past.length? `<div class="card pad0" style="margin-bottom:12px"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">اللي فات</b><span class="chip tiny">${arNum(past.length)}</span></div>
+    <div class="list">${past.map(row).join('')}</div></div>`:''}
+  <p class="tiny mut" style="margin:8px 4px 0">المركز بيجمع من: المواقيت · العادات · الأدوية · المواعيد · الحفظ · المنتجات. أي حاجة تتسجل في مكانها بتظهر هنا على طول.</p>`;
+}
+(function(){ try{
+  if(typeof registerRoutes==='function'){
+    const _rr=registerRoutes;
+    registerRoutes=function(){
+      const r=_rr.apply(this,arguments);
+      try{ route('/today', function(){ const html=viewToday(); after(()=>{ }); return html; }); }catch(e){}
+      return r;
+    };
+  }
+}catch(e){} })();
+
 /* ---- view-dash.js ---- */
 /* ================= لوحة التقارير الموحدة (DASH) =================
    كل رقم بيتحسب من البيانات المسجلة فعلاً. مفيش تقدير ولا رقم وهمي. */
@@ -8918,7 +8984,8 @@ function viewDash(){
     ['تسميع', arNum(cur.hifzReps), 'مرة', dashDelta(cur.hifzReps,prev.hifzReps)]
   ];
   const anyData=cur.studyMin||cur.tasksDone||cur.habitsDone||cur.prayers||cur.sleepAvg||cur.meals||cur.moodAvg||cur.careDone||cur.quranPages;
-  return `<div class="h1">لوحة التقارير</div><p class="sub">كل حاجة في مكان واحد — من بياناتك المسجلة بس</p>
+  const todayLink=`<a class="card" href="#/today" style="display:flex;align-items:center;gap:12px;margin-bottom:12px;border-color:rgba(255,95,162,.35);text-decoration:none"><span style="font-size:1.3em">🗓️</span><span class="grow"><b class="small">مركز اليوم</b><div class="tiny mut">كل حاجة النهاردة في خط زمني واحد</div></span><span class="mut">›</span></a>`;
+  return `${todayLink}<div class="h1">لوحة التقارير</div><p class="sub">كل حاجة في مكان واحد — من بياناتك المسجلة بس</p>
   <div class="tabs"><button class="${days===7?'on':''}" data-dash="7">آخر ٧ أيام</button><button class="${days===30?'on':''}" data-dash="30">آخر ٣٠ يوم</button></div>
   <div class="card" style="margin-bottom:12px"><div class="row between"><div><b>ملخص الفترة</b><div class="tiny mut">${esc(fmtD(r.from))} → ${esc(fmtD(r.to))}</div></div>
       <span class="chip tiny">مقارنة بالفترة اللي قبلها</span></div>
