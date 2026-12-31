@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311343">
+<meta name="amool-build" content="202612311349">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2551,6 +2551,13 @@ body[data-th="spirit"] .grain{opacity:.2}
 .as-item s{display:block;text-decoration:none;font-size:.62em;color:#9b95b2;margin-top:2px}
 .as-note{font-size:.58em;color:#7d7793;margin:4px 0 0;line-height:1.5}
 
+/* ===== حالة المزامنة ===== */
+.cloud-status{font-size:.68em;margin-top:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05);color:#b9b3cc;line-height:1.5}
+.cloud-status.ok{color:#5ff0d4;background:rgba(46,230,196,.1)}
+.cloud-status.error{color:#ff9dc4;background:rgba(255,95,162,.1)}
+.cloud-status.syncing{color:#ffd479;background:rgba(255,212,121,.1)}
+.cloud-status.pending{color:#a9dcff;background:rgba(125,211,252,.1)}
+
 </style>
 </head>
 <body>
@@ -2689,7 +2696,10 @@ function seedSubjects(){
 function save(now){
   _dirty = true;
   /* مزامنة تلقائية بعد أي تعديل (بتتأجل شوية عشان ميعملش كتابة مع كل حرف) */
-  try{ if(typeof cloudAutoSync==='function') cloudAutoSync(); }catch(e){}
+  try{ if(typeof cloudAutoSync==='function') cloudAutoSync();
+       if(typeof cloudStatus==='function' && typeof cloudSess==='function' && cloudSess()){
+         const st=cloudStatus(); st.pending=(st.pending||0)+1; if(st.status!=='syncing') st.status='pending';
+       } }catch(e){}
   clearTimeout(_saveTimer);
   const doSave = ()=>{
     _dirty=false; S._savedAt=Date.now();
@@ -8675,8 +8685,15 @@ function viewSettings(){
     ${cloudSess()? `<div class="row between" style="margin-bottom:10px"><div><div class="small">${esc((cloudSess()||{}).email||'مسجل دخول')}</div>
         <div class="tiny mut">آخر مزامنة: ${S.__sync&&S.__sync.lastSyncAt? esc(noteWhen(S.__sync.lastSyncAt)) : 'لسه'}</div></div>
         <span class="chip ok">متصل</span></div>
-      <div class="row" style="gap:8px"><button class="btn" data-cloudsync>زامني دلوقتي</button>
+      <div id="cloudStatusLine" class="cloud-status ${(S.settings.syncState||{}).status||'idle'}">${typeof cloudStatusText==='function'? esc(cloudStatusText()) : ''}</div>
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn" data-cloudsync>زامني دلوقتي</button>
         <button class="btn ghost" data-cloudout>خروج</button></div>
+      ${((S.__sync||{}).conflicts||[]).length? `<div style="margin-top:12px">
+        <div class="small" style="margin-bottom:6px">تعارضات محفوظة (${arNum(S.__sync.conflicts.length)}) — النسختين موجودين:</div>
+        ${S.__sync.conflicts.slice(-5).reverse().map(c=>`<div class="row between" style="padding:6px 0;border-top:1px solid var(--line)">
+          <span class="tiny" style="flex:1">${esc(c.title)}</span>
+          <button class="btn sm ghost" data-cloudrestore="${esc(c.path)}|${esc(c.copyId)}">رجّع التانية</button></div>`).join('')}
+      </div>`:''}
       ${(S.__sync&&S.__sync.log&&S.__sync.log.length)? `<div class="tiny mut" style="margin-top:10px">آخر دمج: ${esc(S.__sync.log[S.__sync.log.length-1].msg)}</div>`:''}`
     : `<p class="small mut" style="margin:0 0 10px">سجّلي بجوجل عشان بياناتك تتزامن بين أجهزتك. من غير تسجيل الدخول، كل حاجة شغالة على الجهاز زي ما هي.</p>
       <button class="btn pri" data-cloudin>تسجيل الدخول بجوجل</button>`}
@@ -14777,10 +14794,16 @@ function syncMergeList(local, remote, path, report, delMap){
     else {
       /* تعارض من غير وقت: نحتفظ بالاتنين — مفيش حاجة بتضيع */
       const copy=Object.assign({}, r);
-      copy.id=(id+'-c'+Math.random().toString(36).slice(2,6));
-      copy.__conflictFrom=id;
+      const copyId=id+'-c'+Math.random().toString(36).slice(2,6);
+      copy.id=copyId; copy.__conflictFrom=id;
       out.push(copy);
       report.conflicts.push(path+':'+id);
+      try{
+        if(!S.__sync) S.__sync={rev:0,del:{},log:[]};
+        S.__sync.conflicts=(S.__sync.conflicts||[]).concat([{ path, id, copyId,
+          title:String(cur.title||cur.name||cur.q||cur.text||id).slice(0,60),
+          at:Date.now() }]).slice(-40);
+      }catch(e){}
     }
   });
   return out;
@@ -14906,12 +14929,36 @@ async function cloudPush(state){
 }
 
 /* ---------- دورة مزامنة واحدة: اسحب ← ادمج ← احفظ ---------- */
-let _cloudBusy=false;
+let _cloudBusy=false, _retryN=0;
+function cloudStatus(){
+  if(!S.settings.syncState || typeof S.settings.syncState!=='object') S.settings.syncState={status:'idle',at:0,msg:'',pending:0};
+  return S.settings.syncState;
+}
+function cloudMark(kind, msg){
+  const st=cloudStatus();
+  st.status=kind; st.at=Date.now(); st.msg=msg||'';
+  try{ const el=document.getElementById('cloudStatusLine'); if(el){ el.textContent=cloudStatusText(); el.className='cloud-status '+kind; } }catch(e){}
+}
+function cloudStatusText(){
+  const st=cloudStatus();
+  if(st.status==='syncing') return 'بزامن دلوقتي…';
+  if(st.status==='error') return 'المزامنة فشلت — بياناتك محفوظة على الجهاز' + (st.msg? ' ('+st.msg+')':'');
+  if(st.status==='ok') return 'اتزامنت · آخر مرة ' + (typeof noteWhen==='function'? noteWhen(st.at) : '');
+  if(st.status==='pending') return 'فيه ' + arNum(st.pending||0) + ' تعديل مستني المزامنة';
+  return 'لسه مزامنتش';
+}
+
 async function cloudSyncOnce(){
   if(!cloudOn()||!cloudSess()) return {ok:false, reason:'مش مسجل دخول'};
   if(_cloudBusy) return {ok:false, reason:'مزامنة شغالة'};
-  _cloudBusy=true;
-  try{ return await _cloudSyncOnce(); } finally { _cloudBusy=false; }
+  _cloudBusy=true; cloudMark('syncing');
+  try{
+    const r=await _cloudSyncOnce();
+    if(r && r.ok){ _retryN=0; cloudStatus().pending=0; cloudMark('ok'); }
+    else { cloudMark('error', (r&&r.reason)||''); cloudRetry(); }
+    return r;
+  }catch(e){ cloudMark('error', e.message); cloudRetry(); return {ok:false, reason:e.message}; }
+  finally { _cloudBusy=false; }
 }
 async function _cloudSyncOnce(){
   try{
@@ -14995,6 +15042,31 @@ function cloudAutoSync(){
     if(_cloudBusy) { cloudAutoSync(); return; }
     try{ await cloudSyncOnce(); }catch(e){}
   }, 8000);
+}
+
+function cloudRetry(){
+  if(_retryN>=3) return;
+  _retryN++;
+  const wait=[15000,30000,60000][_retryN-1]||60000;
+  setTimeout(()=>{ cloudSyncOnce().catch(()=>{}); }, wait);
+}
+
+/* ---------- استرجاع نسخة التعارض ---------- */
+function cloudPathRef(path){
+  const parts=String(path||'').split('.'); let obj=S;
+  for(let i=0;i<parts.length-1;i++){ if(!obj||typeof obj!=='object') return null; obj=obj[parts[i]]; }
+  const last=parts[parts.length-1];
+  if(!obj||!Array.isArray(obj[last])) return null;
+  return { arr:obj[last], key:last };
+}
+function cloudRestoreConflict(path, copyId){
+  const r=cloudPathRef(path); if(!r) return false;
+  const copy=r.arr.find(x=>String(x.id)===String(copyId)); if(!copy) return false;
+  const orig=copy.__conflictFrom;
+  const idx=r.arr.findIndex(x=>String(x.id)===String(orig));
+  if(idx>=0) r.arr[idx]=Object.assign({}, copy, {id:orig}); else r.arr.push(Object.assign({}, copy, {id:orig}));
+  S.__sync.conflicts=(S.__sync.conflicts||[]).filter(c=>c.copyId!==copyId);
+  save(); toast('رجّعت النسخة التانية'); return true;
 }
 
 /* ---- view-notif.js ---- */
