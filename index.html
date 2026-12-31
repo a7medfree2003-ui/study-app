@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311241">
+<meta name="amool-build" content="202612311252">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3026,6 +3026,7 @@ const SECTIONS = [
   {k:'skills',  n:'المهارات',             ic:'chart',     r:'/skills'},
   {k:'workspace',n:'مساحة العمل',          ic:'note',      r:'/workspace'},
   {k:'advisor', n:'مستشار الأكاديمية',     ic:'ai',        r:'/advisor'},
+  {k:'arena',   n:'ساحة الامتحانات',       ic:'target',    r:'/arena'},
   {k:'tasks', n:'المهام والتخطيط',        ic:'check',    r:'/tasks'},
   {k:'calendar',n:'التقويم والمواعيد',    ic:'cal',      r:'/calendar'},
   {k:'life',  n:'حياتي الشخصية',          ic:'heart',    r:'/life'},
@@ -3296,7 +3297,8 @@ const XRELATED = {
   '/aicenter':[['/brain','عقل أموول']],
   '/studyintel':[['/brain','عقل أموول'],['/studymap','خريطة الدراسة']],
   '/map':[['/studymap','خريطة الدراسة'],['/studyintel','تحليل المذاكرة']],
-  '/exam':[['/memreview','مراجعة الذاكرة'],['/cards','فلاش كاردس']],
+  '/exam':[['/arena','ساحة الامتحانات'],['/memreview','مراجعة الذاكرة'],['/cards','فلاش كاردس']],
+  '/arena':[['/exam','الامتحان التجريبي'],['/mistakes','دفتر الأخطاء'],['/cards','فلاش كاردس']],
   '/cards':[['/exam','امتحان تجريبي'],['/memreview','مراجعة الذاكرة']],
   '/rewards':[['/museum','المتحف'],['/skilltree','شجرة المهارات']],
   '/notifications':[['/automation','الأتمتة']],
@@ -14328,6 +14330,265 @@ function viewAdvisor(){
   return html;
 }
 
+/* ---- view-arena.js ---- */
+/* ================= ARENA · توسعة ساحة الامتحانات ================= */
+/* بيبني على نفس بنك الأسئلة ونفس سجل الامتحانات (S.exams2) — مش نسخة تانية. */
+
+let _ar = { on:false, mode:'smart', qs:[], i:0, right:0, per:{}, left:0, tm:null, sid:'', prevPct:null, skipped:0 };
+
+function arenaStop(){ if(_ar.tm){ clearInterval(_ar.tm); _ar.tm=null; } _ar.on=false; }
+
+function arenaRows(){
+  const subs = (S.subjects||[]).filter(isCourseSubject);
+  const rows = [];
+  subs.forEach(s=>{
+    courseLectures(s).forEach(({l})=>{
+      const bank = bankOf(l.id);
+      if(!bank.length) return;
+      let att=0, right=0;
+      (S.exams2||[]).forEach(e=>{
+        const p=(e.per||{})[l.id];
+        if(p){ att += (p.right||0)+(p.wrong||0); right += (p.right||0); }
+      });
+      const mst = (S.mistakes||[]).filter(m=>m.lid===l.id && !m.fixed).length;
+      const pr = lectureDone(l);
+      const progPct = pr.total ? pr.done/pr.total : 0;
+      const acc = att ? right/att : null;
+      let score = acc===null ? 26 : (1-acc)*60;
+      score += Math.min(30, mst*6);
+      score += (1-progPct)*10;
+      rows.push({s, l, bank, att, acc, mst, progPct, score});
+    });
+  });
+  return rows.sort((a,b)=>b.score-a.score);
+}
+
+function arenaPool(sid, n){
+  let rows = arenaRows();
+  if(sid) rows = rows.filter(r=>r.s.id===sid);
+  if(!rows.length) return [];
+  const pool = [];
+  const bags = rows.map(r=>({r, qs: r.bank.slice().sort(()=>Math.random()-.5), k:0}));
+  let guard = 0;
+  while(pool.length < (n||60) && guard < 600){
+    guard++;
+    let added = false;
+    for(const b of bags){
+      if(pool.length >= (n||60)) break;
+      if(b.k < b.qs.length){ pool.push({l:b.r.l, q:b.qs[b.k++], sid:b.r.s.id}); added = true; }
+    }
+    if(!added) break;
+  }
+  return pool;
+}
+
+function arenaStart(mode, sid){
+  const n = mode==='sprint' ? 40 : mode==='all' ? 200 : 12;
+  let pool;
+  if(mode==='all'){
+    pool = [];
+    (S.subjects||[]).filter(isCourseSubject).forEach(s=>{
+      if(sid && s.id!==sid) return;
+      examPool(s.id).forEach(x=>pool.push({l:x.l, q:x.q, sid:s.id}));
+    });
+    pool = pool.sort(()=>Math.random()-.5);
+  } else {
+    pool = arenaPool(sid, n);
+  }
+  if(!pool.length){ toast('مفيش أسئلة كفاية'); return; }
+  const last = (S.exams2||[]).filter(e=>!sid || e.sid===sid).slice(-1)[0];
+  _ar = { on:true, mode, qs:pool, i:0, right:0, per:{}, left: mode==='sprint' ? 60 : pool.length*60,
+          tm:null, sid: sid || (pool[0]||{}).sid || '', prevPct: last ? Math.round(last.score/Math.max(1,last.total)*100) : null, skipped:0 };
+  _ar.tm = setInterval(()=>{
+    _ar.left--;
+    const el = q('#arLeft'); if(el) el.textContent = hm(_ar.left);
+    const bar = q('#arBar'); if(bar && _ar.mode==='sprint') bar.style.width = Math.max(0,_ar.left/60*100)+'%';
+    if(_ar.left<=0){ arenaStop(); arenaFinish(); render(); }
+  }, 1000);
+  render();
+}
+
+function arenaFinish(){
+  const total = _ar.qs.length;
+  const e = { id:uid(), sid:_ar.sid, date:todayISO(), score:_ar.right, total, per:_ar.per, mode:_ar.mode };
+  if(!Array.isArray(S.exams2)) S.exams2=[];
+  S.exams2.push(e); save();
+  _ar.done = e; _ar.on = false;
+}
+
+function viewArenaRoute(){ return viewArena(); }
+
+function viewArena(){
+  if(_ar.on) return arenaRun();
+  if(_ar.done) return arenaResult();
+
+  const rows = arenaRows();
+  const hist = (S.exams2||[]).slice(-8);
+  const avg = hist.length ? Math.round(hist.reduce((a,e)=>a + e.score/Math.max(1,e.total)*100,0)/hist.length) : null;
+  const weakest = rows.slice(0,4);
+  const ready = rows.reduce((a,r)=>a+r.bank.length,0);
+
+  const html = `<div class="ar-hero">
+    <div class="ar-glow"></div>
+    <div class="ar-hero-in">
+      <span class="ar-chip">ARENA ٢.٠</span>
+      <h1>ساحة الامتحانات</h1>
+      <p>امتحانات بتتبني من بنك أسئلتك، وبتركّز على اللي إنتي ضعيفة فيه فعلًا — من سجلّك الحقيقي، مش من تخمين.</p>
+      <div class="ar-kpis">
+        <div class="ar-kpi"><b>${avg===null?'—':arNum(avg)+'٪'}</b><s>متوسط آخر ${arNum(hist.length)} امتحان</s></div>
+        <div class="ar-kpi"><b>${arNum(ready)}</b><s>سؤال جاهز</s></div>
+        <div class="ar-kpi"><b>${arNum((S.mistakes||[]).filter(m=>!m.fixed).length)}</b><s>غلطة مستنية مراجعة</s></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ar-modes">
+    <button class="ar-mode" data-armode="smart">
+      <span class="ar-mi">🎯</span>
+      <b>امتحان ذكي</b>
+      <s>١٢ سؤال من أضعف المحاضرات عندك</s>
+      <em>الأولوية للضعف</em>
+    </button>
+    <button class="ar-mode" data-armode="sprint">
+      <span class="ar-mi">⚡</span>
+      <b>سبرنت ٦٠ ثانية</b>
+      <s>قد ما تقدري من غير ما الوقت يخلص</s>
+      <em>سرعة</em>
+    </button>
+    <button class="ar-mode" data-armode="all">
+      <span class="ar-mi">📚</span>
+      <b>ماراثون المادة</b>
+      <s>كل أسئلة المادة في جولة واحدة</s>
+      <em>تحمّل</em>
+    </button>
+  </div>
+
+  ${weakest.length ? `<div class="ar-sec"><h2>خريطة الضعف الحقيقية</h2>
+    <p class="ar-sub">محسوبة من دقة إجاباتك في الامتحانات + الغلطات اللي لسه مفتوحة + تقدّم المحاضرة.</p>
+    ${weakest.map(r=>{
+      const pct = r.acc===null ? null : Math.round(r.acc*100);
+      const w = Math.max(6, Math.round(r.score));
+      return `<a class="ar-row" href="#/academy/${r.s.id}/${r.l.id}">
+        <div class="ar-row-t"><b>${esc((r.l.title||'').slice(0,34))}</b>
+          <span class="ar-badge ${pct!==null && pct>=70?'ok':''}">${pct===null?'لسه متجرّبتش':arNum(pct)+'٪ دقة'}</span></div>
+        <div class="ar-track"><i style="width:${Math.min(100,w)}%"></i></div>
+        <div class="ar-row-f"><span>${arNum(r.mst)} غلطة مفتوحة</span><span>${arNum(r.bank.length)} سؤال</span><span>${arNum(Math.round(r.progPct*100))}٪ مذاكرة</span></div>
+      </a>`;
+    }).join('')}</div>` : `<div class="ar-sec"><div class="ar-empty">
+      <span>🌱</span><b>لسه مفيش أسئلة</b><p>ضيفي أسئلة من صفحة أي محاضرة (زرار «+ سؤال») والساحة هتبني نفسها من بياناتك.</p></div></div>`}
+
+  ${hist.length ? `<div class="ar-sec"><h2>آخر جولاتك</h2>
+    <div class="ar-hist">${hist.slice().reverse().map(e=>{
+      const pct=Math.round(e.score/Math.max(1,e.total)*100);
+      return `<div class="ar-hi"><b class="neo-num" style="color:${pct>=70?'#5ff0d4':pct>=50?'#ffd479':'#ff9dc4'}">${arNum(pct)}٪</b>
+        <s>${esc(subj(e.sid)?subj(e.sid).name:'—')}</s><em>${esc(fmtD(e.date))}</em></div>`;
+    }).join('')}</div></div>` : ''}
+
+  <div class="ar-foot"><a class="btn ghost" href="#/exam">الامتحان التجريبي القديم</a>
+    <a class="btn ghost" href="#/mistakes">دفتر الأخطاء</a></div>
+  <div style="height:18px"></div>`;
+
+  after(()=>{
+    q('#view').onclick = e=>{
+      const b = e.target.closest('[data-armode]');
+      if(b){ _ar.done = null; arenaStart(b.dataset.armode, ''); }
+    };
+  });
+  return html;
+}
+
+function arenaRun(){
+  const cur = _ar.qs[_ar.i];
+  if(!cur){ arenaStop(); arenaFinish(); render(); return ''; }
+  const pct = Math.round(_ar.i/Math.max(1,_ar.qs.length)*100);
+  const html = `<div class="ar-run">
+    <div class="ar-run-top">
+      <span class="ar-chip">${_ar.mode==='sprint'?'سبرنت':'جولة'}</span>
+      <b id="arLeft" class="ar-clock">${hm(_ar.left)}</b>
+    </div>
+    ${_ar.mode==='sprint'?`<div class="ar-sprint-track"><i id="arBar" style="width:${Math.max(0,_ar.left/60*100)}%"></i></div>`:
+      `<div class="ar-track" style="margin:0 0 14px"><i style="width:${pct}%"></i></div>`}
+    <div class="ar-qcard">
+      <div class="ar-qnum">سؤال ${arNum(_ar.i+1)}${_ar.mode==='sprint'?'':' من '+arNum(_ar.qs.length)}</div>
+      <div class="ar-qtext">${esc(cur.q.q)}</div>
+      <div class="ar-opts">${cur.q.opts.map((o,oi)=>`<button class="ar-opt" data-aropt="${oi}"><span>${esc(o)}</span></button>`).join('')}</div>
+      <div class="ar-qfoot">
+        <button class="btn sm ghost" data-arskip>تخطّي</button>
+        <button class="btn sm ghost" data-arstop>اقفلي</button>
+      </div>
+    </div>
+  </div>`;
+
+  after(()=>{
+    q('#view').onclick = e=>{
+      const o = e.target.closest('[data-aropt]');
+      if(o){
+        const oi = +o.dataset.aropt, qq = cur.q;
+        const lid = cur.l.id;
+        _ar.per[lid] = _ar.per[lid] || {right:0, wrong:0, title:cur.l.title};
+        if(oi===qq.a){ _ar.right++; _ar.per[lid].right++; addXP(2,'ساحة الامتحانات'); }
+        else { _ar.per[lid].wrong++; try{ logMistake(cur.l, qq); }catch(err){} }
+        _ar.i++;
+        if(_ar.mode==='sprint' && _ar.i>=_ar.qs.length){ arenaStop(); arenaFinish(); }
+        render(); return;
+      }
+      if(e.target.closest('[data-arskip]')){ _ar.skipped++; _ar.i++;
+        if(_ar.i>=_ar.qs.length){ arenaStop(); arenaFinish(); } render(); return; }
+      if(e.target.closest('[data-arstop]')){ arenaStop(); arenaFinish(); render(); return; }
+    };
+  });
+  return html;
+}
+
+function arenaResult(){
+  const e = _ar.done;
+  const pct = Math.round(e.score/Math.max(1,e.total)*100);
+  const delta = _ar.prevPct===null ? null : pct - _ar.prevPct;
+  const weak = Object.keys(e.per||{}).filter(k=>e.per[k].wrong>0).sort((a,b)=>e.per[b].wrong-e.per[a].wrong).slice(0,4);
+  const sec = subj(e.sid);
+  const verdict = pct>=85?'مستوى ممتاز — ثبّتيه':pct>=70?'كويس جدًا — باقي شوية':pct>=50?'محتاجة تثبيت':'نبدأ من الضعف';
+
+  const html = `<div class="ar-res">
+    <div class="ar-ring" style="--p:${pct}"><div><b>${arNum(pct)}٪</b><s>${arNum(e.score)} من ${arNum(e.total)}</s></div></div>
+    <h2>${esc(verdict)}</h2>
+    <p class="ar-sub">${esc(sec?sec.name:'—')} · ${esc(fmtD(e.date))}${_ar.skipped?` · ${arNum(_ar.skipped)} متخطّى`:''}</p>
+    ${delta!==null?`<div class="ar-delta ${delta>=0?'up':'down'}">${delta>=0?'▲':'▼'} ${arNum(Math.abs(delta))} نقطة عن آخر جولة</div>`:`<div class="ar-delta">أول جولة في المادة</div>`}
+  </div>
+
+  ${weak.length?`<div class="ar-sec"><h2>اللي محتاج ترميم</h2>
+    ${weak.map(lid=>{
+      const p=e.per[lid];
+      return `<div class="ar-row static"><div class="ar-row-t"><b>${esc((p.title||'').slice(0,34))}</b>
+        <span class="ar-badge bad">${arNum(p.wrong)} غلط</span></div>
+        <div class="ar-track"><i style="width:${Math.round(p.right/Math.max(1,p.right+p.wrong)*100)}%"></i></div></div>`;
+    }).join('')}
+    <button class="btn" style="width:100%;margin-top:10px" data-arreview>أضيفي الضعف ده للمراجعة المتباعدة</button></div>`:
+    `<div class="ar-sec"><div class="ar-empty"><span>🏆</span><b>مفيش غلط</b><p>جولة نضيفة. جرّبي الماراثون أو السبرنت.</p></div></div>`}
+
+  <div class="ar-foot"><button class="btn ghost" data-aragain>جولة تانية</button>
+    <a class="btn ghost" href="#/mistakes">دفتر الأخطاء</a></div>
+  <div style="height:18px"></div>`;
+
+  after(()=>{
+    q('#view').onclick = ev=>{
+      if(ev.target.closest('[data-aragain]')){ _ar.done=null; render(); return; }
+      if(ev.target.closest('[data-arreview]')){
+        if(!Array.isArray(S.spaced)) S.spaced=[];
+        let added=0;
+        weak.forEach(lid=>{
+          if(S.spaced.some(x=>x.lid===lid || x.title===(e.per[lid].title||''))) return;
+          S.spaced.push({id:uid(), title:e.per[lid].title, sid:e.sid, lid, added:todayISO(), stage:0, next:todayISO(), hist:[]});
+          added++;
+        });
+        save(); toast(added? 'اتضافت '+arNum(added)+' محاضرة للمراجعة':'موجودة في المراجعة بالفعل'); render();
+      }
+    };
+  });
+  return html;
+}
+
+try{ window.addEventListener('hashchange', ()=>{ if(!/^#\/arena/.test(location.hash)){ _ar.done=null; if(_ar.on) arenaStop(); } }); }catch(e){}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -15954,6 +16215,7 @@ function registerRoutes(){
   route('/skills', viewSkillsRoute);
   route('/workspace', viewWorkspaceRoute);
   route('/advisor', viewAdvisorRoute);
+  route('/arena', viewArenaRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
