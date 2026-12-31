@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311303">
+<meta name="amool-build" content="202612311319">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -14831,6 +14831,17 @@ function syncSummary(report){
   return 'اتضاف '+arNum(n)+' · اتحدّث '+arNum(u)+(c? ' · اتعارض '+arNum(c)+' (اتحفظت نسختين)':'');
 }
 
+/* ---- cloud-config.js ---- */
+/* ===== إعداد Firebase (معرّف عام — الأمان في قواعد Firestore) ===== */
+const CLOUD_CFG = {
+  apiKey: "AIzaSyB177baGj6xVNYAtz1e1gawRZdYwExNuRE",
+  authDomain: "amool-world.firebaseapp.com",
+  projectId: "amool-world",
+  storageBucket: "amool-world.firebasestorage.app",
+  messagingSenderId: "1092549012900",
+  appId: "1:1092549012900:web:4e2365a467913fd4fc6531"
+};
+
 /* ---- core-cloud.js ---- */
 /* ================= AMOL CLOUD · تسجيل دخول جوجل + مزامنة ================= */
 /* مفعّل بس لما يكون فيه إعداد سحابة (CLOUD_CFG). من غيره التطبيق شغال محلي بالكامل زي ما هو.
@@ -14917,49 +14928,34 @@ if(typeof window!=='undefined'){
   window.addEventListener('online', ()=>{ cloudSyncOnce().catch(()=>{}); });
 }
 
-/* ---------- واجهة الدخول بجوجل (Google Identity Services) ---------- */
-function cloudLoadGis(){
+/* ---------- واجهة الدخول بجوجل (Firebase Auth SDK — بيتحمّل وقت الدخول بس) ---------- */
+function cloudLoadScript(src){
   return new Promise((res,rej)=>{
-    if(window.google && google.accounts && google.accounts.id) return res();
+    if(document.querySelector('script[data-cloud="'+src+'"]')) return res();
     const sc=document.createElement('script');
-    sc.src='https://accounts.google.com/gsi/client'; sc.async=true; sc.defer=true;
-    sc.onload=()=>res(); sc.onerror=()=>rej(new Error('مش قادرة أحمّل تسجيل جوجل — تأكدي من النت'));
+    sc.src=src; sc.async=true; sc.dataset.cloud=src;
+    sc.onload=()=>res(); sc.onerror=()=>rej(new Error('مش قادرة أحمّل تسجيل جوجل — اتأكدي من النت'));
     document.head.appendChild(sc);
   });
 }
 async function cloudSignInFlow(){
   const cfg=cloudCfg(); if(!cfg) throw new Error('المزامنة مش متفعّلة');
-  await cloudLoadGis();
-  return new Promise((resolve,reject)=>{
-    google.accounts.id.initialize({
-      client_id: cfg.clientId,
-      callback: async (resp)=>{
-        try{ await cloudSignInWithGoogleIdToken(resp.credential); const r=await cloudSyncOnce();
-          toast(r.ok? 'اتسجلتي واتزامنت بياناتك' : 'اتسجلتي — المزامنة هتحصل لما النت يرجع');
-          render(); resolve(true);
-        }catch(e){ reject(e); }
-      }
-    });
-    google.accounts.id.prompt((n)=>{
-      if(n.isNotDisplayed && n.isNotDisplayed()) { /* هنجرب الزرار البديل */ }
-    });
-    /* زرار بديل مضمون لو الـprompt اتقفل */
-    const host=document.createElement('div'); host.id='gsiHost'; document.body.appendChild(host);
-    google.accounts.id.renderButton(host, {theme:'filled_black', size:'large', text:'signin_with', locale:'ar'});
-    setTimeout(()=>{ const b=host.querySelector('div[role=button],button'); if(b) b.click(); }, 600);
-  });
-}
-
-/* ---------- ربط أزرار الحساب (مستقل عن صفحة الإعدادات) ---------- */
-if(typeof document!=='undefined' && !window.__cloudBound){
-  window.__cloudBound=true;
-  document.addEventListener('click', (e)=>{
-    const t=e.target;
-    if(!t || !t.closest) return;
-    if(t.closest('[data-cloudin]')){ cloudSignInFlow().catch(err=>toast(err.message)); return; }
-    if(t.closest('[data-cloudsync]')){ toast('بزامن...'); cloudSyncOnce().then(r=>{ toast(r.ok? 'اتزامنت':'مش قادرة أزامن دلوقتي'); render(); }); return; }
-    if(t.closest('[data-cloudout]')){ cloudSetSess(null); toast('خرجتي'); render(); return; }
-  });
+  const base='https://www.gstatic.com/firebasejs/10.12.2/';
+  await cloudLoadScript(base+'firebase-app-compat.js');
+  await cloudLoadScript(base+'firebase-auth-compat.js');
+  if(!window.firebase) throw new Error('مكتبة الدخول مش اتحمّلت');
+  if(!firebase.apps || !firebase.apps.length) firebase.initializeApp(cfg);
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  const cred=await firebase.auth().signInWithPopup(provider);
+  const idToken=await cred.user.getIdToken();
+  const rt=cred.user.refreshToken||'';
+  const sess={ uid:cred.user.uid, idToken, refreshToken:rt, email:cred.user.email||'', name:cred.user.displayName||'', at:Date.now() };
+  cloudSetSess(sess);
+  const r=await cloudSyncOnce();
+  toast(r.ok? 'اتسجلتي واتزامنت بياناتك' : 'اتسجلتي — المزامنة هتحصل لما النت يرجع');
+  render();
+  return true;
 }
 
 /* ---- view-notif.js ---- */
