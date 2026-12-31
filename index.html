@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311437">
+<meta name="amool-build" content="202612311555">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2604,6 +2604,157 @@ body[data-th="spirit"] .grain{opacity:.2}
 .as-talk b{display:block;font-size:.78em}
 .as-talk s{display:block;text-decoration:none;font-size:.62em;color:#cfc2e6;margin-top:2px}
 
+/* ================= H2 — مركز القيادة (الرئيسية الجديدة) ================= */
+.h2{display:flex;flex-direction:column;gap:12px}
+.h2-hero{position:relative;overflow:hidden;border-radius:26px;padding:18px 16px 14px;
+  background:linear-gradient(155deg,rgba(124,107,255,.20),rgba(46,230,196,.10) 55%,rgba(255,95,162,.12));
+  border:1px solid var(--line-2);box-shadow:0 22px 50px -30px rgba(124,107,255,.9)}
+[data-theme="light"] .h2-hero{background:linear-gradient(155deg,rgba(124,107,255,.16),rgba(46,230,196,.12) 55%,rgba(255,95,162,.10))}
+.h2-aurora{position:absolute;inset:-40% -20% auto -20%;height:220px;filter:blur(38px);opacity:.75;pointer-events:none}
+.h2-aurora i{position:absolute;border-radius:50%;display:block}
+.h2-aurora i:nth-child(1){width:170px;height:170px;background:#7c6bff;left:-10px;top:10px;animation:h2drift 14s ease-in-out infinite}
+.h2-aurora i:nth-child(2){width:150px;height:150px;background:#2ee6c4;right:20px;top:-10px;animation:h2drift 17s ease-in-out infinite reverse}
+.h2-aurora i:nth-child(3){width:130px;height:130px;background:#ff5fa2;right:80px;top:60px;opacity:.7;animation:h2drift 21s ease-in-out infinite}
+@keyframes h2drift{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(24px,18px,0) scale(1.18)}}
+.h2-hero-top{position:relative;display:flex;align-items:center;gap:12px}
+.h2-greet{flex:1;min-width:0}
+.h2-hi{font-size:1.18em;font-weight:700;letter-spacing:-.3px;line-height:1.25}
+.h2-hi b{color:#fff}
+[data-theme="light"] .h2-hi b{color:var(--txt)}
+.h2-star{color:#ffd166;animation:h2spin 9s linear infinite;display:inline-block}
+@keyframes h2spin{to{transform:rotate(360deg)}}
+.h2-date{font-size:.76em;color:var(--txt-2);margin-top:3px}
+.h2-pray{display:inline-flex;align-items:center;gap:5px;margin-top:8px;font-size:.72em;color:var(--txt-2);
+  background:rgba(255,255,255,.10);border:1px solid var(--line-2);padding:4px 10px;border-radius:99px}
+[data-theme="light"] .h2-pray{background:rgba(255,255,255,.7)}
+.h2-pray svg{width:13px;height:13px;color:#ffd166}
+.h2-hero-ring{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;flex:0 0 auto}
+.h2-ring{display:block;filter:drop-shadow(0 6px 16px rgba(46,230,196,.35))}
+.h2-hr-lab{font-size:.62em;color:#e9e3f7;margin-top:3px}
+.h2-hr-sub{font-size:.58em;color:rgba(255,255,255,.72)}
+[data-theme="light"] .h2-hr-lab{color:var(--txt-2)}
+[data-theme="light"] .h2-hr-sub{color:var(--mut)}
+.h2-hero-chips{position:relative;display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.h2-hc{display:inline-flex;align-items:center;gap:4px;font-size:.66em;color:var(--txt-2);
+  background:rgba(255,255,255,.08);border:1px solid var(--line);padding:4px 9px;border-radius:99px;text-decoration:none}
+.h2-hc svg{width:12px;height:12px}
+.h2-hc-live{color:#ffb6d1;border-color:rgba(255,95,162,.35);background:rgba(255,95,162,.12)}
+.h2-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.h2-q{display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 4px 9px;border-radius:18px;
+  background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--txt-2);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s}
+.h2-q:active{transform:scale(.95)}
+.h2-qic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;color:#0b1017;
+  background:linear-gradient(140deg,#5ff0d4,#a78bfa);box-shadow:0 8px 18px -10px rgba(95,240,212,.9)}
+.h2-qic svg{width:17px;height:17px}
+.h2-q:nth-child(2n) .h2-qic{background:linear-gradient(140deg,#a78bfa,#7dd3fc)}
+.h2-q:nth-child(3n) .h2-qic{background:linear-gradient(140deg,#ff9ec4,#a78bfa)}
+.h2-q s{text-decoration:none;font-size:.68em}
+.h2-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px}
+.h2-chead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.h2-chead b{font-size:.95em}
+.h2-chead a,.h2-chead .h2-chip{margin-inline-start:auto;font-size:.66em;color:var(--txt-2);text-decoration:none;
+  background:rgba(255,255,255,.07);border:1px solid var(--line);padding:3px 9px;border-radius:99px;display:inline-flex;align-items:center;gap:4px}
+.h2-chead a svg{width:12px;height:12px}
+.h2-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.h2-col{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:11px 11px 9px;border-radius:18px;
+  background:linear-gradient(165deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+  border:1px solid var(--line);color:var(--txt);text-align:start;transition:transform .2s,box-shadow .2s,border-color .2s}
+[data-theme="light"] .h2-col{background:linear-gradient(165deg,#fff,var(--card-2))}
+.h2-col.on{border-color:var(--c);box-shadow:0 14px 30px -22px var(--c),0 0 0 1px var(--c) inset;transform:translateY(-2px)}
+.h2-col s{text-decoration:none;font-size:.66em;color:var(--txt-2)}
+.h2-col b{font-size:1.5em;line-height:1.1;color:var(--c);font-weight:700}
+.h2-col em{font-style:normal;font-size:.6em;color:var(--mut)}
+.h2-colbar{display:block;width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.12);margin:7px 0 5px;overflow:hidden}
+.h2-colbar i{display:block;height:100%;border-radius:99px;background:var(--c)}
+.h2-col u{text-decoration:none;font-size:.62em;color:var(--txt-2);display:flex;align-items:center;gap:2px}
+.h2-col u svg{width:11px;height:11px}
+.h2-panel{margin-top:10px;border-radius:18px;padding:10px 12px;background:rgba(255,255,255,.035);border:1px solid var(--line);
+  animation:h2fade .28s ease both}
+[data-theme="light"] .h2-panel{background:var(--card-2)}
+@keyframes h2fade{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.h2-phead{display:flex;align-items:center;gap:8px;font-size:.7em;color:var(--mut);margin-bottom:4px}
+.h2-phead b{font-size:1.15em;color:var(--txt)}
+.h2-phead a{margin-inline-start:auto;color:var(--pri);text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+.h2-phead a svg{width:12px;height:12px}
+.h2-plist .item{padding:9px 0;border-bottom:1px solid var(--line)}
+.h2-plist .item:last-child{border-bottom:0}
+.h2-more{display:block;text-align:center;font-size:.68em;color:var(--pri);padding-top:8px;text-decoration:none}
+.h2-empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0;font-size:.72em;color:var(--mut)}
+.h2-empty svg{width:22px;height:22px;color:var(--ok)}
+.h2-empty b{color:var(--txt);font-size:1.1em}
+.h2-mini-btn{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:.9em;color:#0b1017;
+  background:linear-gradient(140deg,#5ff0d4,#a78bfa);padding:5px 12px;border-radius:99px;text-decoration:none;font-weight:700}
+.h2-mini-btn svg{width:12px;height:12px}
+.h2-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.h2-tile{display:block;position:relative;overflow:hidden;border-radius:20px;padding:11px 12px;text-decoration:none;color:var(--txt);
+  background:var(--card);border:1px solid var(--line)}
+.h2-tile:before{content:'';position:absolute;inset:0;opacity:.14;pointer-events:none;
+  background:radial-gradient(120px 70px at 100% 0%,var(--tc,#a78bfa),transparent 70%)}
+.h2-t-goals{--tc:#a78bfa}.h2-t-hab{--tc:#ff9ec4}.h2-t-water{--tc:#7dd3fc}.h2-t-mood{--tc:#ffd166}
+.h2-t-top{display:flex;align-items:center;gap:5px;font-size:.66em;color:var(--txt-2)}
+.h2-t-top svg{width:13px;height:13px;color:var(--tc)}
+.h2-t-top b{margin-inline-start:auto;color:var(--txt);font-size:1.05em}
+.h2-t-main{font-size:1.5em;font-weight:700;line-height:1.15;margin-top:4px}
+.h2-t-main i{font-style:normal;font-size:.5em;color:var(--mut);margin-inline-start:2px}
+.h2-t-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}
+.h2-t-bar i{display:block;height:100%;background:linear-gradient(90deg,#a78bfa,#5ff0d4)}
+.h2-t-sub{font-size:.6em;color:var(--mut);margin-top:5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h2-hab-row{display:flex;gap:4px;margin-top:7px}
+.h2-hab{width:19px;height:19px;border-radius:7px;border:1.4px solid var(--line-2);display:grid;place-items:center;color:#04120f}
+.h2-hab.on{background:#2ee6c4;border-color:#2ee6c4}
+.h2-hab svg{width:11px;height:11px}
+.h2-wbtns{display:flex;gap:5px;margin-top:7px}
+.h2-wbtns button{flex:1;font-size:.62em;padding:5px 0;border-radius:9px;background:rgba(125,211,252,.16);
+  color:#7dd3fc;border:1px solid rgba(125,211,252,.28)}
+.h2-mood-row{display:flex;gap:4px;margin-top:7px}
+.h2-mood{font-size:.95em;line-height:1;padding:3px 4px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.h2-exscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.h2-exscroll::-webkit-scrollbar{display:none}
+.h2-ex{flex:0 0 auto;min-width:132px;border-radius:16px;padding:9px 11px;text-decoration:none;color:var(--txt);
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line);
+  border-inline-start:3px solid var(--c)}
+.h2-ex-d{display:inline-block;font-size:.6em;color:#0b1017;background:var(--c);padding:1px 7px;border-radius:99px;font-weight:700}
+.h2-ex b{display:block;font-size:.8em;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.h2-ex s{display:block;text-decoration:none;font-size:.58em;color:var(--mut);margin-top:2px}
+.h2-empty-sm{display:flex;align-items:center;gap:6px;font-size:.72em;color:var(--mut);padding:6px 0}
+.h2-empty-sm svg{width:16px;height:16px}
+.h2-empty-sm a{color:var(--pri)}
+.h2-note{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--txt)}
+.h2-note:last-of-type{border-bottom:0}
+.h2-note i{width:7px;height:7px;border-radius:3px;background:var(--pri);flex:0 0 auto}
+.h2-note b{flex:1;min-width:0;font-size:.78em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h2-note s{text-decoration:none;font-size:.6em;color:var(--mut)}
+.h2-nlinks{display:flex;gap:6px;margin-top:10px}
+.h2-nlinks a{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;font-size:.64em;padding:7px 4px;border-radius:11px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--txt-2);text-decoration:none}
+.h2-nlinks svg{width:13px;height:13px}
+.h2-dgroup{margin-top:12px}
+.h2-dhead{display:flex;align-items:center;gap:6px;font-size:.72em;color:var(--txt-2);margin-bottom:7px}
+.h2-dhead svg{width:14px;height:14px;color:var(--c)}
+.h2-dhead b{font-size:1.05em;color:var(--txt)}
+.h2-dhead span{margin-inline-start:auto;font-size:.9em;color:var(--mut)}
+.h2-dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.h2-d{display:flex;align-items:center;gap:5px;padding:8px 7px;border-radius:12px;text-decoration:none;color:var(--txt);
+  background:rgba(255,255,255,.045);border:1px solid var(--line);transition:transform .15s,background .15s}
+.h2-d:active{transform:scale(.96);background:rgba(255,255,255,.09)}
+.h2-d svg{width:14px;height:14px;color:var(--pri);flex:0 0 auto}
+.h2-d s{text-decoration:none;font-size:.6em;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.h2-foot{text-align:center;font-size:.62em;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:5px;margin:4px 0 0}
+.h2-foot svg{width:12px;height:12px}
+body.reduce .h2-aurora i,body.reduce .h2-star{animation:none}
+@media(prefers-reduced-motion:reduce){.h2-aurora i,.h2-star{animation:none}}
+
+/* H2 — light mode tweaks */
+[data-theme="light"] .h2-ring circle:first-of-type{stroke:rgba(27,22,48,.16)}
+[data-theme="light"] .h2-ring text{fill:#1b1630}
+[data-theme="light"] .h2-colbar,[data-theme="light"] .h2-t-bar{background:rgba(27,22,48,.12)}
+[data-theme="light"] .h2-hc,[data-theme="light"] .h2-d,[data-theme="light"] .h2-pray,[data-theme="light"] .h2-nlinks a,[data-theme="light"] .h2-chead a,[data-theme="light"] .h2-chead .h2-chip{background:rgba(255,255,255,.78);border-color:rgba(27,22,48,.10)}
+[data-theme="light"] .h2-d:active{background:rgba(124,107,255,.14)}
+[data-theme="light"] .h2-hero{box-shadow:0 18px 40px -32px rgba(80,60,160,.55)}
+[data-theme="light"] .h2-ex{background:#fff}
+[data-theme="light"] .h2-tile:before{opacity:.10}
+
 </style>
 </head>
 <body>
@@ -3934,6 +4085,265 @@ function viewHome(){
   });
   return html;
 }
+
+/* ---- view-home2.js ---- */
+/* ================= الصفحة الرئيسية الجديدة — مركز القيادة ================= */
+/* نسخة كاملة تحل محل viewHome القديمة: هيرو + اختصارات + مهام (يوم/أسبوع/شهر على جنب) + حالة + امتحانات + ملاحظات + كل الوجهات */
+let _h2open = 'day';
+const H2_DOMAINS = [
+  {n:'الدراسة', ic:'book', c:'#2ee6c4', keys:['academy','courses','arena','smart','studymap','smartlib','memreview','reader','library','skilltree','study','review','spaced','curriculum','college','boost']},
+  {n:'المهام والأهداف', ic:'check', c:'#a78bfa', keys:['tasks','calendar','goals','projects','skills','reports','timeline','future','journey','museum','plan','schedule','exams','grades','mistakes','afterexam','examnight','quick','cards']},
+  {n:'حياتي', ic:'heart', c:'#ff5fa2', keys:['life','wedding','journal','notes','gallery','health','fitness','spirit','finance','rewards','arcade','personal','memories','kitchen']},
+  {n:'الأنظمة', ic:'gear', c:'#7dd3fc', keys:['ai','advisor','brain','workspace','automation','mirror','privacy','timemachine','ambient','settings','os','notifications','talk','search','focus','tools','universe','selftest','quickreview','studyintel','map','practical']}
+];
+const H2_EXTRA_NAMES = {
+  personal:'شخصي', os:'مركز الأنظمة', talk:'كلّم أموول', search:'بحث', focus:'تركيز', tools:'الأدوات',
+  universe:'الكون', selftest:'اختبار ذاتي', quickreview:'مراجعة سريعة', studyintel:'تحليل المذاكرة', map:'الخريطة',
+  practical:'العملي', exams:'كل الامتحانات', grades:'الدرجات', mistakes:'الأخطاء', afterexam:'بعد الامتحان',
+  examnight:'ليلة الامتحان', quick:'سريع', cards:'البطاقات', plan:'الخطة', schedule:'المواعيد',
+  study:'المذاكرة', review:'المراجعة', spaced:'المراجعة المتباعدة', curriculum:'المنهج', college:'الكلية',
+  boost:'دفعة', memories:'الذكريات', kitchen:'المطبخ', notifications:'الإشعارات'
+};
+function h2secName(k){
+  const s=(typeof SECTIONS!=='undefined'?SECTIONS:[]).find(x=>x.k===k);
+  return s? s.n : (H2_EXTRA_NAMES[k]||k);
+}
+function h2secIcon(k){
+  const s=(typeof SECTIONS!=='undefined'?SECTIONS:[]).find(x=>x.k===k);
+  return (s&&s.ic)||'dot';
+}
+function h2Buckets(){
+  const d=todayISO(), wk=addDays(d,7), mo=addDays(d,31);
+  const open=S.tasks.filter(t=>!t.done);
+  const day=typeof tasksToday==='function'? tasksToday() : open.filter(t=>t.due===d);
+  const dayIds=day.map(t=>t.id);
+  const week=open.filter(t=>dayIds.indexOf(t.id)<0 && ((t.due&&t.due>d&&t.due<=wk)||t.rec==='weekly'));
+  const weekIds=week.map(t=>t.id);
+  const month=open.filter(t=>dayIds.indexOf(t.id)<0 && weekIds.indexOf(t.id)<0 && ((t.due&&t.due>wk&&t.due<=mo)||t.rec==='monthly'));
+  const doneAt=t=>(t.doneAt||'').slice(0,10);
+  const doneDay=S.tasks.filter(t=>t.done&&doneAt(t)===d).length;
+  const doneWeek=S.tasks.filter(t=>t.done&&doneAt(t)>=addDays(d,-6)&&doneAt(t)<=d).length;
+  const doneMonth=S.tasks.filter(t=>t.done&&doneAt(t)>=addDays(d,-29)&&doneAt(t)<=d).length;
+  return {day,week,month,doneDay,doneWeek,doneMonth};
+}
+function h2Ring(p,size,txt){
+  const r=(size/2)-3, c=2*Math.PI*r, off=c-(clamp(p,0,100)/100)*c;
+  return `<svg class="h2-ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="4"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="url(#h2g)" stroke-width="4.5" stroke-linecap="round"
+      stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/>
+    ${txt?`<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" fill="#ffffff" font-size="${Math.round(size*0.32)}" font-weight="700">${txt}</text>`:''}
+  </svg>`;
+}
+function h2PanelHTML(key){
+  const b=h2Buckets();
+  const map={day:{arr:b.day,done:b.doneDay,t:'النهاردة'},week:{arr:b.week,done:b.doneWeek,t:'الأسبوع'},month:{arr:b.month,done:b.doneMonth,t:'الشهر'}};
+  const x=map[key]||map.day;
+  if(!x.arr.length) return `<div class="h2-empty">${icon('check')}<b>مفيش مهام ${x.t==='النهاردة'?'للنهاردة':'في '+x.t}</b><span>ضيفي مهمة وابدئي</span><a class="h2-mini-btn" href="#/tasks">${icon('plus')} مهمة</a></div>`;
+  return `<div class="h2-phead"><b>${x.t}</b><span>${arNum(x.arr.length)} مفتوحة</span><a href="#/tasks">الكل ${icon('back')}</a></div>
+    <div class="h2-plist">${x.arr.slice(0,8).map(t=>taskRow(t,true)).join('')}</div>
+    ${x.arr.length>8?`<a class="h2-more" href="#/tasks">+${arNum(x.arr.length-8)} كمان</a>`:''}`;
+}
+function h2Quick(){
+  const items=[
+    {i:'plus', n:'مهمة', h:'#/tasks'},
+    {i:'money', n:'مصروف', h:'#/finance'},
+    {i:'water', n:'مياه', act:'water'},
+    {i:'sparkle', n:'كلّم أموول', h:'#/talk'},
+    {i:'ai', n:'المستشار', h:'#/advisor'},
+    {i:'note', n:'مساحة العمل', h:'#/workspace'},
+    {i:'clock', n:'تركيز', h:'#/focus'},
+    {i:'search', n:'بحث', h:'#/search'}
+  ];
+  return `<div class="h2-quick">${items.map(x=> x.act==='water'
+    ? `<button class="h2-q" data-h2water="250"><span class="h2-qic">${icon(x.i)}</span><s>${x.n}</s></button>`
+    : `<a class="h2-q" href="${x.h}"><span class="h2-qic">${icon(x.i)}</span><s>${x.n}</s></a>`).join('')}</div>`;
+}
+function h2NextExam(){
+  const d=todayISO(); let best=null;
+  (S.subjects||[]).forEach(s=>(s.exams||[]).forEach(e=>{ if(e.date && e.date>=d && (!best||e.date<best.date)) best={date:e.date,title:e.title||s.name,name:s.name,href:'#/academy/'+s.id}; }));
+  if(!best && typeof examDate==='function'){ const x=examDate(); if(x) best={date:x,title:'الامتحان',name:'',href:'#/personal'}; }
+  return best;
+}
+function h2ExamRing(){
+  const ex=h2NextExam();
+  if(!ex) return `<a class="h2-hero-ring" href="#/personal">
+      <div class="h2-hr-num">؟</div><div class="h2-hr-lab">حددي الامتحان</div></a>`;
+  const n=diffDays(todayISO(), ex.date);
+  const p=clamp(100-Math.min(100,n*3),0,100);
+  return `<a class="h2-hero-ring" href="${ex.href}">
+    ${h2Ring(p,74,n>=0?arNum(n):'خلص')}
+    <div class="h2-hr-lab">${n>=0?'يوم للامتحان':'الامتحان عدّى'}</div>
+    <div class="h2-hr-sub">${esc(fmtD(ex.date))}</div></a>`;
+}
+function h2GoalsCard(){
+  const gs=(S.goals||[]).slice(0,3);
+  const avg=gs.length? Math.round(sum(gs,g=>{ const st=g.steps||[]; return st.length? st.filter(s=>s.done).length/st.length*100 : (g.done?100:0); })/gs.length):0;
+  return `<a class="h2-tile h2-t-goals" href="#/goals">
+    <div class="h2-t-top">${icon('target')}<s>الأهداف</s><b>${arNum((S.goals||[]).length)}</b></div>
+    ${gs.length? `<div class="h2-t-main">${arNum(avg)}<i>٪</i></div><div class="h2-t-bar"><i style="width:${avg}%"></i></div>
+      <div class="h2-t-sub">${esc(gs[0].title||'هدفك الأول')}</div>`
+      : `<div class="h2-t-main">٠</div><div class="h2-t-sub">حددي أول هدف</div>`}</a>`;
+}
+function h2HabitsCard(){
+  const hs=(S.habits||[]).slice(0,5), d=todayISO();
+  const on=hs.filter(h=>(h.checks||{})[d]).length;
+  const streak=(typeof treeStreak==='function')? treeStreak() : 0;
+  return `<div class="h2-tile h2-t-hab">
+    <div class="h2-t-top">${icon('flame')}<s>العادات</s><b>${arNum(on)}/${arNum(hs.length||0)}</b></div>
+    <div class="h2-hab-row">${hs.length? hs.map(h=>`<button class="h2-hab ${(h.checks||{})[d]?'on':''}" data-h2habit="${h.id}" title="${esc(h.name)}">${(h.checks||{})[d]?icon('check'):''}</button>`).join('') : `<span class="h2-t-sub">ضيفي عادة من المهام</span>`}</div>
+    <div class="h2-t-sub">${streak>1? '🔥 '+arNum(streak)+' يوم متواصل' : 'ابدئي سلسلتك النهاردة'}</div></div>`;
+}
+function h2WaterCard(){
+  const w=waterToday(), goal=S.settings.waterGoal||2000, p=pct(w,goal);
+  return `<div class="h2-tile h2-t-water">
+    <div class="h2-t-top">${icon('water')}<s>المياه</s><b>${arNum(p)}٪</b></div>
+    <div class="h2-t-main">${arNum(w)}<i>مل</i></div>
+    <div class="h2-t-bar"><i style="width:${p}%"></i></div>
+    <div class="h2-wbtns"><button data-h2water="250">+ كوباية</button><button data-h2water="-250">−</button></div></div>`;
+}
+function h2MoodCard(){
+  const last=(S.journal||[])[0];
+  const MOODS=[['😄','مبسوطة'],['🙂','كويسة'],['😐','عادي'],['😔','متضايقة'],['😣','مضغوطة']];
+  const m=last? MOODS[clamp(last.mood||2,0,4)] : null;
+  return `<div class="h2-tile h2-t-mood">
+    <div class="h2-t-top">${icon('heart')}<s>المزاج</s><b>${m? m[0]:'—'}</b></div>
+    <div class="h2-t-main" style="font-size:1.05em">${m? esc(m[1]) : 'سجّلي مزاجك'}</div>
+    <div class="h2-mood-row">${MOODS.map((x,i)=>`<button class="h2-mood" data-h2mood="${i}" title="${x[1]}">${x[0]}</button>`).join('')}</div></div>`;
+}
+function h2Exams(){
+  const items=[];
+  (S.subjects||[]).forEach(s=>(s.exams||[]).forEach(e=>{ if(e.date && e.date>=todayISO()) items.push({d:e.date,n:(e.title||s.name),s:s.name,c:s.color||'#a78bfa',h:'#/academy/'+s.id}); }));
+  (S.personal.occasions||[]).forEach(o=>{ if(o.date && o.date>=todayISO()) items.push({d:o.date,n:o.title,s:'مناسبة',c:'#ff5fa2',h:'#/life'}); });
+  items.sort((a,b)=> a.d<b.d?-1:1);
+  if(!items.length) return `<div class="h2-card h2-empty-sm">${icon('cal')} مفيش امتحانات مسجّلة — <a href="#/academy">ضيفيها من المادة</a></div>`;
+  return `<div class="h2-exscroll">${items.slice(0,6).map(x=>{
+    const n=diffDays(todayISO(),x.d);
+    return `<a class="h2-ex" href="${x.h}" style="--c:${x.c}">
+      <span class="h2-ex-d">${n<=0?'النهاردة':arNum(n)+' يوم'}</span>
+      <b>${esc(x.n)}</b><s>${esc(x.s)} · ${esc(fmtD(x.d))}</s></a>`;}).join('')}</div>`;
+}
+function h2Notes(){
+  const items=((S.notes&&S.notes.items)||[]).slice(0,3);
+  const rows=items.map(n=>`<a class="h2-note" href="#/notes"><i></i><b>${esc(n.title||'ملاحظة')}</b><s>${esc(fmtD((n.date||todayISO())))}</s></a>`).join('');
+  return `<div class="h2-card">
+    <div class="h2-chead"><b>آخر الملاحظات</b><a href="#/notes">الكل ${icon('back')}</a></div>
+    ${rows || `<div class="h2-empty-sm">${icon('note')} مفيش ملاحظات لسه — <a href="#/notes">اكتبي أول واحدة</a></div>`}
+    <div class="h2-nlinks">
+      <a href="#/cards">${icon('library')} البطاقات</a>
+      <a href="#/workspace">${icon('note')} مساحة العمل</a>
+      <a href="#/reader">${icon('book')} قارئ المستندات</a>
+    </div></div>`;
+}
+function h2Destinations(){
+  const seen={};
+  const groups=H2_DOMAINS.map(g=>{
+    const tiles=g.keys.filter(k=>!seen[k]).map(k=>{ seen[k]=1; return `<a class="h2-d" href="#/${k}">${icon(h2secIcon(k))}<s>${esc(h2secName(k))}</s></a>`; });
+    return `<div class="h2-dgroup"><div class="h2-dhead" style="--c:${g.c}">${icon(g.ic)}<b>${g.n}</b><span>${arNum(g.keys.length)}</span></div>
+      <div class="h2-dgrid">${tiles.join('')}</div></div>`;
+  }).join('');
+  const rest=(typeof SECTIONS!=='undefined'?SECTIONS:[]).filter(s=>!seen[s.k] && s.r!=='/');
+  const restHTML=rest.length? `<div class="h2-dgroup"><div class="h2-dhead" style="--c:#e9c46a">${icon('dot')}<b>كمان</b><span>${arNum(rest.length)}</span></div>
+      <div class="h2-dgrid">${rest.map(s=>`<a class="h2-d" href="#${s.r}">${icon(s.ic)}<s>${esc(s.n)}</s></a>`).join('')}</div></div>`:'';
+  return `<div class="h2-card h2-dest">
+    <div class="h2-chead"><b>كل الوجهات</b><span class="h2-chip">${arNum(seen?Object.keys(seen).length+rest.length:0)} وجهة</span></div>
+    ${groups}${restHTML}</div>`;
+}
+function h2SubjectCount(){
+  const seen={}; (S.subjects||[]).forEach(s=>{ const k=(s.name||'').trim(); if(k && !/^مادة /.test(k)) seen[k]=1; });
+  return Object.keys(seen).length || (S.subjects||[]).length;
+}
+function viewHome2(){
+  const d=todayISO(), b=h2Buckets();
+  const t=todayPrayers(), nx=(typeof nextPrayerInfo==='function')? nextPrayerInfo() : {n:'—',time:'—'};
+  const name=(S.settings.name||'').trim();
+  const hour=new Date().getHours();
+  const greet=hour<5?'سهرانة لسه':hour<12?'صباح الخير':hour<17?'نهارك سعيد':'مساء الخير';
+  const cols=[
+    {k:'day', n:'النهاردة', c:'#2ee6c4', cnt:b.day.length, done:b.doneDay, all:b.day.length+b.doneDay},
+    {k:'week',n:'الأسبوع', c:'#a78bfa', cnt:b.week.length, done:b.doneWeek, all:b.week.length+b.doneWeek},
+    {k:'month',n:'الشهر', c:'#ff5fa2', cnt:b.month.length, done:b.doneMonth, all:b.month.length+b.doneMonth}
+  ];
+  const trio=cols.map(c=>{
+    const p=pct(c.done, c.all);
+    return `<button class="h2-col ${_h2open===c.k?'on':''}" data-h2col="${c.k}" style="--c:${c.c}">
+      <s>${c.n}</s>
+      <b>${arNum(c.cnt)}</b>
+      <em>${arNum(c.done)} خلصوا</em>
+      <span class="h2-colbar"><i style="width:${p}%"></i></span>
+      <u>افتح ${icon('chev')}</u></button>`;
+  }).join('');
+  const _html = `<div class="h2">
+    <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="h2g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2ee6c4"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs></svg>
+
+    <div class="h2-hero">
+      <div class="h2-aurora"><i></i><i></i><i></i></div>
+      <div class="h2-hero-top">
+        <div class="h2-greet">
+          <div class="h2-hi">${greet}${name?`، <b>${esc(name)}</b>`:''} <span class="h2-star">✦</span></div>
+          <div class="h2-date">${esc(fmtFull(d))}</div>
+          <div class="h2-pray">${icon('moon')} ${esc(nx.n)} ${esc(arNum(nx.time))}${t&&t.fajr?` · فجر ${esc(arNum(t.fajr))}`:''}</div>
+        </div>
+        ${h2ExamRing()}
+      </div>
+      <div class="h2-hero-chips">
+        <span class="h2-hc">${icon('flame')} ${arNum(typeof treeStreak==='function'?treeStreak():0)} يوم</span>
+        <span class="h2-hc">${icon('book')} ${arNum(h2SubjectCount())} مواد</span>
+        <span class="h2-hc">${icon('star')} مستوى ${arNum(levelSpan(S.rewards.xp||0).l)}</span>
+        <a class="h2-hc h2-hc-live" href="#/notifications">${icon('bell')} ${arNum(typeof notifUnread==='function'?notifUnread().length:0)}</a>
+      </div>
+    </div>
+
+    ${h2Quick()}
+
+    <div class="h2-card h2-tasks">
+      <div class="h2-chead"><b>مهامي</b><span class="h2-chip">دوس على أي واحدة تفتح</span></div>
+      <div class="h2-cols">${trio}</div>
+      <div class="h2-panel" id="h2panel">${h2PanelHTML(_h2open)}</div>
+    </div>
+
+    <div class="h2-stats">${h2GoalsCard()}${h2HabitsCard()}${h2WaterCard()}${h2MoodCard()}</div>
+
+    <div class="h2-card">
+      <div class="h2-chead"><b>امتحانات قادمة</b><a href="#/academy">المواد ${icon('back')}</a></div>
+      ${h2Exams()}
+    </div>
+
+    ${h2Notes()}
+    ${h2Destinations()}
+
+    <p class="h2-foot">${icon('lock')} بياناتك على جهازك — من غير أي تسجيل دخول</p>
+  </div>`;
+  after(()=>{
+    const v=q('#view');
+    v.onclick=e=>{
+      const col=e.target.closest('[data-h2col]');
+      if(col){ _h2open=col.dataset.h2col;
+        const panel=q('#h2panel'); if(panel){ panel.innerHTML=h2PanelHTML(_h2open); panel.style.animation='none'; panel.offsetHeight; panel.style.animation=''; }
+        qq('[data-h2col]',v).forEach(b=>b.classList.toggle('on',b.dataset.h2col===_h2open));
+        try{ sfx('tap'); }catch(_e){} return; }
+      const tg=e.target.closest('[data-toggle]'); if(tg){ toggleTask(tg.dataset.toggle); return; }
+      const ot=e.target.closest('[data-open-task]'); if(ot){ openTask(ot.dataset.openTask); return; }
+      const hb=e.target.closest('[data-h2habit]'); if(hb){ toggleHabit(hb.dataset.h2habit); return; }
+      const wt=e.target.closest('[data-h2water]'); if(wt){ addWater(+wt.dataset.h2water); return; }
+      const md=e.target.closest('[data-h2mood]'); if(md){ quickMood(+md.dataset.h2mood); return; }
+    };
+  });
+  return _html;
+}
+/* wire it up: بعد ما الراوتر يتسجل، خلّي الصفحة الرئيسية هي النسخة الجديدة */
+function h2PatchRoutes(){
+  try{ for(let i=0;i<ROUTES.length;i++){ if(ROUTES[i].parts.length===0){ ROUTES[i].fn=viewHome2; return; } } }catch(e){}
+}
+(function(){
+  try{
+    if(typeof registerRoutes==='function'){
+      const _rr=registerRoutes;
+      registerRoutes=function(){ const r=_rr.apply(this,arguments); h2PatchRoutes(); return r; };
+    }
+  }catch(e){}
+})();
 
 /* ---- view-tasks.js ---- */
 /* ================= Tasks ================= */
