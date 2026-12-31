@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311913">
+<meta name="amool-build" content="202612311919">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -8833,6 +8833,125 @@ function sevenAdvance(st){
   }
 }
 
+/* ---- spirit-quran.js ---- */
+/* فهرس المصحف — ١١٤ سورة: الاسم، أول صفحة، آخر صفحة، عدد الآيات (مصحف المدينة) */
+const QURAN_SURAHS=[
+['الفاتحة',1,1,7],
+['البقرة',2,49,286],
+['آل عمران',50,76,200],
+['النساء',77,106,176],
+['المائدة',106,127,120],
+['الأنعام',128,150,165],
+['الأعراف',151,176,206],
+['الأنفال',177,186,75],
+['التوبة',187,207,129],
+['يونس',208,221,109],
+['هود',221,235,123],
+['يوسف',235,248,111],
+['الرعد',249,255,43],
+['ابراهيم',255,261,52],
+['الحجر',262,267,99],
+['النحل',267,281,128],
+['الإسراء',282,293,111],
+['الكهف',293,304,110],
+['مريم',305,312,98],
+['طه',312,321,135],
+['الأنبياء',322,331,112],
+['الحج',332,341,78],
+['المؤمنون',342,349,118],
+['النور',350,359,64],
+['الفرقان',359,366,77],
+['الشعراء',367,376,227],
+['النمل',377,385,93],
+['القصص',385,396,88],
+['العنكبوت',396,404,69],
+['الروم',404,410,60],
+['لقمان',411,414,34],
+['السجدة',415,417,30],
+['الأحزاب',418,427,73],
+['سبإ',428,434,54],
+['فاطر',434,440,45],
+['يس',440,445,83],
+['الصافات',446,452,182],
+['ص',453,458,88],
+['الزمر',458,467,75],
+['غافر',467,476,85],
+['فصلت',477,482,54],
+['الشورى',483,489,53],
+['الزخرف',489,495,89],
+['الدخان',496,498,59],
+['الجاثية',499,502,37],
+['الأحقاف',502,506,35],
+['محمد',507,510,38],
+['الفتح',511,515,29],
+['الحجرات',515,517,18],
+['ق',518,520,45],
+['الذاريات',520,523,60],
+['الطور',523,525,49],
+['النجم',526,528,62],
+['القمر',528,531,55],
+['الرحمن',531,534,78],
+['الواقعة',534,537,96],
+['الحديد',537,541,29],
+['المجادلة',542,545,22],
+['الحشر',545,548,24],
+['الممتحنة',549,551,13],
+['الصف',551,552,14],
+['الجمعة',553,554,11],
+['المنافقون',554,555,11],
+['التغابن',556,557,18],
+['الطلاق',558,559,12],
+['التحريم',560,561,12],
+['الملك',562,564,30],
+['القلم',564,566,52],
+['الحاقة',566,568,52],
+['المعارج',568,570,44],
+['نوح',570,571,28],
+['الجن',572,573,28],
+['المزمل',574,575,20],
+['المدثر',575,577,56],
+['القيامة',577,578,40],
+['الانسان',578,580,31],
+['المرسلات',580,581,50],
+['النبإ',582,583,40],
+['النازعات',583,584,46],
+['عبس',585,585,42],
+['التكوير',586,586,29],
+['الإنفطار',587,587,19],
+['المطففين',587,589,36],
+['الإنشقاق',589,589,25],
+['البروج',590,590,22],
+['الطارق',591,591,17],
+['الأعلى',591,592,19],
+['الغاشية',592,592,26],
+['الفجر',593,594,30],
+['البلد',594,594,20],
+['الشمس',595,595,15],
+['الليل',595,596,21],
+['الضحى',596,596,11],
+['الشرح',596,596,8],
+['التين',597,597,8],
+['العلق',597,597,19],
+['القدر',598,598,5],
+['البينة',598,599,8],
+['الزلزلة',599,599,8],
+['العاديات',599,600,11],
+['القارعة',600,600,11],
+['التكاثر',600,600,8],
+['العصر',601,601,3],
+['الهمزة',601,601,9],
+['الفيل',601,601,5],
+['قريش',602,602,4],
+['الماعون',602,602,7],
+['الكوثر',602,602,3],
+['الكافرون',603,603,6],
+['النصر',603,603,3],
+['المسد',603,603,5],
+['الإخلاص',604,604,4],
+['الفلق',604,604,5],
+['الناس',604,604,6]
+];
+
 /* ---- view-spirit.js ---- */
 /* ================= Spirituality ================= */
 let SPIRIT_TAB='today';
@@ -8901,9 +9020,28 @@ function nightThird(){
   const third=a+Math.round((b-a)*2/3); const hh=Math.floor(third/60)%24, mm=third%60;
   return arNum(hh)+':'+arNum(String(mm).padStart(2,'0'));
 }
+/* ---------- المصحف والحفظ والتقويم الروحاني ---------- */
+const HIJRI_MONTHS=['محرم','صفر','ربيع أول','ربيع آخر','جمادى أولى','جمادى آخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+let SPIRIT_Q='';
+function hijriOf(iso){
+  try{
+    const parts=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(new Date(iso+'T12:00:00'));
+    const o={}; parts.forEach(p=>o[p.type]=p.value);
+    return {d:+o.day,m:+o.month,y:+o.year};
+  }catch(e){ return {d:0,m:0,y:0}; }
+}
+function nextHijriDate(m,d,fromISO){
+  let iso=fromISO||todayISO();
+  for(let i=0;i<430;i++){ const p=hijriOf(iso); if(p.m===m&&p.d===d) return iso; iso=addDays(iso,1); }
+  return null;
+}
+function hijriLabel(p){ return (p&&p.d&&p.m)? arNum(p.d)+' '+HIJRI_MONTHS[p.m-1]+' '+arNum(p.y)+' هـ' : '—'; }
+const HIFZ_STEPS=[1,3,7,30,60];
+function hifzInit(){ const s=spiritInit(); s.hifz=s.hifz||[]; return s.hifz; }
+function hifzDue(h){ return !h.next || h.next<=todayISO(); }
 function viewSpirit(){
   const d=todayISO(), pd=S.spirit.prayers[d]||{}, t=todayPrayers(); spiritInit();
-  const tabs=[['today','النهاردة'],['wird','الورد'],['adhkar','الأذكار'],['sunan','سنن اليوم'],['duas','الأدعية'],['sadaqa','الصدقة'],['times','المواقيت'],['stats','إحصائيات']];
+  const tabs=[['today','النهاردة'],['wird','الورد'],['mushaf','المصحف'],['hifz','الحفظ'],['cal','التقويم'],['adhkar','الأذكار'],['sunan','سنن اليوم'],['duas','الأدعية'],['sadaqa','الصدقة'],['times','المواقيت'],['stats','إحصائيات']];
   let body='';
   if(SPIRIT_TAB==='today'){
     const st=(k)=>pd[k];
@@ -8981,6 +9119,62 @@ function viewSpirit(){
         <div class="row" style="gap:8px"><button class="btn pri" data-sad="1">+ صدقة</button><button class="btn" data-sadamt>+ مبلغ</button><button class="btn ghost" data-sad="-1">−</button></div></div>
       <div class="card pad0"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">لوحة الصدقة الجارية</b><button class="btn sm" data-addjariya>${icon('plus')}</button></div>
         <div class="list">${(s.jariya||[]).map(j=>`<div class="item"><div class="grow"><div class="t">${esc(j.name)}</div><div class="d">${esc(j.note||'')}${j.amount? ' · '+arNum(j.amount)+' ج':''}</div></div><button class="icon-btn" data-deljariya="${j.id}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">سجّلي صدقة جارية: سقيا ماء، تعليم، مصحف…</p>'}</div></div>`;
+  } else if(SPIRIT_TAB==='mushaf'){
+    const k=S.spirit.khatma||{pages:604,read:0};
+    const page=clamp(k.read||0,0,604), jz=juzOf(Math.max(1,page||1));
+    const qq=(SPIRIT_Q||'').trim();
+    const list=QURAN_SURAHS.map((x,i)=>({n:i+1,name:x[0],s:x[1],a:x[3]})).filter(x=>!qq || x.name.indexOf(qq)>=0 || String(x.n)===qq);
+    body=`<div class="card" style="margin-bottom:12px">
+      <div class="row between"><div><b>أنتِ عند صفحة ${arNum(page||1)}</b><div class="tiny mut">جزء ${arNum(jz)} من ٣٠ · فاضل ${arNum(Math.max(0,604-(page||0)))} صفحة</div></div>
+        <button class="btn sm" data-gopage>تعديل</button></div>
+      <div style="margin-top:10px">${bar(pct(page,604),'ok')}</div>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm pri" data-read="5">+ ٥</button><button class="btn sm" data-read="10">+ ١٠</button><button class="btn sm" data-read="20">+ ٢٠</button><button class="btn sm ghost" data-read="-5">−</button></div></div>
+      <div class="card"><div class="sec-head"><h2>فهرس السور</h2><span class="chip tiny">${arNum(list.length)}</span></div>
+      <input class="inp" id="msq" placeholder="دوّري على سورة…" value="${esc(qq)}" style="margin-bottom:8px">
+      <div class="list" style="max-height:430px;overflow:auto">${list.map(x=>`<div class="item" style="padding:8px 0">
+        <span class="chip tiny">${arNum(x.n)}</span>
+        <div class="grow"><div class="t" style="font-size:.92em">${esc(x.name)}</div><div class="d">صفحة ${arNum(x.s)} · ${arNum(x.a)} آية</div></div>
+        <button class="btn sm ghost" data-msurah="${x.s}">أنا هنا</button></div>`).join('')||'<p class="small mut" style="margin:8px 0 0">مفيش سورة بالاسم ده.</p>'}</div>
+      <p class="tiny mut" style="margin:10px 0 0">الفهرس بيحفظ مكانك في الختمة بس — نص المصحف الكامل مش جوه التطبيق.</p></div>`;
+  } else if(SPIRIT_TAB==='hifz'){
+    const list=hifzInit().slice().sort((a,b)=>String(a.next||'').localeCompare(String(b.next||'')));
+    const due=list.filter(hifzDue).length;
+    const reps=list.reduce((t,h)=>t+(h.reps||0),0);
+    body=`<div class="card" style="margin-bottom:12px"><div class="row between"><div><b>مستحق النهاردة</b>
+        <div class="tiny mut">${due? arNum(due)+' مقطع محتاج تسميع' : 'مفيش حاجة مستحقة — تمام'}</div></div>
+        <button class="btn sm pri" data-hifzadd>${icon('plus')} حفظ جديد</button></div></div>
+      ${list.length? `<div class="card pad0"><div class="list">${list.map(h=>{ const dd=hifzDue(h); return `<div class="item">
+        <div class="grow"><div class="t">${esc(h.surah)} ${arNum(h.from)}${h.to&&+h.to!==+h.from?'–'+arNum(h.to):''}</div>
+          <div class="d">${dd? 'مستحق النهاردة' : 'المراجعة '+esc(relDay(h.next))} · ${arNum(h.reps||0)} تسميع</div></div>
+        <button class="btn sm ${dd?'pri':'ghost'}" data-hrev="${h.id}">سمّعت</button>
+        <button class="icon-btn" data-hdel="${h.id}">${icon('trash')}</button></div>`; }).join('')}</div></div>`
+      : `<div class="card"><p class="small mut" style="margin:0">ابدئي بمقطع صغير (٣ آيات). أمووول هيفكّرك تراجعيه بعد يوم، ٣ أيام، أسبوع، شهر.</p></div>`}
+      <div class="grid g2" style="margin-top:12px"><div class="card"><b>${arNum(list.length)}</b><div class="tiny mut">مقطع محفوظ</div></div>
+        <div class="card"><b>${arNum(reps)}</b><div class="tiny mut">تسميع كامل</div></div></div>`;
+  } else if(SPIRIT_TAB==='cal'){
+    const now=hijriOf(todayISO());
+    const wm=now.d<13? now.m : (now.m===12?1:now.m+1);
+    const white=[13,14,15].map(x=>({d:x,iso:nextHijriDate(wm,x,todayISO())})).filter(x=>x.iso);
+    const ramadan=nextHijriDate(9,1,todayISO());
+    const dRam=ramadan? diffDays(todayISO(),ramadan):null;
+    const occ=[['عاشوراء',10,1],['أول رمضان',1,9],['العشر الأوائل من ذي الحجة',1,12],['يوم عرفة',9,12],['عيد الفطر',1,10],['عيد الأضحى',10,12],['أول محرم',1,1]]
+      .map(([n,dd,mm])=>{ const iso=nextHijriDate(mm,dd,todayISO()); return {n,iso,days:iso?diffDays(todayISO(),iso):null}; })
+      .filter(x=>x.iso).sort((a,b)=>a.days-b.days).slice(0,6);
+    const strip=[]; for(let i=0;i<14;i++){ const iso=addDays(todayISO(),i); const wd=parseISO(iso).getDay(); const hp=hijriOf(iso);
+      strip.push({iso,wd,hp,white:[13,14,15].includes(hp.d)}); }
+    body=`<div class="card" style="margin-bottom:12px"><div class="row between"><div><b>${esc(hijriLabel(now))}</b>
+        <div class="tiny mut">${esc(fmtD(todayISO()))} · ${esc(DAYS[parseISO(todayISO()).getDay()])}</div></div><span class="chip">${esc(S.settings.city||'القاهرة')}</span></div>
+      <div class="kv" style="margin-top:10px"><span>باقي على رمضان</span><b>${dRam!==null? arNum(dRam)+' يوم':'—'}</b></div>
+      <div class="kv"><span>أيام البيض ${esc(HIJRI_MONTHS[wm-1])}</span><b>${white.map(x=>arNum(x.d)).join(' · ')||'—'}</b></div></div>
+      <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>أيام البيض — ${esc(HIJRI_MONTHS[wm-1])}</h2><span class="chip tiny">١٣ · ١٤ · ١٥</span></div>
+        <div class="list">${white.map(x=>`<div class="item"><div class="grow"><div class="t">${esc(fmtD(x.iso))}</div><div class="d">${esc(relDay(x.iso))} · ${esc(DAYS[parseISO(x.iso).getDay()])}</div></div>
+          <button class="btn sm ${(S.spirit.fast||[]).includes(x.iso)?'ghost':'pri'}" data-fastday="${x.iso}">${(S.spirit.fast||[]).includes(x.iso)?'مسجل ✓':'صمت'}</button></div>`).join('')}</div></div>
+      <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>المواسم الجاية</h2></div>
+        <div class="list">${occ.map(x=>`<div class="item"><div class="grow"><div class="t">${esc(x.n)}</div><div class="d">${esc(fmtD(x.iso))} · ${esc(DAYS[parseISO(x.iso).getDay()])}</div></div>
+          <span class="chip tiny">${x.days===0?'النهاردة':'بعد '+arNum(x.days)+' يوم'}</span></div>`).join('')}</div></div>
+      <div class="card"><div class="sec-head"><h2>الأسبوعين الجايين</h2></div>
+        <div class="row wrap" style="gap:6px">${strip.map(x=>`<span class="chip ${x.white?'warn':(x.wd===1||x.wd===4)?'ok':''}" title="${esc(DAYS[x.wd])}">${arNum(x.hp.d)} ${esc(DAYS[x.wd].slice(0,3))}</span>`).join('')}</div>
+        <p class="tiny mut" style="margin:10px 0 0">الاثنين والخميس سنّة صيام (الأخضر)، وأيام البيض (الأصفر). التقويم محسوب على الجهاز (أم القرى) — ممكن يفرق يوم عن دار الإفتاء.</p></div>`;
   } else if(SPIRIT_TAB==='times'){
     const mname=(METHODS[S.settings.method]||METHODS.egypt).name;
     body=`<div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>مواقيت اليوم</h2><button class="btn sm" data-loc>${icon('gear')} الموقع</button></div>
@@ -9011,6 +9205,7 @@ function viewSpirit(){
 }
 function spiritHandlers(){
   const d=todayISO(); spiritInit();
+  q('#view').oninput=e=>{ if(e.target.id==='msq'){ SPIRIT_Q=e.target.value; render(); const el=document.getElementById('msq'); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } } };
   q('#view').onchange=e=>{
     const sel=e.target.closest('[data-plead]'); if(!sel) return;
     S.settings.prayerLead=+sel.value; save(); syncNativeAlarms(); toast('اتحفظ');
@@ -9045,6 +9240,18 @@ function spiritHandlers(){
     const dw=e.target.closest('[data-delwird]'); if(dw){ S.spirit.wird=S.spirit.wird.filter(x=>x.id!==dw.dataset.delwird); save(); render(); return; }
     if(e.target.closest('[data-adddua]')){ formModal({title:'دعاء',fields:[{k:'title',label:'العنوان'},{k:'text',label:'الدعاء',type:'textarea'}],submit:v=>{if(!v.title)return false;S.spirit.duas=S.spirit.duas||[];S.spirit.duas.push({id:uid(),...v});save();render();}}); return; }
     const dd=e.target.closest('[data-deldua]'); if(dd){ S.spirit.duas=S.spirit.duas.filter(x=>x.id!==dd.dataset.deldua); save(); render(); return; }
+    const ms=e.target.closest('[data-msurah]'); if(ms){ const pg=clamp(+ms.dataset.msurah||1,1,604); const k=S.spirit.khatma; k.read=pg; if(!k.start) k.start=d; save(); render(); toast('سجلنا إنك عند صفحة '+arNum(pg)); return; }
+    if(e.target.closest('[data-hifzadd]')){ formModal({title:'حفظ جديد',fields:[
+      {k:'surah',label:'السورة',type:'select',options:QURAN_SURAHS.map(x=>({v:x[0],n:x[0]}))},
+      {k:'from',label:'من آية',type:'number',min:1,def:1},
+      {k:'to',label:'لآية',type:'number',min:1,def:3}],
+      submit:v=>{ if(!v.surah) return false; const f=+v.from||1, tt=Math.max(f,+v.to||f);
+        hifzInit().push({id:uid(),surah:v.surah,from:f,to:tt,added:d,reps:0,stage:0,next:addDays(d,1)}); save(); render(); toast('اتضاف — مراجعة بكرة'); }}); return; }
+    const hr=e.target.closest('[data-hrev]'); if(hr){ const h=hifzInit().find(x=>x.id===hr.dataset.hrev); if(h){
+        h.reps=(h.reps||0)+1; h.stage=Math.min((h.stage||0)+1,HIFZ_STEPS.length-1); h.last=d; h.next=addDays(d,HIFZ_STEPS[h.stage]);
+        addXP(3,'تسميع'); save(); render(); toast('بارك الله فيكِ — المراجعة '+relDay(h.next)); } return; }
+    const hd=e.target.closest('[data-hdel]'); if(hd){ S.spirit.hifz=hifzInit().filter(x=>x.id!==hd.dataset.hdel); save(); render(); return; }
+    const fd=e.target.closest('[data-fastday]'); if(fd){ const iso=fd.dataset.fastday; S.spirit.fast=S.spirit.fast||[]; S.spirit.fast=S.spirit.fast.includes(iso)? S.spirit.fast.filter(x=>x!==iso) : S.spirit.fast.concat(iso); save(); render(); return; }
     if(e.target.closest('[data-loc]')){ locationForm(); return; }
   };
 }
