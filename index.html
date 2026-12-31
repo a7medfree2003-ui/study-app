@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310026">
+<meta name="amool-build" content="202612310255">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1383,6 +1383,15 @@ body[data-th="spirit"] .grain{opacity:.2}
 .bk-bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#5ff0d4,#9b8cff)}
 .bk-bar.big{height:8px;margin-top:8px}
 
+/* ===== فيديو في المعرض ===== */
+.gal-play{position:absolute;inset:0;display:grid;place-items:center;font-size:1.1em;color:#fff;
+  text-shadow:0 2px 10px rgba(0,0,0,.7);pointer-events:none}
+.gal-cell{position:relative}
+.gal-cell .gal-play::before{content:'';position:absolute;width:34px;height:34px;border-radius:50%;
+  background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35)}
+.gal-cell .gal-play{font-size:.9em}
+.v-stage video{border-radius:14px;background:#000}
+
 </style>
 </head>
 <body>
@@ -1539,7 +1548,7 @@ async function loadPhotos(){
   return new Promise(res=>{
     try{
       const st=_db.transaction(PSTORE,'readonly').objectStore(PSTORE).getAll();
-      st.onsuccess=()=>{ PHOTOS=(st.result||[]).map(p=>({id:p.id,title:p.title||'',caption:p.caption||'',album:p.album||'',fav:!!p.fav,created:p.created||0,w:p.w,h:p.h,size:p.size||(p.blob&&p.blob.size)||0})).sort((a,b)=>b.created-a.created); res(PHOTOS); };
+      st.onsuccess=()=>{ PHOTOS=(st.result||[]).map(p=>({id:p.id,kind:p.kind||'photo',title:p.title||'',caption:p.caption||'',album:p.album||'',fav:!!p.fav,created:p.created||0,w:p.w,h:p.h,size:p.size||(p.blob&&p.blob.size)||0,duration:p.duration||0,mime:p.mime||''})).sort((a,b)=>b.created-a.created); res(PHOTOS); };
       st.onerror=()=>{ PHOTOS=[]; res(PHOTOS); };
     }catch(e){ PHOTOS=[]; res(PHOTOS); }
   });
@@ -2779,7 +2788,14 @@ function viewAcademy(){
   const tot=sum(S.sessions,s=>s.minutes);
   const courseL=(S.subjects||[]).reduce((a,x)=>a.concat(courseLectures(x).map(y=>y.l)),[]);
   const ls=allLessons().length? allLessons() : courseL.map(l=>({status: l.seen?'done':'new'}));
-  const html=`<div class="h1">الأكاديمية</div>
+  const _bt=(typeof bankTotal==='function')? bankTotal() : 0;
+  const bankBanner = _bt? '' : `<div class="card" style="margin-bottom:12px;border-color:rgba(251,191,36,.35)">
+    <div class="grow"><b class="small">بنك الأسئلة مش محمّل على الجهاز ده</b>
+      <div class="tiny mut" style="margin-top:4px">استوردي ملف الأسئلة مرة واحدة وهيرجع كله.</div></div>
+    <button class="btn pri block" style="margin-top:10px" data-importbank>${icon('upload')} استوردي ملف الأسئلة</button></div>`;
+  const html=`
+  ${bankBanner}
+  <div class="h1">الأكاديمية</div>
   <p class="sub">ثالثة ثانوي · ${arNum(S.subjects.length)} مواد · ${arNum(Math.floor(tot/60))} ساعة مذاكرة</p>
   ${pomoCard()}
   <a class="card tap" href="#/review" style="display:block;margin-bottom:10px"><div class="row between">
@@ -5917,8 +5933,23 @@ function seedLine(){
   if(S.settings._seedAt) return 'آخر تحديث للأسئلة الافتراضية: '+new Date(S.settings._seedAt).toLocaleDateString('ar-EG')+(S.settings._seedRes? ' · '+S.settings._seedRes : '');
   return 'الأسئلة الافتراضية بتتنزّل لوحدها أول ما تفتحي وأنتِ على النت.';
 }
+function bankTotal(){
+  const seen=new Set(); let n=0;
+  (S.subjects||[]).forEach(s=>{ if(typeof isCourseSubject==='function'&&isCourseSubject(s)) courseLectures(s).forEach(x=>{
+    const id=x.l&&x.l.id; if(!id||seen.has(id)) return; seen.add(id); n+=bankOf(id).length; }); });
+  return n;
+}
+function importBankFile(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,.csv,text/plain,application/json';
+  inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const r=new FileReader();
+    r.onload=()=>{ try{ const res=importBankText(String(r.result));
+        S.settings._importRes='اتضاف '+arNum(res.added)+' سؤال في '+arNum(res.lectures)+' محاضرة'+(res.skipped?' · '+arNum(res.skipped)+' مكرر':'')+(res.missing.length?' · مش لاقي محاضرة: '+res.missing.slice(0,4).map(esc).join(' / '):'');
+        save(); render(); toast(res.added? 'تم الاستيراد — بنك الأسئلة رجع':'مفيش أسئلة اتضافت'); }catch(err){ toast(err.message||'الملف مش سليم'); } };
+    r.readAsText(f); };
+  inp.click();
+}
 function viewImportCard(){
-  const total=(S.subjects||[]).reduce((n,s)=>(n+(typeof isCourseSubject==='function'&&isCourseSubject(s)? courseLectures(s).reduce((m,{l})=>m+bankOf(l.id).length,0):0)),0);
+  const total=(typeof bankTotal==='function')? bankTotal() : 0;
   return `<div class="neo-pan">
     ${neoTag('بنك الأسئلة · استيراد')}
     <div class="row between" style="margin-top:8px">
@@ -7427,6 +7458,7 @@ async function exportData(withPhotos){
     toast('بنجهّز الصور...');
     photos=[];
     for(const p of PHOTOS){
+      if(p.kind==='video' && (p.size||0) > 15*1024*1024) continue; /* الفيديوهات الكبيرة مش بتتصدّر */
       const rec=await photoGet(p.id);
       if(!rec) continue;
       const full=rec.blob? await blobToDataURL(rec.blob):null;
@@ -7722,12 +7754,13 @@ function viewGallery(){
   const list=PHOTOS.filter(p=> GAL_ALBUM==='__fav'? p.fav : (!GAL_ALBUM || p.album===GAL_ALBUM));
   const total=photoBytes();
   const html=`<div class="h1">الصور والمعرض</div>
-  <p class="sub">${arNum(PHOTOS.length)} صورة · ${fmtBytes(total)} على جهازك</p>
+  <p class="sub">${arNum(PHOTOS.filter(p=>p.kind!=='video').length)} صورة · ${arNum(PHOTOS.filter(p=>p.kind==='video').length)} فيديو · ${fmtBytes(total)} على جهازك</p>
   <div class="card" style="margin-bottom:12px">
     <div class="row" style="gap:8px;margin-bottom:10px">
       <button class="btn pri grow" data-addphotos>${icon('image')} إضافة صور</button>
-      <button class="btn grow" data-camera>${icon('sparkle')} كاميرا</button>
-      <button class="btn" data-addalbum>${icon('plus')}</button>
+      <button class="btn" data-camera title="كاميرا">${icon('sparkle')}</button>
+      <button class="btn" data-addvideos title="فيديو">${icon('play')}</button>
+      <button class="btn" data-addalbum title="ألبوم">${icon('plus')}</button>
     </div>
     <div class="row between tiny mut"><span>المساحة المستخدمة</span><span id="galQuota">—</span></div>
     <div class="bar sm" style="margin-top:6px"><i id="galBar" style="width:0%"></i></div>
@@ -7739,7 +7772,7 @@ function viewGallery(){
   </div>
   ${albums.length? `<div class="row between small mut" style="margin-bottom:10px"><span>${GAL_ALBUM&&GAL_ALBUM!=='__fav'? 'ألبوم: '+esc((albums.find(a=>a.id===GAL_ALBUM)||{}).name||''):'كل الصور'}</span>
     ${GAL_ALBUM&&GAL_ALBUM!=='__fav'? `<span><button class="btn sm ghost" data-renamealbum>تعديل</button> <button class="btn sm ghost danger" data-delalbum>حذف</button></span>`:''}</div>`:''}
-  <div class="gal-grid" id="galGrid">${list.map(p=>`<button class="gal-cell" data-photo="${p.id}"><img data-thumb="${p.id}" alt="${esc(p.title||'صورة')}" loading="lazy">${p.fav?'<span class="gal-fav">★</span>':''}</button>`).join('')||`<div class="card">${emptyBox('image','مفيش صور','ضيفي صور من جهازك أو الكاميرا')}</div>`}</div>
+  <div class="gal-grid" id="galGrid">${list.map(p=>`<button class="gal-cell" data-photo="${p.id}"><img data-thumb="${p.id}" alt="${esc(p.title||(p.kind==='video'?'فيديو':'صورة'))}" loading="lazy">${p.kind==='video'?'<span class="gal-play">▶</span>':''}${p.fav?'<span class="gal-fav">★</span>':''}</button>`).join('')||`<div class="card">${emptyBox('image','مفيش صور','ضيفي صور من جهازك أو الكاميرا')}</div>`}</div>
   <p class="tiny mut center" style="margin:14px 0 0">الصور متخزنة على جهازك بس، ومش بتتبعت لأي حد ولا لأي خدمة AI.</p>`;
   after(()=>{
     // fill thumbnails + storage meter
@@ -7761,6 +7794,7 @@ function viewGallery(){
       const al=e.target.closest('[data-alb]'); if(al){ GAL_ALBUM=al.dataset.alb; render(); return; }
       if(e.target.closest('[data-addphotos]')){ pickPhotos(false); return; }
       if(e.target.closest('[data-camera]')){ pickPhotos(true); return; }
+      if(e.target.closest('[data-addvideos]')){ pickVideos(); return; }
       if(e.target.closest('[data-addalbum]')){ albumForm(); return; }
       if(e.target.closest('[data-renamealbum]')){ albumForm(S.albums.find(a=>a.id===GAL_ALBUM)); return; }
       if(e.target.closest('[data-delalbum]')){ confirmBox('تحذفي الألبوم؟ الصور هتفضل موجودة.',()=>{ S.albums=S.albums.filter(a=>a.id!==GAL_ALBUM); PHOTOS.forEach(p=>{ if(p.album===GAL_ALBUM){ p.album=''; } }); save(); GAL_ALBUM=''; render(); },{danger:true}); return; }
@@ -7775,6 +7809,53 @@ function pickPhotos(camera){
   if(camera) inp.capture='environment';
   inp.onchange=()=>{ const fs=Array.from(inp.files||[]); if(fs.length) addPhotos(fs); };
   inp.click();
+}
+const VIDEO_MAX = 25*1024*1024;
+function pickVideos(){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='video/*'; inp.multiple=true;
+  inp.onchange=()=>{ const fs=Array.from(inp.files||[]); if(fs.length) addVideos(fs); };
+  inp.click();
+}
+function videoPoster(file){
+  return new Promise((resolve,reject)=>{
+    const v=document.createElement('video'); v.preload='metadata'; v.muted=true; v.playsInline=true;
+    const url=URL.createObjectURL(file);
+    let settled=false;
+    const done=o=>{ if(settled) return; settled=true; try{URL.revokeObjectURL(url);}catch(e){} resolve(o); };
+    const fail=()=>{ if(settled) return; settled=true; try{URL.revokeObjectURL(url);}catch(e){} reject(new Error('video')); };
+    const grab=()=>{
+      const w=v.videoWidth||640, h=v.videoHeight||360, tw=Math.min(480,w), th=Math.round(h*(tw/w));
+      try{
+        const c=document.createElement('canvas'); c.width=tw; c.height=th;
+        c.getContext('2d').drawImage(v,0,0,tw,th);
+        c.toBlob(b=>done({thumb:b,w,h,duration:Math.round(v.duration||0)}),'image/jpeg',0.72);
+      }catch(e){ done({thumb:null,w,h,duration:Math.round(v.duration||0)}); }
+    };
+    v.onloadeddata=()=>{ grab(); try{ v.currentTime=Math.min(0.3,(v.duration||1)/3); }catch(e){} };
+    v.onseeked=grab;
+    v.onerror=fail;
+    setTimeout(()=>{ if(!settled) done({thumb:null,w:v.videoWidth||0,h:v.videoHeight||0,duration:Math.round(v.duration||0)}); }, 2500);
+    v.src=url;
+  });
+}
+async function addVideos(files){
+  let n=0, skipped=0;
+  for(const f of files){
+    if(!/^video\//.test(f.type)){ skipped++; continue; }
+    if(f.size>VIDEO_MAX){ skipped++; continue; }
+    try{
+      const post=await videoPoster(f);
+      const rec={id:uid(),kind:'video',blob:f,thumb:post.thumb||null,title:'',caption:'',album:GAL_ALBUM||'',
+        fav:false,created:Date.now(),w:post.w,h:post.h,size:f.size,duration:post.duration,mime:f.type};
+      await photoPut(rec); n++;
+    }catch(e){ skipped++; }
+  }
+  await loadPhotos();
+  if(n) toast(arNum(n)+' فيديو اتضاف');
+  if(skipped) toast(arNum(skipped)+' ملف اتخطى (أكبر من ٢٥ ميجا أو مش فيديو)');
+  if(!n && !skipped) toast('مفيش فيديو اتضاف');
+  render();
 }
 function albumForm(a){
   const isNew=!a;
@@ -7793,7 +7874,7 @@ async function openViewer(id, list){
     <div class="v-top"><button class="icon-btn" data-vclose>${icon('close')}</button>
       <span class="tiny mut">${arNum(idx+1)} / ${arNum(list.length)}</span>
       <div class="row" style="gap:6px"><button class="icon-btn" data-vfav>${p.fav?'★':'☆'}</button></div></div>
-    <div class="v-stage"><img id="vImg" src="${u||''}" alt=""></div>
+    <div class="v-stage">${p.kind==='video'? `<video id="vVid" src="${u||''}" controls playsinline preload="metadata" style="max-width:100%;max-height:100%"></video>` : `<img id="vImg" src="${u||''}" alt="">`}</div>
     <button class="v-nav prev" data-vprev aria-label="السابق">${icon('back')}</button>
     <button class="v-nav next" data-vnext aria-label="التالي"><span style="display:inline-block;transform:rotate(180deg)">${icon('back')}</span></button>
     <div class="v-bottom">
@@ -7811,7 +7892,14 @@ async function openViewer(id, list){
   const show=async(i)=>{
     cur=(i+list.length)%list.length; const q=list[cur];
     const uu=await ensureURL(q,'full');
-    document.querySelector('#vImg').src=uu||'';
+    const stageEl=ov.querySelector('.v-stage');
+    if(q.kind==='video'){
+      if(!stageEl.querySelector('video')) stageEl.innerHTML='<video id="vVid" controls playsinline preload="metadata" style="max-width:100%;max-height:100%"></video>';
+      stageEl.querySelector('video').src=uu||'';
+    } else {
+      if(!stageEl.querySelector('img')) stageEl.innerHTML='<img id="vImg" alt="">';
+      stageEl.querySelector('img').src=uu||'';
+    }
     document.querySelector('#vTitle').value=q.title||'';
     document.querySelector('#vCap').value=q.caption||'';
     document.querySelector('#vAlbum').value=q.album||'';
@@ -10279,6 +10367,11 @@ document.addEventListener('click',e=>{
     h.checks=h.checks||{}; h.checks[todayISO()]=1; save(); render(); toast('اتسجلت قراءة النهاردة');
     try{ addXP(5,'قراءة'); }catch(err){}
   }
+});
+
+/* بنر استيراد البنك: لمسة واحدة من الأكاديمية */
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-importbank]')){ e.preventDefault(); if(typeof importBankFile==='function') importBankFile(); }
 });
 
 /* ---- view-notif.js ---- */
