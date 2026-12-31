@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311110">
+<meta name="amool-build" content="202612311113">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -11156,12 +11156,16 @@ const OS_CARDS={
   goals:      ()=>osGoalsCard(),
   achievements:()=>osAchCard(),
   smart:      ()=>osSmartCard(),
-  shortcuts:  ()=>osShortcutsCard()
+  shortcuts:  ()=>osShortcutsCard(),
+  courses:    ()=>osCoursesCard(),
+  projects:   ()=>osProjectsCard(),
+  skills:     ()=>osSkillsCard()
 };
 const OS_NAMES={summary:'ملخص النهاردة',resume:'استكمال من آخر نقطة',alerts:'تنبيهات مهمة',overdue:'المتأخرات',
   load:'ضغط الأيام الجاية',plan:'خطة vs إنجاز',events:'أهم الأحداث',goals:'تقدّم الأهداف',
-  achievements:'آخر إنجازاتك',smart:'ذكاء الاستخدام',shortcuts:'اختصاراتك'};
-const OS_DEFAULT_ORDER=['summary','resume','alerts','overdue','load','plan','events','goals','achievements','smart','shortcuts'];
+  achievements:'آخر إنجازاتك',smart:'ذكاء الاستخدام',shortcuts:'اختصاراتك',
+  courses:'الكورسات الشغّالة',projects:'المشاريع النشطة',skills:'مهارات محتاجة تطوير'};
+const OS_DEFAULT_ORDER=['summary','courses','projects','alerts','overdue','load','plan','events','goals','skills','achievements','smart','shortcuts'];
 function osCfg(){
   if(!S.settings.osCards || typeof S.settings.osCards!=='object') S.settings.osCards={order:[],hidden:[]};
   if(!Array.isArray(S.settings.osCards.order)) S.settings.osCards.order=[];
@@ -11310,6 +11314,42 @@ function smartSettingsBind(root){
     const uc=e.target.closest('[data-usageclear]');
     if(uc){ confirmBox('تمسحي سجل الاستخدام؟ الترتيب والاختصارات هتفضل زي ما هي.',()=>{ S.usage={v:{},d:{},last:{}}; save(); render(); toast('اتمسح'); }); return; }
   });
+}
+
+/* ---------- كروت عوالم التعلّم (كورسات/مشاريع/مهارات) ---------- */
+function osCoursesCard(){
+  if(typeof acad!=='function') return '';
+  const list=acad().courses.filter(c=>(c.status||'active')==='active');
+  if(!list.length) return `<div class="u-card u-in"><h3>الكورسات الشغّالة</h3>
+    <p class="small mut" style="margin:0">مفيش كورس شغّال دلوقتي.</p>
+    <div class="u-btns"><button class="pri" data-osgo="courses">أضيفي كورس</button></div></div>`;
+  const mins=sum(list, c=>crsDoneMin(c));
+  return `<div class="u-card u-in"><h3>الكورسات الشغّالة <span class="chip">${arNum(list.length)}</span></h3>
+    ${list.slice(0,3).map(c=>{ const p=crsPct(c);
+      return `<div class="u-task"><div class="grow"><b>${esc(c.name)}</b><span>${arNum(p)}٪ · ${arNum(crsDoneMin(c))} دقيقة</span></div>
+        <a class="linkbtn" href="#/courses/${c.id}">فتح</a></div>`; }).join('')}
+    <p class="u-note">وقت تعلّم محسوب من دروسك: ${arNum(Math.round(mins/60))} ساعة</p>
+    <div class="u-btns"><button data-osgo="courses">كل الكورسات</button></div></div>`;
+}
+function osProjectsCard(){
+  if(typeof prjAll!=='function') return '';
+  const list=prjAll().filter(p=>(p.status||'active')==='active');
+  if(!list.length) return `<div class="u-card u-in"><h3>المشاريع النشطة</h3>
+    <p class="small mut" style="margin:0">مفيش مشروع شغّال دلوقتي.</p>
+    <div class="u-btns"><button class="pri" data-osgo="projects">أضيفي مشروع</button></div></div>`;
+  return `<div class="u-card u-in"><h3>المشاريع النشطة <span class="chip">${arNum(list.length)}</span></h3>
+    ${list.slice(0,3).map(p=>`<div class="u-task"><div class="grow"><b>${esc(p.name)}</b>
+      <span>${arNum(prjPct(p))}٪ · ${arNum(prjTasks(p.id).filter(t=>!t.done).length)} مهمة مفتوحة</span></div>
+      <a class="linkbtn" href="#/projects/${p.id}">فتح</a></div>`).join('')}
+    <div class="u-btns"><button data-osgo="projects">كل المشاريع</button></div></div>`;
+}
+function osSkillsCard(){
+  if(typeof acad!=='function') return '';
+  const weak=acad().skills.filter(s=>(+s.level||0)<50);
+  if(!weak.length) return '';
+  return `<div class="u-card u-in"><h3>مهارات محتاجة تطوير <span class="chip">${arNum(weak.length)}</span></h3>
+    ${weak.slice(0,4).map(s=>`<div class="u-kv"><span>${esc(s.name)}</span><b>${arNum(s.level||0)}٪</b></div>`).join('')}
+    <div class="u-btns"><button data-osgo="skills">افتحي المهارات</button></div></div>`;
 }
 
 /* ---- view-achwall.js ---- */
