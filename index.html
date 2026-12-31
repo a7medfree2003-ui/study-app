@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311116">
+<meta name="amool-build" content="202612311238">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2462,6 +2462,46 @@ body[data-th="spirit"] .grain{opacity:.2}
 .sk-a{font-size:.62em;padding:6px 10px;border-radius:9px;cursor:pointer;color:#ded9f2;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
 .sk-a.del{color:#ff9dc4}
 
+/* ================= WORKSPACE ================= */
+.ws-head{border-radius:24px;padding:18px 16px;margin:12px 0 12px;
+  background:radial-gradient(120% 120% at 100% 0%,rgba(125,211,252,.18),transparent 55%),radial-gradient(120% 120% at 0% 100%,rgba(167,139,250,.22),transparent 60%),linear-gradient(160deg,#0f1420,#08070f);
+  border:1px solid rgba(125,211,252,.2)}
+.ws-head h1{font-size:1.4em;margin:8px 0 6px}
+.ws-head p{font-size:.76em;line-height:1.7;color:#aebac9;margin:0}
+.ws-tag{font-size:.6em;letter-spacing:.16em;color:#a9dcff;background:rgba(125,211,252,.14);border:1px solid rgba(125,211,252,.3);padding:4px 9px;border-radius:999px;font-weight:700}
+.ws-quick{display:flex;gap:7px;margin-top:12px}
+.ws-quick input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;color:#eae7f5;font-size:.78em;font-family:inherit}
+.ws-quick button{font-size:.72em;font-weight:700;padding:0 15px;border-radius:12px;border:0;cursor:pointer;background:linear-gradient(135deg,#7dd3fc,#7c6bff);color:#07101a}
+.ws-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.ws-stats div{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:7px 4px;text-align:center}
+.ws-stats b{display:block;font-size:.95em;color:#e8f2ff}
+.ws-stats s{display:block;text-decoration:none;font-size:.55em;color:#8f9aab;margin-top:2px}
+.ws-search{margin:0 0 12px}
+.ws-search input{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:11px 13px;color:#eae7f5;font-size:.78em;font-family:inherit}
+.ws-tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.ws-tab{flex:0 0 auto;font-size:.66em;padding:6px 11px;border-radius:999px;cursor:pointer;color:#b5bfd0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.ws-tab.on{background:rgba(125,211,252,.18);border-color:rgba(125,211,252,.45);color:#e8f6ff}
+.ws-tab b{font-weight:700;opacity:.8}
+.ws-sec{margin-bottom:16px}
+.ws-sec h2{font-size:.92em;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.ws-note{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:11px;margin-bottom:8px}
+.ws-nt{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ws-nt b{font-size:.82em}
+.ws-chip{font-size:.58em;color:#c9b8ff;background:rgba(167,139,250,.14);padding:2px 7px;border-radius:999px;white-space:nowrap}
+.ws-note p{font-size:.7em;color:#9fa9b8;line-height:1.6;margin:6px 0 0}
+.ws-nf{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:.6em;color:#8b95a5}
+.ws-mini{font-size:.6em;padding:4px 9px;border-radius:8px;cursor:pointer;color:#c8d6e4;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);text-decoration:none}
+.ws-row{display:flex;gap:9px;align-items:center;padding:9px 10px;border-radius:12px;margin-bottom:7px;text-decoration:none;color:inherit;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.ws-ic{font-size:1.05em}
+.ws-rb{flex:1;min-width:0}
+.ws-rb b{display:block;font-size:.78em}
+.ws-rb s{display:block;text-decoration:none;font-size:.6em;color:#8b95a5;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.ws-hint{font-size:.68em;color:#8b95a5;margin:4px 0}
+.ws-foot{display:flex;gap:8px;margin:14px 0}
+.ws-foot .btn{flex:1}
+.ws-res{margin-bottom:14px}
+
 </style>
 </head>
 <body>
@@ -2953,6 +2993,7 @@ const SECTIONS = [
   {k:'courses',n:'عالم الكورسات',        ic:'book',      r:'/courses'},
   {k:'projects',n:'المشاريع',            ic:'target',    r:'/projects'},
   {k:'skills',  n:'المهارات',             ic:'chart',     r:'/skills'},
+  {k:'workspace',n:'مساحة العمل',          ic:'note',      r:'/workspace'},
   {k:'tasks', n:'المهام والتخطيط',        ic:'check',    r:'/tasks'},
   {k:'calendar',n:'التقويم والمواعيد',    ic:'cal',      r:'/calendar'},
   {k:'life',  n:'حياتي الشخصية',          ic:'heart',    r:'/life'},
@@ -3246,7 +3287,10 @@ const XRELATED = {
   '/courses':[['/projects','المشاريع'],['/skills','المهارات']],
   '/projects':[['/tasks','المهام'],['/skills','المهارات'],['/goals','الأهداف']],
   '/skills':[['/courses','الكورسات'],['/projects','المشاريع']],
-  '/goals':[['/tasks','المهام'],['/projects','المشاريع']]
+  '/goals':[['/tasks','المهام'],['/projects','المشاريع']],
+  '/workspace':[['/notes','الملاحظات'],['/library','المكتبة'],['/courses','الكورسات']],
+  '/notes':[['/workspace','مساحة العمل'],['/reader','قارئ المستندات']],
+  '/library':[['/workspace','مساحة العمل'],['/reader','قارئ المستندات']]
 };
 function xlinksHTML(raw){
   const list = XRELATED[raw];
@@ -13928,6 +13972,165 @@ function viewSkills(){
   return html;
 }
 
+/* ---- view-workspace.js ---- */
+/* ================= AMOL WORKSPACE ================= */
+/* بيجمع الموجود فعلًا: الملاحظات (S.notes) + المكتبة (S.library) + الكورسات/المشاريع/المهام.
+   مفيش مخزن جديد — أي حاجة بتتكتب هنا بتظهر في صفحتها الأصلية برضه. */
+
+let WS_TAB='all', WS_Q='';
+
+function wsNotes(){ return (typeof notesD==='function') ? notesD().items : (S.notes&&S.notes.items)||[]; }
+function wsLibrary(){ return S.library||[]; }
+function wsLinkLabel(n){
+  const l=n.link; if(!l||!l.id) return '';
+  try{
+    if(l.type==='course') return '🎓 '+((acad().courses.find(c=>c.id===l.id)||{}).name||'');
+    if(l.type==='project') return '🚀 '+((prjAll().find(p=>p.id===l.id)||{}).name||'');
+    if(l.type==='task') return '✅ '+((S.tasks||[]).find(t=>t.id===l.id)||{}).title||'';
+    if(l.type==='goal') return '🎯 '+(((S.goals||[]).find(g=>g.id===l.id)||{}).title||'');
+  }catch(e){}
+  return '';
+}
+function wsResults(q){
+  q=(q||'').trim().toLowerCase(); if(!q) return [];
+  const out=[];
+  wsNotes().forEach(n=>{ if(((n.title||'')+' '+(n.body||'')).toLowerCase().includes(q))
+    out.push({t:n.title||'ملاحظة', s:'ملاحظة', h:'#/notes/f/'+(n.folder||'all'), ic:'📝'}); });
+  wsLibrary().forEach(f=>{ if(((f.title||'')+' '+(f.url||'')).toLowerCase().includes(q))
+    out.push({t:f.title||'ملف', s:f.kind||'مكتبة', h:'#/library', ic:f.kind==='رابط'?'🔗':'📄'}); });
+  try{ acad().courses.forEach(c=>{ if(((c.name||'')+' '+(c.provider||'')).toLowerCase().includes(q))
+    out.push({t:c.name, s:'كورس', h:'#/courses/'+c.id, ic:'🎓'}); });
+    prjAll().forEach(p=>{ if(((p.name||'')+' '+(p.desc||'')).toLowerCase().includes(q))
+      out.push({t:p.name, s:'مشروع', h:'#/projects/'+p.id, ic:'🚀'}); });
+  }catch(e){}
+  (S.tasks||[]).forEach(t=>{ if((t.title||'').toLowerCase().includes(q))
+    out.push({t:t.title, s:'مهمة', h:'#/tasks', ic:'✅'}); });
+  (S.goals||[]).forEach(g=>{ if((g.title||'').toLowerCase().includes(q))
+    out.push({t:g.title, s:'هدف', h:'#/goals', ic:'🎯'}); });
+  return out.slice(0,25);
+}
+
+function viewWorkspaceRoute(){ return viewWorkspace(); }
+
+function viewWorkspace(){
+  const notes=wsNotes().slice().sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const links=wsLibrary().filter(f=>f.kind==='رابط');
+  const files=wsLibrary().filter(f=>f.kind!=='رابط');
+  const res=wsResults(WS_Q);
+  const T=(k,n,c)=>`<button class="ws-tab ${WS_TAB===k?'on':''}" data-wstab="${k}">${n}${c!==undefined?` <b>${arNum(c)}</b>`:''}</button>`;
+
+  const noteCard=n=>`<div class="ws-note">
+      <div class="ws-nt"><b>${esc(n.title||'بدون عنوان')}</b>
+        ${n.link&&n.link.id? `<span class="ws-chip">${esc(wsLinkLabel(n))}</span>`:''}</div>
+      ${n.body? `<p>${esc((n.body||'').slice(0,140))}</p>`:''}
+      <div class="ws-nf"><span>${esc(noteWhen(n.updated))}</span>
+        <button class="ws-mini" data-wslink="${n.id}">${n.link&&n.link.id? 'تغيير الربط':'ربط'}</button>
+        <a class="ws-mini" href="#/notes/f/${n.folder||'all'}">فتح</a></div>
+    </div>`;
+
+  const linkRow=l=>`<div class="ws-row">
+      <span class="ws-ic">🔗</span>
+      <div class="ws-rb"><b>${esc(l.title||'')}</b><s>${esc((l.url||'').slice(0,46))}</s></div>
+      <a class="ws-mini" href="${esc(l.url||'#')}" target="_blank" rel="noopener">فتح</a>
+    </div>`;
+
+  const fileRow=f=>`<div class="ws-row">
+      <span class="ws-ic">${f.kind==='PDF'?'📕':'📄'}</span>
+      <div class="ws-rb"><b>${esc(f.title||'')}</b><s>${esc(f.kind||'ملف')}${f.date? ' · '+esc(fmtD(f.date)):''}</s></div>
+      <a class="ws-mini" href="#/library">المكتبة</a>
+    </div>`;
+
+  const html=`<div class="ws-head">
+    <span class="ws-tag">WORKSPACE</span>
+    <h1>مساحة العمل</h1>
+    <p>ملاحظاتك وروابطك وملفاتك في مكان واحد، وكل حاجة مربوطة بكورس أو مشروع أو مهمة.</p>
+    <div class="ws-quick">
+      <input id="wsq" placeholder="اكتبي ملاحظة سريعة…" value="">
+      <button data-wsadd>حفظ</button>
+    </div>
+    <div class="ws-stats"><div><b>${arNum(notes.length)}</b><s>ملاحظة</s></div>
+      <div><b>${arNum(links.length)}</b><s>رابط</s></div>
+      <div><b>${arNum(files.length)}</b><s>ملف</s></div>
+      <div><b>${arNum(notes.filter(n=>n.link&&n.link.id).length)}</b><s>مربوطة</s></div></div>
+  </div>
+
+  <div class="ws-search">
+    <input id="wssearch" placeholder="ابحثي في كل حاجة: ملاحظات · روابط · ملفات · كورسات · مشاريع · مهام" value="${esc(WS_Q)}">
+  </div>
+  ${WS_Q? `<div class="ws-res">${res.length? res.map(r=>`<a class="ws-row" href="${r.h}">
+      <span class="ws-ic">${r.ic}</span><div class="ws-rb"><b>${esc(r.t)}</b><s>${esc(r.s)}</s></div></a>`).join('')
+    : `<p class="ws-hint">مفيش نتائج لـ«${esc(WS_Q)}»</p>`}</div>` : ''}
+
+  <div class="ws-tabs">${T('all','الكل',notes.length+links.length+files.length)}${T('notes','ملاحظات',notes.length)}${T('links','روابط',links.length)}${T('files','ملفات',files.length)}</div>
+
+  ${(WS_TAB==='all'||WS_TAB==='notes')? `<div class="ws-sec"><h2>ملاحظاتي</h2>
+    ${notes.length? notes.slice(0,12).map(noteCard).join('') : `<p class="ws-hint">مفيش ملاحظات — اكتبي أول واحدة فوق.</p>`}
+    <a class="btn ghost" href="#/notes" style="width:100%;margin-top:8px">دفتر الملاحظات الكامل</a></div>`:''}
+
+  ${(WS_TAB==='all'||WS_TAB==='links')? `<div class="ws-sec"><h2>روابطي <button class="ws-mini" data-wsnewlink>+ رابط</button></h2>
+    ${links.length? links.slice(0,10).map(linkRow).join('') : `<p class="ws-hint">مفيش روابط محفوظة.</p>`}</div>`:''}
+
+  ${(WS_TAB==='all'||WS_TAB==='files')? `<div class="ws-sec"><h2>ملفاتي <button class="ws-mini" data-wsnewfile>+ ملف</button></h2>
+    ${files.length? files.slice(0,10).map(fileRow).join('') : `<p class="ws-hint">مفيش ملفات — ضيفي من المكتبة.</p>`}</div>`:''}
+
+  <div class="ws-foot"><a class="btn ghost" href="#/notes">الملاحظات</a>
+    <a class="btn ghost" href="#/library">المكتبة</a>
+    <a class="btn ghost" href="#/courses">الكورسات</a></div>
+  <div style="height:18px"></div>`;
+
+  after(()=>{
+    const inp=q('#wssearch');
+    if(inp){
+      inp.oninput=()=>{ WS_Q=inp.value; const r=q('#view'); const keep=document.activeElement===inp;
+        render(); const ni=q('#wssearch'); if(ni && keep){ ni.focus(); ni.setSelectionRange(ni.value.length,ni.value.length); } };
+    }
+    q('#view').onclick=e=>{
+      const tb=e.target.closest('[data-wstab]');
+      if(tb){ WS_TAB=tb.dataset.wstab; render(); return; }
+      if(e.target.closest('[data-wsadd]')){
+        const el=q('#wsq'); const v=(el&&el.value||'').trim();
+        if(!v){ toast('اكتبي حاجة الأول'); return; }
+        const d=notesD();
+        d.items.unshift({id:uid(), title:v.slice(0,60), body:v, folder:(d.folders[0]||{}).id||'all',
+          pin:false, created:Date.now(), updated:Date.now()});
+        save(); render(); toast('اتحفظت في ملاحظاتك');
+        return;
+      }
+      if(e.target.closest('[data-wsnewlink]')){
+        formModal({title:'حفظ رابط', fields:[{k:'title',label:'العنوان'},{k:'url',label:'الرابط',ph:'https://'}], submit:d=>{
+          if(!d.title||!d.url) return false;
+          S.library=S.library||[]; S.library.push({id:uid(),kind:'رابط',title:d.title.trim(),url:d.url.trim(),date:todayISO()});
+          save(); render(); toast('اتحفظ في مكتبتك');
+        }}); return;
+      }
+      if(e.target.closest('[data-wsnewfile]')){
+        if(typeof pickFile!=='function'){ toast('الإضافة من المكتبة'); go('/library'); return; }
+        pickFile(f=>{ S.library=S.library||[];
+          S.library.push({id:uid(),kind:(f.type||'').includes('pdf')?'PDF':'ملف',title:f.name,size:f.size,type:f.type,data:f.data,date:todayISO()});
+          save(); render(); toast('اتحفظ في مكتبتك'); });
+        return;
+      }
+      const lk=e.target.closest('[data-wslink]');
+      if(lk){
+        const n=wsNotes().find(x=>x.id===lk.dataset.wslink); if(!n) return;
+        formModal({title:'ربط الملاحظة', fields:[
+          {k:'type', label:'النوع', type:'select', options:[{v:'',n:'بدون ربط'},{v:'course',n:'كورس'},{v:'project',n:'مشروع'},{v:'task',n:'مهمة'},{v:'goal',n:'هدف'}]},
+          {k:'courseId', label:'الكورس', type:'select', options:[{v:'',n:'—'}].concat(acad().courses.map(c=>({v:c.id,n:c.name})))},
+          {k:'projectId', label:'المشروع', type:'select', options:[{v:'',n:'—'}].concat(prjAll().map(p=>({v:p.id,n:p.name})))},
+          {k:'goalId', label:'الهدف', type:'select', options:[{v:'',n:'—'}].concat((S.goals||[]).map(g=>({v:g.id,n:g.title})))}
+        ], submit:d=>{
+          if(!d.type){ n.link=null; save(); render(); return; }
+          const id = d.type==='course'? d.courseId : d.type==='project'? d.projectId : d.type==='goal'? d.goalId : '';
+          if(!id && d.type!=='task'){ toast('اختاري الحاجة اللي هترتبط بيها'); return false; }
+          n.link={type:d.type, id};
+          save(); render(); toast('اتربطت');
+        }});
+      }
+    };
+  });
+  return html;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -15552,6 +15755,7 @@ function registerRoutes(){
   route('/projects', viewProjectsRoute);
   route('/projects/:id', viewProjectRoute);
   route('/skills', viewSkillsRoute);
+  route('/workspace', viewWorkspaceRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
