@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311020">
+<meta name="amool-build" content="202612311023">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2042,6 +2042,36 @@ body[data-th="spirit"] .grain{opacity:.2}
 .sk-btns svg{width:14px;height:14px}
 .sk-note{margin:6px 0;font-size:10.5px;color:#8fa8c0;line-height:1.8}
 .sk-foot{position:relative;z-index:2;margin-top:10px;font-size:10px;color:#76909f;text-align:center;line-height:1.8}
+
+/* ===== UNIVERSAL SEARCH ===== */
+.us-wrap{padding:14px 14px 96px}
+.us-head{text-align:center;padding:4px 0 8px}
+.us-kick{display:inline-block;font-size:10px;letter-spacing:2px;color:#cfc6ff;padding:4px 12px;border-radius:999px;
+  background:rgba(155,140,255,.12);border:1px solid rgba(155,140,255,.28)}
+.us-h1{margin:10px 0 0;font-size:19px;color:#f2efff;font-weight:700}
+.us-field{margin:8px 0}
+.us-inp{width:100%;font:inherit;font-size:13.5px;padding:13px 16px;border-radius:16px;outline:none;
+  color:#f4f1ff;background:rgba(255,255,255,.06);border:1px solid rgba(155,140,255,.24)}
+.us-inp:focus{border-color:rgba(155,140,255,.55);box-shadow:0 0 0 3px rgba(155,140,255,.12)}
+.us-quick{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}
+.us-quick::-webkit-scrollbar{display:none}
+.us-quick button{flex:0 0 auto;font:inherit;font-size:10.5px;padding:7px 11px;border-radius:999px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;color:#e9e5ff;background:rgba(255,255,255,.05);
+  border:1px solid rgba(155,140,255,.2)}
+.us-quick svg{width:13px;height:13px}
+.us-hint{font-size:11.5px;color:#8f8bb5;text-align:center;padding:18px 8px;line-height:1.9}
+.us-group{margin:10px 0;border-radius:16px;overflow:hidden;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
+.us-gh{font-size:10.5px;color:#cfc6ff;padding:9px 12px;background:rgba(155,140,255,.1);letter-spacing:.5px}
+.us-gh i{font-style:normal;opacity:.7;font-size:9.5px}
+.us-row{display:flex;align-items:center;gap:9px;width:100%;text-align:start;font:inherit;cursor:pointer;
+  padding:9px 12px;background:transparent;border:0;border-top:1px solid rgba(255,255,255,.05);color:inherit}
+.us-ic{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:grid;place-items:center;
+  background:rgba(155,140,255,.14);color:#cfc6ff}
+.us-ic svg{width:13px;height:13px}
+.us-t{display:block;font-size:12px;color:#f1eeff}
+.us-s{display:block;font-size:10px;color:#8f8bb5;margin-top:2px}
+.us-a{color:#8f8bb5;font-size:12px}
 
 </style>
 </head>
@@ -12414,6 +12444,92 @@ function viewSkillTreeRoute(){
     };
   });
   return h;
+}
+
+/* ---- view-universal.js ---- */
+/* ================= UNIVERSAL SEARCH — بحث شامل واحد ================= */
+/* بيطوّر صفحة البحث الموجودة (مش صفحة جديدة): بيوسّعها على كل مصادر البيانات
+   + تطبيع عربي + تجميع بالنوع + إجراءات سريعة. */
+function usNorm(s){
+  return String(s||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase().trim();
+}
+function usAll(qstr){
+  const q=usNorm(qstr); if(!q) return [];
+  const words=q.split(/\s+/).filter(Boolean);
+  const hit=(...vals)=>{ const hay=usNorm(vals.filter(Boolean).join(' ')); return words.every(w=>hay.indexOf(w)>=0); };
+  const out=[]; const push=(group,t,s,h,ic)=>out.push({group,t,s,h,ic});
+  (S.tasks||[]).forEach(t=>{ if(hit(t.title,t.notes)) push('مهام', t.title||'مهمة', (t.done?'خلصت':'مفتوحة')+(t.due?' · '+relDay(t.due):''), 'tasks','check'); });
+  (S.subjects||[]).forEach(s=>{
+    if(hit(s.name,s.teacher)) push('دراسة', s.name, 'مادة', 'academy/'+s.id, 'book');
+    (s.units||[]).forEach(u=>{
+      if(hit(u.name)) push('دراسة', u.name, s.name+' · وحدة', 'academy/'+s.id, 'book');
+      (u.lessons||[]).forEach(l=>{ if(hit(l.name,l.note)) push('دراسة', l.name, s.name+' · درس', 'academy/'+s.id, 'book'); });
+      (u.lectures||[]).forEach(l=>{ if(hit(l.title,l.name)) push('دراسة', l.title||l.name, s.name+' · محاضرة', 'academy/'+s.id, 'play'); });
+    });
+    (s.exams||[]).forEach(e=>{ if(hit(e.title)) push('امتحانات', e.title||'امتحان', s.name+(e.date? ' · '+relDay(e.date):''), 'academy/'+s.id, 'flag'); });
+    (s.files||[]).forEach(f=>{ if(hit(f.name,f.title)) push('ملفات', f.name||f.title, s.name, 'academy/'+s.id, 'library'); });
+    (s.questions||[]).forEach(qq=>{ if(hit(qq.title,qq.note)) push('دراسة', qq.title, s.name+' · سؤال صعب', 'academy/'+s.id, 'check'); });
+  });
+  ((S.notes&&S.notes.items)||[]).forEach(n=>{ if(hit(n.title,n.text)) push('نوت', n.title||'ملاحظة', (n.text||'').slice(0,60), 'notes','note'); });
+  (S.library||[]).forEach(f=>{ if(hit(f.title,f.text)) push('مكتبة', f.title||'ملف', f.kind||'', 'library','library'); });
+  (typeof booksList==='function'? booksList():[]).forEach(b=>{ if(hit(b.title,b.author)) push('كتب', b.title||'كتاب', b.author||'', 'library','book'); });
+  (S.goals||[]).forEach(g=>{ if(hit(g.title,g.note)) push('أهداف', g.title||'هدف', arNum(goalPct(g))+'٪', 'goals','target'); });
+  (S.habits||[]).forEach(h=>{ if(hit(h.name)) push('عادات', h.name, 'عادة يومية', 'tasks','flame'); });
+  ((S.achWall)||[]).forEach(a=>{ if(hit(a.title,a.note,a.from)) push('إنجازات', a.title||'إنجاز', a.from||'', 'rewards','star'); });
+  (spacedList? spacedList():[]).forEach(x=>{ if(hit(x.title)) push('مراجعة', x.title, 'مراجعة متباعدة', 'memreview','reset'); });
+  ((S.mistakes)||[]).forEach(m=>{ if(hit(m.q,m.note)) push('غلطات', String(m.q||'').slice(0,50), m.fixed?'اتصلحت':'مفتوحة', 'review','reset'); });
+  Object.keys(S.personal||{}).forEach(k=>{ (S.personal[k]||[]).forEach(it=>{ if(hit(it.title,it.note)) push('حياتي', it.title||'', 'حياتي', 'life','heart'); }); });
+  (S.journal||[]).forEach(j=>{ if(hit(j.text)) push('يوميات', 'تدوينة '+fmtD(j.date), 'من يومياتك', 'journal','journal'); });
+  const seen=new Set();
+  return out.filter(x=>{ const k=x.group+'|'+x.t+'|'+x.s; if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,60);
+}
+function usQuick(){
+  return `<div class="us-quick">
+    <button data-usq="task">${icon('plus')} مهمة</button>
+    <button data-usq="session">${icon('play')} جلسة مذاكرة</button>
+    <button data-usq="note">${icon('note')} نوت</button>
+    <button data-usq="review">${icon('reset')} مراجعة</button>
+    <button data-usq="brain">${icon('ai')} العقل</button>
+  </div>`;
+}
+function doSearch(qstr){
+  if(!usNorm(qstr)) return `<div class="us-hint">اكتبي أي حاجة: مهمة، درس، محاضرة، نوت، كتاب، هدف، إنجاز، تدوينة.</div>`;
+  const rows=usAll(qstr);
+  if(!rows.length) return `<div class="empty"><div class="ic">${icon('search')}</div><b>مفيش نتايج</b><p>جرّبي كلمة أقصر أو جزء من الاسم</p></div>`;
+  const groups={}; rows.forEach(r=>{ (groups[r.group]=groups[r.group]||[]).push(r); });
+  return Object.keys(groups).map(g=>`<div class="us-group"><div class="us-gh">${esc(g)} <i>${arNum(groups[g].length)}</i></div>
+    ${groups[g].map(x=>`<button class="us-row" data-go="${x.h}">
+      <span class="us-ic">${icon(x.ic)}</span>
+      <span class="grow"><span class="us-t">${esc(x.t)}</span><span class="us-s">${esc(x.s)}</span></span>
+      <span class="us-a">←</span></button>`).join('')}</div>`).join('');
+}
+function viewSearch(){
+  const html=`<div class="us-wrap">
+    <div class="us-head"><span class="us-kick">بحث شامل</span>
+      <h1 class="us-h1">دوري في كل حاجة</h1></div>
+    <div class="us-field"><input class="us-inp" id="sq" placeholder="مهمة، درس، نوت، كتاب، هدف…" value="${esc(SEARCH_Q)}"></div>
+    ${usQuick()}
+    <div id="sres" class="us-res"></div>
+  </div>`;
+  after(()=>{
+    const inp=q('#sq'), res=q('#sres');
+    if(!inp) return;
+    const run=()=>{ SEARCH_Q=inp.value.trim(); res.innerHTML=doSearch(SEARCH_Q); };
+    inp.oninput=run; run(); setTimeout(()=>{ try{inp.focus();}catch(e){} },120);
+    res.onclick=e=>{ const a=e.target.closest('[data-go]'); if(a) go(a.dataset.go); };
+    q('#view').onclick=e=>{
+      const a=e.target.closest('[data-go]'); if(a){ go(a.dataset.go); return; }
+      const b=e.target.closest('[data-usq]'); if(!b) return;
+      const k=b.dataset.usq;
+      if(k==='task'){ if(typeof taskForm==='function') taskForm(); else go('tasks'); return; }
+      if(k==='session'){ go('academy'); return; }
+      if(k==='note'){ go('notes'); return; }
+      if(k==='review'){ go('memreview'); return; }
+      if(k==='brain'){ go('brain'); return; }
+    };
+  });
+  return html;
 }
 
 /* ---- view-notif.js ---- */
