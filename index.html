@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310640">
+<meta name="amool-build" content="202612310646">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1541,6 +1541,80 @@ body[data-th="spirit"] .grain{opacity:.2}
 .lt-n{font-size:10.5px;color:#8b93b8;margin-top:2px}
 .lt-note{margin:8px 0 0;font-size:10.5px;color:#8b93b8;line-height:1.75}
 
+/* ===== AMOL STUDY MAP — خريطة الدراسة ===== */
+.mp-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;
+  background:radial-gradient(90% 45% at 50% 0%,rgba(46,230,196,.12),transparent 60%),
+  radial-gradient(70% 40% at 15% 100%,rgba(255,200,90,.08),transparent 62%),
+  linear-gradient(180deg,#04120f,#050d13 55%,#04070c)}
+.mp-terrain{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-radial-gradient(circle at 30% 12%,transparent 0 22px,rgba(46,230,196,.07) 22px 23px,transparent 23px 46px),
+  repeating-radial-gradient(circle at 78% 74%,transparent 0 30px,rgba(255,200,90,.05) 30px 31px,transparent 31px 62px)}
+.mp-hero{position:relative;z-index:2;text-align:center;padding:8px 4px 0}
+.mp-kick{display:inline-block;font-size:10.5px;letter-spacing:2px;color:#9ff5e6;padding:4px 12px;border-radius:999px;
+  background:rgba(46,230,196,.1);border:1px solid rgba(46,230,196,.28)}
+.mp-rings{position:relative;width:130px;height:130px;margin:10px auto 4px}
+.mp-ring{width:130px;height:130px;transform:rotate(-90deg)}
+.mp-ring circle{fill:none;stroke:rgba(255,255,255,.09);stroke-width:7}
+.mp-ring .mp-prog{stroke:url(#none);stroke:#2ee6c4;stroke-linecap:round;filter:drop-shadow(0 0 8px rgba(46,230,196,.6))}
+.mp-cov{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.mp-cov b{font-size:30px;color:#eafffb;font-variant-numeric:tabular-nums;line-height:1}
+.mp-cov b span{font-size:14px;opacity:.7}
+.mp-cov i{display:block;font-size:10px;color:#8fb3ad;font-style:normal;margin-top:3px}
+.mp-sub{margin:6px 0;font-size:11.5px;color:#93a8b4}
+.mp-legend{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+.mp-legend span{font-size:9.5px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.1);color:#cfd9e6}
+.mp-legend .ok{background:rgba(46,230,196,.12);border-color:rgba(46,230,196,.3);color:#8ff0dc}
+.mp-legend .pri{background:rgba(125,211,252,.12);border-color:rgba(125,211,252,.3);color:#a8dcff}
+.mp-legend .warn{background:rgba(255,200,90,.12);border-color:rgba(255,200,90,.3);color:#ffd98f}
+.mp-legend .bad{background:rgba(255,95,162,.12);border-color:rgba(255,95,162,.3);color:#ffa8c8}
+.mp-legend .none{background:rgba(255,255,255,.05)}
+.mp-filters{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;position:relative;z-index:2;scrollbar-width:none}
+.mp-filters::-webkit-scrollbar{display:none}
+.mp-chip{flex:0 0 auto;font:inherit;font-size:11px;padding:7px 13px;border-radius:999px;cursor:pointer;
+  color:#b9c6d6;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}
+.mp-chip.on{color:#04120f;background:#2ee6c4;border-color:#2ee6c4;font-weight:700}
+.mp-region{position:relative;z-index:2;margin:12px 0;padding:13px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.08)}
+.mp-rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.mp-rhead b{font-size:13.5px;color:#eaf6ff}
+.mp-rsub{font-size:10.5px;color:#8b9aa8;margin-top:2px}
+.mp-rpct{font-size:12px;color:#2ee6c4;font-variant-numeric:tabular-nums}
+.mp-unit{margin:8px 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.05)}
+.mp-unit:first-of-type{border-top:0}
+.mp-uname{font-size:11px;color:#b9c6d6;margin-bottom:6px}
+.mp-uname i{font-style:normal;color:#6f8090;font-size:10px}
+.mp-strip{display:flex;gap:6px;flex-wrap:wrap}
+.mp-node{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.12);cursor:pointer;
+  display:grid;place-items:center;font:inherit;font-size:9px;color:#dff6f2;background:rgba(255,255,255,.05);
+  transition:transform .18s ease}
+.mp-node:active{transform:scale(.92)}
+.mp-node.ok{background:radial-gradient(circle at 34% 30%,rgba(46,230,196,.85),rgba(46,230,196,.35));border-color:rgba(46,230,196,.6);box-shadow:0 0 12px rgba(46,230,196,.35)}
+.mp-node.pri{background:radial-gradient(circle at 34% 30%,rgba(125,211,252,.8),rgba(125,211,252,.3));border-color:rgba(125,211,252,.55)}
+.mp-node.warn{background:radial-gradient(circle at 34% 30%,rgba(255,200,90,.8),rgba(255,200,90,.28));border-color:rgba(255,200,90,.5)}
+.mp-node.bad{background:radial-gradient(circle at 34% 30%,rgba(255,95,162,.75),rgba(255,95,162,.25));border-color:rgba(255,95,162,.5)}
+.mp-node.sel{outline:2px solid #fff;outline-offset:2px}
+.mp-empty{font-size:11px;color:#7d8b99;padding:6px 0}
+.mp-detail{position:relative;z-index:3;margin:12px 0;padding:13px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(46,230,196,.13),rgba(255,255,255,.03));
+  border:1px solid rgba(46,230,196,.3);box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.mp-detail b{font-size:13.5px;color:#eafffb}
+.mp-badge{font-size:10px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:#cfd9e6}
+.mp-badge.ok{background:rgba(46,230,196,.18);color:#8ff0dc}
+.mp-badge.warn{background:rgba(255,200,90,.18);color:#ffd98f}
+.mp-badge.bad{background:rgba(255,95,162,.18);color:#ffa8c8}
+.mp-dsub{font-size:10.5px;color:#8fb3ad;margin-top:3px}
+.mp-dstats{display:flex;gap:8px;margin:10px 0}
+.mp-dstats>div{flex:1;text-align:center;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.05)}
+.mp-dstats b{display:block;font-size:14px;color:#eafffb;font-variant-numeric:tabular-nums}
+.mp-dstats span{font-size:9px;color:#8fb3ad}
+.mp-dnote{font-size:10.5px;color:#ffd98f}
+.mp-dbtns{display:flex;gap:6px;margin-top:10px}
+.mp-dbtns button{flex:1;font:inherit;font-size:11px;padding:8px 6px;border-radius:12px;cursor:pointer;
+  color:#04120f;background:#2ee6c4;border:0;font-weight:700}
+.mp-dbtns button:last-child{background:rgba(255,255,255,.08);color:#cfd9e6;font-weight:400}
+.mp-foot{position:relative;z-index:2;margin-top:10px;font-size:10.5px;color:#7d8b99;line-height:1.8;text-align:center}
+
 </style>
 </head>
 <body>
@@ -2050,6 +2124,7 @@ const SECTIONS = [
   {k:'reports',n:'التقارير والإحصائيات',  ic:'chart',    r:'/reports'},
   {k:'mirror', n:'المرآة',                ic:'sparkle',  r:'/mirror'},
   {k:'future', n:'غرفة المستقبل',         ic:'cal',      r:'/future'},
+  {k:'studymap', n:'خريطة الدراسة',        ic:'book',     r:'/studymap'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2207,6 +2282,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/studyintel"><i class="dw-ic">📈</i><span>التحليل الدراسي</span></a>
       <a class="dl" data-act="closemenu" href="#/mirror"><i class="dw-ic">🪞</i><span>المرآة</span></a>
       <a class="dl" data-act="closemenu" href="#/future"><i class="dw-ic">🔭</i><span>غرفة المستقبل</span></a>
+      <a class="dl" data-act="closemenu" href="#/studymap"><i class="dw-ic">🗺️</i><span>خريطة الدراسة</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -10906,6 +10982,111 @@ function viewLightCard(){
     <button class="neo-btn block" style="margin-top:10px" data-lightoff="1">${icon('sun')} رجّعي اليوم العادي</button></div>`;
 }
 
+/* ---- view-map.js ---- */
+/* ================= AMOL STUDY MAP — خريطة الدراسة ================= */
+/* خريطة لكل مادة: وحدات ودروس بنقط ملوّنة حسب مستواها الحقيقي (siMastery). */
+let MAP_SEL=null, MAP_FILTER='all';
+function mapGroups(){
+  const rows=siRows(); const g=[];
+  (S.subjects||[]).forEach(s=>{
+    const units=(s.units||[]).map(u=>{
+      const items=rows.filter(r=>r.x.s.id===s.id && r.x.u.id===u.id);
+      const lv={mastered:0,good:0,weak:0,low:0,none:0};
+      items.forEach(i=>lv[i.lv.k]++);
+      return {u, items, lv};
+    });
+    const items=rows.filter(r=>r.x.s.id===s.id);
+    const lv={mastered:0,good:0,weak:0,low:0,none:0};
+    items.forEach(i=>lv[i.lv.k]++);
+    g.push({s, units, items, lv});
+  });
+  return g;
+}
+function mapPass(r){
+  if(MAP_FILTER==='weak') return r.st.m<60 && r.st.done>0;
+  if(MAP_FILTER==='new')  return r.st.done===0;
+  if(MAP_FILTER==='strong') return r.st.m>=65;
+  return true;
+}
+function mapNode(r){
+  const sel = MAP_SEL && MAP_SEL.lid===r.x.l.id;
+  return `<button class="mp-node ${r.lv.c}${sel?' sel':''}" data-mpnode="${esc(r.x.l.id)}" title="${esc(r.x.l.name)}">
+    <span>${r.st.m>0? arNum(r.st.m):''}</span></button>`;
+}
+function mapDetail(){
+  if(!MAP_SEL) return '';
+  const rows=siRows(), r=rows.find(x=>x.x.l.id===MAP_SEL.lid);
+  if(!r) return '';
+  const l=r.x.l, st=r.st;
+  return `<div class="mp-detail">
+    <div class="row between"><b>${esc(l.name)}</b><span class="mp-badge ${r.lv.c}">${esc(r.lv.n)}</span></div>
+    <div class="mp-dsub">${esc(r.x.s.name)} · ${esc(r.x.u.name)}</div>
+    <div class="mp-dstats">
+      <div><b>${arNum(st.m)}٪</b><span>مستوى</span></div>
+      <div><b>${arNum(st.done)}٪</b><span>خلصتيها</span></div>
+      <div><b>${arNum(st.bank)}</b><span>سؤال</span></div>
+      <div><b>${arNum(st.open)}</b><span>غلطة مفتوحة</span></div>
+    </div>
+    ${l.reviewAt? `<div class="mp-dnote">مراجعة مستنية: ${esc(relDay(l.reviewAt))}</div>`:''}
+    <div class="mp-dbtns"><button data-mpgo="academy">افتحي المادة</button><button data-mpgo="studyintel">التحليل</button><button data-mpclose="1">قفل</button></div>
+  </div>`;
+}
+function viewStudyMap(){
+  const g=mapGroups();
+  const all=g.flatMap(x=>x.items);
+  const cov = all.length? Math.round(all.filter(r=>r.st.done>0).length/all.length*100) : 0;
+  const avg = all.filter(r=>r.st.done>0).length? Math.round(sum(all.filter(r=>r.st.done>0),r=>r.st.m)/all.filter(r=>r.st.done>0).length) : 0;
+  const lv={mastered:0,good:0,weak:0,low:0,none:0}; all.forEach(r=>lv[r.lv.k]++);
+  const flt=(k,n)=>`<button class="mp-chip${MAP_FILTER===k?' on':''}" data-mpfilter="${k}">${n}</button>`;
+  return `<div class="mp-wrap">
+   <div class="mp-terrain"></div>
+   <div class="mp-hero">
+     <span class="mp-kick">خريطة الدراسة</span>
+     <div class="mp-rings">
+       <svg viewBox="0 0 120 120" class="mp-ring"><circle cx="60" cy="60" r="52" />
+         <circle cx="60" cy="60" r="52" stroke-dasharray="${Math.round(cov*3.27)} 400" class="mp-prog"/></svg>
+       <div class="mp-cov"><b>${arNum(cov)}<span>٪</span></b><i>منهج اتفتح</i></div>
+     </div>
+     <p class="mp-sub">${arNum(all.length)} درس في ${arNum(g.length)} مواد · متوسط المستوى ${arNum(avg)}٪</p>
+     <div class="mp-legend">
+       <span class="ok">متقنة ${arNum(lv.mastered)}</span><span class="pri">كويسة ${arNum(lv.good)}</span>
+       <span class="warn">محتاجة شغل ${arNum(lv.weak)}</span><span class="bad">ضعيفة ${arNum(lv.low)}</span>
+       <span class="none">مبدئتيش ${arNum(lv.none)}</span>
+     </div>
+   </div>
+   ${mapDetail()}
+   <div class="mp-filters">${flt('all','الكل')}${flt('weak','محتاجة شغل')}${flt('new','مبدئتيش')}${flt('strong','قوية')}</div>
+   ${g.map(s=>{
+     const vis=s.units.map(u=>({u, items:u.items.filter(mapPass)})).filter(u=>u.items.length);
+     return `<div class="mp-region">
+       <div class="mp-rhead"><div><b>${esc(s.s.name)}</b>
+         <div class="mp-rsub">${arNum(s.items.filter(r=>r.st.done>0).length)} من ${arNum(s.items.length)} درس اتفتح</div></div>
+         <span class="mp-rpct">${arNum(subjectPct(s.s))}٪</span></div>
+       ${vis.length? vis.map(u=>`<div class="mp-unit">
+          <div class="mp-uname">${esc(u.u.name||u.u.title||'وحدة')} <i>${arNum(u.items.length)}</i></div>
+          <div class="mp-strip">${u.items.map(mapNode).join('')}</div></div>`).join('')
+        : `<div class="mp-empty">${s.items.length? 'مفيش دروس مطابقة للفلتر هنا' : 'لسه مفيش وحدات في المادة دي'}</div>`}
+     </div>`;
+   }).join('')}
+   <div class="mp-foot">كل نقطة درس حقيقي من منهجك — لونها من مستواك المحسوب (تقدّمك + ثقتك + غلطاتك). دوسي على أي نقطة.</div>
+  </div>`;
+}
+function viewStudyMapRoute(){
+  const h=viewStudyMap();
+  after(()=>{
+    const v=q('#view');
+    v.onclick=e=>{
+      const n=e.target.closest('[data-mpnode]');
+      if(n){ MAP_SEL={lid:n.dataset.mpnode}; render(); return; }
+      if(e.target.closest('[data-mpclose]')){ MAP_SEL=null; render(); return; }
+      const f=e.target.closest('[data-mpfilter]');
+      if(f){ MAP_FILTER=f.dataset.mpfilter; render(); return; }
+      const g2=e.target.closest('[data-mpgo]'); if(g2){ go(g2.dataset.mpgo); return; }
+    };
+  });
+  return h;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -12513,6 +12694,7 @@ function registerRoutes(){
   route('/studyintel', viewStudyIntel);
   route('/mirror', viewMirrorRoute);
   route('/future', viewFutureRoute);
+  route('/studymap', viewStudyMapRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
