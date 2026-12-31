@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311038">
+<meta name="amool-build" content="202612311059">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2214,6 +2214,88 @@ body[data-th="spirit"] .grain{opacity:.2}
 .am-btns svg{width:14px;height:14px}
 .am-note{margin:8px 0 0;font-size:10.5px;color:#8f8bb5;line-height:1.8}
 
+/* ================= ARENA ٢.٠ ================= */
+.ar-hero{position:relative;overflow:hidden;border-radius:22px;padding:18px 16px 16px;margin:12px 0 14px;
+  background:radial-gradient(120% 140% at 100% 0%,rgba(255,95,162,.22),transparent 55%),radial-gradient(120% 140% at 0% 100%,rgba(124,107,255,.30),transparent 60%),linear-gradient(160deg,#151024,#0a0813);
+  border:1px solid rgba(155,140,255,.22)}
+.ar-hero:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px);pointer-events:none}
+.ar-glow{position:absolute;width:220px;height:220px;border-radius:50%;filter:blur(60px);background:rgba(255,95,162,.35);top:-90px;left:-60px}
+.ar-hero-in{position:relative;z-index:1}
+.ar-chip{display:inline-block;font-size:.62em;letter-spacing:.14em;padding:4px 9px;border-radius:999px;
+  background:rgba(255,95,162,.16);color:#ffb3d0;border:1px solid rgba(255,95,162,.35);font-weight:700}
+.ar-hero h1{font-size:1.42em;margin:9px 0 6px;font-weight:700;letter-spacing:-.2px}
+.ar-hero p{font-size:.78em;line-height:1.7;color:#b9b3cc;margin:0}
+.ar-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:13px}
+.ar-kpi{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 8px;text-align:center}
+.ar-kpi b{display:block;font-size:1.05em;background:linear-gradient(90deg,#9b8cff,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ar-kpi s{display:block;text-decoration:none;font-size:.6em;color:#9b94b3;margin-top:3px;line-height:1.4}
+.ar-modes{display:grid;gap:9px;margin-bottom:16px}
+.ar-mode{position:relative;text-align:right;display:block;width:100%;cursor:pointer;padding:13px 14px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(124,107,255,.13),rgba(255,95,162,.07));border:1px solid rgba(155,140,255,.22);color:#eee}
+.ar-mode:active{transform:scale(.985)}
+.ar-mi{position:absolute;left:14px;top:13px;font-size:1.3em}
+.ar-mode b{display:block;font-size:.94em;margin-bottom:3px}
+.ar-mode s{display:block;text-decoration:none;font-size:.7em;color:#a9a2c2;line-height:1.5}
+.ar-mode em{position:absolute;left:14px;bottom:12px;font-style:normal;font-size:.6em;color:#ff9dc4;background:rgba(255,95,162,.14);padding:2px 7px;border-radius:999px}
+.ar-sec{margin:18px 0}
+.ar-sec h2{font-size:.98em;margin:0 0 4px;font-weight:700}
+.ar-sub{font-size:.68em;color:#918aa8;line-height:1.6;margin:0 0 10px}
+.ar-row{display:block;text-decoration:none;color:inherit;padding:11px 12px;border-radius:15px;margin-bottom:9px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.ar-row.static{background:rgba(255,255,255,.03)}
+.ar-row-t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.8em}
+.ar-row-t b{font-weight:600}
+.ar-badge{font-size:.72em;color:#ffd479;background:rgba(255,212,121,.12);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ar-badge.ok{color:#5ff0d4;background:rgba(46,230,196,.12)}
+.ar-badge.bad{color:#ff9dc4;background:rgba(255,95,162,.14)}
+.ar-track{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 6px}
+.ar-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7c6bff,#ff5fa2)}
+.ar-row-f{display:flex;gap:10px;font-size:.62em;color:#8d87a3}
+.ar-hist{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.ar-hi{flex:0 0 auto;min-width:74px;text-align:center;padding:9px 8px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.ar-hi b{display:block;font-size:.95em}
+.ar-hi s{display:block;text-decoration:none;font-size:.58em;color:#9b94b3;margin-top:2px}
+.ar-hi em{display:block;font-style:normal;font-size:.55em;color:#77718c;margin-top:1px}
+.ar-empty{text-align:center;padding:22px 16px;border-radius:18px;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.12)}
+.ar-empty span{font-size:1.6em;display:block;margin-bottom:6px}
+.ar-empty b{display:block;font-size:.88em;margin-bottom:5px}
+.ar-empty p{font-size:.72em;color:#918aa8;line-height:1.6;margin:0}
+.ar-foot{display:flex;gap:8px;margin:14px 0}
+.ar-foot .btn{flex:1}
+.ar-run{padding-top:6px}
+.ar-run-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.ar-clock{font-size:1.15em;background:linear-gradient(90deg,#9b8cff,#ff5fa2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ar-sprint-track{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:14px}
+.ar-sprint-track i{display:block;height:100%;background:linear-gradient(90deg,#5ff0d4,#ffd479);transition:width .9s linear}
+.ar-qcard{background:linear-gradient(170deg,rgba(124,107,255,.12),rgba(10,8,19,.6));border:1px solid rgba(155,140,255,.22);
+  border-radius:20px;padding:16px 14px}
+.ar-qnum{font-size:.62em;letter-spacing:.1em;color:#a09ac0;margin-bottom:9px}
+.ar-qtext{font-size:.98em;line-height:1.75;font-weight:600;margin-bottom:14px}
+.ar-opts{display:grid;gap:8px}
+.ar-opt{display:block;width:100%;text-align:right;cursor:pointer;padding:12px 13px;border-radius:14px;font-size:.84em;line-height:1.5;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);color:#eae7f5}
+.ar-opt:active{background:rgba(124,107,255,.2);border-color:rgba(155,140,255,.5)}
+.ar-qfoot{display:flex;gap:8px;justify-content:space-between;margin-top:14px}
+.ar-res{text-align:center;padding:20px 14px 14px;border-radius:22px;
+  background:radial-gradient(120% 120% at 50% 0%,rgba(124,107,255,.22),transparent 60%),rgba(255,255,255,.03);
+  border:1px solid rgba(155,140,255,.2)}
+.ar-ring{width:132px;height:132px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(#9b8cff calc(var(--p)*1%),rgba(255,255,255,.08) 0);position:relative}
+.ar-ring:after{content:'';position:absolute;inset:9px;border-radius:50%;background:#0b0915}
+.ar-ring div{position:relative;z-index:1;text-align:center}
+.ar-ring b{display:block;font-size:1.5em;background:linear-gradient(90deg,#5ff0d4,#9b8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ar-ring s{display:block;text-decoration:none;font-size:.6em;color:#9b94b3;margin-top:2px}
+.ar-res h2{font-size:1.02em;margin:4px 0 4px}
+.ar-delta{display:inline-block;margin-top:8px;font-size:.7em;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);color:#c3bdd8}
+.ar-delta.up{color:#5ff0d4;background:rgba(46,230,196,.12)}
+.ar-delta.down{color:#ff9dc4;background:rgba(255,95,162,.12)}
+
+/* ===== روابط مترابطة بين الصفحات ===== */
+.xlinks{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:20px 0 26px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+.xl-t{font-size:.62em;color:#77718c;letter-spacing:.08em}
+.xl{font-size:.68em;color:#b9b3cc;text-decoration:none;padding:5px 10px;border-radius:999px;background:rgba(124,107,255,.12);border:1px solid rgba(155,140,255,.22)}
+.xl:active{background:rgba(124,107,255,.25)}
+
 </style>
 </head>
 <body>
@@ -2960,6 +3042,45 @@ function setThemeMode(mode){
 const ROUTES = [];
 function route(pattern, fn){ ROUTES.push({parts:pattern.split('/').filter(Boolean), fn}); }
 function go(path){ if(('#/'+path.replace(/^\/+/,''))===location.hash) render(); else location.hash = '#/'+path.replace(/^\/+/,''); }
+
+/* ===== روابط مترابطة: كل صفحة بتوصّل للصفحة اللي جنبها ===== */
+const XRELATED = {
+  '/journey':[['/mirror','المرآة'],['/timeline','الخط الزمني'],['/museum','المتحف'],['/timemachine','آلة الزمن'],['/skilltree','شجرة المهارات']],
+  '/settings':[['/privacy','مركز الخصوصية'],['/ambient','الأجواء']],
+  '/library':[['/reader','قارئ المستندات'],['/smartlib','المكتبة الذكية']],
+  '/notes':[['/reader','قارئ المستندات'],['/smartlib','المكتبة الذكية']],
+  '/mistakes':[['/memreview','مراجعة الذاكرة'],['/cards','فلاش كاردس']],
+  '/review':[['/memreview','مراجعة الذاكرة']],
+  '/aicenter':[['/brain','عقل أموول']],
+  '/studyintel':[['/brain','عقل أموول'],['/studymap','خريطة الدراسة']],
+  '/map':[['/studymap','خريطة الدراسة'],['/studyintel','تحليل المذاكرة']],
+  '/exam':[['/memreview','مراجعة الذاكرة'],['/cards','فلاش كاردس']],
+  '/cards':[['/exam','امتحان تجريبي'],['/memreview','مراجعة الذاكرة']],
+  '/rewards':[['/museum','المتحف'],['/skilltree','شجرة المهارات']],
+  '/notifications':[['/automation','الأتمتة']],
+  '/quick':[['/automation','الأتمتة']],
+  '/exams':[['/memreview','مراجعة الذاكرة']],
+  '/mirror':[['/journey','رحلة التقدم'],['/future','غرفة المستقبل']],
+  '/timeline':[['/journey','رحلة التقدم'],['/timemachine','آلة الزمن']],
+  '/museum':[['/rewards','المكافآت'],['/journey','رحلة التقدم']],
+  '/timemachine':[['/journey','رحلة التقدم'],['/timeline','الخط الزمني']],
+  '/skilltree':[['/journey','رحلة التقدم'],['/rewards','المكافآت']],
+  '/privacy':[['/settings','الإعدادات']],
+  '/reader':[['/library','المكتبة'],['/notes','الملاحظات']],
+  '/smartlib':[['/library','المكتبة'],['/reader','قارئ المستندات']],
+  '/brain':[['/aicenter','مركز الذكاء'],['/studyintel','تحليل المذاكرة']],
+  '/memreview':[['/mistakes','دفتر الأخطاء'],['/cards','فلاش كاردس']],
+  '/studymap':[['/map','خريطة المنهج'],['/studyintel','تحليل المذاكرة']],
+  '/automation':[['/notifications','الإشعارات']],
+  '/ambient':[['/settings','الإعدادات']],
+  '/future':[['/mirror','المرآة'],['/journey','رحلة التقدم']]
+};
+function xlinksHTML(raw){
+  const list = XRELATED[raw];
+  if(!list) return '';
+  return `<div class="xlinks"><span class="xl-t">شوفي كمان</span>${list.map(([r,n])=>`<a class="xl" href="#${r}">${esc(n)}</a>`).join('')}</div>`;
+}
+
 function render(){
   const raw = location.hash.replace(/^#/,'') || '/';
   const segs = raw.split('/').filter(Boolean);
@@ -2986,7 +3107,7 @@ function render(){
   renderNav();
   if(!view){ v.innerHTML = `<div class="empty" style="margin-top:60px"><div class="ic">${icon('search')}</div><b>الصفحة مش موجودة</b><p>الرابط ده مش صح</p><a class="btn pri" href="#/">الرئيسية</a></div>`; return; }
   v.classList.remove('leaving');
-  try{ v.innerHTML = `<div class="page">${view.apply(null,params)||''}</div>`; }
+  try{ v.innerHTML = `<div class="page">${view.apply(null,params)||''}${xlinksHTML(raw)}</div>`; }
   catch(err){ v.innerHTML = `<div class="card" style="margin-top:20px"><b>حصل خطأ في العرض</b><p class="small mut">${esc(err.message)}</p></div>`; console.error(err); }
   window.scrollTo({top:0,behavior:'instant'});
   if(typeof v._after==='function'){ const f=v._after; v._after=null; f(); }
@@ -11802,7 +11923,7 @@ function viewMemReview(){
      <div class="mm-stats">
        <div><b>${arNum(over)}</b><span>متأخرة</span></div>
        <div><b>${arNum(up)}</b><span>جاية في ٧ أيام</span></div>
-       <div><b>${arNum(streak)}</b><span>يوم متتالي</span></div>
+       <div><b>${arNum(streak)}</b><span>يوم مراجعة متتالي</span></div>
      </div>
    </div>
    ${MR_RUN && MR_Q[MR_I]? mrSessionCard()
@@ -12985,9 +13106,8 @@ function viewAmbientRoute(){
       const t=e.target.closest('[data-amtog]');
       if(t){
         const k=t.dataset.amtog;
-        if(k==='sfx') S.settings.sfx = (S.settings.sfx===false);
-        if(k==='motion') S.settings.reduceMotion = !S.settings.reduceMotion;
-        save(); render(); return;
+        if(k==='sfx'){ if(typeof sfxToggle==='function') sfxToggle(); else { S.settings.sfx=(S.settings.sfx===false); save(); render(); } return; }
+        if(k==='motion'){ S.settings.reduceMotion = !S.settings.reduceMotion; save(); if(typeof shell==='function') shell(); render(); return; }
       }
       if(e.target.closest('[data-amb]')){ if(AMB_ON){ ambStop(); } else { if(!ambStart()) toast('المتصفح مش سامح بالصوت دلوقتي'); } render(); return; }
       const lv=e.target.closest('[data-amlevel]');
