@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310311">
+<meta name="amool-build" content="202612310640">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1516,6 +1516,30 @@ body[data-th="spirit"] .grain{opacity:.2}
   display:inline-flex;align-items:center;gap:6px;color:#e6e2ff;
   background:rgba(124,107,255,.12);border:1px solid rgba(124,107,255,.3)}
 .fu-links svg{width:14px;height:14px}
+
+/* ===== توقّع بكرة + اليوم الخفيف ===== */
+.fu-tmrw{border-color:rgba(125,211,252,.22);background:linear-gradient(160deg,rgba(125,211,252,.10),rgba(255,255,255,.02))}
+.fu-pred-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.fu-pred-head b{font-size:13px;color:#eaf6ff}
+.fu-range{text-align:center;padding:8px 12px;border-radius:14px;background:rgba(125,211,252,.12);border:1px solid rgba(125,211,252,.3)}
+.fu-range b{display:block;font-size:16px;color:#dff3ff;font-variant-numeric:tabular-nums}
+.fu-range span{font-size:9.5px;color:#93a9c4}
+.fu-tbar{height:6px;border-radius:999px;background:rgba(255,255,255,.07);margin:10px 0 6px;overflow:hidden}
+.fu-tbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7dd3fc,#7c6bff)}
+.fu-tinfo{display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:#9fb2cc}
+.lt-card{border-color:rgba(255,255,255,.1)}
+.lt-on{background:linear-gradient(160deg,rgba(255,200,90,.10),rgba(255,255,255,.02));border-color:rgba(255,200,90,.26)}
+.lt-banner{margin:10px 0 8px;padding:9px 12px;border-radius:12px;font-size:11.5px;line-height:1.8;
+  color:#ffe6b8;background:rgba(255,200,90,.1);border:1px solid rgba(255,200,90,.22)}
+.lt-list{margin-top:4px}
+.lt-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid rgba(255,255,255,.05)}
+.lt-row:first-child{border-top:0}
+.lt-ic{width:26px;height:26px;flex:0 0 26px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(255,200,90,.12);color:#ffd28a}
+.lt-ic svg{width:14px;height:14px}
+.lt-t{font-size:12px;color:#f2f0ff}
+.lt-n{font-size:10.5px;color:#8b93b8;margin-top:2px}
+.lt-note{margin:8px 0 0;font-size:10.5px;color:#8b93b8;line-height:1.75}
 
 </style>
 </head>
@@ -5766,6 +5790,8 @@ function viewPlan(){
   <div style="height:12px"></div>
   ${viewBestTimeCard()}
   <div style="height:12px"></div>
+  ${viewLightCard()}
+  <div style="height:12px"></div>
   ${viewChallengeCard()}
   <div style="height:12px"></div>
   ${viewWeeklyCard()}
@@ -5789,6 +5815,8 @@ function viewPlan(){
         return;
       }
       if(e.target.closest('[data-weekly]')){ shareWeekly(); return; }
+      if(e.target.closest('[data-lighton]')){ S.settings.lightDay=todayISO(); save(); render(); toast('يوم خفيف · براحتك'); return; }
+      if(e.target.closest('[data-lightoff]')){ S.settings.lightDay=''; save(); render(); toast('رجعنا للعادي'); return; }
     };
     root.oninput=e=>{
       const mt=e.target.closest('[data-mytotal]'); if(mt){ S.settings.myTotal=+mt.value||0; save(); return; }
@@ -10788,6 +10816,8 @@ function viewFuture(){
       : '<p class="fu-note">مفيش مادة متأخرة قبل امتحانها. تمام.</p>'}
    </div>
 
+   ${fuTomorrowCard()}
+
    <div class="fu-card fu-dim"><h3>خططي للمستقبل</h3>
      <div class="fu-links">
        <button data-fugo="studyintel">${icon('chart')} التحليل الدراسي</button>
@@ -10804,6 +10834,76 @@ function viewFutureRoute(){
     v.onclick=e=>{ const g=e.target.closest('[data-fugo]'); if(g) go(g.dataset.fugo); };
   });
   return h;
+}
+
+/* ---- view-light.js ---- */
+/* ================= AMOL TOMORROW PREDICTION + LIGHT DAY ================= */
+/* توقع بكرة: من معدّلها الحقيقي في نفس اليوم من الأسبوع. اليوم الخفيف: وضع بيتحط ويترجع. */
+
+function fuTomorrowData(){
+  const t=todayISO(), tm=addDays(t,1), wd=parseISO(tm).getDay();
+  const same=(S.sessions||[]).filter(x=>x.date && x.date<tm && parseISO(x.date).getDay()===wd);
+  const days=new Set(same.map(x=>x.date));
+  const wdAvg = days.size? Math.round(sum(same,x=>+x.minutes||0)/days.size) : null;
+  const d7=sum(mDays(7),d=>sum((S.sessions||[]).filter(x=>x.date===d),x=>+x.minutes||0));
+  const base = (wdAvg!=null && days.size>=2)? wdAvg : Math.round(d7/7);
+  const low=Math.max(0,Math.round(base*0.7)), high=Math.max(low+10,Math.round(base*1.25));
+  const tasks=(S.tasks||[]).filter(x=>!x.done && x.due===tm).length;
+  const exams=[]; (S.subjects||[]).forEach(s=>(s.exams||[]).forEach(e=>{ if(e.date===tm) exams.push({t:e.title||'امتحان', s:s.name}); }));
+  const lessons=(S.schedule||[]).filter(x=>+x.day===wd).length;
+  let win=null; try{ const bh=bestHours(); if(bh.length) win=bh[0].h; }catch(e){ win=null; }
+  return {tm, wd, wdAvg, samples:days.size, base, low, high, tasks, exams, lessons, win,
+    basis: (wdAvg!=null&&days.size>=2)? 'من '+arNum(days.size)+' '+DAYS[wd]+' اللي فاتوا' : 'من معدّل آخر ٧ أيام'};
+}
+function fuHourLabel(h){ if(h==null) return null; const hh=h%12===0?12:h%12; return arNum(hh)+' '+(h<12?'ص':'م'); }
+function fuTomorrowCard(){
+  const d=fuTomorrowData();
+  const drives=[];
+  if(d.exams.length) drives.push('امتحان: '+d.exams.map(e=>e.t).join(' · '));
+  if(d.tasks) drives.push(arNum(d.tasks)+' مهمة مستحقة');
+  if(d.lessons) drives.push(arNum(d.lessons)+' حصة في جدولك');
+  return `<div class="fu-card fu-tmrw"><h3>توقّع بكرة</h3>
+    <div class="fu-pred-head"><div><b>${esc(DAYS[d.wd])} ${esc(fmtD(d.tm))}</b>
+      <div class="fu-note" style="margin-top:2px">${esc(d.basis)}</div></div>
+      <div class="fu-range"><b>${arNum(d.low)}–${arNum(d.high)}</b><span>دقيقة متوقعة</span></div></div>
+    <div class="fu-tbar"><i style="width:${clamp(Math.round(d.base/180*100),6,100)}%"></i></div>
+    <div class="fu-tinfo">
+      ${d.win!=null? `<span>أقوى وقت عندك: ${fuHourLabel(d.win)}</span>` : '<span>لسه مفيش جلسات تركيز تحدد أقوى وقت</span>'}
+      <span>${drives.length? drives.join(' · ') : 'يوم فاضي من الالتزامات'}</span>
+    </div>
+    <p class="fu-note">توقع حسابي من جلساتك المسجّلة، مش وعد — بيتغيّر لو ظروفك اتغيّرت.</p></div>`;
+}
+
+function lightOn(){ return S.settings.lightDay===todayISO(); }
+function lightPick(){
+  const pr=(S.tasks||[]).filter(x=>!x.done).sort((a,b)=>{ const r={high:0,mid:1,low:2}; return (r[a.prio]||1)-(r[b.prio]||1); }).slice(0,2);
+  const subs=(S.subjects||[]).slice().sort((a,b)=>subjectPct(a)-subjectPct(b));
+  const sub=subs[0]||null;
+  let rev=[]; try{ rev=reviewDue().slice(0,3); }catch(e){ rev=[]; }
+  return {tasks:pr, sub, rev};
+}
+function viewLightCard(){
+  const on=lightOn();
+  if(!on) return `<div class="neo-pan lt-card">
+    ${neoTag('يوم خفيف')}
+    <div class="row between" style="margin-top:8px">
+      <div class="grow"><b style="font-size:.95em">مش قادرة النهاردة؟</b>
+        <div class="tiny mut" style="margin-top:4px">وضع اليوم الخفيف بيقلّل هدفك لأهم حاجتين ومادة واحدة — من غير ما يلغي أي حاجة من خطتك.</div></div>
+      <span style="font-size:1.6em">🌙</span>
+    </div>
+    <button class="neo-btn block" style="margin-top:12px" data-lighton="1">${icon('moon')} خليها خفيفة النهاردة</button></div>`;
+  const p=lightPick();
+  return `<div class="neo-pan lt-card lt-on">
+    ${neoTag('يوم خفيف · شغّال النهاردة')}
+    <div class="lt-banner">النهاردة هدفنا بسيط: أقل حاجة تكفي. مفيش لوم ومفيش تعويض بكرة.</div>
+    <div class="lt-list">
+      ${p.tasks.length? p.tasks.map(t=>`<div class="lt-row"><span class="lt-ic">${icon('check')}</span><div class="grow"><div class="lt-t">${esc(t.title)}</div><div class="lt-n">مهمة أساسية</div></div></div>`).join('')
+        : '<div class="lt-row"><span class="lt-ic">'+icon('check')+'</span><div class="grow"><div class="lt-t">مفيش مهام مستحقة</div><div class="lt-n">يومك فاضي من الالتزامات</div></div></div>'}
+      ${p.sub? `<div class="lt-row"><span class="lt-ic">${icon('book')}</span><div class="grow"><div class="lt-t">${esc(p.sub.name)}</div><div class="lt-n">مادة واحدة بس · ${arNum(subjectPct(p.sub))}٪ خلصتيها</div></div></div>`:''}
+      ${p.rev.length? `<div class="lt-row"><span class="lt-ic">${icon('reset')}</span><div class="grow"><div class="lt-t">${arNum(p.rev.length)} مراجعة سريعة</div><div class="lt-n">أقل من ١٥ دقيقة</div></div></div>`:''}
+    </div>
+    <p class="lt-note">وضع خفيف = هدف أصغر، مش إلغاء. أول ما تحسي أحسن ارجعي للخطة العادية.</p>
+    <button class="neo-btn block" style="margin-top:10px" data-lightoff="1">${icon('sun')} رجّعي اليوم العادي</button></div>`;
 }
 
 /* ---- view-notif.js ---- */
