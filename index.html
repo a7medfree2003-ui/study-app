@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612310304">
+<meta name="amool-build" content="202612310307">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -1456,6 +1456,66 @@ body[data-th="spirit"] .grain{opacity:.2}
 .mr-btns button{font:inherit;font-size:12px;padding:9px 16px;border-radius:999px;cursor:pointer;
   color:#dff7f2;background:rgba(46,230,196,.1);border:1px solid rgba(46,230,196,.28)}
 
+/* ===== AMOL FUTURE ROOM — غرفة المستقبل ===== */
+.fu-wrap{position:relative;padding:14px 14px 96px;overflow:hidden;
+  background:radial-gradient(120% 55% at 50% -6%,rgba(124,107,255,.22),transparent 60%),
+  radial-gradient(80% 40% at 85% 100%,rgba(255,95,162,.10),transparent 62%),
+  linear-gradient(180deg,#0a0716,#070a16 55%,#04060d)}
+.fu-sky{position:absolute;inset:0 0 auto 0;height:220px;pointer-events:none;
+  background:radial-gradient(60% 100% at 50% 0%,rgba(124,107,255,.25),transparent 70%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 42px)}
+.fu-hero{position:relative;z-index:2;text-align:center;padding:10px 6px 4px}
+.fu-kick{display:inline-block;font-size:11px;letter-spacing:2px;color:#b9aaff;
+  padding:4px 12px;border-radius:999px;background:rgba(124,107,255,.14);border:1px solid rgba(124,107,255,.3)}
+.fu-count{margin:12px 0 4px}
+.fu-count b{display:block;font-size:52px;line-height:1;color:#fff;letter-spacing:-2px;
+  text-shadow:0 0 30px rgba(124,107,255,.6);font-variant-numeric:tabular-nums}
+.fu-count span{display:block;font-size:14px;color:#dcd6ff;margin-top:4px}
+.fu-count i{display:block;font-size:11px;color:#8b93b8;font-style:normal;margin-top:4px}
+.fu-sub{font-size:12px;color:#8b93b8;margin:8px 0 2px}
+.fu-card{position:relative;z-index:2;margin:12px 0;padding:14px;border-radius:18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px)}
+.fu-card h3{margin:0 0 10px;font-size:14px;color:#eef0ff}
+.fu-card.fu-dim{background:rgba(255,255,255,.03)}
+.fu-road{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.fu-road::-webkit-scrollbar{display:none}
+.fu-day{flex:0 0 auto;min-width:52px;text-align:center;padding:8px 6px;border-radius:14px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.fu-day.on{background:rgba(124,107,255,.16);border-color:rgba(124,107,255,.4);box-shadow:0 0 18px rgba(124,107,255,.25)}
+.fu-day span{display:block;font-size:10px;color:#8b93b8}
+.fu-day b{display:block;font-size:15px;color:#eef0ff;margin:2px 0}
+.fu-day i{display:block;font-size:9px;color:#9aa2c4;font-style:normal;line-height:1.5}
+.fu-list{margin-top:8px}
+.fu-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06)}
+.fu-row:first-child{border-top:0}
+.fu-ic{width:30px;height:30px;flex:0 0 30px;border-radius:10px;display:grid;place-items:center;
+  background:rgba(255,255,255,.06);color:#b9aaff}
+.fu-ic.exam{background:rgba(255,95,162,.14);color:#ff8fbd}
+.fu-ic.occ{background:rgba(255,200,90,.14);color:#ffcf6b}
+.fu-ic svg{width:16px;height:16px}
+.fu-t{font-size:12.5px;color:#e7e9ff}
+.fu-n{font-size:11px;color:#8b93b8;margin-top:2px}
+.fu-row>b{font-size:12px;color:#b9aaff;font-variant-numeric:tabular-nums}
+.fu-go{font:inherit;font-size:11px;padding:6px 12px;border-radius:999px;cursor:pointer;
+  color:#e6e2ff;background:rgba(124,107,255,.16);border:1px solid rgba(124,107,255,.35)}
+.fu-pred{padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.fu-pred:first-of-type{border-top:0}
+.fu-ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fu-ph b{font-size:12.5px;color:#e7e9ff}
+.fu-ph span{font-size:10.5px;color:#8b93b8}
+.fu-bar{position:relative;height:8px;border-radius:999px;background:rgba(255,255,255,.07);margin:8px 0 4px;overflow:hidden}
+.fu-bar i{position:absolute;top:0;bottom:0;border-radius:999px;
+  background:linear-gradient(90deg,#7c6bff,#7dd3fc);box-shadow:0 0 12px rgba(124,107,255,.55)}
+.fu-pn{display:flex;justify-content:space-between;font-size:10px;color:#9aa2c4;font-variant-numeric:tabular-nums}
+.fu-note{margin:6px 0 0;font-size:11px;color:#8b93b8;line-height:1.75}
+.fu-hon{opacity:.85}
+.fu-links{display:flex;gap:8px;flex-wrap:wrap}
+.fu-links button{font:inherit;font-size:11.5px;padding:8px 14px;border-radius:999px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;color:#e6e2ff;
+  background:rgba(124,107,255,.12);border:1px solid rgba(124,107,255,.3)}
+.fu-links svg{width:14px;height:14px}
+
 </style>
 </head>
 <body>
@@ -1964,6 +2024,7 @@ const SECTIONS = [
   {k:'arcade', n:'الألعاب والتحديات',     ic:'gift',     r:'/arcade'},
   {k:'reports',n:'التقارير والإحصائيات',  ic:'chart',    r:'/reports'},
   {k:'mirror', n:'المرآة',                ic:'sparkle',  r:'/mirror'},
+  {k:'future', n:'غرفة المستقبل',         ic:'cal',      r:'/future'},
   {k:'settings',n:'الإعدادات والخصوصية',  ic:'gear',     r:'/settings'}
 ];
 const NAV_MAIN = ['home','academy','tasks','calendar'];
@@ -2120,6 +2181,7 @@ function renderNav(){
       <a class="dl" data-act="closemenu" href="#/aicenter"><i class="dw-ic">✨</i><span>مركز الذكاء</span></a>
       <a class="dl" data-act="closemenu" href="#/studyintel"><i class="dw-ic">📈</i><span>التحليل الدراسي</span></a>
       <a class="dl" data-act="closemenu" href="#/mirror"><i class="dw-ic">🪞</i><span>المرآة</span></a>
+      <a class="dl" data-act="closemenu" href="#/future"><i class="dw-ic">🔭</i><span>غرفة المستقبل</span></a>
       <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
@@ -10636,6 +10698,113 @@ function viewMirrorRoute(){
   return h;
 }
 
+/* ---- view-future.js ---- */
+/* ================= AMOL FUTURE ROOM — غرفة المستقبل ================= */
+/* كل حاجة هنا محسوبة من: امتحانات مسجّلة، مناسبات، مهام لها تاريخ، جدول أسبوعي، وتقدّم فعلي. */
+function fuEvents(days){
+  const t=todayISO(), end=addDays(t,days||14), out=[];
+  (S.subjects||[]).forEach(s=>(s.exams||[]).forEach(e=>{
+    if(e.date && e.date>=t && e.date<=end) out.push({date:e.date, kind:'exam', title:e.title||'امتحان', sub:s.name, ic:'flag'});
+  }));
+  (S.personal.occasions||[]).forEach(o=>{
+    if(o.date && o.date>=t && o.date<=end) out.push({date:o.date, kind:'occ', title:o.title||'مناسبة', sub:'مناسبات', ic:'gift'});
+  });
+  (S.tasks||[]).filter(x=>!x.done && x.due).forEach(x=>{
+    if(x.due>=t && x.due<=end) out.push({date:x.due, kind:'task', title:x.title, sub:'مهمة', ic:'check'});
+  });
+  return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+}
+function fuNearest(){
+  const t=todayISO();
+  const all=[];
+  (S.subjects||[]).forEach(s=>(s.exams||[]).forEach(e=>{ if(e.date&&e.date>=t) all.push({date:e.date,title:e.title||'امتحان',sub:s.name,kind:'exam'}); }));
+  (S.personal.occasions||[]).forEach(o=>{ if(o.date&&o.date>=t) all.push({date:o.date,title:o.title||'مناسبة',sub:'مناسبات',kind:'occ'}); });
+  return all.sort((a,b)=>a.date<b.date?-1:1)[0]||null;
+}
+function fuPredict(){
+  const t=todayISO(), out=[];
+  (S.subjects||[]).forEach(s=>{
+    const next=(s.exams||[]).filter(e=>e.date&&e.date>=t).sort((a,b)=>a.date<b.date?-1:1)[0];
+    if(!next) return;
+    let f=null; try{ f=siForecast(s, siRows()); }catch(e){ f=null; }
+    if(!f) return;
+    const dd=Math.round((parseISO(next.date)-parseISO(t))/864e5);
+    out.push({sub:s.name, exam:next.title||'امتحان', date:next.date, days:dd, low:f.low, high:f.high, untouched:f.untouched, need:f.need});
+  });
+  return out.sort((a,b)=>a.days-b.days);
+}
+function fuWeekLoad(){
+  const t=todayISO(); let out=[];
+  for(let i=0;i<7;i++){
+    const d=addDays(t,i), wd=parseISO(d).getDay();
+    const les=(S.schedule||[]).filter(x=>+x.day===wd).length;
+    const ev=fuEvents(7).filter(x=>x.date===d).length;
+    out.push({d, wd, les, ev});
+  }
+  return out;
+}
+function viewFuture(){
+  const near=fuNearest(), ev=fuEvents(14), pr=fuPredict(), wk=fuWeekLoad();
+  const bigDates = ev.filter(x=>x.kind==='exam'||x.kind==='occ').slice(0,6);
+  const soon = pr.filter(p=>p.days<=30);
+  const startEarly = pr.filter(p=>p.untouched>0).slice(0,4);
+  return `<div class="fu-wrap">
+   <div class="fu-sky"></div>
+   <div class="fu-hero">
+     <span class="fu-kick">غرفة المستقبل</span>
+     ${near? `<div class="fu-count"><b>${arNum(Math.max(0,Math.round((parseISO(near.date)-parseISO(todayISO()))/864e5)))}</b><span>يوم على ${esc(near.title)}</span>
+        <i>${esc(fmtD(near.date))} · ${esc(near.sub)}</i></div>`
+      : `<div class="fu-count"><b>—</b><span>مفيش امتحان أو مناسبة مسجّلة</span><i>ضيفي امتحان من الأكاديمية أو مناسبة من حياتي</i></div>`}
+     <p class="fu-sub">كل اللي جاي من بياناتك: امتحاناتك، مناسباتك، مهامك، وجدولك.</p>
+   </div>
+
+   <div class="fu-card"><h3>الطريق — ١٤ يوم جاي</h3>
+     <div class="fu-road">${wk.map(d=>`<div class="fu-day ${d.ev?'on':''}">
+        <span>${DAYS[d.wd].replace('ال','')}</span><b>${arNum(parseISO(d.d).getDate())}</b>
+        <i>${d.les? arNum(d.les)+' حصة':''}${d.les&&d.ev?' · ':''}${d.ev? arNum(d.ev)+' حدث':''}</i></div>`).join('')}</div>
+     ${bigDates.length? `<div class="fu-list">${bigDates.map(x=>`<div class="fu-row">
+        <span class="fu-ic ${x.kind}">${icon(x.ic)}</span>
+        <div class="grow"><div class="fu-t">${esc(x.title)}</div><div class="fu-n">${esc(x.sub)} · ${esc(relDay(x.date))}</div></div>
+        <b>${arNum(Math.max(0,Math.round((parseISO(x.date)-parseISO(todayISO()))/864e5)))}ي</b></div>`).join('')}</div>`
+      : '<p class="fu-note">مفيش امتحانات أو مناسبات في الأسبوعين الجايين.</p>'}
+   </div>
+
+   <div class="fu-card"><h3>توقّع النتيجة</h3>
+     ${soon.length? soon.map(p=>`<div class="fu-pred">
+        <div class="fu-ph"><b>${esc(p.sub)}</b><span>${esc(p.exam)} · ${esc(relDay(p.date))}</span></div>
+        <div class="fu-bar"><i style="inset-inline-start:${clamp(p.low,0,100)}%;width:${clamp(p.high-p.low,4,100)}%"></i></div>
+        <div class="fu-pn"><span>${arNum(p.low)}٪</span><span>${arNum(p.high)}٪</span></div>
+        <p class="fu-note">مدى متوقع من مستواك الحالي (${arNum(p.untouched)} درس لسه ما بدأتيش فيه)${p.need? ' · '+arNum(p.need)+' درس محتاج تثبيت':''}</p>
+      </div>`).join('')
+      : '<p class="fu-note">مفيش امتحان قريب مسجّل عشان نحسب توقع. سجّلي امتحان في الأكاديمية.</p>'}
+     <p class="fu-note fu-hon">المدى محسوب من إجاباتك ودرجاتك المسجّلة بس — مش وعد بنتيجة.</p>
+   </div>
+
+   <div class="fu-card"><h3>ابدئي بدري</h3>
+     ${startEarly.length? startEarly.map(p=>`<div class="fu-row"><span class="fu-ic">${icon('clock')}</span>
+        <div class="grow"><div class="fu-t">${esc(p.sub)}</div><div class="fu-n">${arNum(p.untouched)} درس لسه ما اتفتحش · امتحان ${esc(relDay(p.date))}</div></div>
+        <button class="fu-go" data-fugo="academy">افتحي</button></div>`).join('')
+      : '<p class="fu-note">مفيش مادة متأخرة قبل امتحانها. تمام.</p>'}
+   </div>
+
+   <div class="fu-card fu-dim"><h3>خططي للمستقبل</h3>
+     <div class="fu-links">
+       <button data-fugo="studyintel">${icon('chart')} التحليل الدراسي</button>
+       <button data-fugo="plan">${icon('cal')} الخطة</button>
+       <button data-fugo="mirror">${icon('sparkle')} المرآة</button>
+     </div>
+     <p class="fu-note" style="margin-top:8px">الأرقام بتتحدّث لوحدها أول ما تسجّلي امتحان أو مهمة أو مناسبة.</p></div>
+  </div>`;
+}
+function viewFutureRoute(){
+  const h=viewFuture();
+  after(()=>{
+    const v=q('#view');
+    v.onclick=e=>{ const g=e.target.closest('[data-fugo]'); if(g) go(g.dataset.fugo); };
+  });
+  return h;
+}
+
 /* ---- view-notif.js ---- */
 /* ================= AMOL OS — مركز الإشعارات الموحد ================= */
 /* كل إشعار بيتحسب من بيانات حقيقية مسجّلة. مفيش إشعارات وهمية ولا مؤقتات عشوائية. */
@@ -12242,6 +12411,7 @@ function registerRoutes(){
   route('/quick', viewQuick);
   route('/studyintel', viewStudyIntel);
   route('/mirror', viewMirrorRoute);
+  route('/future', viewFutureRoute);
   route('/universe', viewUniverseRoute);
   route('/universe/:space', viewUniverseRoute);
   route('/gallery', viewGallery);
