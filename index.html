@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311418">
+<meta name="amool-build" content="202612311420">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2557,6 +2557,22 @@ body[data-th="spirit"] .grain{opacity:.2}
 .cloud-status.error{color:#ff9dc4;background:rgba(255,95,162,.1)}
 .cloud-status.syncing{color:#ffd479;background:rgba(255,212,121,.1)}
 .cloud-status.pending{color:#a9dcff;background:rgba(125,211,252,.1)}
+
+/* ===== ثيمات جاهزة ===== */
+.th-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.th-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 6px;border-radius:13px;cursor:pointer;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#d8d2e8;font-size:.7em}
+.th-card.on{border-color:rgba(167,139,250,.65);background:rgba(167,139,250,.16)}
+.th-dot{width:16px;height:16px;border-radius:50%;display:block}
+.th-card b{font-weight:600;font-size:1em}
+.th-card s{text-decoration:none;font-size:.82em;color:#918aa8}
+
+/* ===== ودجات مركز القيادة ===== */
+.wq-row{display:flex;gap:7px;margin:4px 0 6px}
+.wq-inp{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:9px 11px;color:#eae7f5;font-size:.76em;font-family:inherit}
+.wq-row .pri{font-size:.7em;padding:0 14px;border-radius:11px;border:0;cursor:pointer}
+.wh-btn{font-size:.62em;padding:5px 10px;border-radius:9px;cursor:pointer;color:#cfc9e6;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.wh-btn.on{background:rgba(46,230,196,.18);color:#5ff0d4;border-color:rgba(46,230,196,.4)}
 
 </style>
 </head>
@@ -8709,6 +8725,22 @@ function pickFile(cb){
 /* ================= Settings ================= */
 const ACCENTS=[['#7c6bff','بنفسجي أورورا'],['#2ee6c4','تركواز'],['#ff5fa2','وردي'],['#7dd3fc','سماوي'],['#9b8cff','لافندر'],['#5ff0d4','نعناعي'],['#fbbf24','ذهبي'],['#94a3b8','رمادي']];
 const CARD_NAMES={hero:'الترحيب والساعة',tree:'شجرة الإنجاز',setup:'خطوات البداية',today:'مهام النهاردة',study:'المذاكرة',subjects:'تقدّم المواد',deadlines:'جاي قريب',habits:'العادات',spirit:'العبادات',money:'المصروفات',health:'الصحة',mood:'المزاج',xp:'المستوى',alerts:'التنبيهات',ai:'اقتراحات'};
+
+const THEME_PRESETS=[
+  {k:'aurora', n:'أورورا',  accent:'#7c6bff', theme:'dark',  tint:'#05060f'},
+  {k:'lavender',n:'لافندر', accent:'#a78bfa', theme:'dark',  tint:'#0d0a17'},
+  {k:'sea',    n:'بحر',     accent:'#2ee6c4', theme:'dark',  tint:'#04120f'},
+  {k:'sunset', n:'غروب',    accent:'#ff5fa2', theme:'dark',  tint:'#140610'},
+  {k:'paper',  n:'ورق',     accent:'#6d4ff0', theme:'light', tint:'#f6f5fb'},
+  {k:'mint',   n:'نعناع',   accent:'#2ee6c4', theme:'light', tint:'#f2fbf8'}
+];
+function themeApply(k){
+  const t=THEME_PRESETS.find(x=>x.k===k); if(!t) return;
+  S.settings.theme=t.theme; S.settings.accent=t.accent; S.settings.themePreset=k;
+  document.documentElement.style.setProperty('--bg-tint', t.tint);
+  save(); shell(); render(); toast('اتطبّق ثيم '+t.n);
+}
+
 function viewSettings(){
   const s=S.settings;
   const order=(s.cards.order||Object.keys(CARD_NAMES));
@@ -8718,6 +8750,9 @@ function viewSettings(){
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>الشكل</h2></div>
     <div class="row between" style="margin-bottom:12px"><span class="small">الوضع</span>
       <div class="seg"><button class="${s.theme==='dark'?'on':''}" data-theme="dark">داكن</button><button class="${s.theme==='light'?'on':''}" data-theme="light">فاتح</button><button class="${s.theme==='auto'?'on':''}" data-theme="auto">تلقائي</button></div></div>
+    <div class="field"><label>ثيمات جاهزة</label>
+      <div class="th-grid">${THEME_PRESETS.map(t=>`<button class="th-card ${(S.settings.themePreset===t.k)?'on':''}" data-preset="${t.k}">
+        <span class="th-dot" style="background:${t.accent}"></span><b>${t.n}</b><s>${t.theme==='light'?'فاتح':'داكن'}</s></button>`).join('')}</div></div>
     <div class="field"><label>اللون الأساسي</label><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:230px">${ACCENTS.map(([c,n])=>`<button class="swatch ${s.accent===c?'on':''}" style="background:${c}" data-accent="${c}" title="${n}"></button>`).join('')}</div></div>
     <div class="row between" style="margin-bottom:12px"><span class="small">الخط</span>
       <div class="seg"><button class="${s.font!=='naskh'?'on':''}" data-font="tajawal">حديث</button><button class="${s.font==='naskh'?'on':''}" data-font="naskh">نسخ</button></div></div>
@@ -8814,6 +8849,7 @@ function settingsClick(e){
   const v=q('#view');
   {
     /* مهم: <html> نفسه عليه data-theme — فلازم نستثنيه وإلا كل ضغطة تتحسب تبديل وضع */
+    const pr=e.target.closest('[data-preset]'); if(pr){ themeApply(pr.dataset.preset); return; }
     const th=e.target.closest('[data-theme]');
     if(th && th!==document.documentElement && th.closest('#view')){ S.settings.theme=th.dataset.theme; save(); shell(); render(); return; }
     const ac=e.target.closest('[data-accent]'); if(ac){ S.settings.accent=ac.dataset.accent; save(); shell(); render(); return; }
@@ -11288,6 +11324,17 @@ function osAfter(){
     const sm=e.target.closest('[data-osmart]'); if(sm){ osApplySmartOrder(); return; }
     const qk=e.target.closest('[data-qk2]'); if(qk){ if(typeof osActRun==='function') osActRun(qk.dataset.qk2); return; }
     const go1=e.target.closest('[data-osgo]'); if(go1){ go(go1.dataset.osgo); return; }
+    if(e.target.closest('[data-wq-add]')){
+      const inp=q('#wqInput'); const v=(inp&&inp.value||'').trim();
+      if(!v){ toast('اكتبي المهمة الأول'); return; }
+      S.tasks=S.tasks||[];
+      S.tasks.unshift({id:uid(),title:v,notes:'من مركز القيادة',prio:'mid',due:todayISO(),rec:'none',list:'',subtasks:[],done:false});
+      save(); toast('اتضافت لمهام النهاردة'); render(); return;
+    }
+    const wh=e.target.closest('[data-whabit]');
+    if(wh){ if(typeof toggleHabit==='function') toggleHabit(wh.dataset.whabit); return; }
+    const wt=e.target.closest('[data-wtimer]');
+    if(wt){ if(typeof focusStart==='function'){ focusStart(Number(wt.dataset.wtimer)||25); go('/focus'); } else toast('مش متاح'); return; }
     const rs=e.target.closest('[data-osresched]'); if(rs){
       const od=osOverdue(), t=todayISO();
       if(!od.length) return;
@@ -11352,6 +11399,9 @@ const OS_CARDS={
   achievements:()=>osAchCard(),
   smart:      ()=>osSmartCard(),
   shortcuts:  ()=>osShortcutsCard(),
+  wquick:     ()=>osWQuickCard(),
+  whabit:     ()=>osWHabitCard(),
+  wtimer:     ()=>osWTimerCard(),
   courses:    ()=>osCoursesCard(),
   projects:   ()=>osProjectsCard(),
   skills:     ()=>osSkillsCard()
@@ -11359,8 +11409,9 @@ const OS_CARDS={
 const OS_NAMES={summary:'ملخص النهاردة',resume:'استكمال من آخر نقطة',alerts:'تنبيهات مهمة',overdue:'المتأخرات',
   load:'ضغط الأيام الجاية',plan:'خطة vs إنجاز',events:'أهم الأحداث',goals:'تقدّم الأهداف',
   achievements:'آخر إنجازاتك',smart:'ذكاء الاستخدام',shortcuts:'اختصاراتك',
+  wquick:'إضافة سريعة',whabit:'عادات النهاردة',wtimer:'مؤقت تركيز',
   courses:'الكورسات الشغّالة',projects:'المشاريع النشطة',skills:'مهارات محتاجة تطوير'};
-const OS_DEFAULT_ORDER=['summary','courses','projects','alerts','overdue','load','plan','events','goals','skills','achievements','smart','shortcuts'];
+const OS_DEFAULT_ORDER=['summary','wquick','whabit','wtimer','courses','projects','alerts','overdue','load','plan','events','goals','skills','achievements','smart','shortcuts'];
 function osCfg(){
   if(!S.settings.osCards || typeof S.settings.osCards!=='object') S.settings.osCards={order:[],hidden:[]};
   if(!Array.isArray(S.settings.osCards.order)) S.settings.osCards.order=[];
@@ -11551,6 +11602,31 @@ function osSkillsCard(){
   return `<div class="u-card u-in"><h3>مهارات محتاجة تطوير <span class="chip">${arNum(weak.length)}</span></h3>
     ${weak.slice(0,4).map(s=>`<div class="u-kv"><span>${esc(s.name)}</span><b>${arNum(s.level||0)}٪</b></div>`).join('')}
     <div class="u-btns"><button data-osgo="skills">افتحي المهارات</button></div></div>`;
+}
+
+/* ---------- ودجات تفاعلية ---------- */
+function osWQuickCard(){
+  return `<div class="u-card u-in"><h3>إضافة سريعة</h3>
+    <div class="wq-row"><input id="wqInput" placeholder="مهمة جديدة…" class="wq-inp"><button class="pri" data-wq-add>إضافة</button></div>
+    <p class="u-note">بتتضاف لمهام النهاردة على طول.</p></div>`;
+}
+function osWHabitCard(){
+  const hs=(S.habits||[]).slice(0,4);
+  if(!hs.length) return `<div class="u-card u-in"><h3>عادات النهاردة</h3>
+    <p class="small mut" style="margin:0 0 8px">مفيش عادات لسه.</p>
+    <div class="u-btns"><button data-osgo="tasks">ضيفي عادة</button></div></div>`;
+  const t=todayISO();
+  return `<div class="u-card u-in"><h3>عادات النهاردة</h3>
+    ${hs.map(h=>{ const on=(h.checks||{})[t];
+      return `<div class="u-task"><div class="grow"><b>${esc(h.name)}</b><span>${on? 'خلصت النهاردة':'لسه'}</span></div>
+        <button class="wh-btn ${on?'on':''}" data-whabit="${h.id}">${on? '✓':'علّمي'}</button></div>`; }).join('')}
+    <div class="u-btns"><button data-osgo="tasks">كل العادات</button></div></div>`;
+}
+function osWTimerCard(){
+  const today=(typeof focusSessions==='function')? sum(focusSessions().filter(x=>x.date===todayISO()),x=>x.min) : 0;
+  return `<div class="u-card u-in"><h3>مؤقت تركيز</h3>
+    <p class="small mut" style="margin:0 0 8px">النهاردة: ${arNum(today)} دقيقة تركيز.</p>
+    <div class="u-btns"><button class="pri" data-wtimer="25">٢٥ دقيقة</button><button data-wtimer="15">١٥ دقيقة</button><button data-wtimer="45">٤٥ دقيقة</button></div></div>`;
 }
 
 /* ---- view-achwall.js ---- */
