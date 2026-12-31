@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311911">
+<meta name="amool-build" content="202612311913">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -8569,7 +8569,7 @@ function viewHealth(){
     body=`<div class="card" style="margin-bottom:12px">
       <div class="row between"><b>نشاط النهاردة</b><button class="btn sm" data-addact>${icon('plus')} نشاط</button></div>
       <div class="row" style="gap:10px;margin-top:8px"><b style="font-size:1.3em">${arNum(mins(d))}</b><span class="small mut">دقيقة النهاردة</span>
-        <span class="grow"></span><span class="chip">${arNum(tot7)} دقيقة / أسبوع</span></div>
+        <span class="grow"></span><span class="chip tiny">${arNum(tot7)} د / أسبوع</span></div>
       <div style="margin-top:8px">${bar(pct(tot7,150),'ok')}</div></div>
       <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>آخر ٧ أيام (دقايق)</h2></div>${chartBars(wk,{h:74,vals:true})}</div>
       <div class="card pad0"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">السجل</b></div>
