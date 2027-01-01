@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202701010025">
+<meta name="amool-build" content="202701010027">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2881,6 +2881,12 @@ body.printing .print-sheet{display:block}
 .dg-src{flex-wrap:wrap;row-gap:8px}
 .dg-src .dg-rb{flex:1 1 100%;order:-1}
 .dg-src .dg-rb b{white-space:normal}
+
+/* DIGITAL — دليل الحسابات */
+.dg-safe{background:rgba(46,230,196,.10);border:1px solid rgba(46,230,196,.3);color:#bff7ea;border-radius:14px;padding:11px 13px;font-size:.78em;line-height:1.8;margin-bottom:12px}
+.dg-safe b{color:#2ee6c4}
+.dg-acc .dg-rb s{white-space:normal}
+.dg-mini2{display:block;font-size:.66em;color:#9b8cff;margin-top:3px}
 
 </style>
 </head>
@@ -9070,6 +9076,66 @@ function viewSources(){
    : `<div class="dg-empty"><span>📡</span><b>لسه مفيش مصادر</b><p>ضيفي قناة أو مصدر بتتابعيه — يوتيوب، تليجرام، بودكاست، موقع تعليمي…</p><button class="btn pri" data-dgsadd>+ مصدر</button></div>`}
   <p class="tiny mut" style="margin:10px 4px 0">المصادر مخزنها لوحده (مش روابط) لأن ليها سبب ترشيح وحالة متابعة وتقييم.</p>`;
 }
+/* ---------- المرحلة ٣: دليل الحسابات (بدون أي أسرار) ---------- */
+const DIGI_ATYPE=[{k:'personal',n:'شخصي'},{k:'study',n:'دراسة'},{k:'work',n:'عمل'},{k:'creative',n:'إبداعي'},{k:'other',n:'تاني'}];
+const DIGI_ASTATUS=[{k:'active',n:'شغال',c:'#2ee6c4'},{k:'idle',n:'مش مستخدم',c:'#ffd479'},{k:'closed',n:'مقفول',c:'#918aa8'}];
+let DIGI_AF='all', DIGI_AQ='';
+function digiAccounts(){ if(!Array.isArray(S.digiAccounts)) S.digiAccounts=[]; return S.digiAccounts; }
+function digiAType(k){ return DIGI_ATYPE.find(x=>x.k===k)||DIGI_ATYPE[0]; }
+function digiAStatus(k){ return DIGI_ASTATUS.find(x=>x.k===k)||DIGI_ASTATUS[0]; }
+function digiAccFiltered(){
+  let arr=digiAccounts();
+  if(DIGI_AF!=='all') arr=arr.filter(x=>(x.status||'active')===DIGI_AF);
+  if(DIGI_AQ){ const q=DIGI_AQ.toLowerCase();
+    arr=arr.filter(x=>((x.name||'')+' '+(x.email||'')+' '+(x.username||'')+' '+(x.notes||'')).toLowerCase().includes(q)); }
+  return arr.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar'));
+}
+function digiAccModal(acc){
+  const isNew=!acc; acc=acc||{};
+  formModal({title:isNew?'حساب جديد':'تعديل الحساب', fields:[
+    {k:'name',label:'اسم المنصة'},
+    {k:'email',label:'البريد المرتبط'},
+    {k:'username',label:'اسم المستخدم'},
+    {k:'loginUrl',label:'رابط تسجيل الدخول'},
+    {k:'type',label:'نوع الحساب',type:'select',options:DIGI_ATYPE.map(x=>({v:x.k,n:x.n}))},
+    {k:'created',label:'تاريخ الإنشاء (اختياري)',type:'date'},
+    {k:'status',label:'الحالة',type:'select',options:DIGI_ASTATUS.map(x=>({v:x.k,n:x.n}))},
+    {k:'pmName',label:'اسم العنصر في مدير كلمات المرور',ph:'مثلاً: GitHub — أمل'},
+    {k:'notes',label:'ملاحظات',type:'textarea'}
+  ], values:{name:acc.name||'',email:acc.email||'',username:acc.username||'',loginUrl:acc.loginUrl||'',type:acc.type||'personal',created:acc.created||'',status:acc.status||'active',pmName:acc.pmName||'',notes:acc.notes||''},
+  submit:d=>{ if(!d.name) return false;
+    const item={id:acc.id||uid(),name:d.name.trim(),email:(d.email||'').trim(),username:(d.username||'').trim(),loginUrl:(d.loginUrl||'').trim(),
+      type:d.type||'personal',created:d.created||'',status:d.status||'active',pmName:(d.pmName||'').trim(),notes:(d.notes||'').trim(),added:acc.added||todayISO()};
+    const arr=digiAccounts();
+    if(isNew) arr.unshift(item); else { const i=arr.findIndex(x=>x.id===acc.id); if(i>=0) arr[i]=Object.assign(arr[i],item); }
+    S.digiAccounts=arr; save(); render(); toast('اتحفظ'); }});
+}
+function viewAccounts(){
+  const arr=digiAccFiltered(), all=digiAccounts();
+  const emails=[...new Set(all.map(x=>(x.email||'').trim()).filter(Boolean))];
+  return `<div class="dg-head" style="background:linear-gradient(135deg,rgba(46,230,196,.14),rgba(124,107,255,.12));border-color:rgba(46,230,196,.28)">
+      <span class="dg-tag">DIGITAL WORLD · المرحلة ٣</span><h1>دليل حساباتي</h1>
+      <p>مين فين — من غير أي كلمة مرور.</p></div>
+  <div class="dg-safe">🔒 <b>مفيش كلمات مرور هنا.</b> الدليل بيحفظ اسم الحساب والبريد ورابط الدخول واسم العنصر في مدير كلمات المرور بس. كلمات المرور ورموز الاسترداد ومفاتيح 2FA مكانها مدير كلمات مرور حقيقي (Bitwarden / Google Password Manager) — مش التطبيق ده.</div>
+  <div class="dg-stats"><div><b>${arNum(all.length)}</b><s>حساب</s></div>
+    <div><b>${arNum(all.filter(x=>(x.status||'active')==='active').length)}</b><s>شغال</s></div>
+    <div><b>${arNum(emails.length)}</b><s>بريد مستخدم</s></div>
+    <div><b>${arNum(all.filter(x=>x.pmName).length)}</b><s>مربوط بمدير كلمات مرور</s></div></div>
+  <div class="dg-quick"><input class="inp grow" id="dgAQ" placeholder="دوّري بالاسم أو البريد…" value="${esc(DIGI_AQ)}"><button class="btn pri" data-dgaadd>+ حساب</button></div>
+  <div class="dg-bar"><div class="dg-chips">${[['all','الكل'],...DIGI_ASTATUS.map(x=>[x.k,x.n])].map(([k,n])=>`<button class="dg-f ${DIGI_AF===k?'on':''}" data-dgaf="${k}">${n}</button>`).join('')}</div></div>
+  ${arr.length? `<div class="dg-list">${arr.map(a=>{ const st=digiAStatus(a.status);
+    return `<div class="dg-row dg-acc">
+      <div class="dg-rb"><b>${esc(a.name)}</b>
+        <s>${esc(a.email||'بدون بريد')}${a.username? ' · '+esc(a.username):''}${a.created? ' · من '+esc(fmtD(a.created)):''}</s>
+        <span class="dg-mini2">${esc(digiAType(a.type).n)}${a.pmName? ' · 🔑 '+esc(a.pmName):' · مفيش عنصر في مدير كلمات المرور'}</span></div>
+      <span class="dg-st" style="background:${st.c}22;color:${st.c}" data-dgastatus="${a.id}">${st.n}</span>
+      ${a.loginUrl? `<a class="dg-a" href="${esc(a.loginUrl)}" target="_blank" rel="noopener">دخول</a>`:''}
+      <button class="dg-a" data-dgaedit="${a.id}">تعديل</button>
+      <button class="dg-a danger" data-dgadel="${a.id}">حذف</button>
+    </div>`; }).join('')}</div>`
+   : `<div class="dg-empty"><span>🗂️</span><b>لسه مفيش حسابات</b><p>سجّلي المنصات اللي عندك عليها حساب: الاسم، البريد، ورابط الدخول — واسم العنصر في مدير كلمات المرور.</p><button class="btn pri" data-dgaadd>+ حساب</button></div>`}
+  <p class="tiny mut" style="margin:10px 4px 0">الحذف هنا بيشيل السجل من الدليل بس — مش بيقفل حسابك في المنصة.</p>`;
+}
 function viewDigital(){
   digiGroups();
   const links=digiLinks().map(digiEnsure), shown=digiFiltered();
@@ -9096,9 +9162,10 @@ function viewDigital(){
       <a class="dg-a" href="${esc(l.url)}" target="_blank" rel="noopener">فتح</a>
       <button class="dg-a" data-dgedit="${l.id}">تعديل</button>
     </div>`; };
-  if(DIGI_TAB==='sources') return `<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button></div>` + viewSources();
-  return `<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button></div>
-  <div class="dg-head"><span class="dg-tag">DIGITAL WORLD · المرحلة ١</span>
+  const TABS=`<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button><button class="${DIGI_TAB==='accounts'?'on':''}" data-dgtab="accounts">🗂️ الحسابات</button></div>`;
+  if(DIGI_TAB==='sources') return TABS + viewSources();
+  if(DIGI_TAB==='accounts') return TABS + viewAccounts();
+  return TABS + `<div class="dg-head"><span class="dg-tag">DIGITAL WORLD · المرحلة ١</span>
       <h1>خزنة الروابط</h1>
       <p>كل روابطك في مكان واحد — بمجموعاتها وحالتها. نفس مكتبتك الموجودة، بس منظّمة.</p></div>
   <div class="dg-stats">
@@ -9147,12 +9214,19 @@ function digiHandlers(){
   const view=q('#view'); if(!view || view.__dgBound) return; view.__dgBound=true;
   const qEl=()=>document.getElementById('dgQ');
   view.addEventListener('input',e=>{ if(e.target.id==='dgQ'){ DIGI_Q=e.target.value; render(); const el=qEl(); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } }
+    if(e.target.id==='dgAQ'){ DIGI_AQ=e.target.value; render(); const el3=document.getElementById('dgAQ'); if(el3){ el3.focus(); el3.setSelectionRange(el3.value.length,el3.value.length); } }
     if(e.target.id==='dgSQ'){ DIGI_SQ=e.target.value; render(); const el2=document.getElementById('dgSQ'); if(el2){ el2.focus(); el2.setSelectionRange(el2.value.length,el2.value.length); } } });
   view.addEventListener('click',e=>{
     const t=e.target;
     const tb=t.closest('[data-dgtab]'); if(tb){ DIGI_TAB=tb.dataset.dgtab; render(); return; }
     const sf=t.closest('[data-dgsf]'); if(sf){ DIGI_SF=sf.dataset.dgsf; render(); return; }
     if(t.closest('[data-dgsadd]')){ digiSrcModal(null); return; }
+    const af=t.closest('[data-dgaf]'); if(af){ DIGI_AF=af.dataset.dgaf; render(); return; }
+    if(t.closest('[data-dgaadd]')){ digiAccModal(null); return; }
+    const ae=t.closest('[data-dgaedit]'); if(ae){ const a=digiAccounts().find(v=>v.id===ae.dataset.dgaedit); if(a) digiAccModal(a); return; }
+    const ast=t.closest('[data-dgastatus]'); if(ast){ const arr=digiAccounts(); const a=arr.find(v=>v.id===ast.dataset.dgastatus);
+      if(a){ const i=DIGI_ASTATUS.findIndex(v=>v.k===(a.status||'active')); a.status=DIGI_ASTATUS[(i+1)%DIGI_ASTATUS.length].k; S.digiAccounts=arr; save(); render(); } return; }
+    const ad=t.closest('[data-dgadel]'); if(ad){ const id=ad.dataset.dgadel; S.digiAccounts=digiAccounts().filter(v=>v.id!==id); save(); render(); toast('اتمسح من الدليل'); return; }
     const se=t.closest('[data-dgsedit]'); if(se){ const x=digiSources().find(v=>v.id===se.dataset.dgsedit); if(x) digiSrcModal(x); return; }
     const sfl=t.closest('[data-dgsfollow]'); if(sfl){ const arr=digiSources(); const x=arr.find(v=>v.id===sfl.dataset.dgsfollow);
       if(x){ const i=DIGI_FOLLOW.findIndex(v=>v.k===(x.follow||'want')); x.follow=DIGI_FOLLOW[(i+1)%DIGI_FOLLOW.length].k; S.digiSources=arr; save(); render(); } return; }
