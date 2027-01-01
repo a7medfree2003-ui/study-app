@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101083313">
+<meta name="amool-build" content="20270101083555">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3063,6 +3063,11 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 @keyframes confFall{0%{transform:translateY(-10px) rotate(0)}100%{transform:translateY(105vh) rotate(var(--r));opacity:.15}}
 @media (prefers-reduced-motion: reduce){.confetti-wrap{display:none}}
 
+/* ستيكر الإنجاز */
+.sticker-pop{position:fixed;z-index:95;pointer-events:none;font-size:22px;animation:stickPop 1.3s ease-out forwards;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+@keyframes stickPop{0%{transform:translateY(0) scale(.6);opacity:0}25%{transform:translateY(-14px) scale(1.15);opacity:1}100%{transform:translateY(-46px) scale(.9);opacity:0}}
+@media (prefers-reduced-motion: reduce){.sticker-pop{display:none}}
+
 </style>
 </head>
 <body>
@@ -4028,6 +4033,61 @@ function applyDayTint(){
     const hue=(doy*37)%360;
     document.documentElement.style.setProperty('--day-tint','hsla('+hue+',72%,58%,.10)');
     document.documentElement.style.setProperty('--day-tint-2','hsla('+((hue+58)%360)+',78%,62%,.08)');
+  }catch(e){}
+}
+
+/* ===== ستيكر لطيف بيطلع عند الإنجاز ===== */
+function stickerPop(el){
+  try{
+    if(S.settings.reduceMotion || S.settings.stickers===false) return;
+    const set=['✨','💫','🌟','🎉','💚','🫧','🌸','⭐'];
+    const st=document.createElement('span');
+    st.className='sticker-pop'; st.textContent=set[Math.floor(Math.random()*set.length)];
+    const host=el && el.getBoundingClientRect ? el : null;
+    if(host){ const r=host.getBoundingClientRect(); st.style.left=(r.left+r.width/2-14)+'px'; st.style.top=(r.top-6)+'px'; }
+    else { st.style.left='50%'; st.style.top='45%'; }
+    document.body.appendChild(st);
+    setTimeout(()=>{ try{ st.remove(); }catch(e){} }, 1400);
+  }catch(e){}
+}
+
+/* ===== ملخص إنجاز اليوم — مرة واحدة بعد ٨ بالليل ===== */
+function daySummaryData(){
+  const d=todayISO();
+  const tasksDone=(S.tasks||[]).filter(t=>t.done && String(t.doneAt||'').slice(0,10)===d).length;
+  const habitsDone=(S.habits||[]).filter(h=>h.checks && h.checks[d]).length;
+  const habitsAll=(S.habits||[]).length;
+  let study=0; try{ study=sum(studyMinutes(1), x=>x.v); }catch(e){}
+  let water=0; try{ water=(typeof waterToday==='function')? waterToday():0; }catch(e){}
+  let focus=0; try{ focus=(typeof focusSessions==='function')? sum(focusSessions().filter(x=>x.date===d), x=>x.min) : 0; }catch(e){}
+  return {d,tasksDone,habitsDone,habitsAll,study,water,focus};
+}
+function maybeDaySummary(){
+  try{
+    if(!S.settings.onboarded) return;
+    if(S.settings.daySummaryOff===true) return;
+    if(S.settings.daySummaryDate===todayISO()) return;
+    const h=new Date().getHours();
+    if(h<20) return;
+    const d=daySummaryData();
+    const any=d.tasksDone||d.habitsDone||d.study||d.water||d.focus;
+    if(!any) return;
+    S.settings.daySummaryDate=todayISO(); save();
+    const rows=[
+      ['مهام خلصت', d.tasksDone],
+      ['عادات', d.habitsAll? (d.habitsDone+' من '+d.habitsAll) : '—'],
+      ['مذاكرة', d.study? Math.round(d.study)+' دقيقة' : '—'],
+      ['تركيز', d.focus? d.focus+' دقيقة':'—'],
+      ['مياه', d.water? d.water+' مل':'—']
+    ];
+    const m=modal({title:'إنجاز النهاردة',
+      body:`<div class="center" style="padding:6px 0 10px"><div style="font-size:34px">🌙</div>
+        <b style="display:block;margin-top:6px">خلصتي يوم تاني</b>
+        <div class="tiny mut" style="margin-top:4px">ده اللي اتسجل فعلًا النهاردة — مش تقديرات</div></div>
+        <div class="list" style="margin-top:6px">${rows.map(([k,v])=>`<div class="item" style="padding-inline:0"><div class="grow small">${esc(k)}</div><b class="small">${esc(String(v))}</b></div>`).join('')}</div>`,
+      footer:`<button class="btn" data-sumoff>مش عايزاه كل يوم</button><button class="btn pri" data-sumok>تمام</button>`});
+    q('[data-sumok]',m).onclick=()=>closeModal(m);
+    q('[data-sumoff]',m).onclick=()=>{ S.settings.daySummaryOff=true; save(); closeModal(m); toast('اتقفل — تقدري ترجعيه من الإعدادات'); };
   }catch(e){}
 }
 
@@ -5346,7 +5406,7 @@ function viewTasks(){
       const nt=e.target.closest('[data-newtask]'); if(nt){ taskForm(null); return; }
       if(e.target.closest('[data-lists]')){ listsManager(); return; }
       if(e.target.closest('[data-tasksprint]')){ tasksPrint(); return; }
-      const tg=e.target.closest('[data-toggle]'); if(tg){ toggleTask(tg.dataset.toggle); return; }
+      const tg=e.target.closest('[data-toggle]'); if(tg){ const _was=(S.tasks.find(x=>x.id===tg.dataset.toggle)||{}).done; toggleTask(tg.dataset.toggle); if(!_was && typeof stickerPop==='function') stickerPop(tg); return; }
       if(e.target.closest('[data-gofocus]')){ location.hash='#/focus'; return; }
       const ot=e.target.closest('[data-open-task]'); if(ot){ openTask(ot.dataset.openTask); return; }
       const hb=e.target.closest('[data-habit]'); if(hb){ toggleHabit(hb.dataset.habit); return; }
@@ -11527,7 +11587,9 @@ const THEME_PRESETS=[
   {k:'sea',    n:'بحر',     accent:'#2ee6c4', theme:'dark',  tint:'#04120f'},
   {k:'sunset', n:'غروب',    accent:'#ff5fa2', theme:'dark',  tint:'#140610'},
   {k:'paper',  n:'ورق',     accent:'#6d4ff0', theme:'light', tint:'#f6f5fb'},
-  {k:'mint',   n:'نعناع',   accent:'#2ee6c4', theme:'light', tint:'#f2fbf8'}
+  {k:'mint',   n:'نعناع',   accent:'#2ee6c4', theme:'light', tint:'#f2fbf8'},
+  {k:'ramadan',n:'رمضان',   accent:'#d4af37', theme:'dark',  tint:'#070a09'},
+  {k:'eid',    n:'عيد',     accent:'#ff8fb1', theme:'dark',  tint:'#12070d'}
 ];
 function themeApply(k){
   const t=THEME_PRESETS.find(x=>x.k===k); if(!t) return;
@@ -11554,6 +11616,8 @@ function viewSettings(){
     <div class="row between" style="margin-bottom:12px"><span class="small">حجم الخط</span>
       <div class="seg"><button class="${s.scale<0.95?'on':''}" data-scale="0.92">صغير</button><button class="${s.scale>=0.95&&s.scale<=1.05?'on':''}" data-scale="1">عادي</button><button class="${s.scale>1.05?'on':''}" data-scale="1.12">كبير</button></div></div>
     <div class="row between" style="margin-bottom:12px"><span class="small">عرض مضغوط</span><button class="switch ${s.dense?'on':''}" data-dense></button></div>
+    <div class="row between" style="margin-bottom:12px"><div><div class="small">ملخص إنجاز اليوم</div><div class="tiny mut">بيظهر مرة واحدة بعد ٨ بالليل لو فيه نشاط</div></div>
+      <button class="switch ${s.daySummaryOff!==true?'on':''}" data-daysum></button></div>
     <div class="row between" style="margin-bottom:12px"><div><div class="small">تنبيه المياه</div><div class="tiny mut">كل ساعتين من ٨ الصبح لـ١٠ بالليل — جوه التطبيق بس</div></div>
       <button class="switch ${s.waterNotice!==false?'on':''}" data-waternotice></button></div>
     <div class="row between"><div><div class="small">تقليل الحركة</div><div class="tiny mut">يوقف البلوبات والانتقالات لو الموبايل بطيء</div></div>
@@ -11662,6 +11726,7 @@ function settingsClick(e){
       if(e.target.closest('[data-cloudin]')){ cloudSignInFlow().catch(err=>toast(err.message)); return; }
       if(e.target.closest('[data-cloudsync]')){ toast('بزامن...'); cloudSyncOnce().then(r=>{ toast(r.ok? 'اتزامنت':'مش قادرة أزامن دلوقتي'); render(); }); return; }
       if(e.target.closest('[data-cloudout]')){ cloudSetSess(null); toast('خرجتي'); render(); return; }
+    if(e.target.closest('[data-daysum]')){ S.settings.daySummaryOff=(S.settings.daySummaryOff!==true); save(); render(); toast(S.settings.daySummaryOff?'ملخص اليوم اتقفل':'ملخص اليوم اتفتح'); return; }
     if(e.target.closest('[data-waternotice]')){ S.settings.waterNotice=(S.settings.waterNotice===false); save(); render(); toast(S.settings.waterNotice===false?'تنبيه المياه اتقفل':'تنبيه المياه اتفتح — كل ساعتين'); return; }
     if(e.target.closest('[data-reduce]')){ S.settings.reduceMotion=!S.settings.reduceMotion; save(); shell(); render(); return; }
     if(e.target.closest('[data-donesound]')){ sfxDoneToggle(); return; }
@@ -20301,6 +20366,7 @@ async function boot(){
   setInterval(()=>{ try{ if(typeof _dirty!=='undefined' && _dirty) save(true); }catch(e){} },60000);
   /* تنبيه المياه — جوه التطبيق بس، كل ساعتين، وبيوقف بالليل */
   setTimeout(()=>{ waterNoticeTick(); }, 3000);
+  setTimeout(()=>{ try{ if(typeof maybeDaySummary==='function') maybeDaySummary(); }catch(e){} }, 4200);
   setInterval(()=>{ waterNoticeTick(); }, 60000);
   registerRoutes();
   window.addEventListener('hashchange', ()=>{ try{ sfx('nav'); }catch(e){} });
