@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101161940">
+<meta name="amool-build" content="20270101162349">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3404,6 +3404,12 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 .ad-ypct{font-size:.68em;font-weight:800;color:#bae6fd;background:rgba(125,211,252,.14);border:1px solid rgba(125,211,252,.28);
   border-radius:999px;padding:4px 8px;min-width:44px;text-align:center}
 [data-theme="light"] .ad-ypct{color:#0369a1;background:rgba(56,189,248,.12)}
+/* ================= المرحلة ٤: مشغل الكورسات ================= */
+.crs-player{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;margin-bottom:12px;
+  background:#000;border:1px solid var(--line)}
+.crs-player iframe,.crs-player video{position:absolute;inset:0;width:100%;height:100%;border:0}
+.crs-ans{color:var(--txt);background:rgba(125,211,252,.10);border:1px solid rgba(125,211,252,.25);
+  border-radius:10px;padding:8px 10px;margin-top:6px;line-height:1.6}
 
 </style>
 </head>
@@ -5739,6 +5745,7 @@ function taskForm(t){
 function toggleTask(id){
   const t=S.tasks.find(x=>x.id===id); if(!t) return;
   t.done=!t.done; t.doneAt=t.done? new Date().toISOString():null;
+  try{ if(typeof crsTaskSync==='function') crsTaskSync(t); }catch(e){}
   if(t.done){ addXP(10,'إنجاز مهمة');
     if(t.rec && t.rec!=='none'){
       const base=t.due||todayISO();
@@ -6531,6 +6538,8 @@ function viewAcademyDash(){
         <span class="mut">${icon('back')}</span></a>`;
     }).join('')}</div>` : `<div class="card" style="margin-bottom:14px"><p class="small mut" style="margin:0">مفيش كورسات مسجّلة — الكورس بيتسجّل من <a href="#/courses">عالم الكورسات</a>.</p></div>`}
 
+  ${typeof crsAcadSummary==='function'? crsAcadSummary():''}
+
   <div class="sec-head"><h2>تالتة ثانوي</h2><a class="tiny mut" href="#/academy/3">افتحي المواد ${icon('back')}</a></div>
   <div class="card pad0" style="margin-bottom:14px"><div class="list">
     ${acadS().map(s=>{ const p=subjectPct(s), nx=acadSubjectNext(s); return `<a class="item ad-yrow" href="#/academy/${s.id}">
@@ -6689,6 +6698,7 @@ function acadCalEvents(){
   acadExamsAll().forEach(e=>{ if(e.date) out.push({date:e.date,kind:'exam',title:e.title||'امتحان',s:e.s}); });
   acadHwAll().forEach(h=>{ if(h.due) out.push({date:h.due,kind:'hw',title:h.title,s:h.s,done:h.done}); });
   (S.sessions||[]).forEach(x=>{ if(x.date) out.push({date:x.date,kind:'study',title:arNum(x.minutes||0)+' دقيقة مذاكرة',s:subj(x.subjectId)}); });
+  try{ crsAll().forEach(c=>{ crsEnsure(c); (c.sessions||[]).forEach(x=>{ if(x.date) out.push({date:x.date,kind:'study',title:arNum(Math.round((x.sec||0)/60))+' دقيقة كورس · '+c.name,s:null}); }); }); }catch(e){}
   (S.schedule||[]).forEach(b=>{ const s=subj(b.subjectId); if(s) out.push({date:'',kind:'slot',title:(b.from||'')+'-'+(b.to||'')+' '+(b.note||''),s,day:b.day}); });
   return out;
 }
@@ -18381,7 +18391,8 @@ function viewCourses(){
   const doneL = sum(list, c=>crsLessons(c).filter(x=>x.l.done).length);
   const avg = allL? Math.round(doneL/allL*100) : 0;
 
-  const html = `<div class="cw-head">
+  const html = `${typeof acadBread==='function'? acadBread([['الرئيسية','/'],['الأكاديمية','/academy'],['الكورسات',null]]):''}
+  <div class="cw-head">
     <div class="cw-hl"><span class="cw-tag">ACADEMY WORLDS</span>
       <h1>عالم الكورسات</h1>
       <p>كورساتك انتي اللي بتضيفيها — بمحاضراتها ودروسها وملفاتها. منفصلة عن مقررات الثانوية، وكلها محفوظة على جهازك.</p></div>
@@ -18707,6 +18718,191 @@ function crsView(id){
   });
   return html;
 }
+
+/* ---- view-courses2.js ---- */
+/* ================= المرحلة ٤: الكورسات جوه الأكاديمية — مشغل، مرفقات، اختبارات، شهادة، ربط ================= */
+function crsLFind(c, lid){
+  if(!c) return null;
+  for(const u of (c.units||[])) for(const l of (u.lessons||[])) if(l.id===lid) return {u,l};
+  return null;
+}
+function crsAllLessons(c){ return (typeof crsLessons==='function')? crsLessons(c) : []; }
+
+/* إكمال الدرس — دالة واحدة، كل الشاشات بتستخدمها */
+function crsLessonDone(c, l, val){
+  if(!c || !l) return;
+  l.done = (val===undefined)? !l.done : !!val;
+  l.doneAt = l.done? todayISO() : null;
+  if(l.done) addXP(8,'درس كورس');
+  try{ if(typeof crsTouch==='function') crsTouch(c); }catch(e){}
+  try{ checkBadges(); }catch(e){}
+  save();
+}
+
+/* مشغل الفيديو */
+function crsVideo(url){
+  const u=(url||'').trim();
+  if(!u) return '';
+  const yt=u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
+  if(yt) return `<div class="crs-player"><iframe src="https://www.youtube.com/embed/${yt[1]}" title="player" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+  const vm=u.match(/vimeo\.com\/(\d+)/i);
+  if(vm) return `<div class="crs-player"><iframe src="https://player.vimeo.com/video/${vm[1]}" title="player" allowfullscreen loading="lazy"></iframe></div>`;
+  if(/\.(mp4|webm|ogg)(\?|$)/i.test(u)) return `<div class="crs-player"><video src="${esc(u)}" controls preload="metadata" playsinline></video></div>`;
+  return `<a class="btn block" href="${esc(u)}" target="_blank" rel="noopener" style="margin-bottom:12px">${icon('link')} افتحي الفيديو من مصدره</a>`;
+}
+
+/* مرفقات الدرس والكورس */
+function crsFileForm(target){
+  formModal({title:'إضافة مرفق', body:'', fields:[], submit:()=>true,
+    extra:`<div class="file-drop" id="fdrop">${icon('upload')}<div style="margin-top:8px">PDF أو صورة أو ملف صغير</div><input type="file" id="fpick" class="hide"></div>
+    <p class="tiny mut">المرفق بيتحفظ على جهازك بس. الحد ٨ م.ب.</p>`});
+  const m=_modalStack[_modalStack.length-1];
+  const drop=q('#fdrop',m), pick=q('#fpick',m);
+  drop.onclick=()=>pick.click();
+  pick.onchange=()=>{
+    const f=pick.files[0]; if(!f) return;
+    if(f.size>8*1024*1024){ toast('الملف كبير — الحد ٨ م.ب'); return; }
+    const r=new FileReader();
+    r.onload=()=>{ target.files=target.files||[]; target.files.push({id:uid(),name:f.name,size:f.size,type:f.type,data:r.result});
+      save(); closeModal(m); render(); toast('اترفع'); };
+    r.readAsDataURL(f);
+  };
+}
+function crsFilesBlock(target, title){
+  return `<div class="card pad0" style="margin-bottom:12px">
+    <div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)">
+      <b class="small">${esc(title||'المرفقات')}</b><button class="btn sm" data-crsfileadd>${icon('upload')}</button></div>
+    <div class="list">${(target.files||[]).map(f=>`<div class="item">
+      <span class="chip pri">${esc((f.name||'').split('.').pop().slice(0,4))}</span>
+      <div class="grow"><div class="t nowrap">${esc(f.name)}</div><div class="d">${Math.round((f.size||0)/1024)} ك.ب</div></div>
+      <button class="icon-btn" data-crsfileopen="${f.id}">${icon('link')}</button>
+      <button class="icon-btn" data-crsfiledel="${f.id}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش مرفقات — ارفعي ملاحظاتك أو ملفات الشرح.</p>'}</div></div>`;
+}
+
+/* اختبار الدرس */
+function crsQuizForm(l){
+  formModal({title:'سؤال في الاختبار', fields:[
+    {k:'q',label:'السؤال',ph:'مثلاً: إيه الفرق بين let وconst؟'},
+    {k:'a',label:'الإجابة',ph:'الإجابة الصحيحة أو النقطة الأساسية'}],
+    submit:d=>{ if(!(d.q||'').trim()){ toast('اكتبي السؤال'); return false; }
+      l.quiz=l.quiz||[]; l.quiz.push({id:uid(),q:d.q.trim(),a:(d.a||'').trim()});
+      save(); render(); toast('اتضاف'); }});
+}
+function crsQuizBlock(c, l){
+  const qs=l.quiz||[];
+  return `<div class="card pad0" style="margin-bottom:12px">
+    <div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)">
+      <div class="grow"><b class="small">اختبار الدرس</b>
+        <div class="tiny mut" style="margin-top:3px">${arNum(qs.length)} سؤال · جاوبي وبعدين اكشفي</div></div>
+      <button class="btn sm" data-crsqadd>${icon('plus')}</button></div>
+    <div class="list">${qs.map((q,i)=>`<div class="item" style="flex-wrap:wrap">
+      <span class="chip">${arNum(i+1)}</span>
+      <div class="grow"><div class="t">${esc(q.q)}</div>
+        <div class="d crs-ans" data-ans="${q.id}" style="display:none">${esc(q.a||'—')}</div></div>
+      <button class="btn sm ghost" data-crsqshow="${q.id}">الإجابة</button>
+      <button class="icon-btn" data-crsqdel="${q.id}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش أسئلة — ضيفي سؤال وجوابه.</p>'}</div></div>`;
+}
+
+/* الدرس → مهمة (نفس المهمة بتقفل الدرس لما تتقفل) */
+function crsLessonTask(c, l){
+  S.tasks=S.tasks||[];
+  S.tasks.push({id:uid(), title:'كورس: '+l.title, due:addDays(todayISO(),1), prio:'mid',
+    courseId:c.id, courseLessonId:l.id, done:false, subtasks:[]});
+  save(); render(); toast('اتضافت في المهام');
+}
+function crsTaskSync(t){
+  if(!t || !t.courseLessonId || !t.done) return;
+  try{
+    const c=crsFind(t.courseId); if(!c) return;
+    const f=crsLFind(c, t.courseLessonId); if(!f) return;
+    if(!f.l.done){ crsLessonDone(c, f.l, true); }
+  }catch(e){}
+}
+
+/* صفحة الدرس */
+function crsLessonPage(id, lid){
+  const c=crsFind(id); if(!c) return `<div class="cw-empty"><b>الكورس مش موجود</b><a class="cw-add big" href="#/courses">رجوع للكورسات</a></div>`;
+  crsEnsure(c);
+  const f=crsLFind(c, lid); if(!f) return `<div class="cw-empty"><b>الدرس مش موجود</b><a class="cw-add big" href="#/courses/${c.id}">رجوع للكورس</a></div>`;
+  const {u,l}=f;
+  const all=crsAllLessons(c), i=all.findIndex(x=>x.l.id===lid);
+  const prev=i>0? all[i-1].l : null, nx=(i>=0&&i<all.length-1)? all[i+1].l : null;
+  const k=crsKind(l.kind);
+  const html=`
+  ${typeof acadBread==='function'? acadBread([['الرئيسية','/'],['الأكاديمية','/academy'],['الكورسات','/courses'],[c.name,'/courses/'+c.id],[l.title,null]]) : ''}
+  <div class="h1" style="margin-top:8px;font-size:1.15em;line-height:1.5">${esc(l.title)}</div>
+  <p class="sub">${k.e} ${k.n} · ${esc(u.name)} · ${arNum(l.min||0)} دقيقة${l.done?' · ✓ خلصتيه':''}</p>
+  ${l.url? crsVideo(l.url) : ''}
+  ${!l.url? `<div class="card" style="margin-bottom:12px"><p class="small mut" style="margin:0">الدرس ده مش عليه رابط — تقدر تحطي رابط فيديو أو ترفعي ملف من المرفقات.</p></div>`:''}
+  <div class="row" style="gap:8px;margin-bottom:12px">
+    <button class="btn ${l.done?'':'pri'} grow" data-crsdone>${l.done? 'رجّعيه مش مخلّص':'علّمي إنك خلصتيه'}</button>
+    <button class="btn ghost grow" data-crstask>${icon('check')} مهمة</button>
+    <button class="btn ghost" data-crslink>${icon('link')}</button>
+  </div>
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>ملاحظاتي</h2></div>
+    <textarea class="inp" rows="4" data-crsnotes placeholder="اكتبي اللي فهمتيه هنا…">${esc(l.notes||'')}</textarea></div>
+  ${crsQuizBlock(c,l)}
+  ${crsFilesBlock(l,'مرفقات الدرس')}
+  <div class="row" style="gap:8px;margin-bottom:22px">
+    ${prev?`<a class="btn sm ghost grow" href="#/courses/${c.id}/${prev.id}">${icon('back')} السابق</a>`:''}
+    ${nx?`<a class="btn sm grow" href="#/courses/${c.id}/${nx.id}">اللي بعده ${icon('back')}</a>`:''}
+  </div>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      if(e.target.closest('[data-crsdone]')){ crsLessonDone(c,l); render(); toast(l.done?'خلصتيه ✓':'رجّعناه'); return; }
+      if(e.target.closest('[data-crstask]')){ crsLessonTask(c,l); return; }
+      if(e.target.closest('[data-crslink]')){ formModal({title:'رابط الدرس', values:{url:l.url||''},
+        fields:[{k:'url',label:'الرابط',ph:'https://…'}],
+        submit:d=>{ l.url=(d.url||'').trim(); save(); render(); toast('اتحفظ'); }}); return; }
+      if(e.target.closest('[data-crsqadd]')){ crsQuizForm(l); return; }
+      const qs=e.target.closest('[data-crsqshow]');
+      if(qs){ const el=q(`[data-ans="${qs.dataset.crsqshow}"]`); if(el){ const on=el.style.display!=='none'; el.style.display=on?'none':'block'; qs.textContent=on?'الإجابة':'اقفلي'; } return; }
+      const qd=e.target.closest('[data-crsqdel]');
+      if(qd){ l.quiz=(l.quiz||[]).filter(x=>x.id!==qd.dataset.crsqdel); save(); render(); return; }
+      if(e.target.closest('[data-crsfileadd]')){ crsFileForm(l); return; }
+      const fo=e.target.closest('[data-crsfileopen]');
+      if(fo){ const fl=(l.files||[]).find(x=>x.id===fo.dataset.crsfileopen); if(fl&&typeof openStoredFile==='function') openStoredFile(fl); return; }
+      const fd=e.target.closest('[data-crsfiledel]');
+      if(fd){ l.files=(l.files||[]).filter(x=>x.id!==fd.dataset.crsfiledel); save(); render(); return; }
+    };
+    const nt=q('[data-crsnotes]');
+    if(nt) nt.onchange=()=>{ l.notes=nt.value; save(); toast('اتحفظت الملاحظات'); };
+  });
+  return html;
+}
+
+/* ملخص الكورسات في الأكاديمية */
+function crsAcadSummary(){
+  const list=crsAll(); list.forEach(crsEnsure);
+  if(!list.length) return '';
+  const active=list.filter(c=>(c.status||'active')==='active');
+  const doneN=list.filter(c=>crsPct(c)===100).length;
+  const avg=list.length? Math.round(sum(list,crsPct)/list.length):0;
+  return `<div class="card" style="margin-bottom:12px">
+    <div class="row between" style="margin-bottom:8px"><b class="small">الكورسات</b>
+      <a class="tiny mut" href="#/courses">كل الكورسات ${icon('back')}</a></div>
+    <div class="chips" style="margin-bottom:10px">
+      <span class="chip">${arNum(list.length)} كورس</span>
+      <span class="chip ok">${arNum(active.length)} جاري</span>
+      <span class="chip">${arNum(doneN)} مكتمل</span>
+      <span class="chip warn">${arNum(avg)}٪ متوسط</span>
+    </div>
+    ${active.slice(0,3).map(c=>`<a class="ad-prog" href="#/courses/${c.id}">
+      <div class="row between small"><span>${esc(c.name)}</span><span class="mut">${arNum(crsPct(c))}٪</span></div>
+      <div class="bar sm" style="margin-top:6px"><i style="width:${crsPct(c)}%"></i></div></a>`).join('')||'<p class="small mut" style="margin:0">مفيش كورس جاري — ضيفي كورس من عالم الكورسات.</p>'}
+  </div>`;
+}
+
+/* شارات الكورسات */
+try{
+  if(typeof BADGES!=='undefined' && !BADGES.some(b=>b.id==='crs-first')){
+    BADGES.push(
+      {id:'crs-first', name:'أول درس كورس', test:()=>crsAll().some(c=>crsAllLessons(c).some(x=>x.l.done))},
+      {id:'crs-ten', name:'١٠ دروس كورس', test:()=>sum(crsAll(),c=>crsAllLessons(c).filter(x=>x.l.done).length)>=10},
+      {id:'crs-cert', name:'شهادة كورس', test:()=>crsAll().some(c=>crsPct(c)===100)}
+    );
+  }
+}catch(e){}
 
 /* ---- view-projects.js ---- */
 /* ================= AMOL PROJECTS & SKILLS ================= */
@@ -21947,6 +22143,7 @@ function registerRoutes(){
   route('/academy', viewAcademyDash);
   route('/academy/3', viewYear3);
   route('/academy/calendar', viewAcadCalendar);
+  route('/academy/courses', viewCoursesRoute);
   route('/academy/:id', viewSubject);
   route('/academy/:id/:lid', viewLecture);
   route('/study', viewStudyHub);
@@ -21996,6 +22193,7 @@ function registerRoutes(){
   route('/reader', viewReaderRoute);
   route('/ambient', viewAmbientRoute);
   route('/courses', viewCoursesRoute);
+  route('/courses/:id/:lid', crsLessonPage);
   route('/courses/:id', viewCourseRoute);
   route('/projects', viewProjectsRoute);
   route('/projects/:id', viewProjectRoute);
