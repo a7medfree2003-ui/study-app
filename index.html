@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101123239">
+<meta name="amool-build" content="20270101123518">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -16270,18 +16270,19 @@ function careerD(){
   S.career.skills = S.career.skills || [];
   S.career.opps = S.career.opps || [];
   S.career.plan = S.career.plan || [];
+  S.career.contacts = S.career.contacts || [];
   return S.career;
 }
 let CR_TAB='skills';
 function viewCareer(){
   const d=careerD();
-  const tabs=[['skills','المهارات'],['opps','الفرص'],['plan','خطة ٥ سنين']];
-  const body = CR_TAB==='opps'? crOppsHTML() : CR_TAB==='plan'? crPlanHTML() : crSkillsHTML();
+  const tabs=[['skills','المهارات'],['opps','الفرص'],['plan','خطة ٥ سنين'],['people','العلاقات']];
+  const body = CR_TAB==='opps'? crOppsHTML() : CR_TAB==='plan'? crPlanHTML() : CR_TAB==='people'? crPeopleHTML() : crSkillsHTML();
   return `<div class="cr-wrap">
    <div class="cr-hero"><div class="cr-glow"></div>
      <span class="cr-kick">CAREER · العالم المهني</span>
      <h1>مستقبلي المهني</h1>
-     <p>${arNum(d.skills.length)} مهارة · ${arNum(d.opps.length)} فرصة · ${arNum(d.plan.filter(p=>p.text).length)} سنة مخطط لها</p></div>
+     <p>${arNum(d.skills.length)} مهارة · ${arNum(d.opps.length)} فرصة · ${arNum(d.contacts.length)} علاقة</p></div>
    <div class="cr-tabs">${tabs.map(([k,n])=>`<button class="${CR_TAB===k?'on':''}" data-crtab="${k}">${n}</button>`).join('')}</div>
    ${body}
   </div>`;
@@ -16343,11 +16344,28 @@ function crOppForm(){
       const ids=[]; names.forEach(n=>{ const s=skills.find(x=>x.name===n); if(s) ids.push(s.id); else { const ns={id:uid(),name:n,level:1}; careerD().skills.push(ns); ids.push(ns.id); } });
       careerD().opps.push({id:uid(), title:v.title.trim(), need:ids}); save(); render(); toast('اتضافت'); }});
 }
+
+function crPeopleHTML(){
+  const arr=careerD().contacts;
+  return `<div class="cr-card"><div class="cr-chead"><b>📌 ناس تفتكريهم</b><span class="cr-count">${arNum(arr.length)}</span></div>
+    <p class="cr-note">مدرّسة، مشرفة، زميلة، حد ساعدك — الاسم والدور وملاحظة صغيرة. مفيش أرقام تليفونات ولا إيميلات هنا (بيانات شخصية).</p>
+    ${arr.length? arr.map(c=>`<div class="cr-row"><div class="cr-rb"><b>${esc(c.name)}</b>
+        <s>${esc(c.role||'')}${c.note? ' · '+esc(c.note):''}</s></div>
+        <button class="cr-x" data-crdel="contacts:${c.id}" aria-label="حذف">✕</button></div>`).join('')
+      : `<div class="cr-empty"><span>📌</span><b>مفيش علاقات مسجلة</b><p>ابدئي بحد واحد ساعدك فعلًا — هيفضل عندك متذكّر.</p></div>`}
+  </div><button class="cr-fab" data-cradd="contacts">+ علاقة</button>`;
+}
+function crContactForm(){
+  formModal({title:'علاقة', submitLabel:'أضيفي',
+    fields:[{k:'name',label:'الاسم',ph:'أ. منى'},{k:'role',label:'الدور',ph:'مدرّسة الكيمياء'},{k:'note',label:'ملاحظة (اختياري)',ph:'ساعدتني في المنهج'}],
+    submit:v=>{ if(!(v.name||'').trim()){ toast('اكتبي الاسم'); return false; }
+      careerD().contacts.push({id:uid(), name:v.name.trim(), role:(v.role||'').trim(), note:(v.note||'').trim()}); save(); render(); toast('اتضافت'); }});
+}
 function careerHandlers(){
   const v=q('#view'); if(!v || v.__crBound) return; v.__crBound=true;
   v.onclick=e=>{
     const tb=e.target.closest('[data-crtab]'); if(tb){ CR_TAB=tb.dataset.crtab; render(); return; }
-    const ad=e.target.closest('[data-cradd]'); if(ad){ if(ad.dataset.cradd==='skills') crSkillForm(); else crOppForm(); return; }
+    const ad=e.target.closest('[data-cradd]'); if(ad){ if(ad.dataset.cradd==='skills') crSkillForm(); else if(ad.dataset.cradd==='contacts') crContactForm(); else crOppForm(); return; }
     const dl=e.target.closest('[data-crdel]'); if(dl){ const [b,id]=dl.dataset.crdel.split(':');
       confirmBox('تحذفي البند؟',()=>{ const d=careerD(); d[b]=d[b].filter(x=>x.id!==id); save(); render(); toast('اتشال'); },{danger:true}); return; }
   };
