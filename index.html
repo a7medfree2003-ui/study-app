@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101083841">
+<meta name="amool-build" content="20270101084216">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3990,19 +3990,45 @@ function dowAr(d){ return DAYS[parseISO(d).getDay()]; }
 /* ملاحظة سريعة من أي صفحة */
 function quickNote(){
   const d=(typeof notesD==='function')? notesD() : null;
+  let pendingPhoto=null;
+  const pickPhoto=()=>{
+    const inp=document.createElement('input');
+    inp.type='file'; inp.accept='image/*'; inp.setAttribute('capture','environment');
+    inp.style.display='none';
+    inp.onchange=async()=>{
+      const f=inp.files&&inp.files[0]; if(!f) return;
+      try{
+        toast('بنجهّز الصورة…');
+        const out=await shrink(f);
+        const rec={id:uid(), blob:out.full, thumb:out.thumb, title:'', caption:'', album:'', fav:false, created:Date.now(), w:out.w, h:out.h, size:out.full.size};
+        await photoPut(rec);
+        try{ await loadPhotos(); }catch(e){}
+        pendingPhoto=rec.id;
+        toast('الصورة اتضافت — اكتبي الملاحظة واحفظي');
+        const badge=q('#qnPhotoBadge'); if(badge){ badge.textContent='📷 صورة جاهزة'; badge.style.display='inline-block'; }
+      }catch(e){ toast('الصورة مش اتقرت — جرّبي صورة تانية'); }
+      finally{ try{ inp.remove(); }catch(e){} }
+    };
+    document.body.appendChild(inp); inp.click();
+  };
   formModal({title:'ملاحظة سريعة', submitLabel:'حفظ',
     fields:[
       {k:'title',label:'العنوان',ph:'فكرة سريعة'},
       {k:'body',label:'التفاصيل',type:'textarea',ph:'اكتبي اللي في دماغك…'}
     ],
+    extra:`<div class="row" style="gap:8px;align-items:center;margin-top:6px">
+      <button type="button" class="btn sm" id="qnPhoto">📷 صورة (اختياري)</button>
+      <span id="qnPhotoBadge" class="chip tiny" style="display:none"></span>
+      <span class="tiny mut">من الكاميرا أو المعرض — بتتخزن على جهازك بس</span></div>`,
     submit:v=>{
       if(!(v.title||'').trim() && !(v.body||'').trim()){ toast('اكتبي حاجة الأول'); return false; }
       if(!d){ toast('الملاحظات مش جاهزة'); return false; }
       const title=(v.title||'').trim() || (v.body||'').trim().slice(0,40);
-      d.items.push({id:uid(), title, body:(v.body||'').trim(), folder:d.folders[0].id, updated:Date.now(), pin:false});
+      d.items.push({id:uid(), title, body:(v.body||'').trim(), folder:d.folders[0].id, updated:Date.now(), pin:false, photo:pendingPhoto||null});
       save(); toast('اتحفظت في الملاحظات');
       if((location.hash||'').includes('/notes')) render();
     }});
+  setTimeout(()=>{ const b=document.getElementById('qnPhoto'); if(b) b.onclick=()=>pickPhoto(); }, 80);
 }
 
 /* ===== احتفال صغير لما كل مهام النهاردة تخلص ===== */
@@ -15633,18 +15659,18 @@ function viewMuseumRoute(){
 /* ---- view-timeline.js ---- */
 /* ================= AMOL TIMELINE — الخط الزمني ================= */
 /* كل نقطة حدث حقيقي مسجّل: جلسات، امتحانات، مهام خلصت، نقاط، إنجازات موثّقة، نوت، تدوينات (بدون نص). */
-let TL_F='all';
+let TL_F='all', TL_SUBJ='';
 function tlEvents(){
   const out=[];
   (S.sessions||[]).forEach(x=>{
     const s=(S.subjects||[]).find(y=>y.id===x.subjectId);
-    out.push({d:x.date, t:'study', ic:'play', title:(s?s.name:'مذاكرة'), n:arNum(+x.minutes||0)+' دقيقة'+(x.note?' · '+x.note:'')});
+    out.push({d:x.date, t:'study', sid:x.subjectId||'', ic:'play', title:(s?s.name:'مذاكرة'), n:arNum(+x.minutes||0)+' دقيقة'+(x.note?' · '+x.note:'')});
   });
   (S.subjects||[]).forEach(s=>(s.exams||[]).forEach(e=>{
-    if(e.date && e.score!=null) out.push({d:e.date, t:'exam', ic:'flag', title:e.title||'امتحان', n:s.name+' · '+arNum(Math.round(e.score/Math.max(1,e.max||100)*100))+'٪'});
+    if(e.date && e.score!=null) out.push({d:e.date, t:'exam', sid:s.id, ic:'flag', title:e.title||'امتحان', n:s.name+' · '+arNum(Math.round(e.score/Math.max(1,e.max||100)*100))+'٪'});
   }));
   (S.tasks||[]).filter(x=>x.done && x.doneAt).forEach(x=>{
-    out.push({d:String(x.doneAt).slice(0,10), t:'task', ic:'check', title:x.title||'مهمة', n:'خلصتيها'});
+    out.push({d:String(x.doneAt).slice(0,10), t:'task', sid:x.subjectId||'', ic:'check', title:x.title||'مهمة', n:'خلصتيها'});
   });
   ((S.rewards&&S.rewards.log)||[]).forEach(l=>{
     const dt=new Date(l.at||0); if(isNaN(dt)) return;
@@ -15659,7 +15685,12 @@ function tlEvents(){
   (S.journal||[]).forEach(j=>{ if(j.date) out.push({d:j.date, t:'journal', ic:'journal', title:'تدوينة', n:'محتواها على جهازك بس'}); });
   return out.filter(x=>x.d).sort((a,b)=> a.d<b.d? 1 : a.d>b.d? -1 : 0);
 }
-function tlPass(e){ return TL_F==='all' || e.t===TL_F || (TL_F==='ach' && (e.t==='ach'||e.t==='xp')); }
+function tlPass(e){
+  const okType = TL_F==='all' || e.t===TL_F || (TL_F==='ach' && (e.t==='ach'||e.t==='xp'));
+  if(!okType) return false;
+  if(TL_SUBJ) return e.sid===TL_SUBJ;
+  return true;
+}
 function viewTimeline(){
   const all=tlEvents();
   const rows=all.filter(tlPass);
@@ -15676,6 +15707,10 @@ function viewTimeline(){
      <div class="tl-big"><b>${arNum(all.length)}</b><span>حدث مسجّل على ${arNum(days)} يوم</span></div>
    </div>
    <div class="tl-chips">${chip('all','الكل')}${chip('study','مذاكرة')}${chip('task','مهام')}${chip('exam','امتحانات')}${chip('ach','إنجازات')}${chip('note','نوت')}</div>
+   <div class="tl-chips" style="margin-top:8px">
+     <button class="tl-chip${TL_SUBJ===''?' on':''}" data-tlsubj="">كل المواد</button>
+     ${(S.subjects||[]).filter(sb=>all.some(e=>e.sid===sb.id)).map(sb=>`<button class="tl-chip${TL_SUBJ===sb.id?' on':''}" data-tlsubj="${sb.id}">${esc(sb.name)}</button>`).join('')}
+   </div>
    ${groups.length? `<div class="tl-line">${groups.map(g=>`
       <div class="tl-day">
         <div class="tl-dot"></div>
@@ -15691,7 +15726,8 @@ function viewTimeline(){
 function viewTimelineRoute(){
   const h=viewTimeline();
   after(()=>{
-    q('#view').onclick=e=>{ const c=e.target.closest('[data-tlf]'); if(c){ TL_F=c.dataset.tlf; render(); } };
+    q('#view').onclick=e=>{ const c=e.target.closest('[data-tlf]'); if(c){ TL_F=c.dataset.tlf; render(); return; }
+      const sj=e.target.closest('[data-tlsubj]'); if(sj){ TL_SUBJ=sj.dataset.tlsubj||''; render(); return; } };
   });
   return h;
 }
