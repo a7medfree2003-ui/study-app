@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101122723">
+<meta name="amool-build" content="20270101122909">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3110,6 +3110,48 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
   padding:12px 18px;border-radius:999px;border:1px solid rgba(255,143,177,.45);
   background:linear-gradient(140deg,#ff8fb1,#c084fc);color:#1a0d14;font-weight:700;box-shadow:0 10px 24px rgba(255,143,177,.25)}
 
+/* ===== عالم الجمال — هوية خاصة ===== */
+.bt-wrap{--bt-1:#e8b4b8;--bt-2:#d4af8f;position:relative}
+.bt-hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;margin-bottom:14px;
+  background:linear-gradient(150deg,#171018,#0d0a12 60%,#1a1216);border:1px solid rgba(232,180,184,.22)}
+.bt-glow{position:absolute;inset:-45% -15% auto auto;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(232,180,184,.30),transparent 65%);filter:blur(4px)}
+.bt-kick{font-size:11px;letter-spacing:2px;color:#f0c8cb;opacity:.9}
+.bt-hero h1{font-size:1.5em;margin:6px 0 4px}
+.bt-hero p{font-size:.85em;color:#d3c2c6}
+.bt-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.bt-tabs button{flex:1;min-width:96px;padding:9px 10px;border-radius:14px;border:1px solid rgba(232,180,184,.25);
+  background:rgba(232,180,184,.06);color:#f0e2e4;font-size:.85em}
+.bt-tabs button.on{background:linear-gradient(140deg,rgba(232,180,184,.30),rgba(212,175,143,.22));border-color:rgba(232,180,184,.5);color:#fff}
+.bt-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.bt-chips button{white-space:nowrap;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);color:#e3d6d9;font-size:.78em}
+.bt-chips button.on{background:rgba(232,180,184,.22);border-color:rgba(232,180,184,.5);color:#fff}
+.bt-card{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);
+  border-radius:18px;padding:12px;margin-bottom:12px}
+.bt-chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.9em}
+.bt-count{font-size:.75em;background:rgba(232,180,184,.18);color:#f4d2d4;border-radius:999px;padding:2px 9px}
+.bt-row{display:flex;align-items:center;gap:8px;padding:9px;border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:8px}
+.bt-rb{flex:1;min-width:0;display:flex;flex-direction:column}
+.bt-rb b{font-size:.86em}
+.bt-rb s{text-decoration:none;font-size:.72em;color:#b6a7ab}
+.bt-x{border:none;background:transparent;color:#9c8d92;font-size:1em;padding:4px 6px}
+.bt-warn{font-size:.68em;background:rgba(255,179,92,.2);color:#ffcf9b;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.bt-bad{font-size:.68em;background:rgba(255,95,162,.2);color:#ffb3cd;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.bt-empty{text-align:center;padding:24px 12px;color:#b6a7ab}
+.bt-empty span{font-size:32px;display:block;margin-bottom:8px}
+.bt-note{font-size:.74em;color:#b6a7ab;margin:0 0 10px}
+.bt-ing{display:flex;flex-direction:column;gap:8px}
+.bt-det{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 12px}
+.bt-det summary{font-size:.88em;cursor:pointer}
+.bt-dl{display:grid;gap:6px;margin-top:8px}
+.bt-dl div{display:flex;gap:8px;font-size:.76em}
+.bt-dl b{flex:0 0 72px;color:#f0c8cb}
+.bt-dl span{color:#ded1d4}
+.bt-fab{position:fixed;inset-inline-end:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;
+  padding:12px 18px;border-radius:999px;border:1px solid rgba(232,180,184,.45);
+  background:linear-gradient(140deg,#e8b4b8,#d4af8f);color:#1a1214;font-weight:700;box-shadow:0 10px 24px rgba(232,180,184,.22)}
+
 </style>
 </head>
 <body>
@@ -3164,6 +3206,7 @@ const DEFAULT_STATE = () => ({
   albums:[], journal:[], health:{sleep:[],water:{},symptoms:[],meds:[],visits:[],cycle:{on:false,len:28,period:5,entries:[]}},
   care:{routines:[],products:[],logs:{}},
   closet:{items:[],hijab:[]},
+  beauty:{hair:[]},
   fitness:{plans:[],logs:[],meals:[],weight:[]},
   spirit:{prayers:{},wird:[],khatma:{pages:604,read:0,start:null,days:30},adhkar:{},qiyam:[],duha:[],fast:[],duas:[],qada:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}},
   finance:{accounts:[],tx:[],budgets:[],savings:[],debts:[]},
@@ -3631,6 +3674,7 @@ const SECTIONS = [
   {k:'wedding',n:'تجهيزات الفرح',          ic:'gift',     r:'/wedding'},
   {k:'notes',  n:'ملاحظاتي والنوت',        ic:'note',     r:'/notes'},
   {k:'closet', n:'الملابس والإطلالات',     ic:'wCourses', r:'/closet'},
+  {k:'beauty', n:'الجمال والعناية',        ic:'wHealth',  r:'/beauty'},
   {k:'gallery',n:'الصور والمعرض',         ic:'image',    r:'/gallery'},
   {k:'journal',n:'اليوميات والمشاعر',     ic:'journal',  r:'/journal'},
   {k:'health',n:'الصحة والعناية',         ic:'wHealth',  r:'/health'},
@@ -15974,6 +16018,98 @@ function closetHandlers(){
   };
 }
 
+/* ---- view-beauty.js ---- */
+/* ================= عالم الجمال والعناية ================= */
+/* هوية: خلفية #0d0a12 · أكسنت #e8b4b8 · ثانوي #d4af8f · إحساس مرآة بضوء دافئ */
+const BT_TYPES=[{k:'skin',n:'بشرة'},{k:'hair',n:'شعر'},{k:'body',n:'جسم'},{k:'other',n:'أخرى'}];
+const BT_ING=[
+  ['هيالورونيك أسيد','بيمسك الماية في البشرة ويرطّبها','مناسب لكل الأنواع — بيتحط على بشرة مبلولة شوية'],
+  ['نياسيناميد','بيهدّي الاحمرار ويساعد المسام','ابدئي بتركيز منخفض لو بشرتك حساسة'],
+  ['ساليديك أسيد','بيفتح المسام وينضّف الدهون','مرة أو مرتين في الأسبوع بالكتير، ومش مع الريتينول'],
+  ['ريتينول','بيجدّد الخلايا ويقلل الخطوط','بالليل بس + واقي شمس بالنهار'],
+  ['فيتامين سي','مضاد أكسدة وبيوحّد اللون','الصبح مع واقي الشمس'],
+  ['جليسرين','مرطّب بسيط ورخيص','آمن، وبيتحط قبل الكريم'],
+  ['أكسيد الزنك','حماية فيزيائية من الشمس','بيستخدم في الواقي المعدني'],
+  ['سيراميدات','بترمّم حاجز البشرة','مناسب للبشرة الجافة والحساسة'],
+  ['بانثينول','بيهدّي ويرطّب','خفيف على البشرة والشعر'],
+  ['زيت جوز الهند','ترطيب قوي للشعر','ممكن يسدّ مسام الوش لو حطيته عليه']
+];
+function beautyD(){ S.beauty = S.beauty || {}; S.beauty.hair = S.beauty.hair || []; return S.beauty; }
+let BT_TAB='products', BT_FILTER='';
+function btProducts(){ return (S.care&&S.care.products)||[]; }
+function btTypeName(k){ return (BT_TYPES.find(t=>t.k===k)||BT_TYPES[3]).n; }
+function viewBeauty(){
+  const tabs=[['products','المنتجات'],['ingredients','المكونات'],['hair','تسريحات']];
+  return `<div class="bt-wrap">
+   <div class="bt-hero"><div class="bt-glow"></div>
+     <span class="bt-kick">BEAUTY · الجمال والعناية</span>
+     <h1>الجمال والعناية</h1>
+     <p>${arNum(btProducts().length)} منتج${beautyD().hair.length? ' · '+arNum(beautyD().hair.length)+' تسريحة':''} — كل حاجة على جهازك</p></div>
+   <div class="bt-tabs">${tabs.map(([k,n])=>`<button class="${BT_TAB===k?'on':''}" data-bttab="${k}">${n}</button>`).join('')}</div>
+   ${BT_TAB==='ingredients'? btIngHTML() : BT_TAB==='hair'? btHairHTML() : btProductsHTML()}
+  </div>`;
+}
+function btProductsHTML(){
+  const all=btProducts();
+  const shown=BT_FILTER? all.filter(p=>(p.type||'other')===BT_FILTER) : all;
+  const chips=`<div class="bt-chips"><button class="${BT_FILTER===''?'on':''}" data-btfilter="">الكل (${arNum(all.length)})</button>
+    ${BT_TYPES.map(t=>`<button class="${BT_FILTER===t.k?'on':''}" data-btfilter="${t.k}">${t.n} (${arNum(all.filter(p=>(p.type||'other')===t.k).length)})</button>`).join('')}</div>`;
+  const list=shown.length? shown.map(p=>{
+    const left=p.expiry? diffDays(todayISO(),p.expiry): null;
+    const badge = left===null? '' : (left<0? '<span class="bt-bad">منتهي</span>' : (left<=30? `<span class="bt-warn">باقي ${arNum(left)} يوم</span>`:''));
+    return `<div class="bt-row"><div class="bt-rb"><b>${esc(p.name||'منتج')}</b>
+      <s>${esc(btTypeName(p.type))}${p.opened? ' · فتحتيه '+esc(relDay(p.opened)):''}</s></div>${badge}
+      <button class="bt-x" data-btpdel="${p.id}" aria-label="حذف">✕</button></div>`;
+  }).join('') : `<div class="bt-empty"><span>🧴</span><b>مفيش منتجات هنا</b><p>ضيفي منتج وحددي نوعه (بشرة/شعر/جسم) وتاريخ الفتح والانتهاء.</p></div>`;
+  return `${chips}<div class="bt-card">${list}</div><button class="bt-fab" data-btpadd>+ منتج</button>`;
+}
+function btIngHTML(){
+  return `<div class="bt-card"><div class="bt-chead"><b>🔬 دليل المكونات</b><span class="bt-count">${arNum(BT_ING.length)}</span></div>
+    <p class="bt-note">معلومات عامة للقراية، مش تشخيص ولا وصفة. لو عندك حساسية أو مشكلة جلدية، دكتورة الجلدية هي المرجع.</p>
+    <div class="bt-ing">${BT_ING.map(([n,w,c])=>`<details class="bt-det"><summary>${esc(n)}</summary>
+      <div class="bt-dl"><div><b>بيعمل إيه</b><span>${esc(w)}</span></div><div><b>خدي بالك</b><span>${esc(c)}</span></div></div></details>`).join('')}</div></div>`;
+}
+function btHairHTML(){
+  const arr=beautyD().hair;
+  return `<div class="bt-card"><div class="bt-chead"><b>💇‍♀️ مكتبة التسريحات</b><span class="bt-count">${arNum(arr.length)}</span></div>
+    ${arr.length? arr.map(h=>`<div class="bt-row"><div class="bt-rb"><b>${esc(h.name||'تسريحة')}</b>
+      <s>${esc(h.occasion||'أي وقت')}${h.mins? ' · '+arNum(h.mins)+' دقيقة':''}${h.note? ' · '+esc(h.note):''}</s></div>
+      <button class="bt-x" data-bthdel="${h.id}" aria-label="حذف">✕</button></div>`).join('')
+      : `<div class="bt-empty"><span>💇‍♀️</span><b>مفيش تسريحات محفوظة</b><p>احفظي التسريحات اللي بتعرفي تعمليها وبتاخد وقت قد إيه.</p></div>`}
+  </div><button class="bt-fab" data-bthadd>+ تسريحة</button>`;
+}
+function btProductForm(){
+  const types=BT_TYPES.map(t=>({v:t.k,n:t.n}));
+  formModal({title:'منتج جديد', submitLabel:'أضيفي',
+    fields:[{k:'name',label:'اسم المنتج'},{k:'type',label:'النوع',type:'select',options:types},
+      {k:'opened',label:'تاريخ الفتح',type:'date'},{k:'expiry',label:'تاريخ الانتهاء',type:'date'},{k:'note',label:'ملاحظة'}],
+    submit:v=>{ if(!(v.name||'').trim()){ toast('اكتبي اسم المنتج'); return false; }
+      S.care=S.care||{}; S.care.products=S.care.products||[];
+      S.care.products.push({id:uid(), name:v.name.trim(), type:v.type||'other', opened:v.opened||'', expiry:v.expiry||'', note:(v.note||'').trim()});
+      save(); render(); toast('اتضاف'); }});
+}
+function btHairForm(){
+  formModal({title:'تسريحة', submitLabel:'احفظي',
+    fields:[{k:'name',label:'اسم التسريحة'},{k:'occasion',label:'مناسبة لإيه',type:'select',options:[{v:'',n:'أي وقت'},{v:'يومي',n:'يومي'},{v:'خروج',n:'خروج'},{v:'مناسبة',n:'مناسبة'},{v:'مذاكرة',n:'مذاكرة'}]},
+      {k:'mins',label:'بتاخد كام دقيقة',type:'number'},{k:'note',label:'ملاحظة',type:'textarea'}],
+    submit:v=>{ if(!(v.name||'').trim()){ toast('اكتبي اسم التسريحة'); return false; }
+      beautyD().hair.push({id:uid(), name:v.name.trim(), occasion:v.occasion||'', mins:+v.mins||0, note:(v.note||'').trim()});
+      save(); render(); toast('اتحفظت'); }});
+}
+function beautyHandlers(){
+  const v=q('#view'); if(!v || v.__btBound) return; v.__btBound=true;
+  v.onclick=e=>{
+    const tb=e.target.closest('[data-bttab]'); if(tb){ BT_TAB=tb.dataset.bttab; render(); return; }
+    const fl=e.target.closest('[data-btfilter]'); if(fl){ BT_FILTER=fl.dataset.btfilter; render(); return; }
+    if(e.target.closest('[data-btpadd]')){ btProductForm(); return; }
+    if(e.target.closest('[data-bthadd]')){ btHairForm(); return; }
+    const dp=e.target.closest('[data-btpdel]'); if(dp){ const id=dp.dataset.btpdel;
+      confirmBox('تحذفي المنتج؟',()=>{ S.care.products=btProducts().filter(x=>x.id!==id); save(); render(); toast('اتشال'); },{danger:true}); return; }
+    const dh=e.target.closest('[data-bthdel]'); if(dh){ const id=dh.dataset.bthdel;
+      confirmBox('تحذفي التسريحة؟',()=>{ S.beauty.hair=beautyD().hair.filter(x=>x.id!==id); save(); render(); toast('اتشالت'); },{danger:true}); return; }
+  };
+}
+
 /* ---- core-brain.js ---- */
 /* ================= AMOL BRAIN — عقل مركزي واحد لكل الأنظمة ================= */
 /* بيجمع الأرقام من الأنظمة الموجودة كلها في مكان واحد. مفيش تخزين جديد ومفيش تكرار:
@@ -20653,6 +20789,7 @@ function registerRoutes(){
   route('/wedding/:tab', viewWeddingInside);
   route('/notes', viewNotes);
   route('/closet', ()=>{ const h=viewCloset(); after(()=>closetHandlers()); return h; });
+  route('/beauty', ()=>{ const h=viewBeauty(); after(()=>beautyHandlers()); return h; });
   route('/notes/f/:fid', viewNotesFolder);
   route('/fitness', viewFitness);
   route('/spirit', viewSpirit);
