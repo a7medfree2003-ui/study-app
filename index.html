@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101020623">
+<meta name="amool-build" content="20270101020653">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -11394,6 +11394,8 @@ function viewSettings(){
     <div class="row between" style="margin-bottom:12px"><span class="small">حجم الخط</span>
       <div class="seg"><button class="${s.scale<0.95?'on':''}" data-scale="0.92">صغير</button><button class="${s.scale>=0.95&&s.scale<=1.05?'on':''}" data-scale="1">عادي</button><button class="${s.scale>1.05?'on':''}" data-scale="1.12">كبير</button></div></div>
     <div class="row between" style="margin-bottom:12px"><span class="small">عرض مضغوط</span><button class="switch ${s.dense?'on':''}" data-dense></button></div>
+    <div class="row between" style="margin-bottom:12px"><div><div class="small">تنبيه المياه</div><div class="tiny mut">كل ساعتين من ٨ الصبح لـ١٠ بالليل — جوه التطبيق بس</div></div>
+      <button class="switch ${s.waterNotice!==false?'on':''}" data-waternotice></button></div>
     <div class="row between"><div><div class="small">تقليل الحركة</div><div class="tiny mut">يوقف البلوبات والانتقالات لو الموبايل بطيء</div></div>
       <button class="switch ${s.reduceMotion?'on':''}" data-reduce></button></div>
     <div class="row between" style="margin-top:12px"><div><div class="small">صوت الإنجاز</div><div class="tiny mut">نغمة قصيرة دافئة لما تعلّمي مهمة خلصت</div></div>
@@ -11500,6 +11502,7 @@ function settingsClick(e){
       if(e.target.closest('[data-cloudin]')){ cloudSignInFlow().catch(err=>toast(err.message)); return; }
       if(e.target.closest('[data-cloudsync]')){ toast('بزامن...'); cloudSyncOnce().then(r=>{ toast(r.ok? 'اتزامنت':'مش قادرة أزامن دلوقتي'); render(); }); return; }
       if(e.target.closest('[data-cloudout]')){ cloudSetSess(null); toast('خرجتي'); render(); return; }
+    if(e.target.closest('[data-waternotice]')){ S.settings.waterNotice=(S.settings.waterNotice===false); save(); render(); toast(S.settings.waterNotice===false?'تنبيه المياه اتقفل':'تنبيه المياه اتفتح — كل ساعتين'); return; }
     if(e.target.closest('[data-reduce]')){ S.settings.reduceMotion=!S.settings.reduceMotion; save(); shell(); render(); return; }
     if(e.target.closest('[data-donesound]')){ sfxDoneToggle(); return; }
     if(e.target.closest('[data-saveme]')){ S.settings.name=$('#setName').value.trim(); save(); render(); toast('اتحفظ'); return; }
@@ -20103,6 +20106,9 @@ async function boot(){
   }catch(e){}
   /* حفظ تلقائي كل دقيقة: أي تعديل لسه مااتحفظش بيتحفظ لوحده */
   setInterval(()=>{ try{ if(typeof _dirty!=='undefined' && _dirty) save(true); }catch(e){} },60000);
+  /* تنبيه المياه — جوه التطبيق بس، كل ساعتين، وبيوقف بالليل */
+  setTimeout(()=>{ waterNoticeTick(); }, 3000);
+  setInterval(()=>{ waterNoticeTick(); }, 60000);
   registerRoutes();
   window.addEventListener('hashchange', ()=>{ try{ sfx('nav'); }catch(e){} });
   if(!S.settings.onboarded && !location.hash.includes('onboard')) { render(); openOnboarding(); }
@@ -20287,6 +20293,23 @@ function startUpdater(){
   window.__checkUpdate = (f)=>checkUpdate(!!f);
 }
 startUpdater();
+
+/* تنبيه المياه: جوه التطبيق بس، كل ساعتين، وبيوقف من ١٠ بالليل لـ٨ الصبح */
+function waterNoticeTick(){
+  try{
+    if(!S || !S.settings) return;
+    if(!S.settings.onboarded) return;
+    if(S.settings.waterNotice===false) return;
+    const h=new Date().getHours();
+    if(h<8 || h>=22) return;
+    const last=S.settings.waterNoticeAt||0;
+    if(Date.now()-last < 2*60*60*1000) return;
+    S.settings.waterNoticeAt=Date.now(); save();
+    const cur=(typeof waterToday==='function')? waterToday() : null;
+    const goal=(S.settings.waterGoal||8);
+    toast(cur!=null? ('وقت كوباية مياه 💧 — شربتي '+arNum(cur)+' من '+arNum(goal)) : 'وقت كوباية مياه 💧');
+  }catch(e){}
+}
 
 </script>
 </body>
