@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101005932">
+<meta name="amool-build" content="20270101010700">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2976,6 +2976,65 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 .dg-dcard s{display:block;font-size:.6em;color:var(--mut);text-decoration:none;margin-top:2px}
 .dg-lsel{font-size:.66em;padding:6px 8px;max-width:150px}
 .dg-imp{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-align:center}
+
+/* ===== مراجعة اللايت مود على بالِتات الأقسام ===== */
+[data-theme="light"] #view.th-glow{--pri:#c07508;--pri-2:#0f8f7a}
+[data-theme="light"] #view.th-digital{--pri:#0d8a76;--pri-2:#5b4bd6}
+[data-theme="light"] #view.th-calm{--pri:#6d4bd8;--pri-2:#1e7fa8}
+[data-theme="light"] #view.th-indigo{--pri:#4750c9;--pri-2:#0d8a76}
+[data-theme="light"] #view.th-spirit{--pri:#9a7415;--pri-2:#0f8f7a}
+[data-theme="light"] #view.th-play{--pri:#0b7fb0;--pri-2:#0f8f7a}
+[data-theme="light"] #view.th-uni{--pri:#6b46c9;--pri-2:#c2185b}
+[data-theme="light"] #view.th-corp{--pri:#4550a8;--pri-2:#1e7fa8}
+[data-theme="light"] #view.th-glass{--pri:#0d8a6a;--pri-2:#1e7fa8}
+[data-theme="light"] #view::before{opacity:.4}
+[data-theme="light"] #view h1,[data-theme="light"] #view h2,[data-theme="light"] #view h3,
+[data-theme="light"] #view .dg-head h1,[data-theme="light"] #view .dg-head p,
+[data-theme="light"] #view .dg-tag,[data-theme="light"] #view .dg-empty b{color:#1b1630!important}
+[data-theme="light"] #view .dg-head{background:rgba(255,255,255,.82)!important;border-color:rgba(27,22,48,.10)!important}
+[data-theme="light"] #view .dg-tag{background:rgba(91,75,214,.10)}
+[data-theme="light"] #view .dg-f.on,[data-theme="light"] #view .dg-tabs button.on,
+[data-theme="light"] #view .dg-st,[data-theme="light"] #view .dg-a.on{color:#fff}
+[data-theme="light"] #view .dg-tabs button,[data-theme="light"] #view .dg-f{color:#3b3357}
+[data-theme="light"] #view .dg-card,[data-theme="light"] #view .dg-row,[data-theme="light"] #view .dg-notice,
+[data-theme="light"] #view .dg-mgrb,[data-theme="light"] #view .dg-chk,[data-theme="light"] #view .dg-resrow,
+[data-theme="light"] #view .dg-sec-score{background:rgba(255,255,255,.86);border-color:rgba(27,22,48,.10)}
+[data-theme="light"] #view .dg-mini2{color:#5b4bd6}
+[data-theme="light"] #view .dg-notice p,[data-theme="light"] #view .dg-dcard s{color:#4b4463}
+[data-theme="light"] #view .dg-empty p,[data-theme="light"] #view .tiny.mut{color:#5a5372!important}
+/* لايت مود: لحظة اليوم + شرائح المجموعات */
+[data-theme="light"] .qm-body{background:linear-gradient(160deg,#ffffff,#f3f0ff);border-color:rgba(27,22,48,.08)}
+[data-theme="light"] .qm-txt{color:#1b1630!important}
+[data-theme="light"] .qm-src,[data-theme="light"] .qm-date{color:#5a5372!important}
+[data-theme="light"] .qm-tag{background:rgba(91,75,214,.12)!important;color:#4b3fb0!important}
+[data-theme="light"] .dg-g{color:#3b3357}
+[data-theme="light"] .dg-g.on{color:#fff}
+[data-theme="light"] .dg-g.add,[data-theme="light"] .dg-g.clear{color:#4b4463}
+/* لايت مود: هيدرات الأقسام + شرائح الفلترة */
+[data-theme="light"] #view .cw-head,[data-theme="light"] #view .hab-hero,[data-theme="light"] #view .hub-head,
+[data-theme="light"] #view .hero,[data-theme="light"] #view .pj-hero,[data-theme="light"] #view .rp-head{
+  background:linear-gradient(150deg,#ffffff,#f4f1ff)!important;border-color:rgba(27,22,48,.10)!important;
+  box-shadow:0 10px 24px rgba(24,20,45,.08)!important}
+[data-theme="light"] #view .cw-head *,[data-theme="light"] #view .hab-hero *,[data-theme="light"] #view .hub-head *,
+[data-theme="light"] #view .hero *,[data-theme="light"] #view .pj-hero *,[data-theme="light"] #view .rp-head *{color:#1b1630!important}
+[data-theme="light"] #view .cw-tag,[data-theme="light"] #view .dg-tag{background:rgba(91,75,214,.12)!important;color:#4b3fb0!important}
+[data-theme="light"] #view .seg.on,[data-theme="light"] #view .seg-b.on,[data-theme="light"] #view .filter.on,
+[data-theme="light"] #view .fbtn.on,[data-theme="light"] #view .tabs button.on,[data-theme="light"] #view .tab.on{
+  background:var(--pri)!important;color:#fff!important;border-color:transparent!important}
+/* إصلاح جذري: متغيرات النص في اللايت مود (كانت :root بتغلبها) */
+[data-theme="light"]{--txt:#1b1630;--txt-2:#3b3453;--mut:#6f688a;
+  --line:rgba(27,22,48,.09);--line-2:rgba(27,22,48,.16);--card:#ffffff;--card-2:#f7f4fd;--card-3:#efe9fb;--bg:#f7f5fc;--bg-2:#f1edfa}
+[data-theme="light"] #view{--txt:#1b1630;--txt-2:#3b3453;--mut:#6f688a;
+  --line:rgba(27,22,48,.09);--line-2:rgba(27,22,48,.16)}
+/* لايت مود: إلغاء خلفيات وألوان الثيمات القديمة لكل قسم */
+[data-theme="light"] body[data-th]{background:radial-gradient(120% 80% at 78% -12%,#e6ecff 0%,#f5f3ff 45%,#fbf9ff 100%) fixed,#f7f5fc!important}
+[data-theme="light"] #view[class*="th-"]{color:#1b1630!important;
+  --card:#ffffff;--card-2:#f7f4fd;--card-3:#efe9fb;--glass:rgba(255,255,255,.82);
+  --txt:#1b1630;--txt-2:#3b3453;--mut:#6f688a;
+  --line:rgba(27,22,48,.09);--line-2:rgba(27,22,48,.16)}
+[data-theme="light"] #view[class*="th-"] .card,[data-theme="light"] #view[class*="th-"] .stat,
+[data-theme="light"] #view[class*="th-"] .dp-row,[data-theme="light"] #view[class*="th-"] .hub-card{
+  background:#fff!important;border-color:rgba(27,22,48,.09)!important;box-shadow:0 8px 20px rgba(24,20,45,.07)!important}
 
 </style>
 </head>
