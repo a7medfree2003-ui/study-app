@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101021746">
+<meta name="amool-build" content="20270101021905">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3711,6 +3711,7 @@ function shell(){
     <div class="brand"><div class="logo">${LOGO_SVG}</div>
       <div><b>عالم أمووول</b><span>AMOOL WORLD</span></div></div>
     <button class="icon-btn nf-btn" data-act="notif" aria-label="الإشعارات">${icon('bell')}<b class="nf-badge" id="nfBadge"></b></button>
+    <button class="icon-btn" data-act="qnote" aria-label="ملاحظة سريعة">${icon('plus')}</button>
     <button class="icon-btn" data-act="search" aria-label="بحث">${icon('search')}</button>
     <button class="icon-btn" data-act="theme" aria-label="الوضع">${icon(s.theme==='light'?'moon':'sun')}</button>
     <button class="icon-btn" data-act="menu" aria-label="القائمة">${icon('menu')}</button>
@@ -3726,6 +3727,7 @@ function shell(){
     else if(a==='closemenu') closeDrawer();
     else if(a==='theme'){ S.settings.theme = S.settings.theme==='light'?'dark':'light'; save(); shell(); render(); }
     else if(a==='search') go('/search');
+    else if(a==='qnote') quickNote();
     else if(a==='notif') go('/notifications');
     else if(a==='palette') openPalette();
     else if(a==='thmode'){ setThemeMode(b.dataset.mode); closeDrawer(); }
@@ -3966,6 +3968,24 @@ function emptyBox(ic, title, text, btn){
 function prioLabel(p){ return p==='high'?'عالية':p==='low'?'منخفضة':'متوسطة'; }
 function prioChip(p){ return `<span class="chip ${p==='high'?'bad':p==='low'?'':''}">${prioLabel(p)}</span>`; }
 function dowAr(d){ return DAYS[parseISO(d).getDay()]; }
+
+/* ملاحظة سريعة من أي صفحة */
+function quickNote(){
+  const d=(typeof notesD==='function')? notesD() : null;
+  formModal({title:'ملاحظة سريعة', submitLabel:'حفظ',
+    fields:[
+      {k:'title',label:'العنوان',ph:'فكرة سريعة'},
+      {k:'body',label:'التفاصيل',type:'textarea',ph:'اكتبي اللي في دماغك…'}
+    ],
+    submit:v=>{
+      if(!(v.title||'').trim() && !(v.body||'').trim()){ toast('اكتبي حاجة الأول'); return false; }
+      if(!d){ toast('الملاحظات مش جاهزة'); return false; }
+      const title=(v.title||'').trim() || (v.body||'').trim().slice(0,40);
+      d.items.push({id:uid(), title, body:(v.body||'').trim(), folder:d.folders[0].id, updated:Date.now(), pin:false});
+      save(); toast('اتحفظت في الملاحظات');
+      if((location.hash||'').includes('/notes')) render();
+    }});
+}
 
 /* ---- ui-sound.js ---- */
 /* ===== مؤثرات صوتية خفيفة (WebAudio — مفيش ملفات) ===== */
