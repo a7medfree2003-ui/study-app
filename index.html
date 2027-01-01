@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101195150">
+<meta name="amool-build" content="20270101195709">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3516,6 +3516,12 @@ a.card:hover,.card.tap:hover,.wd-card:hover{border-color:var(--line-2)}
 [data-theme="light"] .nav a.on .nv-ic{background:#f6d98a;color:#1b1630}
 [data-theme="light"] .nav a.nv-more .nv-ic{background:#f6d98a;color:#1b1630!important;box-shadow:inset 0 0 0 2.5px #fff}
 [data-theme="light"] .nav a+a::before{background:rgba(27,22,48,.10)}
+/* المرحلة ٧: الـFAB مايغطيش المحتوى + مساحة آمنة فوق شريط التنقل */
+.fab{bottom:calc(86px + env(safe-area-inset-bottom));transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s}
+.fab.fab-hide{transform:translateY(96px) scale(.9);opacity:0;pointer-events:none}
+.wrap{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
+@media(max-width:420px){ .wrap{padding-bottom:calc(184px + env(safe-area-inset-bottom))} }
+@media(min-width:900px){ .wrap{padding-bottom:132px} .fab{inset-inline-start:auto;inset-inline-end:24px;bottom:24px} }
 
 </style>
 </head>
@@ -4617,6 +4623,24 @@ function applyMoodTint(){
     document.documentElement.style.setProperty('--pri-2', cols[(i+1)%5]);
   }catch(e){}
 }
+
+/* ===== الـFAB بيختفي وأنتي بتنزّلي ويرجع لما تطلعي — مايغطيش الكروت ===== */
+(function(){
+  try{
+    let last=0, ticking=false;
+    const apply=()=>{
+      ticking=false;
+      const y=window.scrollY||document.documentElement.scrollTop||0;
+      const fabs=document.querySelectorAll('.fab');
+      if(!fabs.length) return;
+      const down = y>last+6, up = y<last-6;
+      if(down && y>140) fabs.forEach(f=>f.classList.add('fab-hide'));
+      else if(up || y<=140) fabs.forEach(f=>f.classList.remove('fab-hide'));
+      last=y;
+    };
+    window.addEventListener('scroll',()=>{ if(!ticking){ ticking=true; requestAnimationFrame(apply); } },{passive:true});
+  }catch(e){}
+})();
 
 /* ---- ui-sound.js ---- */
 /* ===== مؤثرات صوتية خفيفة (WebAudio — مفيش ملفات) ===== */
