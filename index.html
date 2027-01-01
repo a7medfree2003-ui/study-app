@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101014000">
+<meta name="amool-build" content="20270101014335">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -5194,6 +5194,7 @@ function viewTasks(){
         <div class="tiny mut" style="margin-top:4px">أقدم واحدة: ${esc(lateTop?lateTop.title:'')}${lateTop&&lateTop.due?` · ${esc(relDay(lateTop.due))}`:''}</div></div>
       <button class="btn sm pri" data-f="late">شوفيهم</button>
     </div></div>`:''}
+  ${focusLinkCard()}
   <div class="tabs">
     ${[['today','يومي'],['week','أسبوعي'],['month','شهري'],['done','خلصت'],['late','متأخرة']].map(([k,n])=>`<button class="${f===k?'on':''}" data-f="${k}">${n}${k==='late'&&lateN?` · ${arNum(lateN)}`:''}</button>`).join('')}
   </div>
@@ -5221,6 +5222,7 @@ function viewTasks(){
       const nt=e.target.closest('[data-newtask]'); if(nt){ taskForm(null); return; }
       if(e.target.closest('[data-lists]')){ listsManager(); return; }
       const tg=e.target.closest('[data-toggle]'); if(tg){ toggleTask(tg.dataset.toggle); return; }
+      if(e.target.closest('[data-gofocus]')){ location.hash='#/focus'; return; }
       const ot=e.target.closest('[data-open-task]'); if(ot){ openTask(ot.dataset.openTask); return; }
       const hb=e.target.closest('[data-habit]'); if(hb){ toggleHabit(hb.dataset.habit); return; }
       const nh=e.target.closest('[data-newhabit]'); if(nh){ habitForm(); return; }
@@ -5281,6 +5283,19 @@ function listsManager(){
       S.tasks.forEach(t=>{ if(t.list===id) t.list=''; });
       S.lists=S.lists.filter(l=>l.id!==id); save(); closeModal(m); render(); listsManager(); return; }
   });
+}
+
+/* مدخل لمؤقت التركيز الموجود (القسم ٣٤) — من غير ما نعمل مؤقت تاني */
+function focusLinkCard(){
+  let on=false,left=0,min=25;
+  try{ if(typeof _foc!=='undefined'&&_foc){ on=!!_foc.on; left=_foc.left||0; min=_foc.min||25; } }catch(e){}
+  const txt = on? ('شغال — باقي '+String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0'))
+                : ('مؤقت '+arNum(min)+' دقيقة جاهز');
+  return `<div class="card" style="margin-bottom:12px">
+    <div class="row between" style="gap:10px;align-items:center">
+      <div class="grow"><b class="small">مؤقت تركيز</b><div class="tiny mut" style="margin-top:2px">${txt}</div></div>
+      <button class="btn sm ${on?'':'pri'}" data-gofocus>${on?'افتحيه':'ابدأي'}</button>
+    </div></div>`;
 }
 
 /* ---- view-academy.js ---- */
