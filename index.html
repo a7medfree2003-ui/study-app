@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101160535">
+<meta name="amool-build" content="20270101160958">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -7056,7 +7056,10 @@ function ensureCurriculum(){
     if(!S.settings._chemProg){ applyChemProgress(out); S.settings._chemProg = (typeof CHEM_PROGRESS!=='undefined' && CHEM_PROGRESS.captured) || 'v1'; }
     const extras = S.subjects.filter(x=>!used.has(x.id) && !isPlaceholderSubject(x));
     const next = out.concat(extras);
-    if(JSON.stringify(next)!==JSON.stringify(S.subjects)){ S.subjects = next; save(); }
+    if(JSON.stringify(next)!==JSON.stringify(S.subjects)){ S.subjects = next; save();
+      /* الأرقام تتحدّث بعد ما المنهج يتركّب — من غير كده الصفحة تفضل بأرقام ناقصة */
+      try{ if(S.settings && S.settings.onboarded && typeof render==='function') setTimeout(()=>{ try{ render(); }catch(e){} },30); }catch(e){}
+    }
     _chemReady = true;
   }catch(e){ console.warn('curriculum', e); }
 }
@@ -7176,7 +7179,7 @@ function viewCourse(s){
     <div class="row between" style="gap:14px">
       <div class="grow"><div class="tiny mut">مستوى التقدم · من علاماتك انتي</div>
         <div style="font-size:1.55em;font-weight:800;margin:4px 0 0;letter-spacing:-.5px">${arNum(overall)}٪</div>
-        <div class="tiny mut" style="margin-top:4px">${arNum(doneManual)} من ${arNum(items.length)} عنصر علّمتيهم خلصتوا</div>
+        <div class="tiny mut" style="margin-top:4px">${arNum(doneManual)} من ${arNum(items.length)} عنصر علّمتيهم خلصتوا · ${arNum(overall)}٪</div>
         <div class="tiny mut" style="margin-top:4px">👁️ المنهج اللي اتشاف: ${arNum(seenCount(s))} من ${arNum(lects.length)} محاضرة</div></div>
       ${ring(overall)}
     </div>
