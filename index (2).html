@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101161111">
+<meta name="amool-build" content="20270101161940">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -6407,8 +6407,16 @@ function acadExamsAll(subjectId){
   acadS().forEach(s=>{ if(subjectId && s.id!==subjectId) return;
     (s.exams||[]).forEach(e=>out.push({id:e.id,title:e.title||'امتحان',date:e.date||'',score:e.score,max:e.max||100,s,ref:e}));
   });
+  if(!subjectId){
+    /* نفس امتحاناتها المسجّلة في «الامتحانات» — مصدر واحد، بتظهر هنا كمان */
+    (S.exams2||[]).forEach(e=>{ if(e.date) out.push({id:e.id||('ex2-'+e.date),title:e.title||'امتحان',date:e.date,score:(e.score!=null?e.score:null),max:e.max||100,s:null,ref:e,global:true}); });
+    const ed=(typeof examDate==='function')? examDate():'';
+    if(ed && !out.some(x=>x.date===ed)) out.push({id:'exam-global',title:'الامتحان',date:ed,s:null,global:true});
+  }
   return out.sort((a,b)=>String(a.date||'zzzz').localeCompare(String(b.date||'zzzz')));
 }
+function acadExamWhere(e){ return e.s? '#/academy/'+e.s.id : '#/exams'; }
+function acadExamSub(e){ return e.s? e.s.name : 'امتحانات'; }
 function acadUpExams(){ const t=todayISO(); return acadExamsAll().filter(e=>e.date && e.date>=t); }
 function acadItemsFlat(){
   const out=[];
@@ -6552,8 +6560,8 @@ function viewAcademyDash(){
   <div class="card pad0" style="margin-bottom:12px">
     <div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">الامتحانات القادمة</b><a class="tiny mut" href="#/academy/calendar">التقويم ${icon('back')}</a></div>
     <div class="list">${nextEx.map(e=>`<div class="item"><span class="chip bad">${esc(relDay(e.date))}</span>
-      <div class="grow"><div class="t">${esc(e.title)}</div><div class="d">${esc(e.s.name)}</div></div>
-      <a class="icon-btn" href="#/academy/${e.s.id}">${icon('back')}</a></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش امتحانات متسجّلة</p>'}</div>
+      <div class="grow"><div class="t">${esc(e.title)}</div><div class="d">${esc(acadExamSub(e))}</div></div>
+      <a class="icon-btn" href="${acadExamWhere(e)}">${icon('back')}</a></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش امتحانات متسجّلة</p>'}</div>
   </div>
 
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>مستوى التقدم</h2><span class="tiny mut">لكل مادة</span></div>
@@ -6678,9 +6686,7 @@ function acadMonthLabel(k){
 }
 function acadCalEvents(){
   const out=[];
-  acadS().forEach(s=>{
-    (s.exams||[]).forEach(e=>{ if(e.date) out.push({date:e.date,kind:'exam',title:e.title||'امتحان',s}); });
-  });
+  acadExamsAll().forEach(e=>{ if(e.date) out.push({date:e.date,kind:'exam',title:e.title||'امتحان',s:e.s}); });
   acadHwAll().forEach(h=>{ if(h.due) out.push({date:h.due,kind:'hw',title:h.title,s:h.s,done:h.done}); });
   (S.sessions||[]).forEach(x=>{ if(x.date) out.push({date:x.date,kind:'study',title:arNum(x.minutes||0)+' دقيقة مذاكرة',s:subj(x.subjectId)}); });
   (S.schedule||[]).forEach(b=>{ const s=subj(b.subjectId); if(s) out.push({date:'',kind:'slot',title:(b.from||'')+'-'+(b.to||'')+' '+(b.note||''),s,day:b.day}); });
@@ -6729,8 +6735,8 @@ function viewAcadCalendar(){
       ${x.s?`<a class="icon-btn" href="#/academy/${x.s.id}">${icon('back')}</a>`:''}</div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش حاجة اليوم ده</p>'}</div></div>`:''}
   <div class="card pad0"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">امتحانات قادمة</b><span class="chip">${arNum(up.length)}</span></div>
     <div class="list">${up.map(e=>`<div class="item"><span class="chip bad">${esc(relDay(e.date))}</span>
-      <div class="grow"><div class="t">${esc(e.title)}</div><div class="d">${esc(e.s.name)}</div></div>
-      <a class="icon-btn" href="#/academy/${e.s.id}">${icon('back')}</a></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش امتحانات متسجّلة</p>'}</div></div>`;
+      <div class="grow"><div class="t">${esc(e.title)}</div><div class="d">${esc(acadExamSub(e))}</div></div>
+      <a class="icon-btn" href="${acadExamWhere(e)}">${icon('back')}</a></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش امتحانات متسجّلة</p>'}</div></div>`;
   after(()=>{
     q('#view').onclick=e=>{
       const pv=e.target.closest('[data-cprev]'), nx=e.target.closest('[data-cnext]');
