@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101162657">
+<meta name="amool-build" content="20270101163058">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -12375,6 +12375,129 @@ function aiTool(kind, prefill){
   };
 }
 
+/* ---- view-aihub.js ---- */
+/* ================= المرحلة ٦: مركز الذكاء — مسار أساسي واحد يربط العوالم (محلي بالكامل) ================= */
+function aiHubWorlds(){
+  const t=todayISO();
+  const tt=(typeof acadTotals==='function')? acadTotals() : {p:0,hw:[],ex:[]};
+  const openT=(S.tasks||[]).filter(x=>!x.done), late=(S.tasks||[]).filter(x=>!x.done&&x.due&&x.due<t);
+  const m=t.slice(0,7), tx=(S.finance.tx||[]).filter(x=>(x.date||'').slice(0,7)===m);
+  const out=sum(tx.filter(x=>x.type==='out'),x=>+x.amount||0);
+  const budget=sum(S.finance.budgets||[],b=>+b.limit||0);
+  const hab=(S.habits||[]), habDone=hab.filter(h=>(h.checks||{})[t]).length;
+  const crs=(typeof crsAll==='function')? crsAll() : [];
+  const prj=(typeof prjAll==='function')? prjAll() : [];
+  return {tt,openT,late,out,budget,hab,habDone,crs,prj};
+}
+function aiHubPlan(){
+  const w=aiHubWorlds(), out=[];
+  if(w.late.length) out.push({k:'late', ic:'⚠️', t:'في '+arNum(w.late.length)+' مهمة متأخرة — ابدأي بأقدم واحدة', h:'#/tasks'});
+  if(w.tt.hw.length) out.push({k:'hw', ic:'📚', t:arNum(w.tt.hw.length)+' واجب مستني — أقربهم: '+w.tt.hw[0].title, h:'#/academy'});
+  if(w.tt.ex.length) out.push({k:'ex', ic:'🎯', t:'أقرب امتحان '+relDay(w.tt.ex[0].date)+' — '+w.tt.ex[0].title, h:'#/academy/calendar'});
+  if(w.hab.length && w.habDone<w.hab.length) out.push({k:'hab', ic:'🌱', t:'فاضل '+arNum(w.hab.length-w.habDone)+' عادة النهاردة', h:'#/life'});
+  if(w.budget && w.out>w.budget) out.push({k:'money', ic:'💰', t:'مصروف الشهر عدّى الميزانية بـ'+arNum(Math.round(w.out-w.budget))+' ج.م', h:'#/finance'});
+  if(w.tt.p<100) out.push({k:'study', ic:'🎓', t:'تقدمك في الأكاديمية '+arNum(w.tt.p)+'٪ — كمّلي من '+ (w.tt.hw.length? 'الواجبات':'أقرب درس'), h:'#/academy'});
+  if(!out.length) out.push({k:'ok', ic:'✅', t:'مفيش حاجة متأخرة — يومك فاضي، اختاري حاجة تحبي تبدأيها', h:'#/goals'});
+  return out.slice(0,4);
+}
+function aiHubInsights(){
+  const w=aiHubWorlds(), out=[];
+  const subs=(S.subjects||[]).filter(s=>((s.units||[]).length));
+  if(subs.length){
+    const weak=subs.slice().sort((a,b)=>subjectPct(a)-subjectPct(b))[0];
+    out.push({t:'أقل مادة تقدمًا: '+weak.name+' ('+arNum(subjectPct(weak))+'٪)', h:'#/academy/'+weak.id});
+  }
+  if(w.hab.length) out.push({t:'مواظبة النهاردة '+arNum(w.habDone)+' من '+arNum(w.hab.length)+' عادة', h:'#/life'});
+  if(w.crs.length){
+    const c=w.crs.slice().sort((a,b)=>crsPct(b)-crsPct(a))[0];
+    out.push({t:'كورس '+c.name+' واصل '+arNum(crsPct(c))+'٪', h:'#/courses/'+c.id});
+  }
+  if(w.prj.length) out.push({t:arNum(w.prj.length)+' مشروع · '+arNum(w.prj.filter(p=>prjPct(p)===100).length)+' مكتمل', h:'#/projects'});
+  return out.slice(0,4);
+}
+function aiHubPrompt(kind){
+  const w=aiHubWorlds();
+  const base=`أنا طالبة تالتة ثانوي. بياناتي على تطبيقي: ${arNum((S.subjects||[]).length)} مواد، تقدم الأكاديمية ${arNum(w.tt.p)}٪، ${arNum(w.tt.hw.length)} واجب مستني، ${arNum(w.tt.ex.length)} امتحان قادم، ${arNum(w.openT.length)} مهمة مفتوحة (${arNum(w.late.length)} متأخرة)، مصروف الشهر ${arNum(Math.round(w.out))} ج.م${w.budget? ' من ميزانية '+arNum(Math.round(w.budget))+' ج.م':''}.`;
+  if(kind==='study') return base+' اعملّي خطة مذاكرة لأسبوع واحد: أولويات بالمواد الأقل تقدمًا، ٣ بلوكات مذاكرة في اليوم، وحدّدي إمتى أراجع وإمتى أحل واجبات. اكتبيها في جدول قصير.';
+  if(kind==='tasks') return base+' رتّبي مهامي: إيه اللي أعمله النهاردة، وإيه اللي يتأجل، وإيه اللي يتشال. اختصري في ٥ نقاط.';
+  if(kind==='money') return base+' ساعديني أراجع مصروفي: فين أكبر بند ممكن أقلله، وخطة ادخار بسيطة للشهر الجاي.';
+  return base+' اديني ٣ خطوات عملية للنهاردة بس، بأقل مجهود وأكبر أثر.';
+}
+function viewAICenter2(){
+  const w=aiHubWorlds();
+  const plan=aiHubPlan(), ins=aiHubInsights();
+  const tools=[
+    ['#/ai/tools','🧰','أدوات وبرومبتات جاهزة','تلخيص، خطة، أسئلة، شرح — على بيانات المذاكرة'],
+    ['#/aicenter','⚡','أوامر سريعة','تحوّلي كلامك لمهام — بسجل تراجع وإذن'],
+    ['#/brain','🧠','عقل أموول','تحليل أعمق لأرقامك وملاحظاتك'],
+    ['#/advisor','🎓','مستشار الأكاديمية','خطة كورس/مادة وعبء الدراسة'],
+    ['#/mirror','🪞','المرآة','قراءة صادقة لأسبوعك']
+  ];
+  const html=`
+  <div class="ad-hero" style="--x:1">
+    <div class="ad-aur"><i></i><i></i></div>
+    <div class="ad-crumb"><a href="#/">الرئيسية</a><span>/</span><b>مركز الذكاء</b></div>
+    <h1 class="ad-h1">مركز الذكاء</h1>
+    <p class="ad-sub">بيقرأ بياناتك على جهازك ويخطّط منها — مفيش مفاتيح ولا خدمات مدفوعة</p>
+    <div class="ad-tiles">
+      <div class="ad-tile"><b>${arNum(w.tt.p)}٪</b><s>تقدم الأكاديمية</s></div>
+      <div class="ad-tile"><b>${arNum(w.openT.length)}</b><s>مهمة مفتوحة</s></div>
+      <div class="ad-tile"><b>${arNum(w.habDone)}/${arNum(w.hab.length)}</b><s>عادة النهاردة</s></div>
+      <div class="ad-tile"><b>${arNum(Math.round(w.out))}</b><s>مصروف الشهر</s></div>
+    </div>
+  </div>
+
+  <div class="sec-head"><h2>خطة النهاردة</h2><span class="tiny mut">من بياناتك الحقيقية</span></div>
+  <div class="card pad0" style="margin-bottom:12px"><div class="list">
+    ${plan.map(p=>`<a class="item" href="${p.h}" style="text-decoration:none;color:inherit"><span style="font-size:1.1em">${p.ic}</span>
+      <div class="grow"><div class="t">${esc(p.t)}</div></div><span class="mut">${icon('back')}</span></a>`).join('')}
+  </div></div>
+
+  <div class="sec-head"><h2>تحليل سريع</h2></div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="chips" style="margin:0">${ins.map(i=>`<a class="chip" href="${i.h}" style="text-decoration:none">${esc(i.t)}</a>`).join('')||'<span class="small mut">لسه مفيش بيانات كفاية</span>'}</div>
+    <p class="tiny mut" style="margin:10px 0 0">التحليل ده قواعد محلية على أرقامك — مفيش إرسال لأي خدمة.</p>
+  </div>
+
+  <div class="sec-head"><h2>برومبت جاهز</h2><span class="tiny mut">تنسخيه لأي مساعد تحبي</span></div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="chips" style="margin-bottom:10px">
+      <button class="chip" data-aip="study">خطة مذاكرة</button>
+      <button class="chip" data-aip="tasks">تنظيم مهامي</button>
+      <button class="chip" data-aip="money">مراجعة مصروفي</button>
+      <button class="chip" data-aip="steps">٣ خطوات للنهاردة</button>
+    </div>
+    <textarea class="inp" id="aiPromptOut" rows="5" placeholder="اختاري نوع البرومبت وفيه بياناتك هتتحط لوحدها…"></textarea>
+    <button class="btn pri block" style="margin-top:10px" data-aicopy>${icon('link')} انسخي البرومبت</button>
+  </div>
+
+  <div class="sec-head"><h2>الأدوات — كل واحدة ليها شغلة</h2></div>
+  <div class="card pad0" style="margin-bottom:12px"><div class="list">
+    ${tools.map(([h,e,n,d])=>`<a class="item" href="${h}" style="text-decoration:none;color:inherit"><span style="font-size:1.1em">${e}</span>
+      <div class="grow"><div class="t">${esc(n)}</div><div class="d">${esc(d)}</div></div><span class="mut">${icon('back')}</span></a>`).join('')}
+  </div></div>
+
+  <div class="card" style="background:var(--card-2)">
+    <div class="row" style="gap:8px"><span class="chip warn">خصوصية</span><span class="chip">محلي</span></div>
+    <p class="small" style="margin:8px 0 0;color:var(--txt-2)">اليوميات والمشاعر والصحة والدورة والفلوس والصور **مش بتتبعت لأي خدمة** — المركز بيستخدم أرقام المذاكرة والمهام والمواعيد بس، وكل حسابات النسب محلية على جهازك.</p>
+  </div>`;
+  after(()=>{
+    const out=q('#aiPromptOut');
+    q('#view').onclick=e=>{
+      const p=e.target.closest('[data-aip]');
+      if(p){ out.value=aiHubPrompt(p.dataset.aip); toast('البرومبت جاهز'); return; }
+      if(e.target.closest('[data-aicopy]')){
+        if(!out.value) out.value=aiHubPrompt('steps');
+        const done=()=>toast('اتنسخ');
+        if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done).catch(()=>{ out.select(); document.execCommand&&document.execCommand('copy'); done(); });
+        else { out.select(); try{ document.execCommand('copy'); }catch(_e){} done(); }
+        return;
+      }
+    };
+  });
+  return html;
+}
+
 /* ---- view-more.js ---- */
 /* ================= Goals ================= */
 const GOAL_TYPES=['دراسي','تعليمي','مهني','شخصي','صحي','مالي','ديني'];
@@ -17324,10 +17447,12 @@ const WORLDS = [
   {k:'ai', sh:'الذكاء', n:'مركز الذكاء الاصطناعي', en:'AI CENTER', ic:'✨', c:'#f0abfc', c2:'#c084fc', tag:'مركز ذكاء',
    desc:'مساعد بيربط عوالمك ويساعدك تخطط وتحلل من بياناتك المسموحة.',
    secs:[
-    ['المساعد الذكي','/ai','اسألي وخططي'],
-    ['مركز الذكاء','/aicenter','صلاحيات وملخصات'],
-    ['المرآة','/mirror','تحليل شخصي'],
-    ['عقل أمووول','/brain','طبقة معرفة محلية']
+    ['مركز الذكاء','/ai','خطة النهاردة وتحليل وبرومبت'],
+    ['أدوات وبرومبتات','/ai/tools','تلخيص وشرح وأسئلة'],
+    ['أوامر سريعة','/aicenter','كلامك يتحوّل مهام'],
+    ['عقل أمووول','/brain','تحليل أعمق للأرقام'],
+    ['مستشار الأكاديمية','/advisor','خطة مادة أو كورس'],
+    ['المرآة','/mirror','قراءة صادقة لأسبوعك']
    ]}
 ];
 function worldByKey(k){ return WORLDS.find(w=>w.k===k); }
@@ -22312,7 +22437,8 @@ function registerRoutes(){
   route('/goals', viewGoals);
   route('/rewards', viewRewards);
   route('/library', viewLibrary);
-  route('/ai', viewAI);
+  route('/ai', viewAICenter2);
+  route('/ai/tools', viewAI);
   route('/reports', viewReports);
   route('/journey', viewJourney);
   route('/smart', viewSmart);
