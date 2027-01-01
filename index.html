@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101011349">
+<meta name="amool-build" content="20270101013615">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3672,11 +3672,22 @@ function formModal({title, fields, values, submit, submitLabel, extra}){
       if(f.type==='number') v = v===''? null : Number(v);
       data[f.k]=v;
     });
-    if(submit(data)!==false) closeModal(m);
+    if(submit(data)!==false){ try{ if(m.__clearDraft) m.__clearDraft(); }catch(e){} closeModal(m); }
   };
   q('[data-ok]',m).onclick=ok;
   form.addEventListener('submit',e=>{e.preventDefault();ok();});
   form.addEventListener('keydown',e=>{ if(e.key==='Enter' && e.target.tagName!=='TEXTAREA'){ e.preventDefault(); ok(); }});
+  /* مسودة تلقائية: أي حاجة بتتكتب في الفورم بتتحفظ، ولو قفلتي وفتحتي تاني بترجع */
+  const dk='draft:'+(title||'');
+  try{
+    S.drafts=S.drafts||{};
+    const dr=S.drafts[dk];
+    if(dr && typeof dr==='object'){ fields.forEach(f=>{ const el=form.querySelector(`[name="${f.k}"]`); if(el && dr[f.k]!==undefined && !values[f.k]) el.value=dr[f.k]; }); }
+    const grab=()=>{ const o={}; fields.forEach(f=>{ const el=form.querySelector(`[name="${f.k}"]`); if(el) o[f.k]=el.value; }); S.drafts[dk]=o; save(); };
+    form.addEventListener('input',grab);
+    form.addEventListener('change',grab);
+    m.__clearDraft=()=>{ try{ delete S.drafts[dk]; save(); }catch(e){} };
+  }catch(e){}
   const first=form.querySelector('input,textarea,select'); if(first) setTimeout(()=>first.focus(),120);
   return m;
 }
@@ -19977,6 +19988,8 @@ async function boot(){
     else { const co4=S.settings.cards.order||[]; const ti=co4.indexOf('tree'), hi2=co4.indexOf('hero');
       if(ti>hi2+1 || ti<0){ const nx4=co4.filter(k=>k!=='tree'); nx4.splice(hi2+1,0,'tree'); S.settings.cards.order=nx4; save(); } }
   }catch(e){}
+  /* حفظ تلقائي كل دقيقة: أي تعديل لسه مااتحفظش بيتحفظ لوحده */
+  setInterval(()=>{ try{ if(typeof _dirty!=='undefined' && _dirty) save(true); }catch(e){} },60000);
   registerRoutes();
   window.addEventListener('hashchange', ()=>{ try{ sfx('nav'); }catch(e){} });
   if(!S.settings.onboarded && !location.hash.includes('onboard')) { render(); openOnboarding(); }
