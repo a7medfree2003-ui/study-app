@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202701010031">
+<meta name="amool-build" content="20270101003332">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -9177,6 +9177,72 @@ function viewAccounts(){
    : `<div class="dg-empty"><span>🗂️</span><b>لسه مفيش حسابات</b><p>سجّلي المنصات اللي عندك عليها حساب: الاسم، البريد، ورابط الدخول — واسم العنصر في مدير كلمات المرور.</p><button class="btn pri" data-dgaadd>+ حساب</button></div>`}
   <p class="tiny mut" style="margin:10px 4px 0">الحذف هنا بيشيل السجل من الدليل بس — مش بيقفل حسابك في المنصة.</p>`;
 }
+/* ---------- المرحلة ٤: الاشتراكات والخدمات ---------- */
+const DIGI_SUBSTATUS=[{k:'active',n:'شغال',c:'#2ee6c4'},{k:'trial',n:'تجربة',c:'#7dd3fc'},{k:'paused',n:'موقوف',c:'#ffd479'},{k:'ended',n:'خلص',c:'#918aa8'}];
+let DIGI_UB='all', DIGI_UQ='';
+function digiSubs(){ if(!Array.isArray(S.digiSubs)) S.digiSubs=[]; return S.digiSubs; }
+function digiSubStatus(k){ return DIGI_SUBSTATUS.find(x=>x.k===k)||DIGI_SUBSTATUS[0]; }
+function digiMonthly(x){ const c=+x.cost||0; const cy=x.cycle||'month';
+  if(cy==='year') return c/12; if(cy==='once') return 0; return c; }
+function digiSubLeft(x){ return x.renew? diffDays(todayISO(), x.renew) : null; }
+function digiSubFiltered(){
+  let arr=digiSubs();
+  if(DIGI_UB!=='all') arr=arr.filter(x=>(x.status||'active')===DIGI_UB);
+  if(DIGI_UQ){ const q=DIGI_UQ.toLowerCase();
+    arr=arr.filter(x=>((x.name||'')+' '+(x.email||'')+' '+(x.notes||'')).toLowerCase().includes(q)); }
+  return arr.slice().sort((a,b)=>{ const la=digiSubLeft(a), lb=digiSubLeft(b);
+    if(la===null && lb===null) return 0; if(la===null) return 1; if(lb===null) return -1; return la-lb; });
+}
+function digiSubModal(sub){
+  const isNew=!sub; sub=sub||{};
+  formModal({title:isNew?'اشتراك جديد':'تعديل الاشتراك', fields:[
+    {k:'name',label:'اسم الخدمة'},
+    {k:'plan',label:'نوع الاشتراك',ph:'شهري / سنوي / طالب'},
+    {k:'cost',label:'التكلفة',type:'number',min:0},
+    {k:'cycle',label:'دورة الدفع',type:'select',options:[{v:'month',n:'شهري'},{v:'year',n:'سنوي'},{v:'once',n:'مرة واحدة'}]},
+    {k:'renew',label:'موعد التجديد',type:'date'},
+    {k:'email',label:'البريد المرتبط'},
+    {k:'url',label:'رابط إدارة الاشتراك'},
+    {k:'status',label:'الحالة',type:'select',options:DIGI_SUBSTATUS.map(x=>({v:x.k,n:x.n}))},
+    {k:'remind',label:'تنبيه قبل التجديد (أيام)',type:'number',min:0},
+    {k:'notes',label:'ملاحظات',type:'textarea'}
+  ], values:{name:sub.name||'',plan:sub.plan||'',cost:sub.cost||'',cycle:sub.cycle||'month',renew:sub.renew||'',email:sub.email||'',url:sub.url||'',status:sub.status||'active',remind:sub.remind||7,notes:sub.notes||''},
+  submit:d=>{ if(!d.name) return false;
+    const item={id:sub.id||uid(),name:d.name.trim(),plan:(d.plan||'').trim(),cost:+d.cost||0,cycle:d.cycle||'month',renew:d.renew||'',email:(d.email||'').trim(),
+      url:(d.url||'').trim(),status:d.status||'active',remind:Math.max(0,+d.remind||0),notes:(d.notes||'').trim(),added:sub.added||todayISO()};
+    const arr=digiSubs();
+    if(isNew) arr.unshift(item); else { const i=arr.findIndex(x=>x.id===sub.id); if(i>=0) arr[i]=Object.assign(arr[i],item); }
+    S.digiSubs=arr; save(); render(); toast('اتحفظ'); }});
+}
+function viewSubs(){
+  const all=digiSubs(), arr=digiSubFiltered();
+  const active=all.filter(x=>(x.status||'active')==='active');
+  const monthly=Math.round(active.reduce((t,x)=>t+digiMonthly(x),0));
+  const soon=all.filter(x=>{ const l=digiSubLeft(x); return l!==null && l>=0 && l<=(+x.remind||7); });
+  const ended=all.filter(x=>(x.status||'active')==='ended');
+  return `<div class="dg-head" style="background:linear-gradient(135deg,rgba(255,179,92,.16),rgba(124,107,255,.12));border-color:rgba(255,179,92,.3)">
+      <span class="dg-tag">DIGITAL WORLD · المرحلة ٤</span><h1>الاشتراكات والخدمات</h1>
+      <p>بتدفعي إيه كل شهر، وإمتى بيتجدد.</p></div>
+  <div class="dg-stats"><div><b>${arNum(active.length)}</b><s>شغال</s></div>
+    <div><b>${arNum(monthly)}</b><s>≈ ج/شهر</s></div>
+    <div><b>${arNum(soon.length)}</b><s>قرب يتجدد</s></div>
+    <div><b>${arNum(ended.length)}</b><s>خلص</s></div></div>
+  ${soon.length? `<div class="dg-warn">⏳ ${soon.map(x=>esc(x.name)+' ('+(digiSubLeft(x)===0?'النهاردة':'باقي '+arNum(digiSubLeft(x))+' يوم')+')').join(' · ')}</div>`:''}
+  <div class="dg-quick"><input class="inp grow" id="dgUQ" placeholder="دوّري في الاشتراكات…" value="${esc(DIGI_UQ)}"><button class="btn pri" data-dgsubadd>+ اشتراك</button></div>
+  <div class="dg-bar"><div class="dg-chips">${[['all','الكل'],...DIGI_SUBSTATUS.map(x=>[x.k,x.n])].map(([k,n])=>`<button class="dg-f ${DIGI_UB===k?'on':''}" data-dgub="${k}">${n}</button>`).join('')}</div></div>
+  ${arr.length? `<div class="dg-list">${arr.map(x=>{ const st=digiSubStatus(x.status); const l=digiSubLeft(x);
+    return `<div class="dg-row dg-acc">
+      <div class="dg-rb"><b>${esc(x.name)}</b>
+        <s>${x.plan? esc(x.plan)+' · ':''}${x.cost? arNum(x.cost)+' ج '+({month:'/شهر',year:'/سنة',once:'مرة'}[x.cycle||'month'])+' · ':''}${x.renew? 'يتجدد '+esc(fmtD(x.renew)):'بدون تاريخ'}</s>
+        <span class="dg-mini2">${x.email? esc(x.email):'بدون بريد'}${l!==null? (l<0? ' · فات':(l===0?' · النهاردة':' · باقي '+arNum(l)+' يوم')):''}</span></div>
+      <span class="dg-st" style="background:${st.c}22;color:${st.c}" data-dgubstatus="${x.id}">${st.n}</span>
+      ${x.url? `<a class="dg-a" href="${esc(x.url)}" target="_blank" rel="noopener">إدارة</a>`:''}
+      <button class="dg-a" data-dgsubedit="${x.id}">تعديل</button>
+      <button class="dg-a danger" data-dgsubdel="${x.id}">حذف</button>
+    </div>`; }).join('')}</div>`
+   : `<div class="dg-empty"><span>💳</span><b>لسه مفيش اشتراكات</b><p>ضيفي الخدمات اللي بتدفعي فيها: السعر، موعد التجديد، والبريد المرتبط.</p><button class="btn pri" data-dgsubadd>+ اشتراك</button></div>`}
+  <p class="tiny mut" style="margin:10px 4px 0">الإجمالي بيحوّل السنوي لنسبة شهرية (تقديري). تنبيه التجديد ظاهر هنا جوه التطبيق — مش إشعار على الموبايل (ده محتاج صلاحية إشعارات).</p>`;
+}
 function viewDigital(){
   digiGroups();
   const links=digiLinks().map(digiEnsure), shown=digiFiltered();
@@ -9203,9 +9269,10 @@ function viewDigital(){
       <a class="dg-a" href="${esc(l.url)}" target="_blank" rel="noopener">فتح</a>
       <button class="dg-a" data-dgedit="${l.id}">تعديل</button>
     </div>`; };
-  const TABS=`<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button><button class="${DIGI_TAB==='accounts'?'on':''}" data-dgtab="accounts">📁 الحسابات</button></div>`;
+  const TABS=`<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button><button class="${DIGI_TAB==='accounts'?'on':''}" data-dgtab="accounts">📁 الحسابات</button><button class="${DIGI_TAB==='subs'?'on':''}" data-dgtab="subs">💳 الاشتراكات</button></div>`;
   if(DIGI_TAB==='sources') return TABS + viewSources();
   if(DIGI_TAB==='accounts') return TABS + viewAccounts();
+  if(DIGI_TAB==='subs') return TABS + viewSubs();
   return TABS + `<div class="dg-head"><span class="dg-tag">DIGITAL WORLD · المرحلة ١</span>
       <h1>خزنة الروابط</h1>
       <p>كل روابطك في مكان واحد — بمجموعاتها وحالتها. نفس مكتبتك الموجودة، بس منظّمة.</p></div>
@@ -9255,6 +9322,7 @@ function digiHandlers(){
   const view=q('#view'); if(!view || view.__dgBound) return; view.__dgBound=true;
   const qEl=()=>document.getElementById('dgQ');
   view.addEventListener('input',e=>{ if(e.target.id==='dgQ'){ DIGI_Q=e.target.value; render(); const el=qEl(); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } }
+    if(e.target.id==='dgUQ'){ DIGI_UQ=e.target.value; render(); const el4=document.getElementById('dgUQ'); if(el4){ el4.focus(); el4.setSelectionRange(el4.value.length,el4.value.length); } }
     if(e.target.id==='dgAQ'){ DIGI_AQ=e.target.value; render(); const el3=document.getElementById('dgAQ'); if(el3){ el3.focus(); el3.setSelectionRange(el3.value.length,el3.value.length); } }
     if(e.target.id==='dgSQ'){ DIGI_SQ=e.target.value; render(); const el2=document.getElementById('dgSQ'); if(el2){ el2.focus(); el2.setSelectionRange(el2.value.length,el2.value.length); } } });
   view.addEventListener('click',e=>{
@@ -9263,6 +9331,12 @@ function digiHandlers(){
     const sf=t.closest('[data-dgsf]'); if(sf){ DIGI_SF=sf.dataset.dgsf; render(); return; }
     if(t.closest('[data-dgsadd]')){ digiSrcModal(null); return; }
     const af=t.closest('[data-dgaf]'); if(af){ DIGI_AF=af.dataset.dgaf; render(); return; }
+    const ub=t.closest('[data-dgub]'); if(ub){ DIGI_UB=ub.dataset.dgub; render(); return; }
+    if(t.closest('[data-dgsubadd]')){ digiSubModal(null); return; }
+    const ue=t.closest('[data-dgsubedit]'); if(ue){ const x=digiSubs().find(v=>v.id===ue.dataset.dgsubedit); if(x) digiSubModal(x); return; }
+    const ust=t.closest('[data-dgubstatus]'); if(ust){ const arr2=digiSubs(); const x=arr2.find(v=>v.id===ust.dataset.dgubstatus);
+      if(x){ const i=DIGI_SUBSTATUS.findIndex(v=>v.k===(x.status||'active')); x.status=DIGI_SUBSTATUS[(i+1)%DIGI_SUBSTATUS.length].k; S.digiSubs=arr2; save(); render(); } return; }
+    const ud=t.closest('[data-dgsubdel]'); if(ud){ const id=ud.dataset.dgsubdel; S.digiSubs=digiSubs().filter(v=>v.id!==id); save(); render(); toast('اتمسح'); return; }
     if(t.closest('[data-dgaadd]')){ digiAccModal(null); return; }
     const ae=t.closest('[data-dgaedit]'); if(ae){ const a=digiAccounts().find(v=>v.id===ae.dataset.dgaedit); if(a) digiAccModal(a); return; }
     const ast=t.closest('[data-dgastatus]'); if(ast){ const arr=digiAccounts(); const a=arr.find(v=>v.id===ast.dataset.dgastatus);
