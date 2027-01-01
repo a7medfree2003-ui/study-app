@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101164723">
+<meta name="amool-build" content="20270101195150">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3414,6 +3414,108 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 .wd-sum span{font-size:.64em;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.07);
   border:1px solid var(--line-2);color:var(--txt-2)}
 [data-theme="light"] .wd-sum span{background:rgba(255,255,255,.75)}
+
+/* ================= المرحلة ٧: التلميع والهوية ================= */
+:root{
+  --r-md:20px; --r-lg:26px;
+  --sp-1:8px; --sp-2:12px; --sp-3:16px; --sp-4:22px; --sp-5:30px;
+  --shadow:0 10px 30px -18px rgba(0,0,0,.55);
+  --t:.22s cubic-bezier(.2,.8,.2,1);
+}
+/* إيقاع المسافات والتنفّس */
+.wrap{padding-inline:16px;padding-bottom:140px}
+.page>*+*{margin-top:0}
+.h1{font-size:1.62em;line-height:1.25;letter-spacing:-.5px;margin:2px 0 6px}
+.sub{margin:0 0 16px;line-height:1.7}
+.sec-head{margin:26px 0 12px;align-items:baseline;gap:10px}
+.sec-head h2{font-size:1.02em;letter-spacing:-.2px}
+.sec-head+.card,.sec-head+.grid,.sec-head+.ad-subj-grid,.sec-head+.ad-quick,.sec-head+.ad-rows{margin-top:0}
+.card{padding:18px;border-radius:var(--r-md);box-shadow:var(--shadow)}
+.card.pad0{padding:0}
+.card+.card{margin-top:14px}
+.grid{gap:14px}
+.list .item{padding-block:12px}
+.chips{gap:8px}
+.chip{padding:6px 11px}
+/* الأزرار: مساحة لمس مريحة على الموبايل */
+.btn{min-height:44px;padding:11px 18px;border-radius:14px;transition:transform var(--t),background var(--t),border-color var(--t),opacity var(--t)}
+.btn:active{transform:scale(.975)}
+.btn.sm{min-height:38px;padding:8px 13px;border-radius:12px}
+.icon-btn{min-width:40px;min-height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
+.fab{width:58px;height:58px;box-shadow:0 14px 30px -12px rgba(124,107,255,.65)}
+/* تناسق الكروت والحدود */
+.card,.stat,.ad-tile,.ad-q,.wd-card,.h2-card{transition:border-color var(--t),transform var(--t),box-shadow var(--t)}
+.card.tap:active,.wd-card:active,.ad-q:active,.ad-sc:active{transform:scale(.99)}
+a.card:hover,.card.tap:hover,.wd-card:hover{border-color:var(--line-2)}
+/* انتقالات ناعمة بين الصفحات */
+.page{animation:pgFade .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes pgFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#view.leaving{opacity:.5;transition:opacity .12s linear}
+@media (prefers-reduced-motion:reduce){ .page{animation:none} .btn:active{transform:none} }
+/* الهيدر ماياكلش المحتوى */
+.wrap{padding-top:4px}
+.topbar,.hdr{backdrop-filter:saturate(140%) blur(10px)}
+#view{padding-top:2px}
+/* الموبايل أولًا */
+@media (max-width:420px){
+  .h1{font-size:1.45em}
+  .card{padding:15px}
+  .sec-head{margin:22px 0 10px}
+  .grid.g2{gap:10px}
+  .stat{padding:13px 10px}
+  .ad-hero{padding:15px 14px 13px}
+  .ad-tiles{grid-template-columns:repeat(2,1fr)}
+  .wrap{padding-inline:14px;padding-bottom:150px}
+  .btn{font-size:.92em}
+}
+/* اللايت مود: تباين مقروء في كل العوالم */
+[data-theme="light"]{--mut:#5c5578}
+[data-theme="light"] .sub,[data-theme="light"] .tiny,[data-theme="light"] .d{color:#5c5578}
+[data-theme="light"] .ad-hero{background:linear-gradient(155deg,rgba(125,211,252,.22),rgba(255,255,255,.6) 60%,rgba(167,139,250,.14));border-color:rgba(56,189,248,.35)}
+[data-theme="light"] .ad-tile b,[data-theme="light"] .ad-kv,[data-theme="light"] .ad-h1,[data-theme="light"] .h2-acad-t{color:#0f172a}
+[data-theme="light"] .ad-tile s,[data-theme="light"] .ad-kt,[data-theme="light"] .ad-sub{color:#4a5568}
+[data-theme="light"] .ad-wd b{color:#0f172a}
+[data-theme="light"] .ad-wd s,[data-theme="light"] .ad-wd em{color:#5c5578}
+[data-theme="light"] .wd-card em{color:#4a5568}
+[data-theme="light"] .wd-card b{color:#0f172a}
+[data-theme="light"] .wd-hero p,[data-theme="light"] .wd-kick{color:#3b3453}
+[data-theme="light"] .chip{background:rgba(27,22,48,.06);color:#3b3453;border-color:rgba(27,22,48,.14)}
+[data-theme="light"] .chip.ok{background:rgba(22,163,74,.12);color:#166534;border-color:rgba(22,163,74,.28)}
+[data-theme="light"] .chip.warn{background:rgba(180,83,9,.12);color:#92400e;border-color:rgba(180,83,9,.28)}
+[data-theme="light"] .chip.bad{background:rgba(190,18,60,.10);color:#9f1239;border-color:rgba(190,18,60,.26)}
+[data-theme="light"] .chip.pri,[data-theme="light"] .chip.info{background:rgba(79,70,229,.10);color:#3730a3;border-color:rgba(79,70,229,.25)}
+[data-theme="light"] .ad-crumb,[data-theme="light"] .ad-crumb a{color:#4a5568}
+[data-theme="light"] .crs-ans{background:rgba(3,105,161,.08);color:#0f172a}
+[data-theme="light"] .ad-tile{background:#fff;border-color:rgba(27,22,48,.10)}
+[data-theme="light"] .ad-wd{background:#fff}
+[data-theme="light"] .ad-cd{background:#fff}
+[data-theme="light"] .ad-q{background:#fff}
+/* اللايت مود: أسطح العوالم والكروت */
+[data-theme="light"] .wds-chip{background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--wc) 14%,#fff));
+  color:#1b1630;border-color:color-mix(in srgb,var(--wc) 48%,transparent);
+  box-shadow:0 10px 20px -16px rgba(27,22,48,.5)}
+[data-theme="light"] .wds-chip span{color:#1b1630}
+[data-theme="light"] .wd-card{background:#fff;border-color:rgba(27,22,48,.10)}
+[data-theme="light"] .wd-back{color:#4a5568}
+[data-theme="light"] .card{box-shadow:0 10px 26px -20px rgba(27,22,48,.5)}
+[data-theme="light"] .h2-hc{color:#3b3453;background:rgba(255,255,255,.85);border-color:rgba(27,22,48,.12)}
+[data-theme="light"] .h2-acad-chip{color:#3b3453}
+[data-theme="light"] .ad-kv span,[data-theme="light"] .ad-tile s{color:#4a5568}
+[data-theme="light"] .stat .n{color:#0f172a}
+[data-theme="light"] .list .d,[data-theme="light"] .item .d{color:#5c5578}
+/* اللايت مود: نصوص الأزرار السريعة والشرائط */
+[data-theme="light"] .h2-q s{color:#3b3453}
+[data-theme="light"] .h2-qic{color:#0b1017}
+[data-theme="light"] .h2-acad-links a{color:#0b4a6f;background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.35)}
+[data-theme="light"] .h2-acad-s,[data-theme="light"] .h2-chead a{color:#4a5568}
+[data-theme="light"] .nav-in{background:linear-gradient(180deg,#fff 0%,#f4f1fb 100%);border-color:rgba(27,22,48,.16);
+  box-shadow:0 14px 30px -18px rgba(27,22,48,.45),inset 0 1px 0 #fff}
+[data-theme="light"] .nav a{color:#3b3453}
+[data-theme="light"] .nav a .nv-ic{color:#4a5568}
+[data-theme="light"] .nav a.on{color:#7a4f00}
+[data-theme="light"] .nav a.on .nv-ic{background:#f6d98a;color:#1b1630}
+[data-theme="light"] .nav a.nv-more .nv-ic{background:#f6d98a;color:#1b1630!important;box-shadow:inset 0 0 0 2.5px #fff}
+[data-theme="light"] .nav a+a::before{background:rgba(27,22,48,.10)}
 
 </style>
 </head>
