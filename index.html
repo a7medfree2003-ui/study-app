@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202701010030">
+<meta name="amool-build" content="202701010031">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2888,6 +2888,44 @@ body.printing .print-sheet{display:block}
 .dg-acc .dg-rb s{white-space:normal}
 .dg-mini2{display:block;font-size:.66em;color:#9b8cff;margin-top:3px}
 
+/* ===== هوية كل عالم: بالِت + أيقونة + عمق + مايكرو-أنيميشن ===== */
+#view.th-digital{--pri:#5ff0d4;--pri-2:#7c6bff;--w-th:1}
+#view.th-glow{--pri:#ffb35c;--pri-2:#2ee6c4;--w-th:1}
+#view.th-calm{--pri:#a78bfa;--pri-2:#7dd3fc;--w-th:1}
+#view.th-indigo{--pri:#8b93ff;--pri-2:#5ff0d4;--w-th:1}
+#view.th-spirit{--pri:#e9c46a;--pri-2:#2ee6c4;--w-th:1}
+
+/* عمق 3D خفيف: طبقات بظل ناعم وحدود متدرجة */
+#view.th-digital .card,#view.th-glow .card,#view.th-calm .card,#view.th-indigo .card{
+  position:relative;
+  box-shadow:0 10px 26px rgba(4,6,18,.42), 0 1px 0 rgba(255,255,255,.05) inset;
+  border-color:color-mix(in srgb, var(--pri) 22%, var(--line));
+  transform:translateZ(0);
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+#view.th-digital .card:active,#view.th-glow .card:active,#view.th-calm .card:active,#view.th-indigo .card:active{
+  transform:translateY(-1px) scale(.997);
+  box-shadow:0 14px 30px rgba(4,6,18,.5), 0 0 0 1px color-mix(in srgb, var(--pri) 30%, transparent);
+}
+/* توهج علوي مميز لكل عالم */
+#view.th-digital::before,#view.th-glow::before,#view.th-calm::before,#view.th-indigo::before{
+  content:'';position:absolute;inset-inline:0;top:0;height:180px;pointer-events:none;z-index:0;
+  background:radial-gradient(120% 100% at 50% 0%, color-mix(in srgb,var(--pri) 16%, transparent), transparent 70%);
+  opacity:.9;
+}
+#view{position:relative}
+#view>*{position:relative;z-index:1}
+
+@media (prefers-reduced-motion: no-preference){
+  #view.th-digital .card,#view.th-glow .card,#view.th-calm .card,#view.th-indigo .card{animation:w-rise .32s ease both}
+  #view.th-digital .card:nth-child(2){animation-delay:.03s}
+  #view.th-digital .card:nth-child(3){animation-delay:.06s}
+  #view.th-calm .card:nth-child(2){animation-delay:.04s}
+  #view.th-glow .card:nth-child(2){animation-delay:.04s}
+  @keyframes w-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+}
+body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!important;transition:none!important}
+
 </style>
 </head>
 <body>
@@ -2933,6 +2971,7 @@ const DEFAULT_STATE = () => ({
     pomodoro:{work:25,short:5,long:15,rounds:4,sound:true},
     city:'القاهرة', lat:30.0444, lng:31.2357, method:'egypt', reduceMotion:false,
     waterGoal:2000, sleepGoal:8, onboarded:false, lock:null,
+    sectionThemes:true, sfx:false,
     cards:{order:['hero','setup','today','study','subjects','deadlines','habits','spirit','money','health','xp','alerts','ai'],hidden:['mood']}
   },
   subjects:[], tasks:[], lists:[], habits:[], sessions:[], schedule:[],
@@ -3627,7 +3666,9 @@ const SECTION_TH={
   academy:'ios', study:'ios', plan:'ios', spaced:'ios', selftest:'ios', grades:'ios', review:'ios', quiz:'ios',
   tasks:'play', calendar:'corp', finance:'corp', wardrobe:'cream', kitchen:'kraft', spirit:'spirit',
   memories:'cream', afterexam:'play',
-  universe:'uni', life:'uni', os:'noir'
+  universe:'uni', life:'uni', os:'noir',
+  habits:'glow', care:'glow', mind:'calm', courses:'indigo', projects:'uni',
+  digital:'digital', reports:'corp', dash:'corp', today:'noir', insight:'glass'
 };
 function sectionThemesOn(){ try{ return !!(S && S.settings && S.settings.sectionThemes); }catch(e){ return false; } }
 function themeFor(raw){
@@ -3758,7 +3799,7 @@ function dowAr(d){ return DAYS[parseISO(d).getDay()]; }
 /* ---- ui-sound.js ---- */
 /* ===== مؤثرات صوتية خفيفة (WebAudio — مفيش ملفات) ===== */
 let _sfxCtx=null;
-function sfxOn(){ return !(S && S.settings && S.settings.sfx===false); }
+function sfxOn(){ try{ return !!(S && S.settings && S.settings.sfx===true); }catch(e){ return false; } }
 function sfx(kind){
   if(!sfxOn()) return;
   try{
@@ -3777,10 +3818,10 @@ function sfx(kind){
   }catch(e){}
 }
 function sfxToggle(){
-  S.settings.sfx = (S.settings.sfx===false);
+  S.settings.sfx = (S.settings.sfx!==true);
   save(); render();
-  toast(S.settings.sfx===false? 'الصوت اتقفل':'الصوت اتفتح');
-  if(S.settings.sfx!==false) sfx('ok');
+  toast(S.settings.sfx===true? 'الصوت اتفتح — هتسمعيه بعد أول لمسة':'الصوت اتقفل');
+  if(S.settings.sfx===true) sfx('ok');
 }
 
 /* ---- ui-hub.js ---- */
