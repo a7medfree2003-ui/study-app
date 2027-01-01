@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101015832">
+<meta name="amool-build" content="20270101020623">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -11451,6 +11451,9 @@ function viewSettings(){
 
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>النسخ الاحتياطي</h2></div>
     <p class="small mut" style="margin:0 0 10px">صدّري ملف فيه كل بياناتك، واستورديه على أي جهاز.</p>
+    <div class="row between" style="margin-bottom:10px"><div><div class="small">نسخة احتياطية أسبوعية</div>
+      <div class="tiny mut">تنزل لوحدها مرة كل أسبوع لما تفتحي التطبيق${S.settings.lastAutoBackup? ' · آخر مرة: '+esc(new Date(S.settings.lastAutoBackup).toLocaleDateString('ar-EG')):''}</div></div>
+      <button class="switch ${s.autoBackup!==false?'on':''}" data-autobackup></button></div>
     <div class="row" style="gap:8px;margin-bottom:8px"><button class="btn grow" data-export>${icon('download')} بيانات بس</button>
       <button class="btn grow" data-exportphotos>${icon('download')} بيانات + صور</button></div>
     <button class="btn block" data-import>${icon('upload')} استيراد نسخة</button>
@@ -11507,6 +11510,7 @@ function settingsClick(e){
       S.settings.cards.hidden = h.includes(k)? h.filter(x=>x!==k) : h.concat(k); save(); render(); return; }
     const pm=e.target.closest('[data-pdfmode]'); if(pm){ S.settings.pdfMode=pm.dataset.pdfmode; save(); render(); toast('اتحفظ'); return; }
     if(e.target.closest('[data-aikey2]')){ aiSettings(); return; }
+    if(e.target.closest('[data-autobackup]')){ S.settings.autoBackup = (S.settings.autoBackup===false); save(); render(); toast(S.settings.autoBackup===false?'النسخة التلقائية اتقفلت':'النسخة التلقائية اتفتحت — مرة كل أسبوع'); return; }
     if(e.target.closest('[data-export]')){ exportData(false); return; }
     if(e.target.closest('[data-exportphotos]')){ exportData(true); return; }
     if(e.target.closest('[data-import]')){ importData(); return; }
@@ -20105,6 +20109,17 @@ async function boot(){
   else render();
   checkLock();
   setTimeout(()=>{ try{ if(S.settings.onboarded) showDailyMessage(); }catch(e){} }, 1200);
+  /* نسخة احتياطية أسبوعية تلقائية — مرة كل ٧ أيام لما تفتح التطبيق */
+  setTimeout(()=>{ try{
+    if(!S.settings.onboarded) return;
+    if(S.settings.autoBackup===false) return;
+    const last=S.settings.lastAutoBackup||0;
+    if(Date.now()-last < 7*86400000) return;
+    const hasData=(S.tasks||[]).length || (S.notes||[]).length || (S.habits||[]).length || (S.subjects||[]).some(x=>(x.units||[]).length);
+    if(!hasData) return;
+    S.settings.lastAutoBackup=Date.now(); save(true);
+    if(typeof exportData==='function'){ exportData(false); toast('نسخة احتياطية أسبوعية اتنزّلت على جهازك — احفظيها في مكان آمن'); }
+  }catch(e){} }, 4500);
   /* تنبيه المتأخر — مرة واحدة في اليوم، جوه التطبيق بس */
   setTimeout(()=>{ try{
     if(!S.settings.onboarded) return;
