@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101123518">
+<meta name="amool-build" content="20270101124925">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3222,6 +3222,40 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
   padding:12px 18px;border-radius:999px;border:1px solid rgba(94,234,212,.42);
   background:linear-gradient(140deg,#5eead4,#38bdf8);color:#062018;font-weight:700;box-shadow:0 10px 24px rgba(94,234,212,.22)}
 
+/* ===== عالم البحث — هوية خاصة ===== */
+.rs-wrap{--rs-1:#a3e635;--rs-2:#34d399;position:relative}
+.rs-hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;margin-bottom:14px;
+  background:linear-gradient(150deg,#101a10,#0a0f0c 60%,#0d1712);border:1px solid rgba(163,230,53,.20)}
+.rs-glow{position:absolute;inset:-45% -15% auto auto;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(163,230,53,.22),transparent 65%);filter:blur(4px)}
+.rs-kick{font-size:11px;letter-spacing:2px;color:#d9f99d;opacity:.9}
+.rs-hero h1{font-size:1.5em;margin:6px 0 4px}
+.rs-hero p{font-size:.85em;color:#c3d3c6}
+.rs-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.rs-tabs button{flex:1;min-width:88px;padding:9px 10px;border-radius:14px;border:1px solid rgba(163,230,53,.22);
+  background:rgba(163,230,53,.06);color:#e8fbd0;font-size:.82em}
+.rs-tabs button.on{background:linear-gradient(140deg,rgba(163,230,53,.26),rgba(52,211,153,.20));border-color:rgba(163,230,53,.5);color:#fff}
+.rs-card{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);
+  border-radius:18px;padding:12px;margin-bottom:12px}
+.rs-chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.9em}
+.rs-count{font-size:.75em;background:rgba(163,230,53,.18);color:#eaffc4;border-radius:999px;padding:2px 9px}
+.rs-row{display:flex;align-items:flex-start;gap:8px;padding:9px;border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:8px}
+.rs-row.done{opacity:.6}
+.rs-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rs-rb b{font-size:.86em}
+.rs-rb s{text-decoration:none;font-size:.74em;color:#a8bfae;word-break:break-word}
+.rs-tick{border:none;background:transparent;font-size:1em;padding:2px}
+.rs-x{border:none;background:transparent;color:#8fa39a;font-size:1em;padding:2px 4px}
+.rs-sep{font-size:.72em;color:#9fb8a5;margin:8px 0 6px}
+.rs-note{font-size:.74em;color:#a8bfae;margin:6px 0 0}
+.rs-empty{text-align:center;padding:22px 10px;color:#a8bfae}
+.rs-empty span{font-size:30px;display:block;margin-bottom:8px}
+.rs-fab{position:fixed;inset-inline-end:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;
+  padding:12px 18px;border-radius:999px;border:1px solid rgba(163,230,53,.42);
+  background:linear-gradient(140deg,#a3e635,#34d399);color:#0a1a0c;font-weight:700;box-shadow:0 10px 24px rgba(163,230,53,.22)}
+
+.rs-box{display:inline-block;width:16px;height:16px;border-radius:5px;border:2px solid rgba(163,230,53,.55);vertical-align:middle}
+
 </style>
 </head>
 <body>
@@ -3279,6 +3313,7 @@ const DEFAULT_STATE = () => ({
   beauty:{hair:[]},
   inner:{energy:[],bounds:[],lessons:[]},
   career:{skills:[],opps:[],plan:[]},
+  research:{questions:[],sources:[],notes:[]},
   fitness:{plans:[],logs:[],meals:[],weight:[]},
   spirit:{prayers:{},wird:[],khatma:{pages:604,read:0,start:null,days:30},adhkar:{},qiyam:[],duha:[],fast:[],duas:[],qada:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}},
   finance:{accounts:[],tx:[],budgets:[],savings:[],debts:[]},
@@ -3749,6 +3784,7 @@ const SECTIONS = [
   {k:'beauty', n:'الجمال والعناية',        ic:'wHealth',  r:'/beauty'},
   {k:'inner',  n:'الحياة الداخلية',        ic:'heart',    r:'/inner'},
   {k:'career', n:'العالم المهني',          ic:'target',   r:'/career'},
+  {k:'research', n:'عالم البحث',            ic:'search',   r:'/research'},
   {k:'gallery',n:'الصور والمعرض',         ic:'image',    r:'/gallery'},
   {k:'journal',n:'اليوميات والمشاعر',     ic:'journal',  r:'/journal'},
   {k:'health',n:'الصحة والعناية',         ic:'wHealth',  r:'/health'},
@@ -16378,6 +16414,93 @@ function careerHandlers(){
   };
 }
 
+/* ---- view-research.js ---- */
+/* ================= عالم البحث ================= */
+/* هوية: خلفية #0a0f0c · أكسنت ليموني #a3e635 · ثانوي #34d399 · إحساس دفتر ميداني */
+function researchD(){
+  S.research = S.research || {};
+  S.research.questions = S.research.questions || [];
+  S.research.sources = S.research.sources || [];
+  S.research.notes = S.research.notes || [];
+  return S.research;
+}
+let RS_TAB='questions';
+function viewResearch(){
+  const d=researchD();
+  const open=d.questions.filter(q=>!q.done).length;
+  const tabs=[['questions','أسئلتي'],['sources','مصادر'],['notes','ملاحظات قراءة']];
+  const body = RS_TAB==='sources'? rsSourcesHTML() : RS_TAB==='notes'? rsNotesHTML() : rsQHTML();
+  return `<div class="rs-wrap">
+   <div class="rs-hero"><div class="rs-glow"></div>
+     <span class="rs-kick">RESEARCH · عالم البحث</span>
+     <h1>أبحاثي</h1>
+     <p>${arNum(open)} سؤال مفتوح · ${arNum(d.sources.length)} مصدر · ${arNum(d.notes.length)} ملاحظة</p></div>
+   <div class="rs-tabs">${tabs.map(([k,n])=>`<button class="${RS_TAB===k?'on':''}" data-rstab="${k}">${n}</button>`).join('')}</div>
+   ${body}
+  </div>`;
+}
+function rsQHTML(){
+  const arr=researchD().questions;
+  const open=arr.filter(q=>!q.done), done=arr.filter(q=>q.done);
+  const row=q=>`<div class="rs-row ${q.done?'done':''}"><button class="rs-tick" data-rstoggle="${q.id}" aria-label="تم">${q.done?'✅':'<span class="rs-box"></span>'}</button>
+      <div class="rs-rb"><b>${esc(q.text)}</b>${q.answer? `<s>الجواب: ${esc(q.answer)}</s>`:''}</div>
+      <button class="rs-x" data-rsdel="questions:${q.id}" aria-label="حذف">✕</button></div>`;
+  return `<div class="rs-card"><div class="rs-chead"><b>🔍 أسئلة عايزة أجاوبها</b><span class="rs-count">${arNum(open.length)}</span></div>
+    ${arr.length? open.map(row).join('') + (done.length? `<div class="rs-sep">اتجاوبت (${arNum(done.length)})</div>` + done.map(row).join('') : '')
+      : `<div class="rs-empty"><span>🔍</span><b>مفيش أسئلة مسجلة</b><p>أي سؤال بيجيلك في بالك اكتبيه هنا — وبعدين دوّري على مصدر وملاحظة.</p></div>`}
+  </div><button class="rs-fab" data-rsadd="questions">+ سؤال</button>`;
+}
+function rsSourcesHTML(){
+  const arr=researchD().sources;
+  return `<div class="rs-card"><div class="rs-chead"><b>📚 مصادر</b><span class="rs-count">${arNum(arr.length)}</span></div>
+    <p class="rs-note">بتكتبيها بنفسك: اسم المصدر، نوعه، والرابط. التطبيق مش بيفتح روابط ولا بيحمّل حاجة من النت.</p>
+    ${arr.length? arr.map(s=>`<div class="rs-row"><div class="rs-rb"><b>${esc(s.title)}</b>
+        <s>${esc(s.kind||'')}${s.url? ' · '+esc(s.url):''}${s.note? ' · '+esc(s.note):''}</s></div>
+        <button class="rs-x" data-rsdel="sources:${s.id}" aria-label="حذف">✕</button></div>`).join('')
+      : `<div class="rs-empty"><span>📚</span><b>مفيش مصادر</b><p>ضيفي كتاب أو صفحة أو فيديو — بالاسم والنوع.</p></div>`}
+  </div><button class="rs-fab" data-rsadd="sources">+ مصدر</button>`;
+}
+function rsNotesHTML(){
+  const arr=researchD().notes;
+  return `<div class="rs-card"><div class="rs-chead"><b>💡 ملاحظات قراءة</b><span class="rs-count">${arNum(arr.length)}</span></div>
+    ${arr.length? arr.map(n=>`<div class="rs-row"><div class="rs-rb"><b>${esc(n.title)}</b>${n.body? `<s>${esc(n.body)}</s>`:''}</div>
+        <button class="rs-x" data-rsdel="notes:${n.id}" aria-label="حذف">✕</button></div>`).join('')
+      : `<div class="rs-empty"><span>💡</span><b>مفيش ملاحظات</b><p>أهم ٣ حاجات فهمتيها من المصدر — في سطرين.</p></div>`}
+  </div><button class="rs-fab" data-rsadd="notes">+ ملاحظة</button>`;
+}
+function rsQForm(){
+  formModal({title:'سؤال بحث', submitLabel:'أضيفي',
+    fields:[{k:'text',label:'السؤال',type:'textarea',ph:'إزاي الكيمياء العضوية بتترابط؟'}],
+    submit:v=>{ if(!(v.text||'').trim()){ toast('اكتبي السؤال'); return false; }
+      researchD().questions.push({id:uid(), text:v.text.trim(), answer:'', done:false}); save(); render(); toast('اتضاف'); }});
+}
+function rsSourceForm(){
+  formModal({title:'مصدر', submitLabel:'أضيفي',
+    fields:[{k:'title',label:'اسم المصدر',ph:'كتاب الكيمياء — الفصل ٤'},
+      {k:'kind',label:'النوع',type:'select',options:[{v:'كتاب',n:'كتاب'},{v:'موقع',n:'موقع'},{v:'فيديو',n:'فيديو'},{v:'ملزمة',n:'ملزمة'},{v:'حد قالهولي',n:'حد قالهولي'}]},
+      {k:'url',label:'الرابط (اختياري)',ph:'https://…'},{k:'note',label:'ليه مفيد (اختياري)'}],
+    submit:v=>{ if(!(v.title||'').trim()){ toast('اكتبي اسم المصدر'); return false; }
+      researchD().sources.push({id:uid(), title:v.title.trim(), kind:v.kind||'', url:(v.url||'').trim(), note:(v.note||'').trim()}); save(); render(); toast('اتضاف'); }});
+}
+function rsNoteForm(){
+  formModal({title:'ملاحظة قراءة', submitLabel:'أضيفي',
+    fields:[{k:'title',label:'عنوان الملاحظة',ph:'الروابط الكيميائية'},{k:'body',label:'الملاحظة',type:'textarea',ph:'أهم ٣ حاجات…'}],
+    submit:v=>{ if(!(v.title||'').trim()){ toast('اكتبي العنوان'); return false; }
+      researchD().notes.push({id:uid(), title:v.title.trim(), body:(v.body||'').trim()}); save(); render(); toast('اتضافت'); }});
+}
+function researchHandlers(){
+  const v=q('#view'); if(!v || v.__rsBound) return; v.__rsBound=true;
+  v.onclick=e=>{
+    const tb=e.target.closest('[data-rstab]'); if(tb){ RS_TAB=tb.dataset.rstab; render(); return; }
+    const ad=e.target.closest('[data-rsadd]'); if(ad){ const k=ad.dataset.rsadd;
+      if(k==='questions') rsQForm(); else if(k==='sources') rsSourceForm(); else rsNoteForm(); return; }
+    const tg=e.target.closest('[data-rstoggle]'); if(tg){ const d=researchD(); const q0=d.questions.find(x=>x.id===tg.dataset.rstoggle);
+      if(q0){ q0.done=!q0.done; save(); render(); } return; }
+    const dl=e.target.closest('[data-rsdel]'); if(dl){ const [b,id]=dl.dataset.rsdel.split(':');
+      confirmBox('تحذفي البند؟',()=>{ const d=researchD(); d[b]=d[b].filter(x=>x.id!==id); save(); render(); toast('اتشال'); },{danger:true}); return; }
+  };
+}
+
 /* ---- core-brain.js ---- */
 /* ================= AMOL BRAIN — عقل مركزي واحد لكل الأنظمة ================= */
 /* بيجمع الأرقام من الأنظمة الموجودة كلها في مكان واحد. مفيش تخزين جديد ومفيش تكرار:
@@ -21060,6 +21183,7 @@ function registerRoutes(){
   route('/beauty', ()=>{ const h=viewBeauty(); after(()=>beautyHandlers()); return h; });
   route('/inner', ()=>{ const h=viewInner(); after(()=>innerHandlers()); return h; });
   route('/career', ()=>{ const h=viewCareer(); after(()=>careerHandlers()); return h; });
+  route('/research', ()=>{ const h=viewResearch(); after(()=>researchHandlers()); return h; });
   route('/notes/f/:fid', viewNotesFolder);
   route('/fitness', viewFitness);
   route('/spirit', viewSpirit);
