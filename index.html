@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202701010018">
+<meta name="amool-build" content="202701010020">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2819,6 +2819,55 @@ body.printing .print-sheet{display:block}
 .cw-chip2{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:.76em;
   background:rgba(124,107,255,.16);color:#c7bcff;border:1px solid rgba(124,107,255,.3)}
 .cw-chip2 button{color:#ff9cc4;font-weight:800;line-height:1}
+
+/* ===== DIGITAL WORLD — خزنة الروابط ===== */
+.dg-head{padding:18px 16px 8px;border-radius:22px;margin-bottom:12px;background:linear-gradient(135deg,rgba(124,107,255,.18),rgba(46,230,196,.10));border:1px solid rgba(124,107,255,.28)}
+.dg-tag{font-size:.62em;letter-spacing:.14em;color:#c7bcff;font-weight:800}
+.dg-head h1{margin:6px 0 4px;font-size:1.5em}
+.dg-head p{margin:0;font-size:.8em;color:var(--mut)}
+.dg-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+.dg-stats>div{background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.dg-stats b{display:block;font-size:1.15em;color:#2ee6c4}
+.dg-stats s{display:block;font-size:.6em;color:var(--mut);text-decoration:none;margin-top:2px}
+.dg-quick{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.dg-quick .inp{flex:1;min-width:140px}
+.dg-warn{background:rgba(255,179,92,.12);border:1px solid rgba(255,179,92,.35);color:#ffcf8f;border-radius:12px;padding:9px 12px;font-size:.78em;margin-bottom:10px}
+.dg-linkbtn{color:#ffcf8f;text-decoration:underline;font-weight:700}
+.dg-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.dg-chips{display:flex;gap:6px;overflow-x:auto}
+.dg-f{white-space:nowrap;padding:6px 12px;border-radius:999px;font-size:.76em;background:var(--card-2);border:1px solid var(--line);color:var(--mut)}
+.dg-f.on{background:var(--pri);color:#fff;border-color:transparent}
+.dg-mini{font-size:.72em;padding:6px 10px;border-radius:10px;border:1px solid var(--line);color:var(--mut)}
+.dg-groups{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.dg-g{white-space:nowrap;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:14px;font-size:.76em;
+  background:color-mix(in srgb,var(--gc) 14%,transparent);border:1px solid color-mix(in srgb,var(--gc) 38%,transparent);color:var(--txt)}
+.dg-g.on{outline:2px solid var(--gc)}
+.dg-g b{background:rgba(255,255,255,.10);border-radius:8px;padding:0 6px;font-size:.85em}
+.dg-g.add,.dg-g.clear{background:var(--card-2);border-color:var(--line);color:var(--mut)}
+.dg-search{margin-bottom:10px}
+.dg-list{display:flex;flex-direction:column;gap:6px}
+.dg-row{display:flex;align-items:center;gap:8px;background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.dg-rb{flex:1;min-width:0}
+.dg-rb b{display:block;font-size:.86em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg-rb s{display:block;font-size:.68em;color:var(--mut);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg-star{font-size:1.1em;color:var(--mut);line-height:1}
+.dg-star.on{color:#ffcf5f}
+.dg-st{font-size:.64em;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.dg-a{font-size:.7em;padding:5px 10px;border-radius:10px;border:1px solid var(--line);color:var(--txt);white-space:nowrap}
+.dg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dg-card{background:var(--card-2);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:4px;min-height:120px}
+.dg-card.fav{border-color:rgba(255,207,95,.45)}
+.dg-c1{display:flex;justify-content:space-between;align-items:center}
+.dg-fav{font-size:.6em;padding:2px 8px;border-radius:999px}
+.dg-t{font-size:.86em;line-height:1.35}
+.dg-u{font-size:.66em;color:var(--mut);text-decoration:none}
+.dg-d{font-size:.68em;color:var(--mut);margin:2px 0 0;line-height:1.6}
+.dg-tags{display:flex;gap:4px;flex-wrap:wrap;font-size:.6em;color:#9b8cff}
+.dg-f{margin-top:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dg-empty{text-align:center;padding:26px 16px;border:1px dashed var(--line);border-radius:18px}
+.dg-empty span{font-size:1.8em;display:block;margin-bottom:6px}
+.dg-empty b{display:block;margin-bottom:4px}
+.dg-empty p{font-size:.8em;color:var(--mut);margin:0}
 
 </style>
 </head>
@@ -8882,6 +8931,185 @@ function sevenAdvance(st){
     st.left=30; st.endAt=Date.now()+30000;
   }
 }
+
+/* ---- view-digital.js ---- */
+/* ================= عالم أمووول الرقمي — المرحلة ١: خزنة الروابط والمجموعات =================
+   بيستخدم نفس مخزن المكتبة (S.library · kind='رابط') ونفس مجلدات مساحة العمل (S.acad.ws.folders).
+   مفيش مخزن جديد للروابط ومفيش مسح لأي بيانات موجودة. */
+const DIGI_STATUS=[{k:'new',n:'جديد',c:'#7dd3fc'},{k:'seen',n:'تمت زيارته',c:'#9b8cff'},{k:'back',n:'أحتاج الرجوع',c:'#ffb35c'}];
+const DIGI_GROUP_DEFS=[
+  {id:'g-study',name:'دراسة وتعلم',color:'#7c6bff',icon:'📚'},
+  {id:'g-design',name:'تصميم وإبداع',color:'#ff5fa2',icon:'🎨'},
+  {id:'g-code',name:'برمجة وتكنولوجيا',color:'#2ee6c4',icon:'💻'},
+  {id:'g-deen',name:'دين وقرآن',color:'#e9c46a',icon:'🕌'},
+  {id:'g-care',name:'صحة وعناية',color:'#7dd3fc',icon:'🌿'},
+  {id:'g-work',name:'عمل ومشروعات',color:'#ffb35c',icon:'🚀'},
+  {id:'g-fun',name:'ترفيه',color:'#a78bfa',icon:'🎧'},
+  {id:'g-read',name:'قراءة',color:'#c084fc',icon:'📖'},
+  {id:'g-ai',name:'أدوات ذكاء اصطناعي',color:'#5ff0d4',icon:'🤖'},
+  {id:'g-ideas',name:'أفكار للمستقبل',color:'#f472b6',icon:'💡'}
+];
+let DIGI_F='all', DIGI_G='', DIGI_Q='', DIGI_VIEW='list';
+function digiState(){ S.acad=acad(); S.acad.ws=S.acad.ws||{}; S.acad.ws.folders=Array.isArray(S.acad.ws.folders)?S.acad.ws.folders:[]; return S.acad.ws; }
+function digiGroups(){
+  const ws=digiState();
+  if(!ws.groupsSeeded){ ws.groupsSeeded=true; DIGI_GROUP_DEFS.forEach(g=>{ if(!ws.folders.some(f=>f.id===g.id)) ws.folders.push(Object.assign({created:todayISO()},g)); }); save(); }
+  return ws.folders;
+}
+function digiLinks(){ return (S.library||[]).filter(f=>f.kind==='رابط'); }
+function digiEnsure(l){ if(!l) return l;
+  l.status=l.status||'new'; l.tags=Array.isArray(l.tags)?l.tags:[];
+  l.fav=!!l.fav; l.imp=!!l.imp; l.group=l.group||'';
+  l.site=l.site||digiHost(l.url); l.added=l.added||l.date||todayISO();
+  return l;
+}
+function digiHost(url){ try{ return new URL(url).hostname.replace(/^www\./,''); }catch(e){ return String(url||'').replace(/^https?:\/\//,'').split('/')[0]; } }
+function digiNorm(url){ return String(url||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/+$/,''); }
+function digiDup(url, exceptId){ const n=digiNorm(url); return digiLinks().find(l=>l.id!==exceptId && digiNorm(l.url)===n)||null; }
+function digiGroupName(id){ const g=digiGroups().find(x=>x.id===id); return g? g.name : ''; }
+function digiGroupColor(id){ const g=digiGroups().find(x=>x.id===id); return g? (g.color||'#7c6bff') : '#7c6bff'; }
+function digiStatus(k){ return DIGI_STATUS.find(x=>x.k===k)||DIGI_STATUS[0]; }
+function digiAdd(data){
+  S.library=S.library||[];
+  const item=digiEnsure({id:uid(),kind:'رابط',title:(data.title||'').trim()||digiHost(data.url),url:(data.url||'').trim(),
+    desc:(data.desc||'').trim(),notes:(data.notes||'').trim(),group:data.group||'',tags:data.tags||[],
+    status:data.status||'new',fav:!!data.fav,imp:!!data.imp,date:todayISO(),added:todayISO()});
+  S.library.unshift(item); save(); return item;
+}
+function digiFiltered(){
+  let arr=digiLinks().map(digiEnsure);
+  if(DIGI_F==='fav') arr=arr.filter(l=>l.fav);
+  if(DIGI_F==='imp') arr=arr.filter(l=>l.imp);
+  if(DIGI_F==='new') arr=arr.filter(l=>l.status==='new');
+  if(DIGI_F==='back') arr=arr.filter(l=>l.status==='back');
+  if(DIGI_G) arr=arr.filter(l=>l.group===DIGI_G);
+  if(DIGI_Q){ const q=DIGI_Q.toLowerCase();
+    arr=arr.filter(l=>((l.title||'')+' '+(l.url||'')+' '+(l.desc||'')+' '+(l.notes||'')+' '+(l.tags||[]).join(' ')).toLowerCase().includes(q)); }
+  return arr.slice().sort((a,b)=> (b.fav?1:0)-(a.fav?1:0) || String(b.added||'').localeCompare(String(a.added||'')));
+}
+function viewDigital(){
+  digiGroups();
+  const links=digiLinks().map(digiEnsure), shown=digiFiltered();
+  const groups=digiGroups();
+  const favN=links.filter(l=>l.fav).length, newN=links.filter(l=>l.status==='new').length, backN=links.filter(l=>l.status==='back').length;
+  const dupes=(()=>{ const seen={},d=[]; links.forEach(l=>{ const n=digiNorm(l.url); if(!n) return; if(seen[n]) d.push(l); else seen[n]=l; }); return d; })();
+  const card=(l)=>{ const st=digiStatus(l.status); const gc=digiGroupColor(l.group);
+    return `<div class="dg-card ${l.fav?'fav':''}" data-dgopen="${l.id}">
+      <div class="dg-c1"><button class="dg-star ${l.fav?'on':''}" data-dgfav="${l.id}" aria-label="مفضلة">${l.fav?'★':'☆'}</button>
+        <span class="dg-fav" style="background:${gc}22;color:${gc}">${digiGroupName(l.group)||'بدون مجموعة'}</span></div>
+      <b class="dg-t">${esc(l.title||'')}</b>
+      <s class="dg-u">${esc(l.site||digiHost(l.url))}</s>
+      ${l.desc? `<p class="dg-d">${esc(l.desc)}</p>`:''}
+      <div class="dg-tags">${(l.tags||[]).slice(0,3).map(t=>`<span>#${esc(t)}</span>`).join('')}</div>
+      <div class="dg-f"><span class="dg-st" style="background:${st.c}22;color:${st.c}">${st.n}</span>
+        <a class="dg-a" href="${esc(l.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">فتح</a>
+        <button class="dg-a" data-dgedit="${l.id}">تعديل</button></div>
+    </div>`; };
+  const listRow=(l)=>{ const st=digiStatus(l.status);
+    return `<div class="dg-row">
+      <button class="dg-star ${l.fav?'on':''}" data-dgfav="${l.id}">${l.fav?'★':'☆'}</button>
+      <div class="dg-rb" data-dgopen="${l.id}"><b>${esc(l.title||'')}</b><s>${esc(l.site||digiHost(l.url))}${l.group? ' · '+esc(digiGroupName(l.group)):''}</s></div>
+      <span class="dg-st" style="background:${st.c}22;color:${st.c}" data-dgstatus="${l.id}">${st.n}</span>
+      <a class="dg-a" href="${esc(l.url)}" target="_blank" rel="noopener">فتح</a>
+      <button class="dg-a" data-dgedit="${l.id}">تعديل</button>
+    </div>`; };
+  return `<div class="dg-head"><span class="dg-tag">DIGITAL WORLD · المرحلة ١</span>
+      <h1>خزنة الروابط</h1>
+      <p>كل روابطك في مكان واحد — بمجموعاتها وحالتها. نفس مكتبتك الموجودة، بس منظّمة.</p></div>
+  <div class="dg-stats">
+    <div><b>${arNum(links.length)}</b><s>رابط</s></div>
+    <div><b>${arNum(groups.length)}</b><s>مجموعة</s></div>
+    <div><b>${arNum(favN)}</b><s>مفضلة</s></div>
+    <div><b>${arNum(newN)}</b><s>جديد</s></div>
+    <div><b>${arNum(backN)}</b><s>محتاج رجوع</s></div>
+  </div>
+  <div class="dg-quick">
+    <input class="inp grow" id="dgUrl" placeholder="الصقي رابط واحفظيه بسرعة…" inputmode="url">
+    <button class="btn pri" data-dgquick>حفظ سريع</button>
+    <button class="btn ghost" data-dgfull>+ تفاصيل</button>
+  </div>
+  ${dupes.length? `<div class="dg-warn">فيه ${arNum(dupes.length)} رابط مكرر — <button class="dg-linkbtn" data-dgdupes>اعرضيهم</button></div>`:''}
+  <div class="dg-bar">
+    <div class="dg-chips">${[['all','الكل'],['fav','مفضلة'],['imp','مهم'],['new','جديد'],['back','أحتاج رجوع']].map(([k,n])=>`<button class="dg-f ${DIGI_F===k?'on':''}" data-dgf="${k}">${n}</button>`).join('')}</div>
+    <button class="dg-mini" data-dgview>${DIGI_VIEW==='list'?'عرض شبكي':'عرض قائمة'}</button>
+  </div>
+  <div class="dg-groups">${groups.map(g=>`<button class="dg-g ${DIGI_G===g.id?'on':''}" data-dgg="${g.id}" style="--gc:${g.color||'#7c6bff'}">
+      <span>${g.icon||'📁'}</span>${esc(g.name)}<b>${arNum(links.filter(l=>l.group===g.id).length)}</b></button>`).join('')}
+    <button class="dg-g add" data-dggadd>+ مجموعة</button>
+    ${DIGI_G? `<button class="dg-g clear" data-dgg="">كل المجموعات</button>`:''}</div>
+  <div class="dg-search"><input class="inp" id="dgQ" placeholder="دوّري في الروابط…" value="${esc(DIGI_Q)}"></div>
+  ${shown.length? (DIGI_VIEW==='list'? `<div class="dg-list">${shown.map(listRow).join('')}</div>` : `<div class="dg-grid">${shown.map(card).join('')}</div>`)
+    : `<div class="dg-empty"><span>🔗</span><b>${links.length? 'مفيش نتايج بالفلتر ده':'لسه مفيش روابط'}</b><p>الصقي رابط فوق واضغطي «حفظ سريع» — وبعدين صنّفيه في مجموعة.</p></div>`}
+  <p class="tiny mut" style="margin:10px 4px 0">الروابط هنا هي نفسها اللي في المكتبة ومساحة العمل — مفيش نسخة تانية.</p>`;
+}
+function digiEditModal(l){
+  const groups=[{v:'',n:'بدون مجموعة'},...digiGroups().map(g=>({v:g.id,n:(g.icon||'')+' '+g.name}))];
+  formModal({title:'تعديل الرابط', fields:[
+    {k:'title',label:'العنوان'},{k:'url',label:'الرابط'},
+    {k:'group',label:'المجموعة',type:'select',options:groups},
+    {k:'tags',label:'كلمات مفتاحية (بفاصلة)'},
+    {k:'desc',label:'وصف مختصر'},{k:'notes',label:'ملاحظات',type:'textarea'},
+    {k:'status',label:'الحالة',type:'select',options:DIGI_STATUS.map(x=>({v:x.k,n:x.n}))}
+  ], values:{title:l.title,url:l.url,group:l.group||'',tags:(l.tags||[]).join('، '),desc:l.desc||'',notes:l.notes||'',status:l.status||'new'},
+  submit:d=>{ if(!d.title || !d.url) return false;
+    const dup=digiDup(d.url, l.id); if(dup){ toast('الرابط ده موجود بالفعل: '+dup.title); return false; }
+    l.title=d.title.trim(); l.url=d.url.trim(); l.site=digiHost(l.url); l.group=d.group||'';
+    l.tags=String(d.tags||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+    l.desc=(d.desc||'').trim(); l.notes=(d.notes||'').trim(); l.status=d.status||'new';
+    save(); render(); toast('اتحفظ'); }});
+}
+function digiHandlers(){
+  const view=q('#view'); if(!view || view.__dgBound) return; view.__dgBound=true;
+  const qEl=()=>document.getElementById('dgQ');
+  view.addEventListener('input',e=>{ if(e.target.id==='dgQ'){ DIGI_Q=e.target.value; render(); const el=qEl(); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } } });
+  view.addEventListener('click',e=>{
+    const t=e.target;
+    const f=t.closest('[data-dgf]'); if(f){ DIGI_F=f.dataset.dgf; render(); return; }
+    const g=t.closest('[data-dgg]'); if(g){ DIGI_G=g.dataset.dgg||''; render(); return; }
+    if(t.closest('[data-dgview]')){ DIGI_VIEW=DIGI_VIEW==='list'?'grid':'list'; render(); return; }
+    if(t.closest('[data-dgfull]')){ formModal({title:'رابط جديد', fields:[
+        {k:'url',label:'الرابط',ph:'https://'},{k:'title',label:'العنوان'},
+        {k:'group',label:'المجموعة',type:'select',options:[{v:'',n:'بدون مجموعة'},...digiGroups().map(x=>({v:x.id,n:(x.icon||'')+' '+x.name}))]},
+        {k:'tags',label:'كلمات مفتاحية (بفاصلة)'},{k:'desc',label:'وصف مختصر'}],
+        submit:d=>{ if(!d.url) return false; const dup=digiDup(d.url); if(dup){ toast('موجود بالفعل: '+dup.title); return false; }
+          digiAdd({url:d.url,title:d.title,group:d.group,tags:String(d.tags||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean),desc:d.desc}); render(); toast('اتحفظ'); }});
+      return; }
+    if(t.closest('[data-dgquick]')){
+      const el=document.getElementById('dgUrl'); const url=(el? el.value:'').trim();
+      if(!url){ toast('الصقي رابط الأول'); return; }
+      const dup=digiDup(url); if(dup){ toast('الرابط موجود بالفعل: '+dup.title); return; }
+      digiAdd({url, title:digiHost(url)}); render(); toast('اتحفظ في الخزنة'); return; }
+    if(t.closest('[data-dggadd]')){ formModal({title:'مجموعة جديدة', fields:[
+        {k:'name',label:'اسم المجموعة'},{k:'icon',label:'أيقونة (إيموجي)',ph:'📁'},
+        {k:'color',label:'لون (كود)',ph:'#7c6bff'}],
+        submit:d=>{ if(!d.name) return false; const ws=digiState();
+          ws.folders.push({id:'g-'+uid(),name:d.name.trim(),icon:(d.icon||'📁').trim(),color:(d.color||'#7c6bff').trim(),created:todayISO()});
+          save(); render(); toast('اتضافت'); }}); return; }
+    if(t.closest('[data-dgdupes]')){ const seen={},d=[];
+      digiLinks().map(digiEnsure).forEach(l=>{ const n=digiNorm(l.url); if(!n) return; if(seen[n]) d.push(l); else seen[n]=l; });
+      formModal({title:'روابط مكررة', body:`<div class="list">${d.map(l=>`<div class="item"><div class="grow"><div class="t">${esc(l.title)}</div><div class="d">${esc(l.url)}</div></div><button class="btn sm danger" data-dgdel="${l.id}">امسحي</button></div>`).join('')}</div>`,
+        footer:`<button class="btn" data-close>تم</button>`});
+      const mm=document.querySelector('.sheet-h'); if(mm){ const b=mm.parentElement.querySelector('[data-close]'); if(b) b.onclick=()=>{ const box=mm.closest('.mask')||mm.parentElement.parentElement; try{ closeModal(box); }catch(e){} render(); }; }
+      return; }
+    const fav=t.closest('[data-dgfav]'); if(fav){ const l=digiLinks().map(digiEnsure).find(x=>x.id===fav.dataset.dgfav); if(l){ l.fav=!l.fav; save(); render(); } return; }
+    const st=t.closest('[data-dgstatus]'); if(st){ const l=digiLinks().map(digiEnsure).find(x=>x.id===st.dataset.dgstatus); if(l){
+      const i=DIGI_STATUS.findIndex(x=>x.k===(l.status||'new')); l.status=DIGI_STATUS[(i+1)%DIGI_STATUS.length].k; save(); render(); } return; }
+    const ed=t.closest('[data-dgedit]'); if(ed){ const l=digiLinks().map(digiEnsure).find(x=>x.id===ed.dataset.dgedit); if(l) digiEditModal(l); return; }
+    const op=t.closest('[data-dgopen]'); if(op){ const l=digiLinks().map(digiEnsure).find(x=>x.id===op.dataset.dgopen); if(l) digiEditModal(l); return; }
+    const del=t.closest('[data-dgdel]'); if(del){ const id=del.dataset.dgdel;
+      S.library=(S.library||[]).filter(x=>x.id!==id); save(); render(); toast('اتمسح'); return; }
+  });
+}
+(function(){ try{
+  if(typeof registerRoutes==='function'){
+    const _rr=registerRoutes;
+    registerRoutes=function(){
+      const r=_rr.apply(this,arguments);
+      try{ route('/digital', function(){ const html=viewDigital(); after(()=>digiHandlers()); return html; }); }catch(e){}
+      return r;
+    };
+  }
+}catch(e){} })();
 
 /* ---- view-insight.js ---- */
 /* ================= قراءة بياناتي (INSIGHT) =================
