@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101005656">
+<meta name="amool-build" content="20270101005932">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3415,6 +3415,12 @@ const SUBJECT_SEED = [
 /* ---- ui.js ---- */
 /* ================= UI kit ================= */
 const ICONS = {
+  wCourses:'M3 9.2 12 5l9 4.2-9 4.2z|M7 11.6V17c0 1.4 10 1.4 10 0v-5.4|M12 17.5V21',
+  wProjects:'M12 3.5l8.5 4.6-8.5 4.6-8.5-4.6z|M3.5 13.2l8.5 4.6 8.5-4.6|M3.5 17.4l8.5 4.6 8.5-4.6',
+  wTasks:'M4 5.5h3.4v3.4H4z|M10.5 7.2H20|M4 14.8h3.4v3.4H4z|M10.5 16.5H20',
+  wReports:'M12 3.6a8.4 8.4 0 1 0 8.4 8.4H12z|M12 3.6V12h8.4',
+  wHealth:'M3 12h3.6l2-4.8 3.2 9.6 2.2-4.8H21',
+  wSpirit:'M12 3.2l2.3 5.2 5.5.6-4.1 3.7 1.2 5.5L12 15.4l-4.9 2.8 1.2-5.5-4.1-3.7 5.5-.6z',
   home:'M3 10.5 12 3l9 7.5V21H3z|M9 21v-6h6v6',
   book:'M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z|M8 7h8|M8 11h6',
   check:'M9 11.5l2.5 2.5L16 8.5|M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
@@ -3471,22 +3477,22 @@ const LOGO_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const SECTIONS = [
   {k:'home',  n:'الرئيسية ومركز القيادة', ic:'home',     r:'/'},
   {k:'academy',n:'الأكاديمية والمذاكرة', ic:'book',      r:'/academy'},
-  {k:'courses',n:'عالم الكورسات',        ic:'book',      r:'/courses'},
-  {k:'projects',n:'المشاريع',            ic:'target',    r:'/projects'},
+  {k:'courses',n:'عالم الكورسات',        ic:'wCourses',  r:'/courses'},
+  {k:'projects',n:'المشاريع',            ic:'wProjects', r:'/projects'},
   {k:'skills',  n:'المهارات',             ic:'chart',     r:'/skills'},
   {k:'workspace',n:'مساحة العمل',          ic:'note',      r:'/workspace'},
   {k:'advisor', n:'مستشار الأكاديمية',     ic:'ai',        r:'/advisor'},
   {k:'arena',   n:'ساحة الامتحانات',       ic:'target',    r:'/arena'},
-  {k:'tasks', n:'المهام والتخطيط',        ic:'check',    r:'/tasks'},
+  {k:'tasks', n:'المهام والتخطيط',        ic:'wTasks',   r:'/tasks'},
   {k:'calendar',n:'التقويم والمواعيد',    ic:'cal',      r:'/calendar'},
   {k:'life',  n:'حياتي الشخصية',          ic:'heart',    r:'/life'},
   {k:'wedding',n:'تجهيزات الفرح',          ic:'gift',     r:'/wedding'},
   {k:'notes',  n:'ملاحظاتي والنوت',        ic:'note',     r:'/notes'},
   {k:'gallery',n:'الصور والمعرض',         ic:'image',    r:'/gallery'},
   {k:'journal',n:'اليوميات والمشاعر',     ic:'journal',  r:'/journal'},
-  {k:'health',n:'الصحة والعناية',         ic:'health',   r:'/health'},
+  {k:'health',n:'الصحة والعناية',         ic:'wHealth',  r:'/health'},
   {k:'fitness',n:'الرياضة والتغذية',      ic:'sport',    r:'/fitness'},
-  {k:'spirit',n:'الروحانيات والعبادات',   ic:'moon',     r:'/spirit'},
+  {k:'spirit',n:'الروحانيات والعبادات',   ic:'wSpirit',  r:'/spirit'},
   {k:'finance',n:'الإدارة المالية',       ic:'money',    r:'/finance'},
   {k:'goals', n:'الأهداف والأحلام',       ic:'target',   r:'/goals'},
   {k:'rewards',n:'الترفيه والمكافآت',     ic:'gift',     r:'/rewards'},
@@ -3495,7 +3501,7 @@ const SECTIONS = [
   {k:'journey',n:'رحلة أمل والتقدم',     ic:'chart',    r:'/journey'},
   {k:'smart',  n:'المذاكرة الذكية',       ic:'target',   r:'/smart'},
   {k:'arcade', n:'الألعاب والتحديات',     ic:'gift',     r:'/arcade'},
-  {k:'reports',n:'التقارير والإحصائيات',  ic:'chart',    r:'/reports'},
+  {k:'reports',n:'التقارير والإحصائيات',  ic:'wReports', r:'/reports'},
   {k:'mirror', n:'المرآة',                ic:'sparkle',  r:'/mirror'},
   {k:'future', n:'غرفة المستقبل',         ic:'cal',      r:'/future'},
   {k:'studymap', n:'خريطة الدراسة',        ic:'book',     r:'/studymap'},
@@ -3851,13 +3857,21 @@ function dowAr(d){ return DAYS[parseISO(d).getDay()]; }
 /* ===== مؤثرات صوتية خفيفة (WebAudio — مفيش ملفات) ===== */
 let _sfxCtx=null;
 function sfxOn(){ try{ return !!(S && S.settings && S.settings.sfx===true); }catch(e){ return false; } }
+const SFX_WORLD={habits:560,care:610,mind:430,courses:480,projects:500,digital:640,spirit:690,tasks:545,health:600,dash:400,insight:420,reports:400};
+function sfxWorldBase(){
+  try{
+    const h=String(location.hash||'#/').replace(/^#\/?/,'').split('/')[0]||'home';
+    return SFX_WORLD[h]||520;
+  }catch(e){ return 520; }
+}
 function sfx(kind){
   if(!sfxOn()) return;
   try{
     _sfxCtx=_sfxCtx||new (window.AudioContext||window.webkitAudioContext)();
     const c=_sfxCtx; if(c.state==='suspended') c.resume();
     const map={tap:[520,0.05,0.028], nav:[400,0.07,0.032], ok:[620,0.11,0.045], win:[780,0.18,0.055]};
-    const [f,dur,vol]=map[kind]||map.tap;
+    let [f,dur,vol]=map[kind]||map.tap;
+    if(kind==='nav') f=sfxWorldBase();
     const t=c.currentTime, o=c.createOscillator(), g=c.createGain();
     o.type='sine'; o.frequency.setValueAtTime(f,t);
     if(kind==='ok'||kind==='win') o.frequency.exponentialRampToValueAtTime(f*1.55,t+dur);
