@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101163058">
+<meta name="amool-build" content="20270101164723">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -7056,7 +7056,12 @@ function ensureCurriculum(){
       const merged = Object.assign({}, base, {
         teacher: cur.teacher || base.teacher,
         color: cur.color || base.color,
-        units: []
+        units: [],
+        homework: Array.isArray(cur.homework)? cur.homework : (base.homework||[]),
+        exams: Array.isArray(cur.exams)? cur.exams : (base.exams||[]),
+        files: Array.isArray(cur.files)? cur.files : (base.files||[]),
+        questions: Array.isArray(cur.questions)? cur.questions : (base.questions||[]),
+        lectures: Array.isArray(cur.lectures)? cur.lectures : (base.lectures||[])
       });
       (base.units||[]).forEach(bu=>{
         const ou = (cur.units||[]).find(u=>u.id===bu.id);
@@ -7088,6 +7093,7 @@ function ensureCurriculum(){
       try{ if(S.settings && S.settings.onboarded && typeof render==='function') setTimeout(()=>{ try{ render(); }catch(e){} },30); }catch(e){}
     }
     _chemReady = true;
+    try{ if(typeof dedupeOnce==='function') dedupeOnce(); }catch(e){}
   }catch(e){ console.warn('curriculum', e); }
 }
 
@@ -17682,6 +17688,120 @@ function brainWeek(){
       if(v>best.v) best={d,v}; } return best; })();
   return {mins:p.mins||0, tasks:p.tasks||0, habits:p.habits||0, prayers:p.prayers||0, xp:p.xp||0,
     topDay, weak:c.weak, exams:c.exams.slice(0,2), level:c.level};
+}
+
+/* ---- core-dedupe.js ---- */
+/* ================= دمج المواد المكررة (مرة واحدة، بدون فقدان) ================= */
+function acadCountsOf(subjects){
+  const c={subjects:0,units:0,lectures:0,lessons:0,items:0,itemsDone:0,homework:0,exams:0,files:0,questions:0};
+  (subjects||[]).forEach(s=>{
+    c.subjects++;
+    (s.units||[]).forEach(u=>{
+      c.units++;
+      (u.lectures||[]).forEach(l=>{ c.lectures++; (l.items||[]).forEach(i=>{ c.items++; if(i.d) c.itemsDone++; }); });
+      (u.lessons||[]).forEach(()=>c.lessons++);
+    });
+    c.homework+=(s.homework||[]).length; c.exams+=(s.exams||[]).length;
+    c.files+=(s.files||[]).length; c.questions+=(s.questions||[]).length;
+  });
+  return c;
+}
+function acadCounts(){ return acadCountsOf(S.subjects); }
+function dedupeKeyOf(s){ return String(s.name||'').replace(/\s+/g,' ').trim(); }
+function isDupId(id, baseId){ return id!==baseId && new RegExp('^'+baseId.replace(/[.*+?^${}()|[\]\\]/g,'\\/*JS*/')+'-').test(String(id)); }
+
+function dedupeSubjects(){
+  const before=acadCounts();
+  const subs=(S.subjects||[]);
+  if(subs.length<2) return {skipped:true};
+  /* نسخة احتياطية داخلية مرة واحدة */
+  if(!S.settings._dedupeBackup){
+    try{ S.settings._dedupeBackup={at:new Date().toISOString(), subjects:JSON.parse(JSON.stringify(subs))}; }catch(e){}
+  }
+  const groups={};
+  subs.forEach(s=>{ const k=dedupeKeyOf(s); (groups[k]=groups[k]||[]).push(s); });
+  let merged=0;
+  Object.keys(groups).forEach(k=>{
+    const g=groups[k]; if(g.length<2) return;
+    /* الأصل: اللي مش متفرّع من التاني (id مش فيه -xxxx)، ولو مش واضح خدي الأكبر محتوى */
+    const canon = g.find(s=>!g.some(o=>o!==s && isDupId(s.id,o.id))) || g.slice().sort((a,b)=>(b.units||[]).length-(a.units||[]).length)[0];
+    g.forEach(dup=>{
+      if(dup===canon) return;
+      mergeSubjectInto(canon, dup);
+      merged++;
+    });
+  });
+  if(merged){
+    const keep=new Set();
+    Object.keys(groups).forEach(k=>{
+      const g=groups[k];
+      const canon = g.find(s=>!g.some(o=>o!==s && isDupId(s.id,o.id))) || g.slice().sort((a,b)=>(b.units||[]).length-(a.units||[]).length)[0];
+      keep.add(canon.id);
+    });
+    S.subjects=(S.subjects||[]).filter(s=>keep.has(s.id));
+    /* إعادة توجيه أي إشارة للمواد المدمجة */
+    const ids=new Set((S.settings._dedupeMap&&Object.keys(S.settings._dedupeMap))||[]);
+    const map=S.settings._dedupeMap||{};
+    const repoint=o=>{ if(o&&o.subjectId&&map[o.subjectId]) o.subjectId=map[o.subjectId]; };
+    (S.sessions||[]).forEach(repoint); (S.schedule||[]).forEach(repoint);
+    (S.tasks||[]).forEach(repoint); (S.mistakes||[]).forEach(repoint);
+    S.settings._dedupeV1=1;
+    save();
+  }
+  const after=acadCounts();
+  S.settings._dedupeReport={at:new Date().toISOString(), merged, before, after};
+  return {merged, before, after};
+}
+function mergeSubjectInto(canon, dup){
+  canon.units=canon.units||[];
+  (dup.units||[]).forEach(u=>{
+    const tu=canon.units.find(x=>x.id===u.id);
+    if(!tu){
+      /* وحدة مش موجودة → تتضاف كوحدة مضافة (بتتحفظ مع المنهج) */
+      canon.units.push(Object.assign({},u,{custom:true}));
+      return;
+    }
+    /* نفس الوحدة: ننقل المحاضرات والدروس وعلم العناصر */
+    tu.lectures=tu.lectures||[];
+    const extraLec=[];
+    (u.lectures||[]).forEach(l=>{
+      const tl=tu.lectures.find(x=>x.id===l.id) || tu.lectures.find(x=>(+x.n||0)===(+l.n||0) && x.title===l.title);
+      if(!tl){ extraLec.push(l); return; }
+      tl.items=tl.items||[];
+      (l.items||[]).forEach(i=>{
+        const ti=tl.items.find(x=>x.id===i.id);
+        if(!ti) tl.items.push(i);
+        else { if(i.d) ti.d=true; if(i.h) ti.h=true; }
+      });
+      if(l.seen) tl.seen=true;
+      if(l.notes && !tl.notes) tl.notes=l.notes;
+      if(l.quiz&&l.quiz.length){ tl.quiz=tl.quiz||[]; l.quiz.forEach(q=>{ if(!tl.quiz.some(z=>z.id===q.id)) tl.quiz.push(q); }); }
+      if(l.files&&l.files.length){ tl.files=tl.files||[]; l.files.forEach(f=>{ if(!tl.files.some(z=>z.id===f.id)) tl.files.push(f); }); }
+    });
+    if(extraLec.length){
+      canon.units.push({id:u.id+'-extra', name:(u.name||'وحدة')+' — إضافي', custom:true, lectures:extraLec});
+    }
+    tu.lessons=tu.lessons||[];
+    (u.lessons||[]).forEach(ls=>{ if(!tu.lessons.find(x=>x.id===ls.id)) tu.lessons.push(ls); });
+  });
+  ['homework','exams','files','questions','lectures'].forEach(k=>{
+    canon[k]=canon[k]||[];
+    (dup[k]||[]).forEach(x=>{ if(!canon[k].some(y=>y.id===x.id)) canon[k].push(x); });
+  });
+  if(!canon.teacher && dup.teacher) canon.teacher=dup.teacher;
+  if(!canon.course && dup.course) canon.course=dup.course;
+  if(!canon.platformUrl && dup.platformUrl) canon.platformUrl=dup.platformUrl;
+  if(!canon.source && dup.source) canon.source=dup.source;
+  S.settings._dedupeMap=S.settings._dedupeMap||{};
+  S.settings._dedupeMap[dup.id]=canon.id;
+}
+function dedupeOnce(){
+  try{
+    if(S.settings && S.settings._dedupeV1) return;
+    if(!S.settings || !S.settings.onboarded) return;
+    const r=dedupeSubjects();
+    if(r && r.merged){ try{ save(); }catch(e){} }
+  }catch(e){ console.warn('dedupe', e); }
 }
 
 /* ---- view-brain.js ---- */
