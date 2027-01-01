@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101021905">
+<meta name="amool-build" content="20270101022026">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -5150,10 +5150,16 @@ function openTask(id){
       ${t.rec&&t.rec!=='none'?`<span class="chip info">${esc(recLabel(t.rec))}</span>`:''}
     </div>
     ${t.notes?`<p class="small" style="color:var(--txt-2);white-space:pre-wrap">${esc(t.notes)}</p>`:''}
+    <div class="row between" style="margin-top:14px;padding:10px 12px;border-radius:14px;background:rgba(124,107,255,.10);border:1px solid rgba(124,107,255,.25)">
+      <div class="grow"><div class="small">تتبع الوقت</div>
+        <div class="tiny mut">${t.spent? 'اتسجل عليها '+arNum(Math.round(t.spent/60))+' دقيقة' : 'لسه مفيش وقت متسجل'}${ttRunning()? (ttRunning()===t.id? ' · شغال دلوقتي':' · شغال على مهمة تانية'):''}</div></div>
+      <button class="btn sm ${t.runningSince?'':'pri'}" data-ttoggle="${t.id}">${t.runningSince? 'إيقاف':'ابدأ'}</button>
+    </div>
     <div class="sec-head" style="margin-top:14px"><h2>الخطوات</h2><button class="btn sm" data-addsub>${icon('plus')} خطوة</button></div>
     <div class="list">${sub.map((s,i)=>`<div class="item" style="padding-inline:0"><button class="check ${s.done?'on':''}" data-ssub="${i}">${icon('check')}</button><div class="grow t">${esc(s.title)}</div><button class="icon-btn" data-dsub="${i}">${icon('trash')}</button></div>`).join('')||'<p class="small mut">مفيش خطوات</p>'}</div>
   `, footer:`<button class="btn" data-defer>تأجيل</button><button class="btn" data-focus>تركيز</button><button class="btn" data-edit>تعديل</button><button class="btn danger" data-del>حذف</button><button class="btn pri" data-done>${t.done?'إرجاع':'خلصت'}</button>`});
   q('[data-done]',m).onclick=()=>{ toggleTask(t.id); closeModal(m); };
+  const tt=q('[data-ttoggle]',m); if(tt) tt.onclick=()=>{ taskTimeToggle(t.id); closeModal(m); };
   q('[data-del]',m).onclick=()=>{ closeModal(m); confirmBox('تحذفي المهمة دي؟',()=>{ S.tasks=S.tasks.filter(x=>x.id!==t.id); save(); render(); toast('اتحذفت'); },{danger:true}); };
   q('[data-edit]',m).onclick=()=>{ closeModal(m); taskForm(t); };
   q('[data-addsub]',m).onclick=()=>{ const inp=document.createElement('div'); };
@@ -5249,7 +5255,8 @@ function viewTasks(){
           <div class="grow"><b class="small">وقت مهام النهاردة</b>
             <div class="tiny mut" style="margin-top:2px">${heavy? 'اليوم مليان — ممكن تقسّمي أو تأجّلي حاجة':'ده تقديرك إنتي لكل مهمة'}</div></div>
           <b style="font-size:20px;font-variant-numeric:tabular-nums">${arNum(Math.floor(mins/60))}:${String(mins%60).padStart(2,'0')}</b>
-        </div></div>`; })()}
+        </div>
+        ${(typeof ttDayTotal==='function' && ttDayTotal())? `<div class="tiny mut" style="margin-top:8px">اتسجل فعليًا النهاردة: ${arNum(Math.round(ttDayTotal()/60))} دقيقة</div>`:''}</div>`; })()}
   ${lateN?`<div class="card late-banner" style="margin-bottom:12px;border-color:rgba(255,95,162,.35);background:linear-gradient(160deg,rgba(255,95,162,.14),rgba(255,95,162,.05))">
     <div class="row between" style="gap:10px;align-items:flex-start">
       <div class="grow"><b class="small">${arNum(lateN)} ${lateN===1?'مهمة متأخرة':'مهام متأخرة'} محتاجة قرار</b>
@@ -5384,6 +5391,32 @@ function tasksPrint(){
        <div class="ps-lines">${Array.from({length:6}).map(()=>'<div class="ps-line"></div>').join('')}</div>`
     : `<div class="ps-empty">مفيش مهام في الفلتر ده.</div>`;
   printSheetHTML(label, fmtFull(todayISO())+' · '+arNum(list.length)+' مهمة', body);
+}
+
+/* ===== تتبع الوقت الفعلي على المهمة ===== */
+function ttRunning(){ const r=(S.tasks||[]).find(x=>x.runningSince); return r? r.id : null; }
+function ttDayKey(){ return todayISO(); }
+function ttDayTotal(){
+  S.taskTime = S.taskTime || {};
+  return S.taskTime[ttDayKey()] || 0;
+}
+function ttAdd(sec){
+  if(!sec||sec<0) return;
+  S.taskTime = S.taskTime || {};
+  S.taskTime[ttDayKey()] = (S.taskTime[ttDayKey()]||0) + sec;
+}
+function taskTimeToggle(id){
+  const t=(S.tasks||[]).find(x=>x.id===id); if(!t) return;
+  const now=Date.now();
+  if(t.runningSince){
+    const sec=Math.max(0, Math.round((now-t.runningSince)/1000));
+    t.spent=(+t.spent||0)+sec; t.runningSince=null; ttAdd(sec);
+    save(); render(); toast('اتسجل '+arNum(Math.max(1,Math.round(sec/60)))+' دقيقة');
+  } else {
+    /* مهمة واحدة بس في نفس الوقت */
+    (S.tasks||[]).forEach(x=>{ if(x.runningSince){ const s2=Math.max(0,Math.round((now-x.runningSince)/1000)); x.spent=(+x.spent||0)+s2; x.runningSince=null; ttAdd(s2); } });
+    t.runningSince=now; save(); render(); toast('بدأنا نحسب الوقت على: '+t.title);
+  }
 }
 
 /* ---- view-academy.js ---- */
