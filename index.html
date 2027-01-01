@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202701010022">
+<meta name="amool-build" content="202701010024">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2868,6 +2868,14 @@ body.printing .print-sheet{display:block}
 .dg-empty span{font-size:1.8em;display:block;margin-bottom:6px}
 .dg-empty b{display:block;margin-bottom:4px}
 .dg-empty p{font-size:.8em;color:var(--mut);margin:0}
+
+/* DIGITAL — تبويبات + المصادر */
+.dg-tabs{display:flex;gap:8px;margin-bottom:12px}
+.dg-tabs button{flex:1;padding:10px;border-radius:14px;background:var(--card-2);border:1px solid var(--line);color:var(--mut);font-size:.84em;font-weight:700}
+.dg-tabs button.on{background:var(--pri);color:#fff;border-color:transparent}
+.dg-sic{font-size:1.1em}
+.dg-rate{display:block;font-size:.66em;color:#ffcf5f;letter-spacing:1px;margin-top:2px}
+.dg-a.danger{color:#ff9cc4;border-color:rgba(255,95,162,.35)}
 
 </style>
 </head>
@@ -8987,6 +8995,76 @@ function digiFiltered(){
     arr=arr.filter(l=>((l.title||'')+' '+(l.url||'')+' '+(l.desc||'')+' '+(l.notes||'')+' '+(l.tags||[]).join(' ')).toLowerCase().includes(q)); }
   return arr.slice().sort((a,b)=> (b.fav?1:0)-(a.fav?1:0) || String(b.added||'').localeCompare(String(a.added||'')));
 }
+/* ---------- المرحلة ٢: القنوات والمصادر ---------- */
+const DIGI_PLATFORMS=[
+  {k:'youtube',n:'يوتيوب',e:'▶️'},{k:'telegram',n:'تليجرام',e:'✈️'},{k:'facebook',n:'فيسبوك',e:'📘'},
+  {k:'instagram',n:'إنستجرام',e:'📸'},{k:'tiktok',n:'تيك توك',e:'🎵'},{k:'edu',n:'موقع تعليمي',e:'📖'},
+  {k:'podcast',n:'بودكاست',e:'🎙️'},{k:'blog',n:'مدونة / مقالات',e:'📝'},{k:'deen',n:'مصدر ديني',e:'🕌'},
+  {k:'platform',n:'منصة تعليمية',e:'🎓'},{k:'other',n:'تاني',e:'✨'}
+];
+const DIGI_FOLLOW=[{k:'following',n:'أتابعها',c:'#2ee6c4'},{k:'want',n:'أرغب في متابعتها',c:'#7dd3fc'},{k:'reviewed',n:'تمت مراجعتها',c:'#9b8cff'}];
+let DIGI_TAB='links', DIGI_SF='all', DIGI_SQ='';
+function digiPlatform(k){ return DIGI_PLATFORMS.find(x=>x.k===k)||null; }
+function digiFollow(k){ return DIGI_FOLLOW.find(x=>x.k===k)||DIGI_FOLLOW[1]; }
+function digiSources(){
+  if(!Array.isArray(S.digiSources)) S.digiSources=[];
+  return S.digiSources.map(x=>{ x.follow=x.follow||'want'; x.tags=Array.isArray(x.tags)?x.tags:[]; x.rating=+x.rating||0; return x; });
+}
+function digiSrcFiltered(){
+  let arr=digiSources();
+  if(DIGI_SF!=='all') arr=arr.filter(x=>x.follow===DIGI_SF);
+  if(DIGI_Q){ const q=DIGI_Q.toLowerCase();
+    arr=arr.filter(x=>((x.name||'')+' '+(x.url||'')+' '+(x.desc||'')+' '+(x.why||'')+' '+(x.notes||'')).toLowerCase().includes(q)); }
+  return arr.slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
+}
+function digiSrcModal(src){
+  const isNew=!src;
+  src=src||{};
+  formModal({title:isNew?'مصدر جديد':'تعديل المصدر', fields:[
+    {k:'name',label:'الاسم'},
+    {k:'url',label:'الرابط'},
+    {k:'platform',label:'المنصة',type:'select',options:DIGI_PLATFORMS.map(x=>({v:x.k,n:x.e+' '+x.n}))},
+    {k:'cat',label:'التصنيف',type:'select',options:[{v:'',n:'بدون'},...digiGroups().map(g=>({v:g.id,n:(g.icon||'')+' '+g.name}))]},
+    {k:'desc',label:'الوصف'},
+    {k:'why',label:'سبب الترشيح'},
+    {k:'follow',label:'حالة المتابعة',type:'select',options:DIGI_FOLLOW.map(x=>({v:x.k,n:x.n}))},
+    {k:'rating',label:'تقييمي (١-٥)',type:'number',min:0},
+    {k:'notes',label:'ملاحظات',type:'textarea'}
+  ], values:{name:src.name||'',url:src.url||'',platform:src.platform||'youtube',cat:src.cat||'',desc:src.desc||'',why:src.why||'',follow:src.follow||'want',rating:src.rating||'',notes:src.notes||''},
+  submit:d=>{ if(!d.name) return false;
+    const item={ id:src.id||uid(), name:d.name.trim(), url:(d.url||'').trim(), platform:d.platform||'youtube', cat:d.cat||'',
+      desc:(d.desc||'').trim(), why:(d.why||'').trim(), follow:d.follow||'want', rating:Math.max(0,Math.min(5,+d.rating||0)),
+      notes:(d.notes||'').trim(), added:src.added||todayISO() };
+    const arr=digiSources();
+    if(isNew) arr.unshift(item); else { const i=arr.findIndex(x=>x.id===src.id); if(i>=0) arr[i]=Object.assign(arr[i],item); }
+    S.digiSources=arr; save(); render(); toast('اتحفظ'); }});
+}
+function viewSources(){
+  const arr=digiSrcFiltered(), all=digiSources();
+  const counts={following:all.filter(x=>x.follow==='following').length, want:all.filter(x=>x.follow==='want').length, reviewed:all.filter(x=>x.follow==='reviewed').length};
+  return `<div class="dg-head" style="background:linear-gradient(135deg,rgba(255,95,162,.16),rgba(124,107,255,.12));border-color:rgba(255,95,162,.28)">
+      <span class="dg-tag">DIGITAL WORLD · المرحلة ٢</span><h1>القنوات والمصادر</h1>
+      <p>كل مصدر بتتابعيه أو ناوية تتابعيه — بسببه وتقييمك.</p></div>
+  <div class="dg-stats"><div><b>${arNum(all.length)}</b><s>مصدر</s></div>
+    <div><b>${arNum(counts.following)}</b><s>أتابعها</s></div>
+    <div><b>${arNum(counts.want)}</b><s>ناوية</s></div>
+    <div><b>${arNum(counts.reviewed)}</b><s>اتراجعت</s></div>
+    <div><b>${arNum(all.filter(x=>x.rating>=4).length)}</b><s>تقييم ٤+</s></div></div>
+  <div class="dg-quick"><input class="inp grow" id="dgSQ" placeholder="دوّري في المصادر…" value="${esc(DIGI_SQ)}"><button class="btn pri" data-dgsadd>+ مصدر</button></div>
+  <div class="dg-bar"><div class="dg-chips">${[['all','الكل'],...DIGI_FOLLOW.map(x=>[x.k,x.n])].map(([k,n])=>`<button class="dg-f ${DIGI_SF===k?'on':''}" data-dgsf="${k}">${n}</button>`).join('')}</div></div>
+  ${arr.length? `<div class="dg-list">${arr.map(x=>{ const p=digiPlatform(x.platform)||{e:'✨',n:''}; const f=digiFollow(x.follow);
+    return `<div class="dg-row dg-src">
+      <span class="dg-sic">${p.e}</span>
+      <div class="dg-rb"><b>${esc(x.name)}</b><s>${esc(p.n)}${x.why? ' · '+esc(x.why):''}</s>
+        ${x.rating? `<span class="dg-rate">${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</span>`:''}</div>
+      <span class="dg-st" style="background:${f.c}22;color:${f.c}" data-dgsfollow="${x.id}">${f.n}</span>
+      ${x.url? `<a class="dg-a" href="${esc(x.url)}" target="_blank" rel="noopener">فتح</a>`:''}
+      <button class="dg-a" data-dgsedit="${x.id}">تعديل</button>
+      <button class="dg-a danger" data-dgsdel="${x.id}">حذف</button>
+    </div>`; }).join('')}</div>`
+   : `<div class="dg-empty"><span>📡</span><b>لسه مفيش مصادر</b><p>ضيفي قناة أو مصدر بتتابعيه — يوتيوب، تليجرام، بودكاست، موقع تعليمي…</p><button class="btn pri" data-dgsadd>+ مصدر</button></div>`}
+  <p class="tiny mut" style="margin:10px 4px 0">المصادر مخزنها لوحده (مش روابط) لأن ليها سبب ترشيح وحالة متابعة وتقييم.</p>`;
+}
 function viewDigital(){
   digiGroups();
   const links=digiLinks().map(digiEnsure), shown=digiFiltered();
@@ -9013,7 +9091,9 @@ function viewDigital(){
       <a class="dg-a" href="${esc(l.url)}" target="_blank" rel="noopener">فتح</a>
       <button class="dg-a" data-dgedit="${l.id}">تعديل</button>
     </div>`; };
-  return `<div class="dg-head"><span class="dg-tag">DIGITAL WORLD · المرحلة ١</span>
+  if(DIGI_TAB==='sources') return `<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button></div>` + viewSources();
+  return `<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button></div>
+  <div class="dg-head"><span class="dg-tag">DIGITAL WORLD · المرحلة ١</span>
       <h1>خزنة الروابط</h1>
       <p>كل روابطك في مكان واحد — بمجموعاتها وحالتها. نفس مكتبتك الموجودة، بس منظّمة.</p></div>
   <div class="dg-stats">
@@ -9061,9 +9141,17 @@ function digiEditModal(l){
 function digiHandlers(){
   const view=q('#view'); if(!view || view.__dgBound) return; view.__dgBound=true;
   const qEl=()=>document.getElementById('dgQ');
-  view.addEventListener('input',e=>{ if(e.target.id==='dgQ'){ DIGI_Q=e.target.value; render(); const el=qEl(); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } } });
+  view.addEventListener('input',e=>{ if(e.target.id==='dgQ'){ DIGI_Q=e.target.value; render(); const el=qEl(); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } }
+    if(e.target.id==='dgSQ'){ DIGI_SQ=e.target.value; render(); const el2=document.getElementById('dgSQ'); if(el2){ el2.focus(); el2.setSelectionRange(el2.value.length,el2.value.length); } } });
   view.addEventListener('click',e=>{
     const t=e.target;
+    const tb=t.closest('[data-dgtab]'); if(tb){ DIGI_TAB=tb.dataset.dgtab; render(); return; }
+    const sf=t.closest('[data-dgsf]'); if(sf){ DIGI_SF=sf.dataset.dgsf; render(); return; }
+    if(t.closest('[data-dgsadd]')){ digiSrcModal(null); return; }
+    const se=t.closest('[data-dgsedit]'); if(se){ const x=digiSources().find(v=>v.id===se.dataset.dgsedit); if(x) digiSrcModal(x); return; }
+    const sfl=t.closest('[data-dgsfollow]'); if(sfl){ const arr=digiSources(); const x=arr.find(v=>v.id===sfl.dataset.dgsfollow);
+      if(x){ const i=DIGI_FOLLOW.findIndex(v=>v.k===(x.follow||'want')); x.follow=DIGI_FOLLOW[(i+1)%DIGI_FOLLOW.length].k; S.digiSources=arr; save(); render(); } return; }
+    const sdl=t.closest('[data-dgsdel]'); if(sdl){ const id=sdl.dataset.dgsdel; S.digiSources=digiSources().filter(v=>v.id!==id); save(); render(); toast('اتمسح'); return; }
     const f=t.closest('[data-dgf]'); if(f){ DIGI_F=f.dataset.dgf; render(); return; }
     const g=t.closest('[data-dgg]'); if(g){ DIGI_G=g.dataset.dgg||''; render(); return; }
     if(t.closest('[data-dgview]')){ DIGI_VIEW=DIGI_VIEW==='list'?'grid':'list'; render(); return; }
@@ -16308,7 +16396,8 @@ function viewWorkspace(){
       <a class="ws-mini" href="#/library">المكتبة</a>
     </div>`;
 
-  const html=`<div class="ws-head">
+  const dgLink=`<a class="card" href="#/digital" style="display:flex;align-items:center;gap:12px;margin-bottom:12px;border-color:rgba(124,107,255,.35);text-decoration:none"><span style="font-size:1.3em">🌐</span><span class="grow"><b class="small">عالم أمووول الرقمي</b><div class="tiny mut">خزنة الروابط والمجموعات والمصادر</div></span><span class="mut">›</span></a>`;
+  const html=`${dgLink}<div class="ws-head">
     <span class="ws-tag">WORKSPACE</span>
     <h1>مساحة العمل</h1>
     <p>ملاحظاتك وروابطك وملفاتك في مكان واحد، وكل حاجة مربوطة بكورس أو مشروع أو مهمة.</p>
