@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101124925">
+<meta name="amool-build" content="20270101125735">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3256,6 +3256,38 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 
 .rs-box{display:inline-block;width:16px;height:16px;border-radius:5px;border:2px solid rgba(163,230,53,.55);vertical-align:middle}
 
+/* ===== drawer 2027-01-01: safe-area + هيدر ثابت + مجموعات + مؤشر سكرول ===== */
+.drawer .panel{padding-top:0}
+.dw-top{position:sticky;top:0;z-index:5;padding:calc(env(safe-area-inset-top) + 14px) 12px 10px;
+  background:linear-gradient(180deg,#0b1024 0%,#0a0f20 72%,rgba(10,15,32,.94));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(240,196,92,.14);margin-bottom:4px}
+.dw-top .dw-head{border-bottom:none;margin-bottom:0;padding:2px 10px 6px}
+.dw-close{top:calc(env(safe-area-inset-top) + 10px)}
+.dw-grp{display:flex;align-items:center;gap:8px;font-size:.63em;font-weight:800;letter-spacing:2px;
+  color:rgba(240,196,92,.58);margin:16px 12px 4px}
+.dw-grp::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(240,196,92,.20),transparent)}
+.dw-fade{position:absolute;bottom:0;right:0;width:min(326px,85vw);height:64px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,7,15,0),rgba(5,7,15,.96));transition:opacity .25s;z-index:6}
+.dw-fade.off{opacity:0}
+
+/* ===== drawer accordion 2027-01-01 ===== */
+.dw-acc{margin:2px 0}
+.dw-acc-h{width:100%;display:flex;align-items:center;gap:10px;padding:13px 12px;border-radius:14px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(240,196,92,.14);color:#eae2d0;
+  font-family:inherit;font-size:.95em;font-weight:800;text-align:right;margin:6px 0}
+.dw-acc.open .dw-acc-h{background:rgba(240,196,92,.12);border-color:rgba(240,196,92,.34);color:#fff4d8}
+.dw-acc-ic{font-size:1.05em;line-height:1}
+.dw-acc-n{flex:1}
+.dw-acc-c{font-size:.66em;font-weight:700;color:rgba(240,196,92,.75);background:rgba(240,196,92,.14);
+  border-radius:999px;padding:2px 8px}
+.dw-chev{font-size:.8em;color:rgba(240,196,92,.8);transition:transform .25s}
+.dw-acc.open .dw-chev{transform:rotate(180deg)}
+.dw-acc-b{display:none;padding-inline-start:10px;margin-inline-start:6px;
+  border-inline-start:1px dashed rgba(240,196,92,.22)}
+.dw-acc.open .dw-acc-b{display:block;animation:fade .22s}
+.dw-acc-b a.dl{font-size:.88em;padding:11px 10px}
+
 </style>
 </head>
 <body>
@@ -3818,7 +3850,11 @@ const SECTIONS = [
 const NAV_MAIN = ['home','academy','tasks','calendar'];
 const NV_EMO = {home:'🏠',academy:'🎓',tasks:'✓',calendar:'📅',gallery:'🖼️',life:'🌷',journal:'📖',
   health:'🩺',wedding:'💍',notes:'📝',fitness:'💪',spirit:'🌙',finance:'💰',goals:'🎯',rewards:'🎁',library:'📚',ai:'✨',
-  reports:'📊',journey:'🚀',smart:'🧠',arcade:'🎮',settings:'⚙️'};
+  reports:'📊',journey:'🌟',smart:'🧠',arcade:'🎯',settings:'📌',
+  courses:'📚',arena:'🎯',advisor:'✨',skills:'📊',projects:'🧩',workspace:'📝',
+  studymap:'🗺️',memreview:'🧠',smartlib:'📚',mirror:'✨',future:'🗓️',brain:'🧠',
+  timeline:'🗓️',museum:'🏅',skilltree:'🌟',memories:'💌',closet:'👗',beauty:'💄',
+  inner:'🌙',career:'🎯',research:'🔍',afterexam:'☀️',spaced:'⏳'};
 const CROWN_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 7.9c.9 0 1.7.5 2.1 1.3L7.4 12l2.5-4.6a1.3 1.3 0 0 1 2.2 0L14.6 12l1.7-2.8c.4-.8 1.2-1.3 2.1-1.3 1.4 0 2.4 1.3 2.1 2.7l-1.6 6.9c-.2.7-.8 1.2-1.6 1.2H5.7c-.8 0-1.4-.5-1.6-1.2L2.5 10.6C2.2 9.2 3.2 7.9 4.6 7.9Z"/></svg>';
 
 /* ---------- toast / modal ---------- */
@@ -3954,6 +3990,7 @@ function shell(){
     else if(a==='qnote') quickNote();
     else if(a==='notif') go('/notifications');
     else if(a==='palette') openPalette();
+    else if(a==='dwacc'){ const g=b.dataset.g; const accEl=b.closest('.dw-acc'); const wasOpen=!!(accEl && accEl.classList.contains('open')); S.settings.drawerGroups=S.settings.drawerGroups||{}; S.settings.drawerGroups[g]=!wasOpen; save(); renderNav(); }
     else if(a==='thmode'){ setThemeMode(b.dataset.mode); closeDrawer(); }
   };
 }
@@ -3967,52 +4004,70 @@ function renderNav(){
   }).join('') + `<a href="javascript:void 0" data-act="menu" class="nv-more ${NAV_MAIN.includes(curKey())?'':'on'}"><i class="nv-ic">☰</i></a>`;
   const dp=q('#drawerPanel');
   if(dp){
-    const g1=['home','academy','tasks','calendar'];
-    const g2=['wedding','notes','gallery','life','journal','health','fitness','spirit'];
-    const g3=['finance','goals','rewards','library','ai','reports','settings'];
-    const link=k=>{ const s=SECTIONS.find(x=>x.k===k); return `<a class="dl ${curKey()===k?'on':''}" data-act="closemenu" href="#${s.r}"><i class="dw-ic">${NV_EMO[k]||'•'}</i><span>${s.n}</span></a>`; };
-    dp.innerHTML = `<button class="dw-close" data-act="closemenu" aria-label="إغلاق">${icon('close')}</button>
-      <div class="dw-head">
-        <div class="dw-crown">👑</div>
-        <div class="dw-name">${esc(S.settings.name||'أمووول')}</div>
-        <div class="dw-name2">عالم أمووول</div>
-        <div class="dw-sub">حياتي.. حكايتي.. وأنا</div>
+    const TREE=[
+      {g:'home', n:'الرئيسية', ic:'🏠', items:[{k:'home'},{k:'journey'}]},
+      {g:'academy', n:'أكاديميتي', ic:'🎓', items:[
+        {k:'academy'},{k:'courses'},{k:'arena'},{k:'advisor'},{k:'smart'},{k:'skills'},{k:'projects'},{k:'workspace'},
+        {k:'studymap'},{k:'memreview'},{h:'/spaced',ic:'reset',n:'مراجعة متباعدة'},{h:'/selftest',ic:'ai',n:'امتحن نفسك'},
+        {h:'/grades',ic:'chart',n:'حاسبة الدرجات'},{h:'/studyintel',ic:'📈',n:'التحليل الدراسي'},
+        {k:'smartlib'},{k:'library'},{h:'/schedule',ic:'📅',n:'مواعيد المنصة'},{h:'/afterexam',ic:'sun',n:'بعد الامتحان'}
+      ]},
+      {g:'life', n:'حياتي', ic:'🌸', items:[
+        {k:'life'},{k:'tasks'},{k:'calendar'},{k:'health'},{k:'fitness'},{k:'closet'},{k:'beauty'},{k:'inner'},
+        {k:'journal'},{k:'spirit'},{k:'wedding'},{k:'gallery'},{k:'notes'},{k:'career'},{k:'research'},
+        {k:'memories'},{h:'/kitchen',ic:'star',n:'أكل النهاردة'}
+      ]},
+      {g:'tools', n:'أدوات', ic:'🧰', items:[
+        {k:'finance'},{k:'goals'},{k:'rewards'},{k:'reports'},{k:'ai'},{h:'/aicenter',ic:'✨',n:'مركز الذكاء'},
+        {k:'mirror'},{k:'future'},{k:'brain'},{k:'timeline'},{k:'museum'},{k:'skilltree'},
+        {h:'/automation',ic:'⚙️',n:'الأتمتة الذكية'},{h:'/timemachine',ic:'⏳',n:'آلة الزمن'},
+        {h:'/reader',ic:'📄',n:'قارئ المستندات'},{h:'/ambient',ic:'🎧',n:'الأجواء'},
+        {k:'arcade'},{h:'/privacy',ic:'🔐',n:'مركز الخصوصية'},
+        {h:'/search',ic:'🔍',n:'بحث شامل'},{h:'/notifications',ic:'🔔',n:'الإشعارات'},{h:'/quick',ic:'⚡',n:'اختصارات سريعة'},
+        {k:'settings'}
+      ]}
+    ];
+    S.settings.drawerGroups = S.settings.drawerGroups || {home:true, academy:true};
+    const cur = curKey();
+    const item=o=>{
+      if(o.k){ const sec=SECTIONS.find(x=>x.k===o.k); if(!sec) return '';
+        return `<a class="dl ${cur===o.k?'on':''}" data-act="closemenu" href="#${sec.r}"><i class="dw-ic">${NV_EMO[o.k]||'•'}</i><span>${sec.n}</span></a>`; }
+      const ic=(o.ic&&o.ic.indexOf('/')<0&&o.ic.length<4)?o.ic:icon(o.ic||'star');
+      return `<a class="dl" data-act="closemenu" href="#${o.h}"><i class="dw-ic">${ic}</i><span>${esc(o.n)}</span></a>`;
+    };
+    const acc=t=>{
+      const inside=t.items.some(o=>o.k && o.k===cur);
+      const explicit=S.settings.drawerGroups[t.g];
+      const open = (explicit===undefined) ? inside : !!explicit;
+      return `<div class="dw-acc ${open?'open':''}">
+        <button class="dw-acc-h" data-act="dwacc" data-g="${t.g}" aria-expanded="${open?'true':'false'}">
+          <i class="dw-acc-ic">${t.ic}</i><span class="dw-acc-n">${t.n}</span>
+          <b class="dw-acc-c">${arNum(t.items.length)}</b><i class="dw-chev">▾</i></button>
+        <div class="dw-acc-b">${t.items.map(item).join('')}</div>
+      </div>`;
+    };
+    dp.innerHTML = `<div class="dw-top">
+        <button class="dw-close" data-act="closemenu" aria-label="إغلاق">${icon('close')}</button>
+        <div class="dw-head">
+          <div class="dw-crown">👑</div>
+          <div class="dw-name">${esc(S.settings.name||'أمووول')}</div>
+          <div class="dw-name2">عالم أمووول</div>
+          <div class="dw-sub">حياتي.. حكايتي.. وأنا</div>
+        </div>
       </div>
-      <a class="dl" data-act="closemenu" href="#/search"><i class="dw-ic">🔍</i><span>بحث شامل</span></a>
-      <a class="dl" data-act="closemenu" href="#/notifications"><i class="dw-ic">🔔</i><span>الإشعارات</span></a>
-      <a class="dl" data-act="closemenu" href="#/quick"><i class="dw-ic">⚡</i><span>اختصارات سريعة</span></a>
-      <a class="dl" data-act="closemenu" href="#/aicenter"><i class="dw-ic">✨</i><span>مركز الذكاء</span></a>
-      <a class="dl" data-act="closemenu" href="#/studyintel"><i class="dw-ic">📈</i><span>التحليل الدراسي</span></a>
-      <a class="dl" data-act="closemenu" href="#/mirror"><i class="dw-ic">🪞</i><span>المرآة</span></a>
-      <a class="dl" data-act="closemenu" href="#/future"><i class="dw-ic">🔭</i><span>غرفة المستقبل</span></a>
-      <a class="dl" data-act="closemenu" href="#/studymap"><i class="dw-ic">🗺️</i><span>خريطة الدراسة</span></a>
-      <a class="dl" data-act="closemenu" href="#/memreview"><i class="dw-ic">🧠</i><span>مراجعة الذاكرة</span></a>
-      <a class="dl" data-act="closemenu" href="#/smartlib"><i class="dw-ic">📚</i><span>المكتبة الذكية</span></a>
-      <a class="dl" data-act="closemenu" href="#/museum"><i class="dw-ic">🏛️</i><span>متحف الإنجازات</span></a>
-      <a class="dl" data-act="closemenu" href="#/timeline"><i class="dw-ic">🧭</i><span>الخط الزمني</span></a>
-      <a class="dl" data-act="closemenu" href="#/brain"><i class="dw-ic">🧠</i><span>عقل أمووول</span></a>
-      <a class="dl" data-act="closemenu" href="#/privacy"><i class="dw-ic">🔐</i><span>مركز الخصوصية</span></a>
-      <a class="dl" data-act="closemenu" href="#/timemachine"><i class="dw-ic">⏳</i><span>آلة الزمن</span></a>
-      <a class="dl" data-act="closemenu" href="#/skilltree"><i class="dw-ic">🌟</i><span>شجرة المهارات</span></a>
-      <a class="dl" data-act="closemenu" href="#/automation"><i class="dw-ic">⚙️</i><span>الأتمتة الذكية</span></a>
-      <a class="dl" data-act="closemenu" href="#/reader"><i class="dw-ic">📄</i><span>قارئ المستندات</span></a>
-      <a class="dl" data-act="closemenu" href="#/ambient"><i class="dw-ic">🎧</i><span>الأجواء</span></a>
-      <a class="dl" data-act="closemenu" href="#/schedule"><i class="dw-ic">📅</i><span>مواعيد المنصة</span></a>
+      ${TREE.map(acc).join('')}
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
         <button class="th-opt ${sectionThemesOn()?'':'on'}" data-act="thmode" data-mode="one"><b>ثيم واحد</b><span>زي الأصل</span></button>
         <button class="th-opt ${sectionThemesOn()?'on':''}" data-act="thmode" data-mode="each"><b>كل قسم بشخصيته</b><span>أسود-ذهبي · زجاجي · كرافت …</span></button>
-      </div>
-      <div class="dw-grp">الرئيسية</div>${g1.map(link).join('')}
-      <div class="dw-grp">حياتي</div>${g2.map(link).join('')}
-      <div class="dw-grp">أدوات</div>${g3.map(link).join('')}
-      <div class="dw-grp">جديد</div>
-      <a class="dl" data-act="closemenu" href="#/spaced"><i class="dw-ic">${icon('reset')}</i><span>مراجعة متباعدة</span></a>
-      <a class="dl" data-act="closemenu" href="#/selftest"><i class="dw-ic">${icon('ai')}</i><span>امتحن نفسك</span></a>
-      <a class="dl" data-act="closemenu" href="#/grades"><i class="dw-ic">${icon('chart')}</i><span>حاسبة الدرجات</span></a>
-      <a class="dl" data-act="closemenu" href="#/memories"><i class="dw-ic">${icon('heart')}</i><span>صندوق الذكريات</span></a>
-      <a class="dl" data-act="closemenu" href="#/kitchen"><i class="dw-ic">${icon('star')}</i><span>أكل النهاردة</span></a>
-      <a class="dl" data-act="closemenu" href="#/afterexam"><i class="dw-ic">${icon('sun')}</i><span>بعد الامتحان</span></a>`;
+      </div>`;
+    if(!q('#dwFade')){
+      dp.insertAdjacentHTML('afterend','<div id="dwFade" class="dw-fade"></div>');
+      dp.addEventListener('scroll',()=>{
+        const f=q('#dwFade'); if(!f) return;
+        f.classList.toggle('off', dp.scrollTop + dp.clientHeight >= dp.scrollHeight - 24);
+      },{passive:true});
+    }
   }
 }
 function openDrawer(){ q('#drawer').classList.add('open'); }
