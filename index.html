@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202701010017">
+<meta name="amool-build" content="202701010018">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -15350,6 +15350,16 @@ function crsTouch(c){ if(crsPct(c)===100 && !c.certAt){ c.certAt=todayISO(); sav
 
 /* ---------- تعلّم حقيقي: منصات · أنواع دروس · وقت فعلي · مهارات · ربط ---------- */
 const CRS_PLATFORMS=[{k:'youtube',n:'YouTube'},{k:'udemy',n:'Udemy'},{k:'coursera',n:'Coursera'},{k:'edx',n:'edX'},{k:'skillshare',n:'Skillshare'},{k:'arabic',n:'منصة عربية'},{k:'school',n:'مدرسة / جامعة'},{k:'other',n:'تاني'}];
+const CRS_SKILL_SUG={
+  prog:['أساسيات البرمجة','حل المشكلات','Git وGitHub','قواعد البيانات'],
+  lang:['محادثة يومية','استماع','كتابة','مصطلحات'],
+  design:['أساسيات التصميم','Figma','تنسيق الألوان','تفكير بصري'],
+  market:['كتابة محتوى','تحليل جمهور','إعلانات','تحليل نتائج'],
+  dein:['حفظ','تدبر','فقه عملي','تزكية'],
+  soft:['إدارة وقت','تواصل','تفاوض','عرض تقديمي'],
+  sci:['منهج علمي','تحليل بيانات','قراءة أبحاث','حسابات'],
+  other:['مهارة عملية','تنظيم','بحث','تطبيق']
+};
 const CRS_LKIND=[{k:'video',n:'فيديو',e:'🎬'},{k:'file',n:'ملف',e:'📄'},{k:'quiz',n:'اختبار',e:'📝'}];
 function crsKind(k){ return CRS_LKIND.find(x=>x.k===k)||CRS_LKIND[0]; }
 function crsPlatform(k){ return CRS_PLATFORMS.find(x=>x.k===k)||null; }
@@ -15579,6 +15589,8 @@ function viewCourse(id){
   <div class="cw-link">
     <div class="cw-goal-h"><b>المهارات والربط</b></div>
     <div class="cw-chips">${(c.skills||[]).map(sk=>`<span class="cw-chip2">${esc(sk)}<button data-cskilldel="${esc(sk)}">×</button></span>`).join('')||'<s class="cw-hint">لسه مفيش مهارات مسجلة</s>'}<button class="cw-mini" data-cskilladd>+ مهارة</button></div>
+    ${(()=>{ const sug=(CRS_SKILL_SUG[c.cat]||[]).filter(x=>!(c.skills||[]).includes(x)); if(!sug.length) return '';
+      return `<div class="cw-chips" style="margin-top:8px"><s class="cw-hint" style="margin-inline-end:4px">اقتراحات من مجال الكورس:</s>${sug.map(x=>`<button class="cw-chip2" data-cskilladd="${esc(x)}">+ ${esc(x)}</button>`).join('')}</div>`; })()}
     <div class="cw-link-row"><span>مشروع</span><b>${esc(projName||'مش مربوط')}</b><button class="cw-mini" data-cproj>تغيير</button></div>
     <div class="cw-link-row"><span>هدف</span><b>${esc(goalName||'مش مربوط')}</b><button class="cw-mini" data-cgoal>تغيير</button></div>
     <div class="cw-link-row"><span>المنصة</span><b>${esc(crsPlatform(c.platform)? crsPlatform(c.platform).n : 'مش محددة')}</b>${c.link? `<a class="cw-mini" href="${esc(c.link)}" target="_blank" rel="noopener">فتح الكورس</a>`:''}</div>
@@ -15685,11 +15697,15 @@ function viewCourse(id){
           submit:d=>{ c.weekLessons=Math.max(0,+d.weekLessons||0); c.weekMin=Math.max(0,+d.weekMin||0); save(); render(); toast('اتحفظ الهدف'); }});
         return;
       }
-      if(t.closest('[data-cskilladd]')){
+      const sa=t.closest('[data-cskilladd]');
+      if(sa){
+        const preset=sa.getAttribute('data-cskilladd')||'';
+        const addSkill=(n)=>{ n=(n||'').trim(); if(!n) return; c.skills=c.skills||[]; if(!c.skills.includes(n)) c.skills.push(n);
+          const sk=acad().skills; if(!sk.some(x=>x.name===n)) sk.push({id:uid(),name:n,courseId:c.id,created:todayISO()});
+          save(); render(); toast('اتضافت'); };
+        if(preset){ addSkill(preset); return; }
         formModal({title:'مهارة من الكورس', fields:[{k:'name',label:'المهارة',ph:'مثلاً: تحليل بيانات بـExcel'}],
-          submit:d=>{ const n=(d.name||'').trim(); if(!n) return false; c.skills=c.skills||[]; if(!c.skills.includes(n)) c.skills.push(n);
-            const sk=acad().skills; if(!sk.some(x=>x.name===n)) sk.push({id:uid(),name:n,courseId:c.id,created:todayISO()});
-            save(); render(); toast('اتضافت'); }});
+          submit:d=>{ if(!(d.name||'').trim()) return false; addSkill(d.name); }});
         return;
       }
       const skd=t.closest('[data-cskilldel]');
