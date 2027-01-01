@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202701010015">
+<meta name="amool-build" content="202701010017">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -15380,11 +15380,12 @@ function crsTimerElapsed(){ const t=crsTimerGet(); return t? Math.max(0,Math.rou
 function crsTimerStart(c){ S.acadTimer={cid:c.id, start:Date.now()}; save(); render(); }
 function crsTimerStop(c){
   const t=crsTimerGet(); if(!t || t.cid!==c.id){ S.acadTimer=null; save(); render(); return; }
-  const sec=Math.max(0,Math.round((Date.now()-t.start)/1000));
+  const raw=Math.max(0,Math.round((Date.now()-t.start)/1000));
+  const sec=Math.min(raw, 4*3600);   // سقف ٤ ساعات للجلسة الواحدة — مفيش وقت وهمي
   crsEnsure(c);
   if(sec>=5){ c.sec=(+c.sec||0)+sec; c.sessions.push({date:todayISO(), sec}); addXP(Math.min(20,Math.max(1,Math.round(sec/300))),'تعلّم'); }
   S.acadTimer=null; save(); render();
-  toast(sec>=5? 'اتسجلت '+crsFmt(sec)+' تعلّم حقيقي' : 'الجلسة قصيرة جدًا — مسجلناش');
+  toast(raw>4*3600? 'الجلسة عدّت ٤ ساعات — سجلنا ٤ ساعات بس' : (sec>=5? 'اتسجلت '+crsFmt(sec)+' تعلّم حقيقي' : 'الجلسة قصيرة جدًا — مسجلناش'));
 }
 function crsTotalSec(){ return sum(crsAll(), c=>+c.sec||0); }
 function viewCoursesRoute(){ return viewCourses(); }
@@ -15392,6 +15393,8 @@ function viewCourseRoute(id){ return viewCourse(id); }
 
 function viewCourses(){
   const list = crsAll(); list.forEach(crsEnsure);
+  // مؤقت سايب من أكتر من ٤ ساعات = نسيبها ونصفّره بدل ما يعدّ وقت وهمي
+  if(S.acadTimer && S.acadTimer.start && (Date.now()-S.acadTimer.start) > 4*3600*1000){ S.acadTimer=null; save(); }
   const f = S.settings.crsFilter || 'all';
   const shown = list.filter(c=> f==='all' ? true : (c.status||'active')===f)
     .slice().sort((a,b)=>{
