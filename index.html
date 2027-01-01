@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101160958">
+<meta name="amool-build" content="20270101161111">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3683,9 +3683,9 @@ function allLessons(){
 }
 function subjectPct(s){
   if(typeof isCourseSubject==='function' && isCourseSubject(s)){
-    const cl=[]; (s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>cl.push(l)));
-    if(!cl.length) return 0;
-    return Math.round(sum(cl,l=>lecturePct(l).p)/cl.length);
+    const it=[]; (s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>(l.items||[]).forEach(i=>it.push(i))));
+    if(!it.length) return 0;
+    return Math.round(sum(it,i=> i.d===true?100:0)/it.length);
   }
   const ls=[]; (s.units||[]).forEach(u=>{
     if(Array.isArray(u.lectures)) u.lectures.forEach(l=>(l.items||[]).forEach(i=>ls.push(i)));
@@ -6410,11 +6410,18 @@ function acadExamsAll(subjectId){
   return out.sort((a,b)=>String(a.date||'zzzz').localeCompare(String(b.date||'zzzz')));
 }
 function acadUpExams(){ const t=todayISO(); return acadExamsAll().filter(e=>e.date && e.date>=t); }
+function acadItemsFlat(){
+  const out=[];
+  acadS().forEach(s=>{
+    if(acadIsCourse(s)) (s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>(l.items||[]).forEach(i=>out.push({s,u,l,i,p:i.d===true?100:0}))));
+    else (s.units||[]).forEach(u=>(u.lessons||[]).forEach(l=>out.push({s,u,l,p:acadLessonPct(l)})));
+  });
+  return out;
+}
 function acadTotals(){
-  let items=[];
-  acadS().forEach(s=>{ items=items.concat(acadItemsOf(s)); });
+  const items=acadItemsFlat();
   const done=items.filter(i=>i.p>=100).length;
-  const p=items.length? Math.round(sum(items,i=>i.p)/items.length):0;
+  const p=items.length? Math.round(done/items.length*100):0;
   const mins=sum(S.sessions||[],x=>+x.minutes||0);
   return {n:items.length, done, p, hours:Math.floor(mins/60), mins,
     subs:acadS().length, hw:acadHwAll().filter(h=>!h.done), ex:acadUpExams()};
@@ -6483,7 +6490,7 @@ function viewAcademyDash(){
       </div>
     </div>
     <div class="ad-tiles">
-      <div class="ad-tile"><b>${arNum(t.done)}</b><s>درس فهمتها</s></div>
+      <div class="ad-tile"><b>${arNum(t.done)}</b><s>عنصر خلصته</s></div>
       <div class="ad-tile"><b>${arNum(t.hours)}</b><s>ساعة مذاكرة</s></div>
       <div class="ad-tile"><b>${arNum(t.hw.length)}</b><s>واجب مستني</s></div>
       <div class="ad-tile"><b>${arNum(t.ex.length)}</b><s>امتحان قادم</s></div>
