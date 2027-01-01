@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101113411">
+<meta name="amool-build" content="20270101122723">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3068,6 +3068,48 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 @keyframes stickPop{0%{transform:translateY(0) scale(.6);opacity:0}25%{transform:translateY(-14px) scale(1.15);opacity:1}100%{transform:translateY(-46px) scale(.9);opacity:0}}
 @media (prefers-reduced-motion: reduce){.sticker-pop{display:none}}
 
+/* ===== عالم الملابس — هوية خاصة ===== */
+.cl-wrap{--cl-1:#ff8fb1;--cl-2:#c084fc;--cl-bg:#0b0710;position:relative}
+.cl-hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;margin-bottom:14px;
+  background:linear-gradient(150deg,#150c18,#0b0710 60%,#120a1e);border:1px solid rgba(255,143,177,.22)}
+.cl-glow{position:absolute;inset:-40% -20% auto auto;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,143,177,.28),transparent 65%);filter:blur(4px)}
+.cl-kick{font-size:11px;letter-spacing:2px;color:#ffb3c9;opacity:.9}
+.cl-hero h1{font-size:1.5em;margin:6px 0 4px}
+.cl-hero p{font-size:.85em;color:#c9b8d6}
+.cl-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cl-tabs button{flex:1;min-width:96px;padding:9px 10px;border-radius:14px;border:1px solid rgba(255,143,177,.25);
+  background:rgba(255,143,177,.06);color:#e9d9f2;font-size:.85em}
+.cl-tabs button.on{background:linear-gradient(140deg,rgba(255,143,177,.28),rgba(192,132,252,.22));border-color:rgba(255,143,177,.5);color:#fff}
+.cl-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:10px}
+.cl-chips button{white-space:nowrap;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);color:#d9cfe6;font-size:.78em}
+.cl-chips button.on{background:rgba(255,143,177,.22);border-color:rgba(255,143,177,.5);color:#fff}
+.cl-card{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);
+  border-radius:18px;padding:12px;margin-bottom:12px}
+.cl-chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.9em}
+.cl-count{font-size:.75em;background:rgba(255,143,177,.18);color:#ffc9db;border-radius:999px;padding:2px 9px}
+.cl-list{display:flex;flex-direction:column;gap:8px}
+.cl-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;background:rgba(255,255,255,.03)}
+.cl-dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 10px rgba(255,255,255,.15)}
+.cl-rb{flex:1;min-width:0;display:flex;flex-direction:column}
+.cl-rb b{font-size:.85em}
+.cl-rb s{text-decoration:none;font-size:.72em;color:#a99bb8}
+.cl-x{border:none;background:transparent;color:#9b8aa8;font-size:1em;padding:4px 6px}
+.cl-empty{text-align:center;padding:26px 12px;color:#a99bb8}
+.cl-empty span{font-size:34px;display:block;margin-bottom:8px}
+.cl-note{font-size:.75em;color:#a99bb8;margin:0 0 10px}
+.cl-care{display:flex;flex-direction:column;gap:8px}
+.cl-det{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 12px}
+.cl-det summary{font-size:.88em;cursor:pointer}
+.cl-dl{display:grid;gap:6px;margin-top:8px}
+.cl-dl div{display:flex;gap:8px;font-size:.76em}
+.cl-dl b{flex:0 0 58px;color:#ffb3c9}
+.cl-dl span{color:#cfc3da}
+.cl-fab{position:fixed;inset-inline-end:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;
+  padding:12px 18px;border-radius:999px;border:1px solid rgba(255,143,177,.45);
+  background:linear-gradient(140deg,#ff8fb1,#c084fc);color:#1a0d14;font-weight:700;box-shadow:0 10px 24px rgba(255,143,177,.25)}
+
 </style>
 </head>
 <body>
@@ -3121,6 +3163,7 @@ const DEFAULT_STATE = () => ({
   personal:{bucket:[],shopping:[],wishes:[],occasions:[],ideas:[],memories:[],letters:[],gratitude:[],vent:[]},
   albums:[], journal:[], health:{sleep:[],water:{},symptoms:[],meds:[],visits:[],cycle:{on:false,len:28,period:5,entries:[]}},
   care:{routines:[],products:[],logs:{}},
+  closet:{items:[],hijab:[]},
   fitness:{plans:[],logs:[],meals:[],weight:[]},
   spirit:{prayers:{},wird:[],khatma:{pages:604,read:0,start:null,days:30},adhkar:{},qiyam:[],duha:[],fast:[],duas:[],qada:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}},
   finance:{accounts:[],tx:[],budgets:[],savings:[],debts:[]},
@@ -3587,6 +3630,7 @@ const SECTIONS = [
   {k:'life',  n:'حياتي الشخصية',          ic:'heart',    r:'/life'},
   {k:'wedding',n:'تجهيزات الفرح',          ic:'gift',     r:'/wedding'},
   {k:'notes',  n:'ملاحظاتي والنوت',        ic:'note',     r:'/notes'},
+  {k:'closet', n:'الملابس والإطلالات',     ic:'wCourses', r:'/closet'},
   {k:'gallery',n:'الصور والمعرض',         ic:'image',    r:'/gallery'},
   {k:'journal',n:'اليوميات والمشاعر',     ic:'journal',  r:'/journal'},
   {k:'health',n:'الصحة والعناية',         ic:'wHealth',  r:'/health'},
@@ -15792,6 +15836,144 @@ function viewTimelineRoute(){
   return h;
 }
 
+/* ---- view-closet.js ---- */
+/* ================= عالم الملابس والإطلالات ================= */
+/* هوية العالم: خلفية #0b0710 · أكسنت #ff8fb1 · ثانوي #c084fc · إحساس بوتيك بضوء دافئ */
+const CL_CATS=[
+  {k:'top', n:'بلوزات وتوب', ic:'👚'},
+  {k:'dress', n:'فساتين', ic:'👗'},
+  {k:'bottom', n:'بناطيل وجيبات', ic:'👖'},
+  {k:'outer', n:'جاكيتات وبالطو', ic:'🧥'},
+  {k:'shoes', n:'أحذية', ic:'👟'},
+  {k:'bag', n:'شنط', ic:'👜'},
+  {k:'acc', n:'إكسسوارات', ic:'💍'}
+];
+const CL_FABRICS={
+  'قطن':{wash:'غسيل عادي على ٣٠–٤٠°',dry:'هوا، مش مجفف حراري',iron:'كي متوسط وهي مبلولة شوية',keep:'بتنكمش أول غسلة — اغسلي بماء بارد أول مرة'},
+  'كتان':{wash:'غسيل لطيف على ٣٠°',dry:'هوا على شماعة',iron:'كي عالي وهي مبلولة',keep:'بيتكرمش بسرعة — علّقيها على طول'},
+  'حرير':{wash:'يدوي بماء بارد أو تنظيف جاف',dry:'على شماعة بعيد عن الشمس',iron:'كي خفيف على حرارة منخفضة من جوه',keep:'مفيش عصر ولا مجفف'},
+  'صوف':{wash:'يدوي بماء بارد وشامبو صوف',dry:'مسطحة على فوطة',iron:'بخار بس، مش مكواة مباشرة',keep:'بيتلكع لو اتعصر'},
+  'بوليستر':{wash:'غسيل على ٤٠°',dry:'مجفف حراري خفيف مسموح',iron:'كي متوسط',keep:'مقاوم للتكرمش'},
+  'دنيم':{wash:'غسيل مقلوب على ٣٠°',dry:'هوا',iron:'كي من جوه',keep:'اللون بيفتح مع الغسيل — اغسليه لوحده أول مرات'},
+  'شيفون':{wash:'يدوي لطيف جدًا',dry:'شماعة بعيد عن الشمس',iron:'كي بارد جدًا أو بخار',keep:'بيتقطع بسهولة — استخدمي كيس غسيل'},
+  'ساتان':{wash:'يدوي بارد',dry:'شماعة',iron:'كي بارد من جوه',keep:'بيتأثر بالحرارة'},
+  'جيرسي':{wash:'غسيل على ٣٠°',dry:'مسطح',iron:'كي خفيف',keep:'ممكن يتمط'},
+  'مخمل':{wash:'تنظيف جاف أفضل',dry:'شماعة بدون حرارة',iron:'بخار من بعيد',keep:'الضغط بيسيب أثر'}
+};
+function closetD(){
+  S.closet = S.closet || {};
+  S.closet.items = S.closet.items || [];
+  S.closet.hijab = S.closet.hijab || [];
+  return S.closet;
+}
+let CL_TAB='items', CL_FILTER='';
+function clItems(){ return closetD().items; }
+function clCat(k){ return CL_CATS.find(c=>c.k===k) || {n:'أخرى', ic:'👕'}; }
+function viewCloset(){
+  const d=closetD();
+  const tabs=[['items','الخزانة'],['hijab','الحجاب'],['care','دليل الخامات']];
+  const body = CL_TAB==='care'? clCareHTML() : CL_TAB==='hijab'? clHijabHTML() : clItemsHTML();
+  return `<div class="cl-wrap">
+   <div class="cl-hero">
+     <div class="cl-glow"></div>
+     <span class="cl-kick">CLOSET · عالم الملابس</span>
+     <h1>الملابس والإطلالات</h1>
+     <p>${arNum(d.items.length)} قطعة${d.hijab.length? ' · '+arNum(d.hijab.length)+' تنسيقة حجاب':''} — كل حاجة على جهازك</p>
+   </div>
+   <div class="cl-tabs">${tabs.map(([k,n])=>`<button class="${CL_TAB===k?'on':''}" data-cltab="${k}">${n}</button>`).join('')}</div>
+   ${body}
+  </div>`;
+}
+function clItemsHTML(){
+  const items=clItems();
+  const shown=CL_FILTER? items.filter(i=>i.cat===CL_FILTER) : items;
+  const cats=CL_CATS.filter(c=>!CL_FILTER || c.k===CL_FILTER);
+  const chips=`<div class="cl-chips"><button class="${CL_FILTER===''?'on':''}" data-clfilter="">الكل (${arNum(items.length)})</button>
+    ${CL_CATS.map(c=>`<button class="${CL_FILTER===c.k?'on':''}" data-clfilter="${c.k}">${c.ic} ${c.n} (${arNum(items.filter(i=>i.cat===c.k).length)})</button>`).join('')}</div>`;
+  const groups=CL_FILTER? [CL_FILTER] : CL_CATS.map(c=>c.k);
+  const list=groups.map(k=>{
+    const arr=shown.filter(i=>i.cat===k);
+    if(!arr.length) return '';
+    const c=clCat(k);
+    return `<div class="cl-card"><div class="cl-chead"><b>${c.ic} ${c.n}</b><span class="cl-count">${arNum(arr.length)}</span></div>
+      <div class="cl-list">${arr.map(i=>`<div class="cl-row">
+        <span class="cl-dot" style="background:${esc(i.color||'#ff8fb1')}"></span>
+        <div class="cl-rb"><b>${esc(i.name||'قطعة')}</b><s>${esc(i.fabric||'خامة مش محددة')}${i.season? ' · '+esc(i.season):''}</s></div>
+        <button class="cl-x" data-cldel="${i.id}" aria-label="حذف">✕</button>
+      </div>`).join('')}</div></div>`;
+  }).join('');
+  return `${chips}
+    ${list || `<div class="cl-empty"><span>👗</span><b>لسه مفيش قطع</b><p>ضيفي أول قطعة، وبعدها التطبيق يقولك إزاي تعتني بيها.</p></div>`}
+    <button class="cl-fab" data-cladd>+ قطعة</button>`;
+}
+function clHijabHTML(){
+  const arr=closetD().hijab;
+  return `<div class="cl-card"><div class="cl-chead"><b>🧣 تنسيقات الحجاب</b><span class="cl-count">${arNum(arr.length)}</span></div>
+    ${arr.length? `<div class="cl-list">${arr.map(h=>`<div class="cl-row">
+        <span class="cl-dot" style="background:${esc(h.color||'#c084fc')}"></span>
+        <div class="cl-rb"><b>${esc(h.style||'تنسيقة')}</b><s>${esc(h.occasion||'أي وقت')}${h.note? ' · '+esc(h.note):''}</s></div>
+        <button class="cl-x" data-clhdel="${h.id}" aria-label="حذف">✕</button></div>`).join('')}</div>`
+      : `<div class="cl-empty"><span>🧣</span><b>مفيش تنسيقات محفوظة</b><p>احفظي التنسيقات اللي بتعجبك ومناسبة لأي إيه.</p></div>`}
+  </div>
+  <button class="cl-fab" data-clhadd>+ تنسيقة</button>`;
+}
+function clCareHTML(){
+  const fab=Object.keys(CL_FABRICS);
+  return `<div class="cl-card"><div class="cl-chead"><b>🧺 دليل العناية بالخامات</b><span class="cl-count">${arNum(fab.length)}</span></div>
+    <p class="cl-note">إرشادات عامة للغسيل والكي — مش نصيحة من الشركة المصنّعة. لو القطعة مكتوب عليها حاجة، اتبعي المكتوب.</p>
+    <div class="cl-care">${fab.map(f=>{ const c=CL_FABRICS[f];
+      return `<details class="cl-det"><summary>${esc(f)}</summary>
+        <div class="cl-dl"><div><b>غسيل</b><span>${esc(c.wash)}</span></div>
+        <div><b>تنشيف</b><span>${esc(c.dry)}</span></div>
+        <div><b>كي</b><span>${esc(c.iron)}</span></div>
+        <div><b>خلي بالك</b><span>${esc(c.keep)}</span></div></div></details>`; }).join('')}</div>
+  </div>`;
+}
+function clItemForm(){
+  formModal({title:'قطعة جديدة', submitLabel:'أضيفي',
+    fields:[
+      {k:'name',label:'اسم القطعة',ph:'بلوزة بيضاء'},
+      {k:'cat',label:'النوع',type:'select',options:CL_CATS.map(c=>({v:c.k,n:c.n}))},
+      {k:'color',label:'اللون',ph:'#ff8fb1 أو أبيض'},
+      {k:'fabric',label:'الخامة',type:'select',options:[{v:'',n:'مش متأكدة'}].concat(Object.keys(CL_FABRICS).map(f=>({v:f,n:f})))},
+      {k:'season',label:'الموسم',type:'select',options:[{v:'',n:'كل السنة'},{v:'صيف',n:'صيف'},{v:'شتا',n:'شتا'},{v:'ربيع/خريف',n:'ربيع/خريف'}]}
+    ],
+    submit:v=>{
+      if(!(v.name||'').trim()){ toast('اكتبي اسم القطعة'); return false; }
+      const col=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test((v.color||'').trim())? v.color.trim() : '';
+      closetD().items.push({id:uid(), name:v.name.trim(), cat:v.cat||'top', color:col||'#ff8fb1', fabric:v.fabric||'', season:v.season||'', added:Date.now()});
+      save(); render(); toast('اتضافت — شوفي دليل الخامات لو محتاجة');
+    }});
+}
+function clHijabForm(){
+  formModal({title:'تنسيقة حجاب', submitLabel:'احفظي',
+    fields:[
+      {k:'style',label:'اسم التنسيقة',ph:'طرحة ملفوفة'},
+      {k:'color',label:'اللون',ph:'#c084fc'},
+      {k:'occasion',label:'مناسبة لإيه',type:'select',options:[{v:'',n:'أي وقت'},{v:'يومي',n:'يومي'},{v:'خروج',n:'خروج'},{v:'مناسبة',n:'مناسبة'},{v:'مذاكرة',n:'مذاكرة'}]},
+      {k:'note',label:'ملاحظة',type:'textarea'}
+    ],
+    submit:v=>{
+      if(!(v.style||'').trim()){ toast('اكتبي اسم التنسيقة'); return false; }
+      const col=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test((v.color||'').trim())? v.color.trim() : '';
+      closetD().hijab.push({id:uid(), style:v.style.trim(), color:col||'#c084fc', occasion:v.occasion||'', note:(v.note||'').trim()});
+      save(); render(); toast('اتحفظت');
+    }});
+}
+function closetHandlers(){
+  const v=q('#view'); if(!v || v.__clBound) return; v.__clBound=true;
+  v.onclick=e=>{
+    const tb=e.target.closest('[data-cltab]'); if(tb){ CL_TAB=tb.dataset.cltab; render(); return; }
+    const fl=e.target.closest('[data-clfilter]'); if(fl){ CL_FILTER=fl.dataset.clfilter; render(); return; }
+    if(e.target.closest('[data-cladd]')){ clItemForm(); return; }
+    if(e.target.closest('[data-clhadd]')){ clHijabForm(); return; }
+    const dl=e.target.closest('[data-cldel]'); if(dl){ const id=dl.dataset.cldel;
+      confirmBox('تحذفي القطعة؟',()=>{ S.closet.items=clItems().filter(x=>x.id!==id); save(); render(); toast('اتشالت'); },{danger:true}); return; }
+    const dh=e.target.closest('[data-clhdel]'); if(dh){ const id=dh.dataset.clhdel;
+      confirmBox('تحذفي التنسيقة؟',()=>{ S.closet.hijab=closetD().hijab.filter(x=>x.id!==id); save(); render(); toast('اتشالت'); },{danger:true}); return; }
+  };
+}
+
 /* ---- core-brain.js ---- */
 /* ================= AMOL BRAIN — عقل مركزي واحد لكل الأنظمة ================= */
 /* بيجمع الأرقام من الأنظمة الموجودة كلها في مكان واحد. مفيش تخزين جديد ومفيش تكرار:
@@ -20470,6 +20652,7 @@ function registerRoutes(){
   route('/wedding', viewWedding);
   route('/wedding/:tab', viewWeddingInside);
   route('/notes', viewNotes);
+  route('/closet', ()=>{ const h=viewCloset(); after(()=>closetHandlers()); return h; });
   route('/notes/f/:fid', viewNotesFolder);
   route('/fitness', viewFitness);
   route('/spirit', viewSpirit);
