@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101010700">
+<meta name="amool-build" content="20270101011349">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3035,6 +3035,22 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 [data-theme="light"] #view[class*="th-"] .card,[data-theme="light"] #view[class*="th-"] .stat,
 [data-theme="light"] #view[class*="th-"] .dp-row,[data-theme="light"] #view[class*="th-"] .hub-card{
   background:#fff!important;border-color:rgba(27,22,48,.09)!important;box-shadow:0 8px 20px rgba(24,20,45,.07)!important}
+/* لايت مود: شرائح وأزرار خفيفة كانت نصها فاتح */
+[data-theme="light"] #view .chip{color:#3b3357!important;border-color:rgba(27,22,48,.14)!important;background:rgba(27,22,48,.05)!important}
+[data-theme="light"] #view .chip.warn{background:rgba(192,117,8,.12)!important;color:#8a5205!important;border-color:rgba(192,117,8,.3)!important}
+[data-theme="light"] #view .btn.ghost,[data-theme="light"] #view .btn.soft,[data-theme="light"] #view .btn.alt,
+[data-theme="light"] #view .btn.line{color:#3b3357!important;background:#fff!important;border-color:rgba(27,22,48,.16)!important}
+[data-theme="light"] #view .stat-ic,[data-theme="light"] #view .ic{background:rgba(27,22,48,.05)!important}
+/* لايت مود: هيدر المشاريع وبطاقات الإحصاء جواه */
+[data-theme="light"] #view .pj-head{background:linear-gradient(150deg,#ffffff,#f3f0ff)!important;border-color:rgba(27,22,48,.10)!important;box-shadow:0 10px 24px rgba(24,20,45,.08)!important}
+[data-theme="light"] #view .pj-head *{color:#1b1630!important}
+[data-theme="light"] #view .pj-tag{background:rgba(107,70,201,.12)!important;color:#4b3fb0!important}
+[data-theme="light"] #view .pj-head .pj-stat,[data-theme="light"] #view .pj-head [class*="stat"]{background:rgba(27,22,48,.04)!important;border-color:rgba(27,22,48,.08)!important}
+
+/* أنيميشن علامة الصح لما المهمة تخلص */
+.item.done .check.on svg{animation:checkPop .42s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes checkPop{0%{transform:scale(.5) rotate(-12deg);opacity:.4}60%{transform:scale(1.18) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion: reduce){.item.done .check.on svg{animation:none}}
 
 </style>
 </head>
@@ -3852,6 +3868,16 @@ function xlinksHTML(raw){
   return `<div class="xlinks"><span class="xl-t">شوفي كمان</span>${list.map(([r,n])=>`<a class="xl" href="#${r}">${esc(n)}</a>`).join('')}</div>`;
 }
 
+/* يحافظ على مكان السكرول بالظبط حوالين إعادة الرسم */
+function keepScroll(fn){
+  let y=0;
+  try{ y = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0; }catch(e){}
+  window.__amoolKeepY = y || 1;
+  try{ fn(); } finally { window.__amoolKeepY = 0; }
+  const back=()=>{ try{ window.scrollTo({top:y,behavior:'instant'}); document.documentElement.scrollTop=y; document.body.scrollTop=y; }catch(e){} };
+  back(); requestAnimationFrame(back); setTimeout(back,60); setTimeout(back,200);
+  return y;
+}
 function render(){
   const raw = location.hash.replace(/^#/,'') || '/';
   const segs = raw.split('/').filter(Boolean);
@@ -3880,7 +3906,11 @@ function render(){
   v.classList.remove('leaving');
   try{ v.innerHTML = `<div class="page">${view.apply(null,params)||''}${xlinksHTML(raw)}</div>`; }
   catch(err){ v.innerHTML = `<div class="card" style="margin-top:20px"><b>حصل خطأ في العرض</b><p class="small mut">${esc(err.message)}</p></div>`; console.error(err); }
-  window.scrollTo({top:0,behavior:'instant'});
+  if(window.__amoolKeepY){
+    const _y=window.__amoolKeepY;
+    const _back=()=>{ try{ window.scrollTo({top:_y,behavior:'instant'}); document.documentElement.scrollTop=_y; document.body.scrollTop=_y; }catch(e){} };
+    _back(); requestAnimationFrame(_back); setTimeout(_back,60); setTimeout(_back,200);
+  } else { window.scrollTo({top:0,behavior:'instant'}); }
   if(typeof v._after==='function'){ const f=v._after; v._after=null; f(); }
   animateMount(v);
   try{ if(typeof notifSync==='function') notifSync(); }catch(e){}
@@ -3946,6 +3976,38 @@ function sfxToggle(){
   save(); render();
   toast(S.settings.sfx===true? 'الصوت اتفتح — هتسمعيه بعد أول لمسة':'الصوت اتقفل');
   if(S.settings.sfx===true) sfx('ok');
+}
+
+/* نغمة إنجاز دافئة — بتشتغل من لمسة المستخدم نفسها */
+function doneSoundOn(){ try{ return !(S && S.settings && S.settings.doneSound===false); }catch(e){ return true; } }
+function sfxDone(){
+  if(!doneSoundOn()) return;
+  try{
+    _sfxCtx=_sfxCtx||new (window.AudioContext||window.webkitAudioContext)();
+    const c=_sfxCtx; if(c.state==='suspended') c.resume();
+    const t0=c.currentTime+0.01;
+    const master=c.createGain(); master.gain.value=0.55;
+    const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.setValueAtTime(2800,t0);
+    master.connect(lp); lp.connect(c.destination);
+    [[523.25,0],[659.25,0.085],[783.99,0.17]].forEach(function(n){
+      const o=c.createOscillator(), g=c.createGain();
+      o.type='triangle'; o.frequency.setValueAtTime(n[0],t0+n[1]);
+      g.gain.setValueAtTime(0.0001,t0+n[1]);
+      g.gain.exponentialRampToValueAtTime(0.15,t0+n[1]+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+n[1]+0.40);
+      o.connect(g); g.connect(master); o.start(t0+n[1]); o.stop(t0+n[1]+0.44);
+    });
+    const o2=c.createOscillator(), g2=c.createGain();
+    o2.type='sine'; o2.frequency.setValueAtTime(261.63,t0);
+    g2.gain.setValueAtTime(0.0001,t0); g2.gain.exponentialRampToValueAtTime(0.10,t0+0.04); g2.gain.exponentialRampToValueAtTime(0.0001,t0+0.62);
+    o2.connect(g2); g2.connect(master); o2.start(t0); o2.stop(t0+0.64);
+  }catch(e){}
+}
+function sfxDoneToggle(){
+  S.settings.doneSound = (S.settings.doneSound===false);
+  save(); render();
+  toast(S.settings.doneSound===false? 'صوت الإنجاز اتقفل':'صوت الإنجاز اتفتح');
+  if(S.settings.doneSound!==false) sfxDone();
 }
 
 /* ---- ui-hub.js ---- */
@@ -5091,7 +5153,9 @@ function toggleTask(id){
       S.tasks.push({id:uid(),title:t.title,notes:t.notes,prio:t.prio,due:nxt,rec:t.rec,list:t.list,subtasks:(t.subtasks||[]).map(s=>({id:uid(),title:s.title,done:false})),done:false});
     }
   }
-  save(); render();
+  if(t.done && typeof sfxDone==='function') sfxDone();
+  save();
+  if(typeof keepScroll==='function') keepScroll(render); else render();
 }
 function viewTasks(){
   const f=TASK_FILTER;
@@ -11212,6 +11276,8 @@ function viewSettings(){
     <div class="row between" style="margin-bottom:12px"><span class="small">عرض مضغوط</span><button class="switch ${s.dense?'on':''}" data-dense></button></div>
     <div class="row between"><div><div class="small">تقليل الحركة</div><div class="tiny mut">يوقف البلوبات والانتقالات لو الموبايل بطيء</div></div>
       <button class="switch ${s.reduceMotion?'on':''}" data-reduce></button></div>
+    <div class="row between" style="margin-top:12px"><div><div class="small">صوت الإنجاز</div><div class="tiny mut">نغمة قصيرة دافئة لما تعلّمي مهمة خلصت</div></div>
+      <button class="switch ${s.doneSound!==false?'on':''}" data-donesound></button></div>
   </div>
 
 
@@ -11312,6 +11378,7 @@ function settingsClick(e){
       if(e.target.closest('[data-cloudsync]')){ toast('بزامن...'); cloudSyncOnce().then(r=>{ toast(r.ok? 'اتزامنت':'مش قادرة أزامن دلوقتي'); render(); }); return; }
       if(e.target.closest('[data-cloudout]')){ cloudSetSess(null); toast('خرجتي'); render(); return; }
     if(e.target.closest('[data-reduce]')){ S.settings.reduceMotion=!S.settings.reduceMotion; save(); shell(); render(); return; }
+    if(e.target.closest('[data-donesound]')){ sfxDoneToggle(); return; }
     if(e.target.closest('[data-saveme]')){ S.settings.name=$('#setName').value.trim(); save(); render(); toast('اتحفظ'); return; }
     if(e.target.closest('[data-city]')){ locationForm(); return; }
     const mv=e.target.closest('[data-mvcard]'); if(mv){ const [k,d]=mv.dataset.mvcard.split(':'); const o=S.settings.cards.order.slice(); const i=o.indexOf(k), j=i+ +d;
