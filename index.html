@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101125735">
+<meta name="amool-build" content="20270101155255">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3288,6 +3288,37 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 .dw-acc.open .dw-acc-b{display:block;animation:fade .22s}
 .dw-acc-b a.dl{font-size:.88em;padding:11px 10px}
 
+/* ===== طبقة العوالم السبعة ===== */
+.wds-strip{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);
+  border-radius:20px;padding:12px}
+.wds-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;font-size:.9em}
+.wds-h span{font-size:.72em;background:rgba(255,255,255,.08);border-radius:999px;padding:2px 9px;color:#cfd6ea}
+.wds-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wds-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:11px 6px;border-radius:16px;min-height:74px;
+  text-decoration:none;color:#eef1fb;background:linear-gradient(160deg,color-mix(in srgb,var(--wc) 20%,#0b0d16),#0b0d16);
+  border:1px solid color-mix(in srgb,var(--wc) 38%,transparent)}
+.wds-chip i{font-size:21px;line-height:1}
+.wds-chip span{font-size:.74em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wd-wrap{padding-bottom:20px}
+.wd-back{display:inline-block;font-size:.8em;color:#a9b3cc;text-decoration:none;margin-bottom:10px}
+.wd-hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;margin-bottom:14px;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--wc) 18%,#0a0c14),#0a0c14 65%);border:1px solid color-mix(in srgb,var(--wc) 32%,transparent)}
+.wd-glow{position:absolute;inset:-40% -10% auto auto;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--wc) 35%,transparent),transparent 65%);filter:blur(6px)}
+.wd-ic{font-size:30px;line-height:1;margin-bottom:6px}
+.wd-kick{font-size:10.5px;letter-spacing:2px;color:color-mix(in srgb,var(--wc) 80%,#fff);opacity:.9}
+.wd-hero h1{font-size:1.45em;margin:6px 0 4px}
+.wd-hero p{font-size:.86em;color:#c6cddd;line-height:1.6}
+.wd-meta{margin-top:8px;font-size:.72em;color:color-mix(in srgb,var(--wc) 75%,#fff)}
+.wd-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.wd-card{position:relative;display:flex;flex-direction:column;gap:3px;padding:12px;border-radius:16px;text-decoration:none;color:#eef1fb;
+  background:linear-gradient(165deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);min-height:74px}
+.wd-card b{font-size:.88em}
+.wd-card em{font-size:.72em;color:#a2abc4;font-style:normal;line-height:1.45}
+.wd-card i{position:absolute;bottom:8px;left:10px;font-style:normal;font-size:.8em;color:color-mix(in srgb,var(--wc) 80%,#fff)}
+.dw-home{margin-bottom:6px}
+@media (max-width:360px){ .wd-grid{grid-template-columns:1fr} }
+
 </style>
 </head>
 <body>
@@ -4004,30 +4035,22 @@ function renderNav(){
   }).join('') + `<a href="javascript:void 0" data-act="menu" class="nv-more ${NAV_MAIN.includes(curKey())?'':'on'}"><i class="nv-ic">☰</i></a>`;
   const dp=q('#drawerPanel');
   if(dp){
-    const TREE=[
-      {g:'home', n:'الرئيسية', ic:'🏠', items:[{k:'home'},{k:'journey'}]},
-      {g:'academy', n:'أكاديميتي', ic:'🎓', items:[
-        {k:'academy'},{k:'courses'},{k:'arena'},{k:'advisor'},{k:'smart'},{k:'skills'},{k:'projects'},{k:'workspace'},
-        {k:'studymap'},{k:'memreview'},{h:'/spaced',ic:'reset',n:'مراجعة متباعدة'},{h:'/selftest',ic:'ai',n:'امتحن نفسك'},
-        {h:'/grades',ic:'chart',n:'حاسبة الدرجات'},{h:'/studyintel',ic:'📈',n:'التحليل الدراسي'},
-        {k:'smartlib'},{k:'library'},{h:'/schedule',ic:'📅',n:'مواعيد المنصة'},{h:'/afterexam',ic:'sun',n:'بعد الامتحان'}
-      ]},
-      {g:'life', n:'حياتي', ic:'🌸', items:[
-        {k:'life'},{k:'tasks'},{k:'calendar'},{k:'health'},{k:'fitness'},{k:'closet'},{k:'beauty'},{k:'inner'},
-        {k:'journal'},{k:'spirit'},{k:'wedding'},{k:'gallery'},{k:'notes'},{k:'career'},{k:'research'},
-        {k:'memories'},{h:'/kitchen',ic:'star',n:'أكل النهاردة'}
-      ]},
-      {g:'tools', n:'أدوات', ic:'🧰', items:[
-        {k:'finance'},{k:'goals'},{k:'rewards'},{k:'reports'},{k:'ai'},{h:'/aicenter',ic:'✨',n:'مركز الذكاء'},
-        {k:'mirror'},{k:'future'},{k:'brain'},{k:'timeline'},{k:'museum'},{k:'skilltree'},
-        {h:'/automation',ic:'⚙️',n:'الأتمتة الذكية'},{h:'/timemachine',ic:'⏳',n:'آلة الزمن'},
-        {h:'/reader',ic:'📄',n:'قارئ المستندات'},{h:'/ambient',ic:'🎧',n:'الأجواء'},
-        {k:'arcade'},{h:'/privacy',ic:'🔐',n:'مركز الخصوصية'},
-        {h:'/search',ic:'🔍',n:'بحث شامل'},{h:'/notifications',ic:'🔔',n:'الإشعارات'},{h:'/quick',ic:'⚡',n:'اختصارات سريعة'},
-        {k:'settings'}
-      ]}
+    const WNAV = (typeof WORLDS!=='undefined'? WORLDS : []).map(w=>({
+      g:w.k, n:w.n, ic:w.ic,
+      items:[{h:'/w/'+w.k, ic:'📌', n:'لوحة '+w.n.replace('عالم ','')}].concat(w.secs.map(([n,r])=>({h:r, n:n})))
+    }));
+    const SYS=[
+      {h:'/settings',ic:'📌',n:'الإعدادات والخصوصية'},{h:'/privacy',ic:'🔐',n:'مركز الخصوصية'},
+      {h:'/search',ic:'🔍',n:'بحث شامل'},{h:'/notifications',ic:'🔔',n:'الإشعارات'},
+      {h:'/quick',ic:'⚡',n:'اختصارات سريعة'},{h:'/ambient',ic:'🎧',n:'الأجواء'},
+      {h:'/automation',ic:'⚙️',n:'الأتمتة الذكية'},{h:'/reports',ic:'📊',n:'التقارير'},
+      {h:'/timemachine',ic:'⏳',n:'آلة الزمن'},{h:'/timemachine',ic:'⏳',n:'آلة الزمن'}
     ];
-    S.settings.drawerGroups = S.settings.drawerGroups || {home:true, academy:true};
+    const ADV=[
+      {h:'/tools',ic:'🧰',n:'أدوات'},{h:'/os',ic:'🖥️',n:'نظام أمووول'},
+      {h:'/universe',ic:'🌌',n:'الكون'},{h:'/digital',ic:'📱',n:'الطبقات الرقمية'},{h:'/dash',ic:'📈',n:'لوحة'}
+    ];
+    S.settings.drawerGroups = S.settings.drawerGroups || {};
     const cur = curKey();
     const item=o=>{
       if(o.k){ const sec=SECTIONS.find(x=>x.k===o.k); if(!sec) return '';
@@ -4035,15 +4058,15 @@ function renderNav(){
       const ic=(o.ic&&o.ic.indexOf('/')<0&&o.ic.length<4)?o.ic:icon(o.ic||'star');
       return `<a class="dl" data-act="closemenu" href="#${o.h}"><i class="dw-ic">${ic}</i><span>${esc(o.n)}</span></a>`;
     };
-    const acc=t=>{
-      const inside=t.items.some(o=>o.k && o.k===cur);
-      const explicit=S.settings.drawerGroups[t.g];
-      const open = (explicit===undefined) ? inside : !!explicit;
+    const acc=(g,n,ic,items)=>{
+      const inside=items.some(o=>o.k && o.k===cur);
+      const explicit=S.settings.drawerGroups[g];
+      const open=(explicit===undefined)?inside:!!explicit;
       return `<div class="dw-acc ${open?'open':''}">
-        <button class="dw-acc-h" data-act="dwacc" data-g="${t.g}" aria-expanded="${open?'true':'false'}">
-          <i class="dw-acc-ic">${t.ic}</i><span class="dw-acc-n">${t.n}</span>
-          <b class="dw-acc-c">${arNum(t.items.length)}</b><i class="dw-chev">▾</i></button>
-        <div class="dw-acc-b">${t.items.map(item).join('')}</div>
+        <button class="dw-acc-h" data-act="dwacc" data-g="${g}" aria-expanded="${open?'true':'false'}">
+          <i class="dw-acc-ic">${ic}</i><span class="dw-acc-n">${n}</span>
+          <b class="dw-acc-c">${arNum(items.length)}</b><i class="dw-chev">▾</i></button>
+        <div class="dw-acc-b">${items.map(item).join('')}</div>
       </div>`;
     };
     dp.innerHTML = `<div class="dw-top">
@@ -4055,7 +4078,11 @@ function renderNav(){
           <div class="dw-sub">حياتي.. حكايتي.. وأنا</div>
         </div>
       </div>
-      ${TREE.map(acc).join('')}
+      <a class="dl dw-home ${cur==='home'?'on':''}" data-act="closemenu" href="#/"><i class="dw-ic">🏠</i><span>الرئيسية</span></a>
+      ${WNAV.map(w=>acc(w.g,w.n,w.ic,w.items)).join('')}
+      ${acc('sys','النظام', '🧰', SYS.concat([{h:'__adv',ic:'▫',n:'أدوات متقدمة'}]).slice(0,SYS.length))}
+      <div class="dw-grp">أدوات متقدمة</div>
+      ${ADV.map(item).join('')}
       <div class="dw-grp">شكل التطبيق</div>
       <div class="th-switch">
         <button class="th-opt ${sectionThemesOn()?'':'on'}" data-act="thmode" data-mode="one"><b>ثيم واحد</b><span>زي الأصل</span></button>
@@ -4873,6 +4900,7 @@ function viewHome(){
   let order=(S.settings.cards.order||[]).filter(k=>!(S.settings.cards.hidden||[]).includes(k) && HOME_CARDS[k]);
   if(typeof osCard==='function' && !order.includes('os')) order=[order[0],'os',...order.slice(1)];
   const html = `<div class="sec" style="display:flex;flex-direction:column;gap:12px">
+    ${typeof worldsStrip==='function'?worldsStrip():''}
     ${typeof examCountdownHTML==='function'?examCountdownHTML():''}
     ${order.map(k=>`<div data-card="${k}">${HOME_CARDS[k]()}${k==='hero'?homeStatsBlock()+latePastCard():''}</div>`).join('')}
     <p class="tiny mut center" style="margin:8px 0 0">عالم أمووول — بياناتك على جهازك، بدون أي تسجيل دخول</p>
@@ -5121,6 +5149,8 @@ function viewHome2(){
         <a class="h2-hc h2-hc-live" href="#/notifications">${icon('bell')} ${arNum(typeof notifUnread==='function'?notifUnread().length:0)}</a>
       </div>
     </div>
+
+    ${typeof worldsStrip==='function'?`<div class="h2-card" style="padding:10px">${worldsStrip()}</div>`:''}
 
     ${h2Quick()}
 
@@ -16556,6 +16586,120 @@ function researchHandlers(){
   };
 }
 
+/* ---- view-worlds.js ---- */
+/* ================= طبقة العوالم السبعة ================= */
+const WORLDS = [
+  {k:'life', sh:'حياتي', n:'عالم حياتي', en:'LIFE', ic:'🌷', c:'#ff8fb1', c2:'#f472b6', tag:'مساحة شخصية',
+   desc:'كل حاجة عنك: صحتك، عاداتك، عبادتك، يومياتك، لبسك، وأهدافك.',
+   secs:[
+    ['حياتي الشخصية','/life','اليوم، العادات، المزاج، نظرة سريعة'],
+    ['الصحة والعناية','/health','نوم، ماء، عناية، مؤشرات'],
+    ['الرياضة والتغذية','/fitness','تمارين، أكل، وزن'],
+    ['العبادة والقرآن والأذكار','/spirit','ورد، حفظ، أذكار'],
+    ['اليوميات والمشاعر','/journal','يوميات ومزاج'],
+    ['اللي جوايا','/inner','طاقة، حدود، دروس'],
+    ['الملابس والإطلالات','/closet','قطع، أقمشة، تنسيقات'],
+    ['الجمال والعناية','/beauty','منتجات، مكونات، تسريحات'],
+    ['تجهيزات الفرح','/wedding','قوائم وخطط'],
+    ['الصور والذكريات','/gallery','ألبومات وصندوق ذكريات'],
+    ['الإنجازات والتقدم','/journey','رحلتك ومتحف إنجازاتك'],
+    ['الخط الزمني','/timeline','أحداثك في خط واحد'],
+    ['الأهداف والتخطيط','/goals','أهداف شخصية وأحلام'],
+    ['الترفيه والمكافآت','/rewards','مكافآت وتحديات'],
+    ['الألعاب','/arcade','ألعاب وتحديات سريعة'],
+    ['أكل النهاردة','/kitchen','اقتراحات أكل']
+   ]},
+  {k:'academy', sh:'الأكاديمية', n:'عالم الأكاديمية', en:'ACADEMY', ic:'🎓', c:'#7dd3fc', c2:'#38bdf8', tag:'منصة تعليمية',
+   desc:'تالتة ثانوي، الكورسات، الامتحانات، المراجعة، وكل حاجة دراسية.',
+   secs:[
+    ['الأكاديمية والمذاكرة','/academy','المواد، الوحدات، الدروس'],
+    ['عالم الكورسات','/courses','مسجلة/جارية/مكتملة'],
+    ['المنهج','/curriculum','الفصول والمنهج الكامل'],
+    ['المذاكرة','/study','جلسات ومؤقت'],
+    ['الامتحانات','/exams','امتحانات وليلة الامتحان'],
+    ['ساحة الامتحانات','/arena','تدريب واختبارات'],
+    ['المراجعة','/review','مراجعة سريعة'],
+    ['مراجعة متباعدة','/spaced','تكرار ذكي'],
+    ['مراجعة الذاكرة','/memreview','تثبيت المحفوظ'],
+    ['كروت المراجعة','/cards','بطاقات سؤال/جواب'],
+    ['امتحن نفسك','/selftest','اختبار ذاتي'],
+    ['حاسبة الدرجات','/grades','درجاتك المتوقعة'],
+    ['المذاكرة الذكية','/smart','خطة مبنية على أخطائك'],
+    ['أخطائي','/mistakes','بنك الأخطاء'],
+    ['خريطة الدراسة','/studymap','شكل المنهج'],
+    ['تحليل الأداء','/studyintel','مؤشرات دراستك'],
+    ['المكتبة التعليمية','/smartlib','مذكرات وملفات'],
+    ['مستشار الأكاديمية','/advisor','مساعد دراسي'],
+    ['بعد الامتحان','/afterexam','خطة ما بعد الامتحان']
+   ]},
+  {k:'work', sh:'المهام', n:'عالم المهام والإنتاجية', en:'PRODUCTIVITY', ic:'✅', c:'#86efac', c2:'#34d399', tag:'لوحة إنتاجية',
+   desc:'مهامك، مواعيدك، جدولك، وجلسات تركيزك.',
+   secs:[
+    ['المهام والتخطيط','/tasks','يومي/أسبوعي، أولويات'],
+    ['التقويم والمواعيد','/calendar','مواعيد وكلاسات'],
+    ['الجدول','/schedule','مواعيد المنصة'],
+    ['التخطيط الأسبوعي','/week','خطة الأسبوع'],
+    ['الخطة','/plan','خطة شهرية'],
+    ['جلسات التركيز','/focus','مؤقت تركيز']
+   ]},
+  {k:'money', sh:'المال', n:'عالم المال', en:'FINANCE', ic:'💰', c:'#fcd34d', c2:'#f59e0b', tag:'لوحة مالية',
+   desc:'دخلك ومصروفك، ميزانيتك، وادخارك وأهدافك المالية.',
+   secs:[
+    ['الإدارة المالية','/finance','دخل ومصروف وميزانية'],
+    ['الأهداف المالية','/goals','أهداف بمبالغ'],
+    ['التقارير','/reports','تحليل شهري']
+   ]},
+  {k:'creative', sh:'الإبداع', n:'عالم الإبداع والمشاريع', en:'CREATIVE', ic:'🧩', c:'#c4b5fd', c2:'#a78bfa', tag:'مساحة إبداعية',
+   desc:'مشاريعك، مهاراتك، ومساحة شغلك، ومسارك المهني.',
+   secs:[
+    ['المشاريع','/projects','مشاريع ومراحلها'],
+    ['المهارات','/skills','مهارات ومستويات'],
+    ['مساحة العمل','/workspace','ملفات وشغل قيد التنفيذ'],
+    ['المسار المهني','/career','مهارات، فرص، خطة ٥ سنين']
+   ]},
+  {k:'knowledge', sh:'المعرفة', n:'عالم المعرفة', en:'KNOWLEDGE', ic:'📚', c:'#a3e635', c2:'#65a30d', tag:'مكتبة ومعرفة',
+   desc:'ملاحظاتك، كتبك، ملفاتك، وأبحاثك.',
+   secs:[
+    ['ملاحظاتي والنوت','/notes','نوت ودفاتر'],
+    ['المكتبة والملفات','/library','كتب وملفات'],
+    ['قارئ المستندات','/reader','اقرأ PDF هنا'],
+    ['عالم البحث','/research','أسئلة ومصادر']
+   ]},
+  {k:'ai', sh:'الذكاء', n:'مركز الذكاء الاصطناعي', en:'AI CENTER', ic:'✨', c:'#f0abfc', c2:'#c084fc', tag:'مركز ذكاء',
+   desc:'مساعد بيربط عوالمك ويساعدك تخطط وتحلل من بياناتك المسموحة.',
+   secs:[
+    ['المساعد الذكي','/ai','اسألي وخططي'],
+    ['مركز الذكاء','/aicenter','صلاحيات وملخصات'],
+    ['المرآة','/mirror','تحليل شخصي'],
+    ['عقل أمووول','/brain','طبقة معرفة محلية']
+   ]}
+];
+function worldByKey(k){ return WORLDS.find(w=>w.k===k); }
+function worldsStrip(){
+  return `<div class="wds-strip">
+    <div class="wds-h"><b>عوالمك السبعة</b><span>${arNum(WORLDS.length)}</span></div>
+    <div class="wds-row">${WORLDS.map(w=>`<a class="wds-chip" href="#/w/${w.k}" style="--wc:${w.c};--wc2:${w.c2}">
+      <i>${w.ic}</i><span>${w.sh||w.n}</span></a>`).join('')}</div>
+  </div>`;
+}
+function viewWorld(key){
+  const w=worldByKey(key);
+  if(!w) return viewHome();
+  return `<div class="wd-wrap" style="--wc:${w.c};--wc2:${w.c2}">
+    <a class="wd-back" href="#/">← الرئيسية</a>
+    <div class="wd-hero"><div class="wd-glow"></div>
+      <div class="wd-ic">${w.ic}</div>
+      <div class="wd-kick">${w.en} · ${w.tag}</div>
+      <h1>${w.n}</h1>
+      <p>${w.desc}</p>
+      <div class="wd-meta">${arNum(w.secs.length)} قسم</div>
+    </div>
+    <div class="wd-grid">
+      ${w.secs.map(([n,r,d])=>`<a class="wd-card" href="#${r}"><b>${esc(n)}</b><em>${esc(d)}</em><i>←</i></a>`).join('')}
+    </div>
+  </div>`;
+}
+
 /* ---- core-brain.js ---- */
 /* ================= AMOL BRAIN — عقل مركزي واحد لكل الأنظمة ================= */
 /* بيجمع الأرقام من الأنظمة الموجودة كلها في مكان واحد. مفيش تخزين جديد ومفيش تكرار:
@@ -21251,6 +21395,7 @@ function registerRoutes(){
   route('/journey', viewJourney);
   route('/smart', viewSmart);
   route('/arcade', viewArcade);
+  route('/w/:key', (key)=>viewWorld(key));
   route('/settings', viewSettings);
   route('/search', viewSearch);
 }
