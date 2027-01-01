@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101084216">
+<meta name="amool-build" content="20270101095520">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -11699,6 +11699,8 @@ function viewSettings(){
     <div class="row between" style="margin-bottom:12px"><span class="small">حجم الخط</span>
       <div class="seg"><button class="${s.scale<0.95?'on':''}" data-scale="0.92">صغير</button><button class="${s.scale>=0.95&&s.scale<=1.05?'on':''}" data-scale="1">عادي</button><button class="${s.scale>1.05?'on':''}" data-scale="1.12">كبير</button></div></div>
     <div class="row between" style="margin-bottom:12px"><span class="small">عرض مضغوط</span><button class="switch ${s.dense?'on':''}" data-dense></button></div>
+    <div class="row between" style="margin-bottom:12px"><div><div class="small">ستيكرات الإنجاز</div><div class="tiny mut">شكل صغير بيطلع لما تعلّمي مهمة خلصت</div></div>
+      <button class="switch ${s.stickers!==false?'on':''}" data-stickers></button></div>
     <div class="row between" style="margin-bottom:12px"><div><div class="small">لون حسب مزاجي</div><div class="tiny mut">لون التطبيق يتبع المزاج اللي سجلتيه النهاردة</div></div>
       <button class="switch ${s.moodTint===true?'on':''}" data-moodtint></button></div>
     <div class="row between" style="margin-bottom:12px"><div><div class="small">ملخص إنجاز اليوم</div><div class="tiny mut">بيظهر مرة واحدة بعد ٨ بالليل لو فيه نشاط</div></div>
@@ -11811,6 +11813,7 @@ function settingsClick(e){
       if(e.target.closest('[data-cloudin]')){ cloudSignInFlow().catch(err=>toast(err.message)); return; }
       if(e.target.closest('[data-cloudsync]')){ toast('بزامن...'); cloudSyncOnce().then(r=>{ toast(r.ok? 'اتزامنت':'مش قادرة أزامن دلوقتي'); render(); }); return; }
       if(e.target.closest('[data-cloudout]')){ cloudSetSess(null); toast('خرجتي'); render(); return; }
+    if(e.target.closest('[data-stickers]')){ S.settings.stickers=(S.settings.stickers===false); save(); render(); toast(S.settings.stickers===false?'الستيكرات اتقفلت':'الستيكرات اتفتحت'); return; }
     if(e.target.closest('[data-moodtint]')){ S.settings.moodTint=(S.settings.moodTint!==true); save(); shell(); render(); toast(S.settings.moodTint?'اللون بقى يتبع مزاجك':'رجعت للألوان الأساسية'); return; }
     if(e.target.closest('[data-daysum]')){ S.settings.daySummaryOff=(S.settings.daySummaryOff!==true); save(); render(); toast(S.settings.daySummaryOff?'ملخص اليوم اتقفل':'ملخص اليوم اتفتح'); return; }
     if(e.target.closest('[data-waternotice]')){ S.settings.waterNotice=(S.settings.waterNotice===false); save(); render(); toast(S.settings.waterNotice===false?'تنبيه المياه اتقفل':'تنبيه المياه اتفتح — كل ساعتين'); return; }
