@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101122909">
+<meta name="amool-build" content="20270101123046">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3152,6 +3152,35 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
   padding:12px 18px;border-radius:999px;border:1px solid rgba(232,180,184,.45);
   background:linear-gradient(140deg,#e8b4b8,#d4af8f);color:#1a1214;font-weight:700;box-shadow:0 10px 24px rgba(232,180,184,.22)}
 
+/* ===== الحياة الداخلية — هوية خاصة ===== */
+.in-wrap{--in-1:#93c5fd;--in-2:#a78bfa;position:relative}
+.in-hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;margin-bottom:14px;
+  background:linear-gradient(150deg,#111428,#0a0a14 60%,#141026);border:1px solid rgba(147,197,253,.20)}
+.in-glow{position:absolute;inset:-45% -15% auto auto;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(147,197,253,.26),transparent 65%);filter:blur(4px)}
+.in-kick{font-size:11px;letter-spacing:2px;color:#bcd7ff;opacity:.9}
+.in-hero h1{font-size:1.5em;margin:6px 0 4px}
+.in-hero p{font-size:.85em;color:#c3c8de}
+.in-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.in-tabs button{flex:1;min-width:96px;padding:9px 10px;border-radius:14px;border:1px solid rgba(147,197,253,.22);
+  background:rgba(147,197,253,.06);color:#dfe7ff;font-size:.84em}
+.in-tabs button.on{background:linear-gradient(140deg,rgba(147,197,253,.26),rgba(167,139,250,.22));border-color:rgba(147,197,253,.5);color:#fff}
+.in-card{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);
+  border-radius:18px;padding:12px;margin-bottom:12px}
+.in-chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.9em}
+.in-count{font-size:.75em;background:rgba(147,197,253,.18);color:#cfe2ff;border-radius:999px;padding:2px 9px}
+.in-row{display:flex;align-items:center;gap:8px;padding:9px;border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:8px}
+.in-rb{flex:1;min-width:0;display:flex;flex-direction:column}
+.in-rb b{font-size:.86em}
+.in-rb s{text-decoration:none;font-size:.72em;color:#a9b0c9}
+.in-x{border:none;background:transparent;color:#8f97b0;font-size:1em;padding:4px 6px}
+.in-note{font-size:.76em;color:#a9b0c9;margin:0}
+.in-empty{text-align:center;padding:22px 10px;color:#a9b0c9}
+.in-empty span{font-size:30px;display:block;margin-bottom:8px}
+.in-fab{position:fixed;inset-inline-end:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;
+  padding:12px 18px;border-radius:999px;border:1px solid rgba(147,197,253,.42);
+  background:linear-gradient(140deg,#93c5fd,#a78bfa);color:#0d1020;font-weight:700;box-shadow:0 10px 24px rgba(147,197,253,.22)}
+
 </style>
 </head>
 <body>
@@ -3207,6 +3236,7 @@ const DEFAULT_STATE = () => ({
   care:{routines:[],products:[],logs:{}},
   closet:{items:[],hijab:[]},
   beauty:{hair:[]},
+  inner:{energy:[],bounds:[],lessons:[]},
   fitness:{plans:[],logs:[],meals:[],weight:[]},
   spirit:{prayers:{},wird:[],khatma:{pages:604,read:0,start:null,days:30},adhkar:{},qiyam:[],duha:[],fast:[],duas:[],qada:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}},
   finance:{accounts:[],tx:[],budgets:[],savings:[],debts:[]},
@@ -3675,6 +3705,7 @@ const SECTIONS = [
   {k:'notes',  n:'ملاحظاتي والنوت',        ic:'note',     r:'/notes'},
   {k:'closet', n:'الملابس والإطلالات',     ic:'wCourses', r:'/closet'},
   {k:'beauty', n:'الجمال والعناية',        ic:'wHealth',  r:'/beauty'},
+  {k:'inner',  n:'الحياة الداخلية',        ic:'heart',    r:'/inner'},
   {k:'gallery',n:'الصور والمعرض',         ic:'image',    r:'/gallery'},
   {k:'journal',n:'اليوميات والمشاعر',     ic:'journal',  r:'/journal'},
   {k:'health',n:'الصحة والعناية',         ic:'wHealth',  r:'/health'},
@@ -16110,6 +16141,84 @@ function beautyHandlers(){
   };
 }
 
+/* ---- view-inner.js ---- */
+/* ================= الحياة الداخلية ================= */
+/* هوية: خلفية #0a0a14 · أكسنت #93c5fd · ثانوي #a78bfa · إحساس ليل هادي */
+function innerD(){
+  S.inner = S.inner || {};
+  S.inner.energy = S.inner.energy || [];
+  S.inner.bounds = S.inner.bounds || [];
+  S.inner.lessons = S.inner.lessons || [];
+  return S.inner;
+}
+let IN_TAB='energy';
+function viewInner(){
+  const d=innerD();
+  const tabs=[['energy','خريطة الطاقة'],['bounds','الحدود'],['lessons','اتعلمت من']];
+  const body = IN_TAB==='bounds'? inBoundsHTML() : IN_TAB==='lessons'? inLessonsHTML() : inEnergyHTML();
+  return `<div class="in-wrap">
+   <div class="in-hero"><div class="in-glow"></div>
+     <span class="in-kick">INNER · الحياة الداخلية</span>
+     <h1>اللي جوايا</h1>
+     <p>${arNum(d.energy.length)} نقطة طاقة · ${arNum(d.bounds.length)} حد · ${arNum(d.lessons.length)} درس — كلها على جهازك</p></div>
+   <div class="in-tabs">${tabs.map(([k,n])=>`<button class="${IN_TAB===k?'on':''}" data-intab="${k}">${n}</button>`).join('')}</div>
+   ${body}
+  </div>`;
+}
+function inEnergyHTML(){
+  const d=innerD();
+  const gives=d.energy.filter(x=>x.kind!=='drain'), drains=d.energy.filter(x=>x.kind==='drain');
+  const blk=(arr,title,cls,ic)=>`<div class="in-card"><div class="in-chead"><b>${ic} ${title}</b><span class="in-count">${arNum(arr.length)}</span></div>
+    ${arr.length? arr.map(x=>`<div class="in-row"><div class="in-rb"><b>${esc(x.title)}</b>${x.note?`<s>${esc(x.note)}</s>`:''}</div>
+      <button class="in-x" data-indel="energy:${x.id}" aria-label="حذف">✕</button></div>`).join('')
+      : `<p class="in-note">لسه مفيش حاجة هنا.</p>`}</div>`;
+  return blk(gives,'بيملّيني طاقة','gives','⚡')+blk(drains,'بيسحب مني','drain','🪫')+
+    `<button class="in-fab" data-inadd="energy">+ نقطة</button>`;
+}
+function inBoundsHTML(){
+  const arr=innerD().bounds;
+  return `<div class="in-card"><div class="in-chead"><b>🛡️ دفتر الحدود</b><span class="in-count">${arNum(arr.length)}</span></div>
+    ${arr.length? arr.map(b=>`<div class="in-row"><div class="in-rb"><b>${esc(b.title)}</b>${b.note?`<s>${esc(b.note)}</s>`:''}</div>
+      <button class="in-x" data-indel="bounds:${b.id}" aria-label="حذف">✕</button></div>`).join('')
+      : `<div class="in-empty"><span>🛡️</span><b>لسه مفيش حدود مكتوبة</b><p>اكتبي حد واحد بتعرفيه دلوقتي — وبعدها زوّدي.</p></div>`}
+  </div><button class="in-fab" data-inadd="bounds">+ حد</button>`;
+}
+function inLessonsHTML(){
+  const arr=innerD().lessons;
+  return `<div class="in-card"><div class="in-chead"><b>🌱 مواقف اتعلمت منها</b><span class="in-count">${arNum(arr.length)}</span></div>
+    ${arr.length? arr.map(l=>`<div class="in-row"><div class="in-rb"><b>${esc(l.situation)}</b><s>${esc(l.lesson||'')}</s></div>
+      <button class="in-x" data-indel="lessons:${l.id}" aria-label="حذف">✕</button></div>`).join('')
+      : `<div class="in-empty"><span>🌱</span><b>مفيش مواقف مسجلة</b><p>سجّلي الموقف والدرس اللي طلعتي بيه — مش لازم يكون كبير.</p></div>`}
+  </div><button class="in-fab" data-inadd="lessons">+ موقف</button>`;
+}
+function inForms(kind){
+  if(kind==='energy'){
+    formModal({title:'نقطة طاقة', submitLabel:'أضيفي',
+      fields:[{k:'title',label:'إيه هي',ph:'مشي الصبح / سوشيال ميديا'},{k:'kind',label:'بتعمل إيه',type:'select',options:[{v:'gives',n:'بتملّيني طاقة'},{v:'drain',n:'بتسحب مني'}]},{k:'note',label:'ملاحظة'}],
+      submit:v=>{ if(!(v.title||'').trim()){ toast('اكتبي حاجة'); return false; }
+        innerD().energy.push({id:uid(), title:v.title.trim(), kind:v.kind||'gives', note:(v.note||'').trim()}); save(); render(); toast('اتضافت'); }});
+  } else if(kind==='bounds'){
+    formModal({title:'حد شخصي', submitLabel:'احفظي',
+      fields:[{k:'title',label:'الحد',ph:'مش برد على الشغل بعد ١٠'},{k:'note',label:'ليه / إزاي أطبّقه',type:'textarea'}],
+      submit:v=>{ if(!(v.title||'').trim()){ toast('اكتبي الحد'); return false; }
+        innerD().bounds.push({id:uid(), title:v.title.trim(), note:(v.note||'').trim(), date:todayISO()}); save(); render(); toast('اتحفظ'); }});
+  } else {
+    formModal({title:'موقف ودرس', submitLabel:'احفظي',
+      fields:[{k:'situation',label:'الموقف'},{k:'lesson',label:'الدرس اللي اتعلمته',type:'textarea'}],
+      submit:v=>{ if(!(v.situation||'').trim()){ toast('اكتبي الموقف'); return false; }
+        innerD().lessons.push({id:uid(), situation:v.situation.trim(), lesson:(v.lesson||'').trim(), date:todayISO()}); save(); render(); toast('اتحفظ'); }});
+  }
+}
+function innerHandlers(){
+  const v=q('#view'); if(!v || v.__inBound) return; v.__inBound=true;
+  v.onclick=e=>{
+    const tb=e.target.closest('[data-intab]'); if(tb){ IN_TAB=tb.dataset.intab; render(); return; }
+    const ad=e.target.closest('[data-inadd]'); if(ad){ inForms(ad.dataset.inadd); return; }
+    const dl=e.target.closest('[data-indel]'); if(dl){ const [bucket,id]=dl.dataset.indel.split(':');
+      confirmBox('تحذفي البند؟',()=>{ const d=innerD(); d[bucket]=d[bucket].filter(x=>x.id!==id); save(); render(); toast('اتشال'); },{danger:true}); return; }
+  };
+}
+
 /* ---- core-brain.js ---- */
 /* ================= AMOL BRAIN — عقل مركزي واحد لكل الأنظمة ================= */
 /* بيجمع الأرقام من الأنظمة الموجودة كلها في مكان واحد. مفيش تخزين جديد ومفيش تكرار:
@@ -20790,6 +20899,7 @@ function registerRoutes(){
   route('/notes', viewNotes);
   route('/closet', ()=>{ const h=viewCloset(); after(()=>closetHandlers()); return h; });
   route('/beauty', ()=>{ const h=viewBeauty(); after(()=>beautyHandlers()); return h; });
+  route('/inner', ()=>{ const h=viewInner(); after(()=>innerHandlers()); return h; });
   route('/notes/f/:fid', viewNotesFolder);
   route('/fitness', viewFitness);
   route('/spirit', viewSpirit);
