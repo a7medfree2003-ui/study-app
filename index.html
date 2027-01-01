@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101004639">
+<meta name="amool-build" content="20270101005357">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2960,6 +2960,18 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 /* شريط تبويبات العالم الرقمي — ٥ تبويبات على ٣٩٠ */
 .dg-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;overflow:visible}
 .dg-tabs button{flex:none;padding:9px 4px;font-size:.72em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* المرحلة ٦ — البحث والقيادة */
+.dg-res{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.dg-resrow{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:13px;padding:9px 11px}
+.dg-resic{font-size:1em;flex:0 0 auto}
+.dg-dash{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dg-dcard{background:linear-gradient(150deg,color-mix(in srgb,var(--c) 16%,transparent),rgba(255,255,255,.03));
+  border:1px solid color-mix(in srgb,var(--c) 34%,transparent);border-radius:15px;padding:11px 8px;text-align:center}
+.dg-dcard b{display:block;font-size:1.02em;color:var(--c)}
+.dg-dcard s{display:block;font-size:.6em;color:var(--mut);text-decoration:none;margin-top:2px}
+.dg-lsel{font-size:.66em;padding:6px 8px;max-width:150px}
+.dg-imp{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-align:center}
 
 </style>
 </head>
@@ -9328,6 +9340,118 @@ function viewSecurity(){
   <div class="dg-notice soft"><b>⚠️ حاجات لسه مش موجودة (بصراحة)</b>
     <p>مفيش فحص تلقائي لتسريب كلمات المرور، ومفيش قراءة من مدير كلمات المرور (ده محتاج ربط API رسمي مش موجود). الحالة اللي بتعلّميها هنا بتتسجّل يدوي.</p></div>`;
 }
+/* ---------- المرحلة ٦: البحث الموحد + لوحة القيادة + التكامل ---------- */
+let DIGI_SQ2='';
+function digiUnified(q){
+  q=(q||'').trim().toLowerCase(); if(!q) return [];
+  const out=[];
+  digiLinks().map(digiEnsure).forEach(l=>{
+    const t=[l.title,l.url,l.desc,l.notes,(l.tags||[]).join(' ')].join(' ');
+    if(t.toLowerCase().includes(q)) out.push({type:'link',ic:'🔗',label:'رابط',title:l.title||digiHost(l.url),sub:l.site||digiHost(l.url),href:l.url,tab:'links'});
+  });
+  digiSources().forEach(x=>{
+    const t=[x.name,x.url,x.platform,x.cat,x.desc,x.why].join(' ');
+    if(t.toLowerCase().includes(q)) out.push({type:'source',ic:'📡',label:'مصدر',title:x.name||x.url,sub:(digiPlatform(x.platform)||{}).n||'',href:x.url,tab:'sources'});
+  });
+  (S.digiAccounts||[]).forEach(a=>{
+    const t=[a.name,a.email,a.username,a.loginUrl,a.notes].join(' ');
+    if(t.toLowerCase().includes(q)) out.push({type:'account',ic:'📁',label:'حساب',title:a.name||a.email,sub:a.email||'',href:a.loginUrl,tab:'accounts'});
+  });
+  (S.digiSubs||[]).forEach(u=>{
+    const t=[u.name,u.plan,u.email,u.notes].join(' ');
+    if(t.toLowerCase().includes(q)) out.push({type:'sub',ic:'💳',label:'اشتراك',title:u.name,sub:(u.cost? arNum(u.cost)+' ج':'')+(u.renew? ' · '+fmtD(u.renew):''),href:u.url,tab:'subs'});
+  });
+  return out;
+}
+function digiTotals(){
+  const links=digiLinks().length, sources=digiSources().length, accs=(S.digiAccounts||[]).length;
+  const subs=(S.digiSubs||[]).filter(x=>(x.status||'active')==='active');
+  const monthly=Math.round(subs.reduce((t,x)=>t+digiMonthly(x),0));
+  const sec=digiSecScore();
+  return {links,sources,accs,subs:subs.length,monthly,sec};
+}
+function digiLinkTargets(){
+  const courses=(typeof acad==='function'? acad().courses:[])||[];
+  const projects=(typeof acad==='function'? acad().projects:[])||[];
+  const goals=S.goals||[];
+  const opts=[{v:'',n:'بدون ربط'}];
+  courses.forEach(c=>opts.push({v:'course:'+c.id,n:'كورس · '+(c.name||'')}));
+  goals.forEach(g=>opts.push({v:'goal:'+g.id,n:'هدف · '+(g.title||'')}));
+  projects.forEach(pr=>opts.push({v:'project:'+pr.id,n:'مشروع · '+(pr.title||pr.name||'')}));
+  return opts;
+}
+function digiLinkName(v){ if(!v) return ''; const [k,id]=v.split(':');
+  if(k==='course'){ const c=((typeof acad==='function'?acad().courses:[])||[]).find(x=>x.id===id); return c? 'كورس: '+(c.name||'') : ''; }
+  if(k==='goal'){ const g=(S.goals||[]).find(x=>x.id===id); return g? 'هدف: '+(g.title||'') : ''; }
+  if(k==='project'){ const pr=((typeof acad==='function'?acad().projects:[])||[]).find(x=>x.id===id); return pr? 'مشروع: '+(pr.title||pr.name||'') : ''; }
+  return '';
+}
+function digiExport(){
+  const data={app:'AMOOL-DIGITAL',version:1,exported:new Date().toISOString(),
+    note:'بيانات غير سرية فقط — مفيش كلمات مرور ولا رموز استرداد ولا مفاتيح ٢FA',
+    links:digiLinks().map(digiEnsure),sources:digiSources(),accounts:(S.digiAccounts||[]),subs:(S.digiSubs||[]),sec:digiSec()};
+  try{
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='amool-digital-'+todayISO()+'.json'; document.body.appendChild(a); a.click(); a.remove();
+    toast('اتنزّلت النسخة الاحتياطية');
+  }catch(e){ toast('التنزيل مش متاح هنا'); }
+}
+function digiImportFile(file){
+  if(!file) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const d=JSON.parse(String(r.result||'{}'));
+      if(d.app!=='AMOOL-DIGITAL'){ toast('الملف مش نسخة من العالم الرقمي'); return; }
+      if(!confirm('استرجاع النسخة هيستبدل الروابط والمصادر والحسابات والاشتراكات الحالية. نكمل؟')) return;
+      if(Array.isArray(d.links)) S.library=d.links;
+      if(Array.isArray(d.sources)) S.digiSources=d.sources;
+      if(Array.isArray(d.accounts)) S.digiAccounts=d.accounts;
+      if(Array.isArray(d.subs)) S.digiSubs=d.subs;
+      if(d.sec) S.digiSec=d.sec;
+      save(); render(); toast('اترجعت النسخة');
+    }catch(e){ toast('الملف مش مقروء'); }
+  };
+  r.readAsText(file);
+}
+function viewDigiSearch(){
+  const t=digiTotals(); const res=digiUnified(DIGI_SQ2);
+  const srcs=digiSources().slice(0,8); const targets=digiLinkTargets();
+  return `<div class="dg-head" style="background:linear-gradient(135deg,rgba(124,107,255,.16),rgba(255,95,162,.12));border-color:rgba(124,107,255,.32)">
+      <span class="dg-tag">DIGITAL WORLD · المرحلة ٦</span><h1>البحث والقيادة</h1>
+      <p>كل حاجة رقمية في مكان واحد — دوّري مرة واحدة.</p></div>
+  <div class="dg-quick"><input class="inp grow" id="dgQ2" placeholder="دوّري في الروابط والمصادر والحسابات والاشتراكات…" value="${esc(DIGI_SQ2)}"></div>
+  ${DIGI_SQ2.trim()? (res.length? `<div class="dg-res">${res.slice(0,40).map((r,i)=>`<div class="dg-resrow">
+      <span class="dg-resic">${r.ic}</span>
+      <div class="dg-rb"><b>${esc(r.title)}</b><s>${esc(r.sub||'')} · ${r.label}</s></div>
+      ${r.href? `<a class="dg-a" href="${esc(r.href)}" target="_blank" rel="noopener">فتح</a>`:''}
+      <button class="dg-a" data-dgopen="${i}">القسم</button>
+    </div>`).join('')}</div>`
+    : `<div class="dg-empty"><span>🔎</span><b>مفيش نتائج</b><p>جرّبي كلمة تانية أو أقل.</p></div>`)
+   : ''}
+  <div class="dg-sect">لوحة القيادة الرقمية</div>
+  <div class="dg-dash">
+    <div class="dg-dcard" style="--c:#5ff0d4"><b>${arNum(t.links)}</b><s>روابط محفوظة</s></div>
+    <div class="dg-dcard" style="--c:#7dd3fc"><b>${arNum(t.sources)}</b><s>مصادر</s></div>
+    <div class="dg-dcard" style="--c:#9b8cff"><b>${arNum(t.accs)}</b><s>حسابات</s></div>
+    <div class="dg-dcard" style="--c:#ffb35c"><b>${arNum(t.subs)}</b><s>اشتراكات شغالة</s></div>
+    <div class="dg-dcard" style="--c:#ff5fa2"><b>${arNum(t.monthly)}</b><s>≈ ج/شهر</s></div>
+    <div class="dg-dcard" style="--c:#2ee6c4"><b>${arNum(t.sec.pct)}٪</b><s>جاهزية الأمان</s></div>
+  </div>
+  <div class="dg-sect">ربط المصادر بالكورسات والأهداف</div>
+  ${srcs.length? `<div class="dg-list">${srcs.map(x=>`<div class="dg-row dg-acc">
+      <div class="dg-rb"><b>${esc(x.name)}</b><s>${digiLinkName(x.link)||'مش مربوط بحاجة'}</s></div>
+      <select class="inp dg-lsel" data-dglink="${x.id}">${targets.map(o=>`<option value="${o.v}" ${((x.link||'')===o.v)?'selected':''}>${esc(o.n)}</option>`).join('')}</select>
+    </div>`).join('')}</div>`
+   : `<p class="tiny mut" style="margin:0 4px">ضيفي مصادر الأول من تبويب «المصادر» عشان تربطيها.</p>`}
+  <div class="dg-sect">نسخة احتياطية</div>
+  <div class="dg-quick">
+    <button class="btn pri grow" data-dgexport>تنزيل نسخة JSON</button>
+    <label class="btn ghost dg-imp">استرجاع من ملف<input type="file" accept="application/json" id="dgImp" hidden></label>
+  </div>
+  <p class="tiny mut" style="margin:6px 4px 0">النسخة فيها البيانات غير السرية بس (روابط · مصادر · حسابات · اشتراكات · بنود الأمان). مفيش كلمات مرور ولا رموز استرداد ولا مفاتيح ٢FA — لأنها أصلاً مش متخزنة هنا.</p>`;
+}
 function viewDigital(){
   digiGroups();
   const links=digiLinks().map(digiEnsure), shown=digiFiltered();
@@ -9354,11 +9478,12 @@ function viewDigital(){
       <a class="dg-a" href="${esc(l.url)}" target="_blank" rel="noopener">فتح</a>
       <button class="dg-a" data-dgedit="${l.id}">تعديل</button>
     </div>`; };
-  const TABS=`<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button><button class="${DIGI_TAB==='accounts'?'on':''}" data-dgtab="accounts">📁 الحسابات</button><button class="${DIGI_TAB==='subs'?'on':''}" data-dgtab="subs">💳 الاشتراكات</button><button class="${DIGI_TAB==='sec'?'on':''}" data-dgtab="sec">🔒 الأمان</button></div>`;
+  const TABS=`<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button><button class="${DIGI_TAB==='accounts'?'on':''}" data-dgtab="accounts">📁 الحسابات</button><button class="${DIGI_TAB==='subs'?'on':''}" data-dgtab="subs">💳 الاشتراكات</button><button class="${DIGI_TAB==='sec'?'on':''}" data-dgtab="sec">🔒 الأمان</button><button class="${DIGI_TAB==='search'?'on':''}" data-dgtab="search">🔎 البحث</button></div>`;
   if(DIGI_TAB==='sources') return TABS + viewSources();
   if(DIGI_TAB==='accounts') return TABS + viewAccounts();
   if(DIGI_TAB==='subs') return TABS + viewSubs();
   if(DIGI_TAB==='sec') return TABS + viewSecurity();
+  if(DIGI_TAB==='search') return TABS + viewDigiSearch();
   return TABS + `<div class="dg-head"><span class="dg-tag">DIGITAL WORLD · المرحلة ١</span>
       <h1>خزنة الروابط</h1>
       <p>كل روابطك في مكان واحد — بمجموعاتها وحالتها. نفس مكتبتك الموجودة، بس منظّمة.</p></div>
@@ -9408,9 +9533,15 @@ function digiHandlers(){
   const view=q('#view'); if(!view || view.__dgBound) return; view.__dgBound=true;
   const qEl=()=>document.getElementById('dgQ');
   view.addEventListener('input',e=>{ if(e.target.id==='dgQ'){ DIGI_Q=e.target.value; render(); const el=qEl(); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); } }
+    if(e.target.id==='dgQ2'){ DIGI_SQ2=e.target.value; render(); const el5=document.getElementById('dgQ2'); if(el5){ el5.focus(); el5.setSelectionRange(el5.value.length,el5.value.length); } }
     if(e.target.id==='dgUQ'){ DIGI_UQ=e.target.value; render(); const el4=document.getElementById('dgUQ'); if(el4){ el4.focus(); el4.setSelectionRange(el4.value.length,el4.value.length); } }
     if(e.target.id==='dgAQ'){ DIGI_AQ=e.target.value; render(); const el3=document.getElementById('dgAQ'); if(el3){ el3.focus(); el3.setSelectionRange(el3.value.length,el3.value.length); } }
     if(e.target.id==='dgSQ'){ DIGI_SQ=e.target.value; render(); const el2=document.getElementById('dgSQ'); if(el2){ el2.focus(); el2.setSelectionRange(el2.value.length,el2.value.length); } } });
+  view.addEventListener('change',e=>{
+    const lk=e.target.closest&&e.target.closest('[data-dglink]');
+    if(lk){ const arr=digiSources(); const it=arr.find(v=>v.id===lk.dataset.dglink); if(it){ it.link=lk.value||''; S.digiSources=arr; save(); render(); toast(it.link? 'اتربط':'الربط اتشال'); } return; }
+    if(e.target.id==='dgImp'){ digiImportFile(e.target.files&&e.target.files[0]); return; }
+  });
   view.addEventListener('click',e=>{
     const t=e.target;
     const tb=t.closest('[data-dgtab]'); if(tb){ DIGI_TAB=tb.dataset.dgtab; render(); return; }
@@ -9418,6 +9549,8 @@ function digiHandlers(){
     if(t.closest('[data-dgsadd]')){ digiSrcModal(null); return; }
     const af=t.closest('[data-dgaf]'); if(af){ DIGI_AF=af.dataset.dgaf; render(); return; }
     const ub=t.closest('[data-dgub]'); if(ub){ DIGI_UB=ub.dataset.dgub; render(); return; }
+    if(t.closest('[data-dgexport]')){ digiExport(); return; }
+    const rop=t.closest('[data-dgopen]'); if(rop){ const r=digiUnified(DIGI_SQ2)[+rop.dataset.dgopen]; if(r){ DIGI_TAB=r.tab; render(); } return; }
     const mg=t.closest('[data-dgmgr]'); if(mg){ digiSec().manager=mg.dataset.dgmgr; save(); render(); toast('مدير كلمات المرور اتغيّر'); return; }
     const ck=t.closest('[data-dgchk]'); if(ck){ const sc2=digiSec(); const k=ck.dataset.dgchk; sc2.checks[k]=!sc2.checks[k]; S.digiSec=sc2; save(); render(); return; }
     const af2=t.closest('[data-dgaccflag]'); if(af2){ const [id,flag]=af2.dataset.dgaccflag.split('|'); const arr3=(S.digiAccounts||[]);
