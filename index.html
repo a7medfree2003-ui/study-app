@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101022112">
+<meta name="amool-build" content="20270101083313">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3052,6 +3052,17 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 @keyframes checkPop{0%{transform:scale(.5) rotate(-12deg);opacity:.4}60%{transform:scale(1.18) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
 @media (prefers-reduced-motion: reduce){.item.done .check.on svg{animation:none}}
 
+/* لمسة اليوم — طبقة لون خفيفة جدًا بتتغير يوميًا */
+#app::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(120% 80% at 80% -10%,var(--day-tint,transparent),transparent 60%),
+             radial-gradient(100% 70% at 0% 110%,var(--day-tint-2,transparent),transparent 60%)}
+/* كونفيتي الإنجاز */
+.confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.confetti-wrap i{position:absolute;top:-12px;left:var(--x);width:var(--s);height:calc(var(--s) * 1.6);border-radius:2px;opacity:.9;
+  animation:confFall var(--d) linear forwards}
+@keyframes confFall{0%{transform:translateY(-10px) rotate(0)}100%{transform:translateY(105vh) rotate(var(--r));opacity:.15}}
+@media (prefers-reduced-motion: reduce){.confetti-wrap{display:none}}
+
 </style>
 </head>
 <body>
@@ -3704,6 +3715,7 @@ function shell(){
   document.documentElement.style.setProperty('--font', (s.font==='naskh'? "'Noto Naskh Arabic','Traditional Arabic',serif" : "'Tajawal','Noto Kufi Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif")+",'AmoolEmoji',sans-serif");
   document.body.classList.toggle('dense', !!s.dense);
   document.body.classList.toggle('reduce-motion', !!s.reduceMotion);
+  try{ applyDayTint(); }catch(e){}
   q('#app').innerHTML = `
   <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
   <div class="grain"></div>
@@ -3985,6 +3997,38 @@ function quickNote(){
       save(); toast('اتحفظت في الملاحظات');
       if((location.hash||'').includes('/notes')) render();
     }});
+}
+
+/* ===== احتفال صغير لما كل مهام النهاردة تخلص ===== */
+function confettiBurst(n){
+  try{
+    if(S.settings.reduceMotion) return;
+    if(document.querySelector('.confetti-wrap')) return;
+    const w=document.createElement('div'); w.className='confetti-wrap';
+    const cols=['#2ee6c4','#9b8cff','#ff5fa2','#ffb35c','#7dd3fc'];
+    const count=n||26;
+    for(let i=0;i<count;i++){
+      const p=document.createElement('i');
+      p.style.setProperty('--x',(Math.random()*100).toFixed(1)+'%');
+      p.style.setProperty('--d',(0.9+Math.random()*1.1).toFixed(2)+'s');
+      p.style.setProperty('--r',(Math.random()*720-360|0)+'deg');
+      p.style.setProperty('--s',(5+Math.random()*6).toFixed(1)+'px');
+      p.style.background=cols[i%cols.length];
+      w.appendChild(p);
+    }
+    document.body.appendChild(w);
+    setTimeout(()=>{ try{ w.remove(); }catch(e){} }, 2800);
+  }catch(e){}
+}
+/* ===== لمسة اليوم: تدرّج خفيف بيتغير كل يوم ===== */
+function applyDayTint(){
+  try{
+    const d=new Date();
+    const doy=Math.floor((d-new Date(d.getFullYear(),0,0))/86400000);
+    const hue=(doy*37)%360;
+    document.documentElement.style.setProperty('--day-tint','hsla('+hue+',72%,58%,.10)');
+    document.documentElement.style.setProperty('--day-tint-2','hsla('+((hue+58)%360)+',78%,62%,.08)');
+  }catch(e){}
 }
 
 /* ---- ui-sound.js ---- */
@@ -5223,6 +5267,16 @@ function toggleTask(id){
     }
   }
   if(t.done && typeof sfxDone==='function') sfxDone();
+  if(t.done){
+    try{
+      const stillOpen=(S.tasks||[]).filter(x=>!x.done && (x.due===todayISO() || (x.due&&x.due<todayISO())));
+      if(!stillOpen.length && S.settings.allDoneDay!==todayISO()){
+        S.settings.allDoneDay=todayISO();
+        if(typeof confettiBurst==='function') confettiBurst();
+        setTimeout(()=>{ try{ toast('خلصتي كل مهام النهاردة 🎉'); }catch(e){} }, 500);
+      }
+    }catch(e){}
+  }
   save();
   if(typeof keepScroll==='function') keepScroll(render); else render();
 }
@@ -16341,6 +16395,31 @@ function ambStart(){
     if(AMB_CTX.state==='suspended') AMB_CTX.resume();
     ambStopNodes();
     const lv=ambCfg().level==='deep'? 1.6 : 1;
+    const mode=ambCfg().mode||'tone';
+    if(mode==='rain'||mode==='cafe'){
+      const len=AMB_CTX.sampleRate*2;
+      const buf=AMB_CTX.createBuffer(1,len,AMB_CTX.sampleRate);
+      const data=buf.getChannelData(0);
+      let last=0;
+      for(let i=0;i<len;i++){
+        const w=Math.random()*2-1;
+        if(mode==='cafe'){ last=(last+0.02*w)/1.02; data[i]=last*3.2; }
+        else { data[i]=w*0.5; }
+      }
+      const src=AMB_CTX.createBufferSource(); src.buffer=buf; src.loop=true;
+      const flt=AMB_CTX.createBiquadFilter();
+      flt.type= mode==='rain'? 'lowpass':'bandpass';
+      flt.frequency.value= mode==='rain'? 1400 : 520;
+      flt.Q.value= mode==='rain'? 0.6 : 0.9;
+      const g=AMB_CTX.createGain(); g.gain.value= (mode==='rain'? 0.10:0.16)*lv;
+      const lfo=AMB_CTX.createOscillator(), lg=AMB_CTX.createGain();
+      lfo.frequency.value= mode==='rain'? 0.12 : 0.06; lg.gain.value= (mode==='rain'? 0.03:0.04)*lv;
+      lfo.connect(lg); lg.connect(g.gain);
+      src.connect(flt); flt.connect(g); g.connect(AMB_CTX.destination);
+      src.start(); lfo.start();
+      AMB_NODES.push(src, lfo);
+      AMB_ON=true; return true;
+    }
     [110, 165, 220].forEach((f,i)=>{
       const o=AMB_CTX.createOscillator(), g=AMB_CTX.createGain();
       o.type= i===2? 'triangle':'sine'; o.frequency.value=f;
@@ -16375,7 +16454,13 @@ function viewAmbient(){
      <div class="am-row"><div class="grow"><div class="am-t">نغمة بيئية هادية</div><div class="am-n">صوت خفيف بيتولّد في المتصفح، بيقف لوحد ما تسيبي الصفحة</div></div>
        <button class="am-sw ${AMB_ON?'on':''}" data-amb="1">${AMB_ON?'شغالة':'شغّليها'}</button></div>
      <div class="am-levels">
-       <span>شدّة النغمة:</span>
+       <span>نوع الصوت:</span>
+       <button class="am-lv ${(cfg.mode||'tone')==='tone'?'on':''}" data-ambmode="tone">نغمة</button>
+       <button class="am-lv ${cfg.mode==='rain'?'on':''}" data-ambmode="rain">مطر</button>
+       <button class="am-lv ${cfg.mode==='cafe'?'on':''}" data-ambmode="cafe">كافيه</button>
+     </div>
+     <div class="am-levels">
+       <span>شدّة الصوت:</span>
        <button class="am-lv ${cfg.level==='soft'?'on':''}" data-amlevel="soft">هادية</button>
        <button class="am-lv ${cfg.level==='deep'?'on':''}" data-amlevel="deep">أعمق</button>
      </div>
@@ -16410,6 +16495,8 @@ function viewAmbientRoute(){
       if(e.target.closest('[data-amb]')){ if(AMB_ON){ ambStop(); } else { if(!ambStart()) toast('المتصفح مش سامح بالصوت دلوقتي'); } render(); return; }
       const lv=e.target.closest('[data-amlevel]');
       if(lv){ ambCfg().level=lv.dataset.amlevel; save(); if(AMB_ON){ ambStart(); } render(); return; }
+      const md=e.target.closest('[data-ambmode]');
+      if(md){ ambCfg().mode=md.dataset.ambmode; save(); if(AMB_ON){ ambStart(); } else { if(!ambStart()) toast('دوسي «شغّليها» الأول'); } render(); return; }
       if(e.target.closest('[data-amtest]')){ const ok=ambStart(); setTimeout(ambStop, 2500); toast(ok? 'شغالة ٣ ثواني':'الصوت مش متاح'); return; }
       const g=e.target.closest('[data-amgo]'); if(g){ ambStop(); go(g.dataset.amgo); }
     };
