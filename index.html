@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101083555">
+<meta name="amool-build" content="20270101083841">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3721,6 +3721,7 @@ function shell(){
   document.body.classList.toggle('dense', !!s.dense);
   document.body.classList.toggle('reduce-motion', !!s.reduceMotion);
   try{ applyDayTint(); }catch(e){}
+  try{ applyMoodTint(); }catch(e){}
   q('#app').innerHTML = `
   <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
   <div class="grain"></div>
@@ -4088,6 +4089,20 @@ function maybeDaySummary(){
       footer:`<button class="btn" data-sumoff>مش عايزاه كل يوم</button><button class="btn pri" data-sumok>تمام</button>`});
     q('[data-sumok]',m).onclick=()=>closeModal(m);
     q('[data-sumoff]',m).onclick=()=>{ S.settings.daySummaryOff=true; save(); closeModal(m); toast('اتقفل — تقدري ترجعيه من الإعدادات'); };
+  }catch(e){}
+}
+
+/* لون الأكسنت بيتبع مزاج اليوم (اختياري) */
+function moodTodayIdx(){
+  try{ const d=todayISO(); const j=(S.journal||[]).find(x=>x.date===d); return j && j.mood!=null? clamp(+j.mood,0,4) : null; }catch(e){ return null; }
+}
+function applyMoodTint(){
+  try{
+    if(S.settings.moodTint!==true) return;
+    const i=moodTodayIdx(); if(i==null) return;
+    const cols=['#2ee6c4','#7dd3fc','#a78bfa','#ffb35c','#ff5fa2'];
+    document.documentElement.style.setProperty('--pri', cols[i]);
+    document.documentElement.style.setProperty('--pri-2', cols[(i+1)%5]);
   }catch(e){}
 }
 
@@ -5360,6 +5375,7 @@ function viewTasks(){
   const html=`
   <div class="h1">المهام والتخطيط</div>
   <p class="sub">خلصتِ ${arNum(done)} من ${arNum(total)} مهمة · ${arNum(lateN)} متأخرة</p>
+  ${challengeCard()}
   ${(()=>{ const todayList=S.tasks.filter(t=>!t.done && (t.due===todayISO()||(t.due&&t.due<todayISO())));
       const mins=todayList.reduce((a,t)=>a+(+t.est||0),0);
       if(!mins) return '';
@@ -5406,6 +5422,8 @@ function viewTasks(){
       const nt=e.target.closest('[data-newtask]'); if(nt){ taskForm(null); return; }
       if(e.target.closest('[data-lists]')){ listsManager(); return; }
       if(e.target.closest('[data-tasksprint]')){ tasksPrint(); return; }
+      if(e.target.closest('[data-chnew]')){ challengeNew(); return; }
+      const cd=e.target.closest('[data-chday]'); if(cd){ challengeToggle(+cd.dataset.chday); return; }
       const tg=e.target.closest('[data-toggle]'); if(tg){ const _was=(S.tasks.find(x=>x.id===tg.dataset.toggle)||{}).done; toggleTask(tg.dataset.toggle); if(!_was && typeof stickerPop==='function') stickerPop(tg); return; }
       if(e.target.closest('[data-gofocus]')){ location.hash='#/focus'; return; }
       const ot=e.target.closest('[data-open-task]'); if(ot){ openTask(ot.dataset.openTask); return; }
@@ -5531,6 +5549,45 @@ function taskTimeToggle(id){
     (S.tasks||[]).forEach(x=>{ if(x.runningSince){ const s2=Math.max(0,Math.round((now-x.runningSince)/1000)); x.spent=(+x.spent||0)+s2; x.runningSince=null; ttAdd(s2); } });
     t.runningSince=now; save(); render(); toast('بدأنا نحسب الوقت على: '+t.title);
   }
+}
+
+/* ===== تحدي ٧ أيام ===== */
+function challengeData(){ S.challenge = S.challenge || null; return S.challenge; }
+function challengeCard(){
+  const c=challengeData();
+  if(!c || !c.title){
+    return `<div class="card" style="margin-bottom:12px">
+      <div class="row between" style="gap:10px;align-items:center">
+        <div class="grow"><b class="small">تحدي ٧ أيام</b><div class="tiny mut" style="margin-top:2px">عادة صغيرة كل يوم لمدة أسبوع</div></div>
+        <button class="btn sm pri" data-chnew>ابدأي</button></div></div>`;
+  }
+  const days=Array.isArray(c.days)? c.days : [];
+  const doneN=days.filter(Boolean).length;
+  const pctv=Math.round(doneN/7*100);
+  return `<div class="card" style="margin-bottom:12px;border-color:rgba(46,230,196,.28);background:linear-gradient(160deg,rgba(46,230,196,.10),rgba(124,107,255,.04))">
+    <div class="row between" style="gap:10px;align-items:flex-start">
+      <div class="grow"><b class="small">تحدي ٧ أيام · ${esc(c.title)}</b>
+        <div class="tiny mut" style="margin-top:2px">${arNum(doneN)} من ٧ · ${arNum(pctv)}٪</div></div>
+      <button class="btn sm ghost" data-chnew>تغيير</button></div>
+    <div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">
+      ${Array.from({length:7}).map((_,i)=>`<button class="chip ${days[i]?'ok':''}" data-chday="${i}" style="min-width:38px">${days[i]? '✓':'•'} ${arNum(i+1)}</button>`).join('')}
+    </div>
+    ${doneN>=7? `<div class="tiny" style="margin-top:8px">خلصتي التحدي 🎉 — ابدأي واحد جديد</div>`:''}
+  </div>`;
+}
+function challengeNew(){
+  formModal({title:'تحدي ٧ أيام', submitLabel:'ابدأي',
+    fields:[{k:'title',label:'التحدي',ph:'مثلاً: ١٠ دقايق مراجعة كل يوم'}],
+    submit:d=>{ if(!(d.title||'').trim()){ toast('اكتبي التحدي'); return false; }
+      S.challenge={title:d.title.trim(), start:todayISO(), days:[false,false,false,false,false,false,false]};
+      save(); render(); toast('يلا نبدأ التحدي'); }});
+}
+function challengeToggle(i){
+  const c=challengeData(); if(!c) return;
+  c.days=Array.isArray(c.days)? c.days : [];
+  c.days[i]=!c.days[i];
+  if(c.days.filter(Boolean).length===7){ try{ confettiBurst(); }catch(e){} toast('كمّلت التحدي 🎉'); }
+  save(); render();
 }
 
 /* ---- view-academy.js ---- */
@@ -11616,6 +11673,8 @@ function viewSettings(){
     <div class="row between" style="margin-bottom:12px"><span class="small">حجم الخط</span>
       <div class="seg"><button class="${s.scale<0.95?'on':''}" data-scale="0.92">صغير</button><button class="${s.scale>=0.95&&s.scale<=1.05?'on':''}" data-scale="1">عادي</button><button class="${s.scale>1.05?'on':''}" data-scale="1.12">كبير</button></div></div>
     <div class="row between" style="margin-bottom:12px"><span class="small">عرض مضغوط</span><button class="switch ${s.dense?'on':''}" data-dense></button></div>
+    <div class="row between" style="margin-bottom:12px"><div><div class="small">لون حسب مزاجي</div><div class="tiny mut">لون التطبيق يتبع المزاج اللي سجلتيه النهاردة</div></div>
+      <button class="switch ${s.moodTint===true?'on':''}" data-moodtint></button></div>
     <div class="row between" style="margin-bottom:12px"><div><div class="small">ملخص إنجاز اليوم</div><div class="tiny mut">بيظهر مرة واحدة بعد ٨ بالليل لو فيه نشاط</div></div>
       <button class="switch ${s.daySummaryOff!==true?'on':''}" data-daysum></button></div>
     <div class="row between" style="margin-bottom:12px"><div><div class="small">تنبيه المياه</div><div class="tiny mut">كل ساعتين من ٨ الصبح لـ١٠ بالليل — جوه التطبيق بس</div></div>
@@ -11726,6 +11785,7 @@ function settingsClick(e){
       if(e.target.closest('[data-cloudin]')){ cloudSignInFlow().catch(err=>toast(err.message)); return; }
       if(e.target.closest('[data-cloudsync]')){ toast('بزامن...'); cloudSyncOnce().then(r=>{ toast(r.ok? 'اتزامنت':'مش قادرة أزامن دلوقتي'); render(); }); return; }
       if(e.target.closest('[data-cloudout]')){ cloudSetSess(null); toast('خرجتي'); render(); return; }
+    if(e.target.closest('[data-moodtint]')){ S.settings.moodTint=(S.settings.moodTint!==true); save(); shell(); render(); toast(S.settings.moodTint?'اللون بقى يتبع مزاجك':'رجعت للألوان الأساسية'); return; }
     if(e.target.closest('[data-daysum]')){ S.settings.daySummaryOff=(S.settings.daySummaryOff!==true); save(); render(); toast(S.settings.daySummaryOff?'ملخص اليوم اتقفل':'ملخص اليوم اتفتح'); return; }
     if(e.target.closest('[data-waternotice]')){ S.settings.waterNotice=(S.settings.waterNotice===false); save(); render(); toast(S.settings.waterNotice===false?'تنبيه المياه اتقفل':'تنبيه المياه اتفتح — كل ساعتين'); return; }
     if(e.target.closest('[data-reduce]')){ S.settings.reduceMotion=!S.settings.reduceMotion; save(); shell(); render(); return; }
