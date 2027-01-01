@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101003332">
+<meta name="amool-build" content="20270101003855">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2925,6 +2925,37 @@ body.printing .print-sheet{display:block}
   @keyframes w-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 }
 body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!important;transition:none!important}
+
+/* المرحلة ٥ — الأمان والربط */
+.dg-acc{flex-wrap:wrap;row-gap:8px}
+.dg-acc .dg-rb{flex:1 1 100%;order:-1}
+.dg-acc .dg-rb b{white-space:normal}
+.dg-acc .dg-mini2{white-space:normal;overflow-wrap:anywhere}
+.dg-list{padding-bottom:78px}
+.dg-notice{background:rgba(255,95,162,.07);border:1px solid rgba(255,95,162,.28);border-radius:16px;padding:12px 14px;margin:10px 0}
+.dg-notice.soft{background:rgba(125,211,252,.06);border-color:rgba(125,211,252,.22)}
+.dg-notice b{display:block;font-size:.86em;margin-bottom:6px}
+.dg-notice p{margin:0 0 6px;font-size:.72em;line-height:1.75;color:#cfc9e6}
+.dg-notice p:last-child{margin-bottom:0}
+.dg-sec-score{display:flex;align-items:center;gap:14px;background:linear-gradient(150deg,rgba(95,240,212,.10),rgba(124,107,255,.08));border:1px solid rgba(95,240,212,.26);border-radius:18px;padding:14px;margin:12px 0}
+.dg-ring{width:64px;height:64px;border-radius:50%;flex:0 0 64px;display:grid;place-items:center;
+  background:conic-gradient(#5ff0d4 calc(var(--p)*1%),rgba(255,255,255,.09) 0);position:relative}
+.dg-ring::after{content:'';position:absolute;inset:6px;border-radius:50%;background:#0a0b18}
+.dg-ring span{position:relative;font-size:.78em;font-weight:700;color:#5ff0d4}
+.dg-sect{font-size:.74em;font-weight:700;color:#9b8cff;margin:16px 4px 8px;letter-spacing:.2px}
+.dg-mgr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dg-mgrb{text-align:start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;color:var(--txt)}
+.dg-mgrb b{display:block;font-size:.78em;margin-bottom:3px}
+.dg-mgrb s{display:block;font-size:.6em;color:var(--mut);text-decoration:none;line-height:1.5}
+.dg-mgrb.on{border-color:rgba(95,240,212,.6);background:rgba(95,240,212,.12);box-shadow:0 0 0 1px rgba(95,240,212,.25) inset}
+.dg-openmgr{display:block;text-align:center;margin-top:10px}
+.dg-checks{display:flex;flex-direction:column;gap:6px}
+.dg-chk{display:flex;align-items:center;gap:10px;text-align:start;background:rgba(255,255,255,.03);border:1px solid var(--line);
+  border-radius:13px;padding:10px 12px;font-size:.74em;color:var(--txt);cursor:pointer;line-height:1.5}
+.dg-chk .dg-box{width:20px;height:20px;flex:0 0 20px;border-radius:7px;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;font-size:.8em;color:#05060f}
+.dg-chk.on{border-color:rgba(95,240,212,.45);background:rgba(95,240,212,.10)}
+.dg-chk.on .dg-box{background:#5ff0d4;border-color:#5ff0d4}
+.dg-a.on{border-color:rgba(95,240,212,.5);color:#5ff0d4}
 
 </style>
 </head>
@@ -9243,6 +9274,56 @@ function viewSubs(){
    : `<div class="dg-empty"><span>💳</span><b>لسه مفيش اشتراكات</b><p>ضيفي الخدمات اللي بتدفعي فيها: السعر، موعد التجديد، والبريد المرتبط.</p><button class="btn pri" data-dgsubadd>+ اشتراك</button></div>`}
   <p class="tiny mut" style="margin:10px 4px 0">الإجمالي بيحوّل السنوي لنسبة شهرية (تقديري). تنبيه التجديد ظاهر هنا جوه التطبيق — مش إشعار على الموبايل (ده محتاج صلاحية إشعارات).</p>`;
 }
+/* ---------- المرحلة ٥: الأمان والربط بمدير كلمات مرور ---------- */
+const DIGI_MANAGERS=[
+  {k:'bitwarden',n:'Bitwarden',u:'https://vault.bitwarden.com',d:'مجاني ومفتوح المصدر · إضافة للمتصفح وتطبيق'},
+  {k:'google',n:'Google Password Manager',u:'https://passwords.google.com',d:'مجاني · مربوط بحساب جوجل · ملء تلقائي على أندرويد'},
+  {k:'apple',n:'Apple Passwords',u:'https://passwords.apple.com',d:'مجاني لأجهزة آبل · مزامنة عبر iCloud Keychain'},
+  {k:'1password',n:'1Password',u:'https://my.1password.com',d:'مدفوع · خزنة عائلية ومراقبة تسريب'}];
+const DIGI_CHECKS=[
+  {k:'pm',n:'كل كلمة مرور محفوظة عند مدير كلمات مرور متخصص'},
+  {k:'twofa',n:'المصادقة الثنائية مفعّلة على البريد والحسابات المهمة'},
+  {k:'rec',n:'رموز الاسترداد محفوظة برّه التطبيق (ورق/خزنة)'},
+  {k:'unique',n:'مفيش كلمة مرور مكررة بين حسابين'},
+  {k:'rev',n:'راجعتِ الحسابات القديمة والمشتركة وقفلتي اللي مش مستخدمة'}];
+function digiSec(){ if(!S.digiSec||typeof S.digiSec!=='object') S.digiSec={manager:'bitwarden',checks:{}};
+  if(!S.digiSec.checks) S.digiSec.checks={}; return S.digiSec; }
+function digiSecScore(){ const sc=digiSec(); const done=DIGI_CHECKS.filter(c=>sc.checks[c.k]).length;
+  return {done, total:DIGI_CHECKS.length, pct:Math.round(done/DIGI_CHECKS.length*100)}; }
+function viewSecurity(){
+  const sc=digiSec(); const score=digiSecScore();
+  const mgr=DIGI_MANAGERS.find(m=>m.k===sc.manager)||DIGI_MANAGERS[0];
+  const accs=(S.digiAccounts||[]);
+  const flagged=accs.filter(a=>a.pm).length;
+  return `<div class="dg-head" style="background:linear-gradient(135deg,rgba(95,240,212,.14),rgba(124,107,255,.14));border-color:rgba(95,240,212,.3)">
+      <span class="dg-tag">DIGITAL WORLD · المرحلة ٥</span><h1>الأمان والربط</h1>
+      <p>كلمات المرور مكانها مدير كلمات مرور — مش هنا.</p></div>
+  <div class="dg-notice">
+    <b>🔒 اللي عالم أموول بيعمله واللي مابيعملهوش</b>
+    <p>بيخزّن: اسم الحساب · البريد المرتبط · رابط الإدارة · ملاحظات · حالة الأمان (٢FA متفعّل؟ محفوظ عند المدير؟).</p>
+    <p><b>مابيخزّنش خالص:</b> كلمات المرور · رموز الاسترداد · مفاتيح المصادقة الثنائية · أسئلة الأمان. لو كتبتِ حاجة منها في الملاحظات، امسحيها — التطبيق مش خزنة ومش بيدّعي إنه خزنة.</p>
+  </div>
+  <div class="dg-sec-score"><div class="dg-ring" style="--p:${score.pct}"><span>${arNum(score.pct)}٪</span></div>
+    <div class="dg-rb"><b>جاهزية الأمان</b><s>${arNum(score.done)} من ${arNum(score.total)} بنود · ${arNum(flagged)} حساب مربوط بمدير كلمات المرور</s>
+    <span class="dg-mini2">${score.pct===100?'تمام — كل البنود متغطية':'لسه فيه بنود ناقصة تحت'}</span></div></div>
+  <div class="dg-sect">مدير كلمات المرور</div>
+  <div class="dg-mgr">${DIGI_MANAGERS.map(m=>`<button class="dg-mgrb ${sc.manager===m.k?'on':''}" data-dgmgr="${m.k}">
+      <b>${m.n}</b><s>${m.d}</s></button>`).join('')}</div>
+  <a class="btn pri dg-openmgr" href="${mgr.u}" target="_blank" rel="noopener">افتحي ${mgr.n} ↗</a>
+  <p class="tiny mut" style="margin:6px 4px 0">الرابط بيفتح الموقع الرسمي في تاب جديد. الربط نفسه بيحصل جوّه المدير — التطبيق بيسجّل إنك ربطتِ، ومش بياخد أي مفتاح ولا كلمة مرور.</p>
+  <div class="dg-sect">بنود الأمان</div>
+  <div class="dg-checks">${DIGI_CHECKS.map(c=>`<button class="dg-chk ${sc.checks[c.k]?'on':''}" data-dgchk="${c.k}">
+      <span class="dg-box">${sc.checks[c.k]?'✓':''}</span><span>${c.n}</span></button>`).join('')}</div>
+  <div class="dg-sect">حساباتك وحالة أمانها</div>
+  ${accs.length? `<div class="dg-list">${accs.map(a=>`<div class="dg-row dg-acc">
+      <div class="dg-rb"><b>${esc(a.name)}</b><s>${a.email?esc(a.email):'بدون بريد'}${a.loginUrl?' · '+esc(a.loginUrl.replace(/^https?:\/\//,'').slice(0,26)):''}</s></div>
+      <button class="dg-a ${a.pm?'on':''}" data-dgaccflag="${a.id}|pm">${a.pm?'🔒 عند المدير':'مش عند المدير'}</button>
+      <button class="dg-a ${a.twofa?'on':''}" data-dgaccflag="${a.id}|twofa">${a.twofa?'٢FA ✓':'٢FA ✗'}</button>
+    </div>`).join('')}</div>`
+   : `<div class="dg-empty"><span>🔒</span><b>مفيش حسابات مسجّلة لسه</b><p>ضيفي حساباتك في تبويب «الحسابات» (اسم + بريد + رابط بس)، وبعدها تابعي حالة الأمان هنا.</p></div>`}
+  <div class="dg-notice soft"><b>⚠️ حاجات لسه مش موجودة (بصراحة)</b>
+    <p>مفيش فحص تلقائي لتسريب كلمات المرور، ومفيش قراءة من مدير كلمات المرور (ده محتاج ربط API رسمي مش موجود). الحالة اللي بتعلّميها هنا بتتسجّل يدوي.</p></div>`;
+}
 function viewDigital(){
   digiGroups();
   const links=digiLinks().map(digiEnsure), shown=digiFiltered();
@@ -9269,10 +9350,11 @@ function viewDigital(){
       <a class="dg-a" href="${esc(l.url)}" target="_blank" rel="noopener">فتح</a>
       <button class="dg-a" data-dgedit="${l.id}">تعديل</button>
     </div>`; };
-  const TABS=`<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button><button class="${DIGI_TAB==='accounts'?'on':''}" data-dgtab="accounts">📁 الحسابات</button><button class="${DIGI_TAB==='subs'?'on':''}" data-dgtab="subs">💳 الاشتراكات</button></div>`;
+  const TABS=`<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button><button class="${DIGI_TAB==='accounts'?'on':''}" data-dgtab="accounts">📁 الحسابات</button><button class="${DIGI_TAB==='subs'?'on':''}" data-dgtab="subs">💳 الاشتراكات</button><button class="${DIGI_TAB==='sec'?'on':''}" data-dgtab="sec">🔒 الأمان</button></div>`;
   if(DIGI_TAB==='sources') return TABS + viewSources();
   if(DIGI_TAB==='accounts') return TABS + viewAccounts();
   if(DIGI_TAB==='subs') return TABS + viewSubs();
+  if(DIGI_TAB==='sec') return TABS + viewSecurity();
   return TABS + `<div class="dg-head"><span class="dg-tag">DIGITAL WORLD · المرحلة ١</span>
       <h1>خزنة الروابط</h1>
       <p>كل روابطك في مكان واحد — بمجموعاتها وحالتها. نفس مكتبتك الموجودة، بس منظّمة.</p></div>
@@ -9332,6 +9414,10 @@ function digiHandlers(){
     if(t.closest('[data-dgsadd]')){ digiSrcModal(null); return; }
     const af=t.closest('[data-dgaf]'); if(af){ DIGI_AF=af.dataset.dgaf; render(); return; }
     const ub=t.closest('[data-dgub]'); if(ub){ DIGI_UB=ub.dataset.dgub; render(); return; }
+    const mg=t.closest('[data-dgmgr]'); if(mg){ digiSec().manager=mg.dataset.dgmgr; save(); render(); toast('مدير كلمات المرور اتغيّر'); return; }
+    const ck=t.closest('[data-dgchk]'); if(ck){ const sc2=digiSec(); const k=ck.dataset.dgchk; sc2.checks[k]=!sc2.checks[k]; S.digiSec=sc2; save(); render(); return; }
+    const af2=t.closest('[data-dgaccflag]'); if(af2){ const [id,flag]=af2.dataset.dgaccflag.split('|'); const arr3=(S.digiAccounts||[]);
+      const a2=arr3.find(v=>v.id===id); if(a2){ a2[flag]=!a2[flag]; S.digiAccounts=arr3; save(); render(); } return; }
     if(t.closest('[data-dgsubadd]')){ digiSubModal(null); return; }
     const ue=t.closest('[data-dgsubedit]'); if(ue){ const x=digiSubs().find(v=>v.id===ue.dataset.dgsubedit); if(x) digiSubModal(x); return; }
     const ust=t.closest('[data-dgubstatus]'); if(ust){ const arr2=digiSubs(); const x=arr2.find(v=>v.id===ust.dataset.dgubstatus);
