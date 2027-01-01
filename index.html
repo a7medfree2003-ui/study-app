@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101155255">
+<meta name="amool-build" content="20270101160535">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3319,6 +3319,92 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 .dw-home{margin-bottom:6px}
 @media (max-width:360px){ .wd-grid{grid-template-columns:1fr} }
 
+/* ================= المرحلة ٣: الأكاديمية ================= */
+.ad-hero{position:relative;overflow:hidden;border-radius:24px;padding:16px 16px 14px;margin-bottom:14px;
+  background:linear-gradient(155deg,rgba(125,211,252,.16),rgba(56,189,248,.05) 55%,rgba(167,139,250,.10));
+  border:1px solid rgba(125,211,252,.24)}
+.ad-hero-sm{padding:14px 16px 12px}
+.ad-aur{position:absolute;inset:-40% -10% auto -10%;height:200%;pointer-events:none;filter:blur(38px);opacity:.55}
+.ad-aur i{position:absolute;border-radius:50%;display:block}
+.ad-aur i:nth-child(1){width:180px;height:180px;background:#38bdf8;top:-20px;right:-30px;animation:adfloat 14s ease-in-out infinite}
+.ad-aur i:nth-child(2){width:150px;height:150px;background:#a78bfa;bottom:-10px;left:-20px;animation:adfloat 18s ease-in-out infinite reverse}
+.ad-aur i:nth-child(3){width:120px;height:120px;background:#2ee6c4;top:40%;left:45%;animation:adfloat 22s ease-in-out infinite}
+@keyframes adfloat{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-18px,14px,0) scale(1.12)}}
+.ad-crumb{position:relative;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.68em;color:var(--mut);margin-bottom:6px}
+.ad-crumb a{color:var(--txt-2);text-decoration:none}
+.ad-crumb span{opacity:.5}
+.ad-crumb b{color:var(--txt)}
+.ad-h1{position:relative;margin:0;font-size:1.5em;font-weight:800;letter-spacing:-.6px;color:var(--txt)}
+.ad-sub{position:relative;margin:4px 0 12px;font-size:.78em;color:var(--mut)}
+.ad-hero-row{position:relative;display:flex;align-items:center;gap:14px}
+.ad-kt{font-size:.68em;color:var(--mut)}
+.ad-kv{font-size:1.05em;font-weight:800;margin-top:2px}
+.ad-kv span{font-size:.62em;font-weight:500;color:var(--mut)}
+.ad-tiles{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.ad-tile{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:9px 6px;text-align:center}
+.ad-tile b{display:block;font-size:1.1em;font-weight:800;color:#bae6fd}
+.ad-tile s{display:block;text-decoration:none;font-size:.6em;color:var(--mut);margin-top:2px;line-height:1.3}
+.ad-rows{display:flex;flex-direction:column;gap:10px}
+.ad-row{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.ad-row b{font-size:.95em}
+.ad-subj-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ad-sc{display:block;text-decoration:none;color:inherit;padding:12px}
+.ad-sc b{font-size:.9em}
+.ad-lastrow{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;padding:8px 0}
+.ad-lastdot{width:9px;height:9px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 0 4px rgba(125,211,252,.18);flex:none}
+.ad-prog{display:block;text-decoration:none;color:inherit;padding:7px 0;border-bottom:1px solid var(--line)}
+.ad-prog:last-child{border-bottom:0}
+.ad-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.ad-wd{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 2px;text-align:center}
+.ad-wd.on{border-color:rgba(125,211,252,.55);background:rgba(125,211,252,.12)}
+.ad-wd s{display:block;text-decoration:none;font-size:.56em;color:var(--mut)}
+.ad-wd b{display:block;font-size:.92em;font-weight:800;margin-top:2px}
+.ad-wd em{display:block;font-style:normal;font-size:.52em;color:var(--mut)}
+.ad-wdot{display:block;font-size:.5em;color:#7dd3fc;margin-top:3px}
+.ad-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ad-q{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 4px;border-radius:16px;
+  background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--txt)}
+.ad-q span{font-size:1.15em;line-height:1}
+.ad-q b{font-size:.62em;font-weight:600;color:var(--txt-2)}
+.ad-path{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.68em;color:var(--mut)}
+.ad-path span{padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.ad-path span.on{background:rgba(125,211,252,.18);border-color:rgba(125,211,252,.45);color:#bae6fd}
+.ad-path i{font-style:normal;opacity:.6}
+.ad-teacher{margin-bottom:12px}
+.ad-tav{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:1.2em;
+  background:linear-gradient(150deg,rgba(125,211,252,.25),rgba(167,139,250,.18));border:1px solid rgba(125,211,252,.3)}
+.ad-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.ad-ch{text-align:center;font-size:.56em;color:var(--mut);padding-bottom:4px}
+.ad-cd{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--txt);cursor:pointer;padding:0}
+.ad-cd.pad{background:transparent;border:0;cursor:default}
+.ad-cd b{font-size:.72em;font-weight:600}
+.ad-cd.today{border-color:rgba(125,211,252,.6);background:rgba(125,211,252,.12)}
+.ad-cd.sel{border-color:#7dd3fc;background:rgba(125,211,252,.22)}
+.ad-dots{display:flex;gap:2px}
+.ad-dots i{width:4px;height:4px;border-radius:50%;display:block}
+.ad-dots i.ex{background:#fb7185}.ad-dots i.hw{background:#fbbf24}.ad-dots i.st{background:#4ade80}
+.h2-acad{background:linear-gradient(160deg,rgba(125,211,252,.13),rgba(56,189,248,.03))}
+.h2-acad-row{display:flex;align-items:center;gap:12px}
+.h2-acad-t{font-size:.82em;font-weight:700}
+.h2-acad-s{font-size:.68em;color:var(--mut);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h2-acad-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.h2-acad-chip{font-size:.62em;padding:3px 8px;border-radius:999px;text-decoration:none;border:1px solid var(--line);color:var(--txt-2)}
+.h2-acad-chip.bad{border-color:rgba(251,113,133,.4);color:#fda4af}
+.h2-acad-chip.warn{border-color:rgba(251,191,36,.4);color:#fcd34d}
+.h2-acad-chip.ok{border-color:rgba(74,222,128,.4);color:#86efac}
+.h2-acad-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.h2-acad-links a{font-size:.66em;padding:5px 10px;border-radius:10px;background:rgba(125,211,252,.12);
+  border:1px solid rgba(125,211,252,.28);color:#bae6fd;text-decoration:none}
+[data-theme="light"] .ad-tile b,[data-theme="light"] .ad-q b,[data-theme="light"] .ad-path span.on{color:#0369a1}
+[data-theme="light"] .h2-acad-links a{color:#0369a1}
+[data-theme="light"] .ad-wd,[data-theme="light"] .ad-cd,[data-theme="light"] .ad-tile,[data-theme="light"] .ad-path span{background:rgba(255,255,255,.7)}
+@media (max-width:400px){ .ad-subj-grid{grid-template-columns:1fr} .ad-quick{grid-template-columns:repeat(4,1fr)} .ad-tiles{grid-template-columns:repeat(2,1fr)} }
+.ad-yrow{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.ad-ypct{font-size:.68em;font-weight:800;color:#bae6fd;background:rgba(125,211,252,.14);border:1px solid rgba(125,211,252,.28);
+  border-radius:999px;padding:4px 8px;min-width:44px;text-align:center}
+[data-theme="light"] .ad-ypct{color:#0369a1;background:rgba(56,189,248,.12)}
+
 </style>
 </head>
 <body>
@@ -5154,6 +5240,8 @@ function viewHome2(){
 
     ${h2Quick()}
 
+    ${typeof h2Academy==='function'? h2Academy():''}
+
     <div class="h2-card h2-tasks">
       <div class="h2-chead"><b>مهامي</b><span class="h2-chip">دوس على أي واحدة تفتح</span></div>
       <div class="h2-cols">${trio}</div>
@@ -5711,6 +5799,7 @@ function viewTasks(){
       <button class="btn sm pri" data-f="late">شوفيهم</button>
     </div></div>`:''}
   ${focusLinkCard()}
+  ${typeof acadHwCard==='function'? acadHwCard():''}
   <div class="tabs">
     ${[['today','يومي'],['week','أسبوعي'],['month','شهري'],['done','خلصت'],['late','متأخرة']].map(([k,n])=>`<button class="${f===k?'on':''}" data-f="${k}">${n}${k==='late'&&lateN?` · ${arNum(lateN)}`:''}</button>`).join('')}
   </div>
@@ -5744,6 +5833,7 @@ function viewTasks(){
       const tg=e.target.closest('[data-toggle]'); if(tg){ const _was=(S.tasks.find(x=>x.id===tg.dataset.toggle)||{}).done; toggleTask(tg.dataset.toggle); if(!_was && typeof stickerPop==='function') stickerPop(tg); return; }
       if(e.target.closest('[data-gofocus]')){ location.hash='#/focus'; return; }
       const ot=e.target.closest('[data-open-task]'); if(ot){ openTask(ot.dataset.openTask); return; }
+      const ah=e.target.closest('[data-acadhw]'); if(ah){ if(typeof acadSetHw==='function'){ const cur=acadHwFind(ah.dataset.acadhw); acadSetHw(ah.dataset.acadhw, !(cur&&cur.done)); } return; }
       const hb=e.target.closest('[data-habit]'); if(hb){ toggleHabit(hb.dataset.habit); return; }
       const nh=e.target.closest('[data-newhabit]'); if(nh){ habitForm(); return; }
       const dl=e.target.closest('[data-delhabit]'); if(dl){ const h=S.habits.find(x=>x.id===dl.dataset.delhabit); confirmBox('تحذفي العادة؟',()=>{ S.habits=S.habits.filter(x=>x.id!==h.id); save(); render(); },{danger:true}); return; }
@@ -6024,6 +6114,8 @@ function viewSubject(id){
     <button class="btn sm danger" data-delsubject>${icon('trash')}</button></div></div>
   <div class="h1" style="margin-top:10px">${esc(s.name)}</div>
   <p class="sub">${esc(s.teacher||'—')} · ${arNum(Math.floor(mins/60))} س ${arNum(mins%60)} د مذاكرة</p>
+  ${acadBread([['الرئيسية','/'],['الأكاديمية','/academy'],['تالتة ثانوي','/academy/3'],[s.name,null]])}
+  ${acadTeacherCard(s)}
   <div class="card" style="margin-bottom:12px"><div class="row" style="gap:14px">${ring(p)}<div class="grow">
     <div class="small">${arNum(l.filter(x=>x.status==='done').length)} من ${arNum(l.length)} درس فهمتيهم</div>
     <div class="bar sm" style="margin-top:8px"><i style="width:${p}%"></i></div></div></div></div>
@@ -6041,6 +6133,7 @@ function viewSubject(id){
           ${(u.lessons||[]).map(ls=>`<div class="item">
             <button class="chip ${STATUS[ls.status||'new'][1]}" data-cycle="${u.id}:${ls.id}" style="min-width:92px;justify-content:center">${STATUS[ls.status||'new'][0]}</button>
             <div class="grow"><div class="t">${esc(ls.name)}</div><div class="d">ثقة ${arNum(ls.confidence||1)}/٥${ls.reviewAt? ' · مراجعة '+esc(fmtD(ls.reviewAt)):''}</div></div>
+            <button class="icon-btn" data-lessonhw="${u.id}:${ls.id}" title="واجب على الدرس">📚${(ls.hw||[]).filter(x=>!x.done).length? arNum((ls.hw||[]).filter(x=>!x.done).length):''}</button>
             <button class="icon-btn" data-dellesson="${u.id}:${ls.id}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:12px 16px;margin:0">مفيش دروس</p>'}
           <div class="row" style="padding:10px 16px;gap:8px"><input class="inp" placeholder="درس جديد" data-newlesson="${u.id}"><button class="btn sm" data-addlesson="${u.id}">${icon('plus')}</button></div>
         </div></div></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">ابدئي بإضافة وحدة</p>'}
@@ -6060,9 +6153,9 @@ function viewSubject(id){
       <button class="icon-btn" data-delfile="${f.id}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">ارفعي المذكرة كـ PDF أو صورة</p>'}</div></div>
 
   <div class="card pad0" style="margin-bottom:12px"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">الواجبات</b><button class="btn sm" data-addhw>${icon('plus')}</button></div>
-    <div class="list">${(s.homework||[]).map(h=>`<div class="item ${h.done?'done':''}"><button class="check ${h.done?'on':''}" data-hwdone="${h.id}">${icon('check')}</button>
-      <div class="grow"><div class="t">${esc(h.title)}</div><div class="d">${h.due?esc(relDay(h.due)):'بدون موعد'}</div></div>
-      <button class="icon-btn" data-delhw="${h.id}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش واجبات</p>'}</div></div>
+    <div class="list">${acadHwAll(s.id).map(h=>`<div class="item ${h.done?'done':''}"><button class="check ${h.done?'on':''}" data-hwdone="${h.id}">${icon('check')}</button>
+      <div class="grow"><div class="t">${esc(h.title)}</div><div class="d">${h.where==='lesson'&&h.ls?esc(h.ls.name)+' · ':''}${h.where==='lecture'&&h.l?'محاضرة '+arNum(h.l.n||'')+' · ':''}${h.due?esc(relDay(h.due)):'بدون موعد'}</div></div>
+      ${h.where==='lecture'?'':`<button class="icon-btn" data-delhw="${h.id}">${icon('trash')}</button>`}</div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش واجبات</p>'}</div></div>
 
   <div class="card pad0" style="margin-bottom:12px"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">الامتحانات والدرجات</b><button class="btn sm" data-addexam>${icon('plus')}</button></div>
     <div class="list">${(s.exams||[]).map(x=>`<div class="item"><div class="grow"><div class="t">${esc(x.title||'امتحان')}</div><div class="d">${x.date?esc(relDay(x.date)):''} ${x.score!=null?'· درجة '+arNum(x.score)+'/'+arNum(x.max||100):''}</div></div>
@@ -6091,7 +6184,8 @@ function subjectHandlers(s){
     const cy=e.target.closest('[data-cycle]');
     if(cy){ const [uId,lId]=cy.dataset.cycle.split(':'); const u=s.units.find(x=>x.id===uId); const ls=u.lessons.find(x=>x.id===lId);
       const order=['new','in','review','done']; const i=order.indexOf(ls.status||'new');
-      ls.status=order[(i+1)%4]; if(ls.status==='done'){ addXP(15,'درس مفهوم'); if(!ls.reviewAt) scheduleReview(ls,true); } save(); render(); return; }
+      ls.status=order[(i+1)%4]; if(ls.status==='done'){ addXP(15,'درس مفهوم'); if(!ls.reviewAt) scheduleReview(ls,true); } save(); render();
+      toast('تقدم '+s.name+': '+arNum(subjectPct(s))+'٪'); return; }
     const au=e.target.closest('[data-addunit]'); if(au){ unitForm(s); return; }
     const al=e.target.closest('[data-addlesson]'); if(al){ const inp=v.querySelector(`[data-newlesson="${al.dataset.addlesson}"]`); const name=inp.value.trim(); if(!name){toast('اكتبي اسم الدرس');return;}
       const u=s.units.find(x=>x.id===al.dataset.addlesson); u.lessons=u.lessons||[]; u.lessons.push({id:uid(),name,status:'new',confidence:1}); save(); render(); return; }
@@ -6104,8 +6198,9 @@ function subjectHandlers(s){
     const of=e.target.closest('[data-openfile]'); if(of){ openStoredFile(s.files.find(f=>f.id===of.dataset.openfile)); return; }
     const df=e.target.closest('[data-delfile]'); if(df){ s.files=s.files.filter(x=>x.id!==df.dataset.delfile); save(); render(); return; }
     const hw=e.target.closest('[data-addhw]'); if(hw){ hwForm(s); return; }
-    const hd=e.target.closest('[data-hwdone]'); if(hd){ const h=s.homework.find(x=>x.id===hd.dataset.hwdone); h.done=!h.done; if(h.done) addXP(10,'واجب'); save(); render(); return; }
-    const dh=e.target.closest('[data-delhw]'); if(dh){ s.homework=s.homework.filter(x=>x.id!==dh.dataset.delhw); save(); render(); return; }
+    const hd=e.target.closest('[data-hwdone]'); if(hd){ const _e=acadHwFind(hd.dataset.hwdone); if(_e) acadSetHw(hd.dataset.hwdone, !_e.done); return; }
+    const lhw=e.target.closest('[data-lessonhw]'); if(lhw){ const [uId,lId]=lhw.dataset.lessonhw.split(':'); const u=s.units.find(x=>x.id===uId); const ls=u.lessons.find(x=>x.id===lId); lessonHwForm(s,u,ls); return; }
+    const dh=e.target.closest('[data-delhw]'); if(dh){ const _e=acadHwFind(dh.dataset.delhw); if(_e&&_e.where==='lesson'&&_e.ls){ _e.ls.hw=(_e.ls.hw||[]).filter(x=>x.id!==_e.id); } else { s.homework=(s.homework||[]).filter(x=>x.id!==dh.dataset.delhw); } save(); render(); return; }
     const ae=e.target.closest('[data-addexam]'); if(ae){ examForm(s); return; }
     const sc=e.target.closest('[data-score]'); if(sc){ scoreForm(s, s.exams.find(x=>x.id===sc.dataset.score)); return; }
     const de=e.target.closest('[data-delexam]'); if(de){ s.exams=s.exams.filter(x=>x.id!==de.dataset.delexam); save(); render(); return; }
@@ -6253,6 +6348,525 @@ function slotForm(subjectId){
     fields:[{k:'day',label:'اليوم',type:'select',options:DAYS.map((d,i)=>({v:i,n:d}))},
       {k:'from',label:'من',type:'time'},{k:'to',label:'لـ',type:'time'},{k:'note',label:'الدرس / ملاحظة'}],
     submit:d=>{ S.schedule=S.schedule||[]; S.schedule.push({id:uid(),subjectId,day:+d.day,from:d.from,to:d.to,note:d.note}); save(); render(); toast('اتضافت'); }});
+}
+
+/* ---- view-academy3.js ---- */
+/* ================= المرحلة ٣: الأكاديمية — لوحة + تالتة ثانوي هرمي + تقويم + ربط بمصدر واحد ================= */
+const ACAD = {month:null, day:null};
+
+/* ---------- طبقة المصدر الواحد ---------- */
+function acadS(){ return (S.subjects||[]); }
+function acadIsCourse(s){ return (typeof isCourseSubject==='function') && isCourseSubject(s); }
+function acadLessonPct(ls){
+  if(!ls) return 0;
+  if(ls.d===true) return 100;
+  return ls.status==='done'?100: ls.status==='review'?55: ls.status==='in'?30:0;
+}
+/* كل عنصر دراسي في المادة: درس عادي أو محاضرة كورس — بنفس الشكل */
+function acadItemsOf(s){
+  const out=[];
+  if(!s) return out;
+  if(acadIsCourse(s)){
+    (s.units||[]).forEach(u=>(u.lectures||[]).forEach(l=>{
+      out.push({u, o:l, kind:'lecture', name:l.title||('محاضرة '+arNum(l.n||'')), p:(typeof lecturePct==='function'? lecturePct(l).p : 0)});
+    }));
+  }else{
+    (s.units||[]).forEach(u=>(u.lessons||[]).forEach(l=>{
+      out.push({u, o:l, kind:'lesson', name:l.name||'درس', p:acadLessonPct(l)});
+    }));
+  }
+  return out;
+}
+/* الواجبات: واجب المادة + واجب الدرس + واجب المحاضرة — كلهم نفس الكائن، مفيش نسخ */
+function acadHwAll(subjectId){
+  const out=[];
+  acadS().forEach(s=>{
+    if(subjectId && s.id!==subjectId) return;
+    (s.homework||[]).forEach(h=>out.push({id:h.id,title:h.title||'واجب',due:h.due||'',done:!!h.done,s,where:'subject',ref:h}));
+    (s.units||[]).forEach(u=>{
+      (u.lessons||[]).forEach(ls=>(ls.hw||[]).forEach(h=>out.push({id:h.id,title:h.title||'واجب',due:h.due||'',done:!!h.done,s,u,ls,where:'lesson',ref:h})));
+      (u.lectures||[]).forEach(l=>(l.items||[]).filter(i=>i.k==='homework').forEach(i=>out.push({id:i.id,title:i.t||'واجب',due:'',done:!!i.d,s,u,l,where:'lecture',ref:i})));
+    });
+  });
+  return out.sort((a,b)=> (a.done?1:0)-(b.done?1:0) || String(a.due||'zzzz').localeCompare(String(b.due||'zzzz')));
+}
+function acadHwFind(id){ return acadHwAll().find(h=>h.id===id)||null; }
+function acadSetHw(id, done, silent){
+  const e=acadHwFind(id); if(!e||!e.ref) return false;
+  const was=!!e.ref.done || !!e.ref.d;
+  e.ref.done=done;
+  if('d' in e.ref) e.ref.d=done;
+  if(done && !was) addXP(e.where==='subject'?10:8,'واجب'); else save();
+  if(!silent){ toast(done?'الواجب خلص ✓':'رجّعناه'); }
+  render();
+  return true;
+}
+/* الامتحانات — من نفس بيانات المادة */
+function acadExamsAll(subjectId){
+  const out=[];
+  acadS().forEach(s=>{ if(subjectId && s.id!==subjectId) return;
+    (s.exams||[]).forEach(e=>out.push({id:e.id,title:e.title||'امتحان',date:e.date||'',score:e.score,max:e.max||100,s,ref:e}));
+  });
+  return out.sort((a,b)=>String(a.date||'zzzz').localeCompare(String(b.date||'zzzz')));
+}
+function acadUpExams(){ const t=todayISO(); return acadExamsAll().filter(e=>e.date && e.date>=t); }
+function acadTotals(){
+  let items=[];
+  acadS().forEach(s=>{ items=items.concat(acadItemsOf(s)); });
+  const done=items.filter(i=>i.p>=100).length;
+  const p=items.length? Math.round(sum(items,i=>i.p)/items.length):0;
+  const mins=sum(S.sessions||[],x=>+x.minutes||0);
+  return {n:items.length, done, p, hours:Math.floor(mins/60), mins,
+    subs:acadS().length, hw:acadHwAll().filter(h=>!h.done), ex:acadUpExams()};
+}
+function acadLast(){
+  const ss=(S.sessions||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  const last=ss[0];
+  const s=last? subj(last.subjectId) : null;
+  if(s){ const items=acadItemsOf(s).filter(i=>i.p>0); return {s, item:items[items.length-1]||null, date:last.date, minutes:last.minutes}; }
+  for(const x of acadS()){ const items=acadItemsOf(x).filter(i=>i.p>0); if(items.length) return {s:x, item:items[items.length-1], date:'', minutes:0}; }
+  return null;
+}
+function acadSubjectNext(s){
+  const ex=(s.exams||[]).filter(e=>e.date&&e.date>=todayISO()).sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0];
+  const items=acadItemsOf(s);
+  const nxt=items.find(i=>i.p<100);
+  return {ex, nxt, items};
+}
+function acadBread(trail){
+  return `<div class="ad-crumb">${trail.map((t,i)=> t[1]? `<a href="#${t[1]}">${esc(t[0])}</a>` : `<b>${esc(t[0])}</b>`).join('<span>/</span>')}</div>`;
+}
+function acadTeacherCard(s){
+  if(!s) return '';
+  const off=s.mode==='offline';
+  const isC=acadIsCourse(s);
+  const lects=isC? (typeof courseLectures==='function'? courseLectures(s).length : 0) : 0;
+  const label=off? 'مادة أوفلاين — مش منزّلة على التطبيق' : (s.teacher? 'المدرس: '+s.teacher : 'لسه مفيش مدرس مسجّل');
+  return `<div class="card ad-teacher">
+    <div class="row" style="gap:12px">
+      <span class="ad-tav">${off?'📕':isC?'🎓':'📘'}</span>
+      <div class="grow">
+        <b class="small">${esc(s.teacher|| (off?'أوفلاين':(isC?'كورس':'(مدرس غير مسجّل)'))) }</b>
+        <div class="tiny mut" style="margin-top:3px">${esc(label)}</div>
+        <div class="chips" style="margin-top:8px">
+          ${isC?`<span class="chip">${arNum(lects)} محاضرة</span>`:`<span class="chip">${arNum((s.units||[]).length)} وحدة</span><span class="chip">${arNum(acadItemsOf(s).length)} درس</span>`}
+          ${(s.homework||[]).filter(h=>!h.done).length?`<span class="chip warn">${arNum((s.homework||[]).filter(h=>!h.done).length)} واجب</span>`:''}
+        </div>
+      </div>
+      ${isC?`<a class="btn sm ghost" href="#/courses">الكورس ${icon('back')}</a>`:''}
+    </div></div>`;
+}
+
+/* ---------- ١) لوحة الأكاديمية ---------- */
+function viewAcademyDash(){
+  const t=acadTotals();
+  const last=acadLast();
+  const nextEx=t.ex.slice(0,3);
+  const hw=t.hw.slice(0,4);
+  const courses=acadS().filter(s=>acadIsCourse(s));
+  const _bt=(typeof bankTotal==='function')? bankTotal() : 0;
+  const badges=(S.rewards&&S.rewards.badges)||[];
+  const due=reviewDue();
+  const week=acadWeekStrip();
+  const html=`
+  <div class="ad-hero">
+    <div class="ad-aur"><i></i><i></i><i></i></div>
+    <div class="ad-crumb"><a href="#/">الرئيسية</a><span>/</span><b>الأكاديمية</b></div>
+    <h1 class="ad-h1">الأكاديمية</h1>
+    <p class="ad-sub">تالتة ثانوي · ${arNum(t.subs)} مواد · ${arNum(t.hours)} ساعة مذاكرة</p>
+    <div class="ad-hero-row">
+      ${ring(t.p)}
+      <div class="grow">
+        <div class="ad-kt">مستوى التقدم الكلي</div>
+        <div class="ad-kv">${arNum(t.done)} <span>من ${arNum(t.n)} عنصر خلصتيهم</span></div>
+        <div class="bar sm" style="margin-top:8px"><i style="width:${t.p}%"></i></div>
+      </div>
+    </div>
+    <div class="ad-tiles">
+      <div class="ad-tile"><b>${arNum(t.done)}</b><s>درس فهمتها</s></div>
+      <div class="ad-tile"><b>${arNum(t.hours)}</b><s>ساعة مذاكرة</s></div>
+      <div class="ad-tile"><b>${arNum(t.hw.length)}</b><s>واجب مستني</s></div>
+      <div class="ad-tile"><b>${arNum(t.ex.length)}</b><s>امتحان قادم</s></div>
+    </div>
+  </div>
+
+  ${_bt? '' : `<div class="card" style="margin-bottom:12px;border-color:rgba(251,191,36,.35)">
+    <div class="grow"><b class="small">بنك الأسئلة مش محمّل على الجهاز ده</b>
+      <div class="tiny mut" style="margin-top:4px">استوردي ملف الأسئلة مرة واحدة وهيرجع كله.</div></div>
+    <button class="btn pri block" style="margin-top:10px" data-importbank>${icon('upload')} استوردي ملف الأسئلة</button></div>`}
+
+  <div class="sec-head"><h2>ملخص الدراسة</h2><a class="tiny mut" href="#/studyintel">تحليل الأداء ${icon('back')}</a></div>
+  <div class="grid g2" style="margin-bottom:14px">
+    ${statCard(arNum(t.p)+'٪','التقدم الكلي')}
+    ${statCard(arNum(t.n-t.done),'عناصر فاضلة')}
+    ${statCard(arNum(due.length),'مراجعة مستنية')}
+    ${statCard(arNum(badges.length),'شارة مفتوحة')}
+  </div>
+
+  <div class="sec-head"><h2>الكورسات النشطة</h2><a class="tiny mut" href="#/courses">كل الكورسات ${icon('back')}</a></div>
+  ${courses.length? `<div class="ad-rows" style="margin-bottom:14px">${courses.map(s=>{
+      const p=subjectPct(s), nx=acadSubjectNext(s), lects=acadItemsOf(s);
+      return `<a class="card tap ad-row" href="#/academy/${s.id}">
+        ${ring(p)}
+        <div class="grow">
+          <b>${esc(s.name)}</b>
+          <div class="tiny mut">${esc(s.teacher||s.course||'كورس')} · ${arNum(lects.filter(i=>i.p>=100).length)}/${arNum(lects.length)} محاضرة</div>
+          ${nx.nxt?`<div class="tiny mut" style="margin-top:3px">اللي بعدها: ${esc(nx.nxt.name)}</div>`:''}
+        </div>
+        <span class="mut">${icon('back')}</span></a>`;
+    }).join('')}</div>` : `<div class="card" style="margin-bottom:14px"><p class="small mut" style="margin:0">مفيش كورسات مسجّلة — الكورس بيتسجّل من <a href="#/courses">عالم الكورسات</a>.</p></div>`}
+
+  <div class="sec-head"><h2>تالتة ثانوي</h2><a class="tiny mut" href="#/academy/3">افتحي المواد ${icon('back')}</a></div>
+  <div class="card pad0" style="margin-bottom:14px"><div class="list">
+    ${acadS().map(s=>{ const p=subjectPct(s), nx=acadSubjectNext(s); return `<a class="item ad-yrow" href="#/academy/${s.id}">
+      <span class="ad-ypct">${arNum(p)}٪</span>
+      <div class="grow"><div class="t">${esc(s.name)}</div><div class="d">${esc(s.teacher||(s.mode==='offline'?'أوفلاين':'—'))} · ${arNum(nx.items.length)} ${acadIsCourse(s)?'محاضرة':'درس'}</div></div>
+      ${nx.ex?`<span class="chip bad">${esc(relDay(nx.ex.date))}</span>`:''}
+      <span class="mut">${icon('back')}</span></a>`; }).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش مواد — ضيفي مادة من + تحت.</p>'}
+  </div></div>
+
+  <div class="card ad-last" style="margin-bottom:12px">
+    <div class="sec-head"><h2>آخر درس</h2><span class="tiny mut">${last&&last.date?esc(relDay(last.date)):''}</span></div>
+    ${last? `<a class="ad-lastrow" href="#/academy/${last.s.id}">
+        <span class="ad-lastdot"></span>
+        <div class="grow"><b class="small">${esc(last.item? last.item.name : last.s.name)}</b>
+          <div class="tiny mut">${esc(last.s.name)}${last.item&&last.item.u?' · '+esc(last.item.u.name):''}${last.minutes? ' · '+arNum(last.minutes)+' دقيقة':''}</div></div>
+        <span class="chip ${last.item&&last.item.p>=100?'ok':'warn'}">${last.item? arNum(last.item.p)+'٪':'لسه'}</span></a>`
+      : `<p class="small mut" style="margin:0">لسه مفيش درس اتذاكر — ابدئي من مادة فوق.</p>`}
+  </div>
+
+  <div class="card pad0" style="margin-bottom:12px">
+    <div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">الواجبات القادمة</b><a class="tiny mut" href="#/tasks">كل المهام ${icon('back')}</a></div>
+    <div class="list">${hw.map(h=>`<div class="item ${h.done?'done':''}">
+      <button class="check ${h.done?'on':''}" data-acadhw="${h.id}">${icon('check')}</button>
+      <div class="grow"><div class="t">${esc(h.title)}</div><div class="d">${esc(h.s.name)}${h.where==='lesson'&&h.ls?' · '+esc(h.ls.name):''}${h.where==='lecture'&&h.l?' · '+esc(h.l.title||''):''}${h.due? ' · '+esc(relDay(h.due)):''}</div></div></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش واجبات مستنية ✓</p>'}</div>
+  </div>
+
+  <div class="card pad0" style="margin-bottom:12px">
+    <div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">الامتحانات القادمة</b><a class="tiny mut" href="#/academy/calendar">التقويم ${icon('back')}</a></div>
+    <div class="list">${nextEx.map(e=>`<div class="item"><span class="chip bad">${esc(relDay(e.date))}</span>
+      <div class="grow"><div class="t">${esc(e.title)}</div><div class="d">${esc(e.s.name)}</div></div>
+      <a class="icon-btn" href="#/academy/${e.s.id}">${icon('back')}</a></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش امتحانات متسجّلة</p>'}</div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>مستوى التقدم</h2><span class="tiny mut">لكل مادة</span></div>
+    ${acadS().map(s=>{ const p=subjectPct(s); return `<a class="ad-prog" href="#/academy/${s.id}">
+      <div class="row between small"><span>${esc(s.name)}</span><span class="mut">${arNum(p)}٪</span></div>
+      <div class="bar sm" style="margin-top:6px"><i style="width:${p}%"></i></div></a>`; }).join('')||'<p class="small mut" style="margin:0">مفيش مواد</p>'}
+  </div>
+
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>جدول المذاكرة</h2><a class="tiny mut" href="#/schedule">الجدول الكامل ${icon('back')}</a></div>
+    <div class="ad-week">${week.map(d=>`<div class="ad-wd ${d.today?'on':''}">
+      <s>${esc(d.n)}</s>
+      <b>${arNum(d.mins)}</b>
+      <em>دقيقة</em>
+      ${d.slots.length?`<span class="ad-wdot">${arNum(d.slots.length)} حصة</span>`:''}
+    </div>`).join('')}</div>
+    <div class="row" style="gap:8px;margin-top:12px">
+      <button class="btn sm pri grow" data-logsession>${icon('clock')} سجّلي جلسة</button>
+      <a class="btn sm ghost grow" href="#/academy/calendar">${icon('cal')} التقويم</a>
+    </div>
+  </div>
+
+  <div class="sec-head"><h2>اختصارات</h2></div>
+  <div class="ad-quick" style="margin-bottom:12px">
+    ${[['#/academy/3','📚','المواد'],['#/academy/calendar','🗓️','التقويم'],['#/courses','🎓','الكورسات'],
+       ['#/review','📝','مراجعة'],['#/mistakes','📕','أخطائي'],['#/study','✨','أدوات المذاكرة'],
+       ['#/curriculum','📖','المنهج'],['#/exams','🎯','الامتحانات']].map(([h,e,n])=>
+      `<a class="ad-q" href="${h}"><span>${e}</span><b>${n}</b></a>`).join('')}
+  </div>
+
+  ${due.length? `<div class="card" style="margin-bottom:12px;border-color:rgba(251,191,36,.3)">
+    <div class="sec-head"><h2>مراجعة النهاردة</h2><span class="chip warn">${arNum(due.length)}</span></div>
+    <div class="list">${due.slice(0,4).map(({s,l})=>`<div class="item" style="padding-inline:0">
+      <div class="grow"><div class="t">${esc(l.name)}</div><div class="d">${esc(s.name)} · مراجعة ${arNum((l.revCount||0)+1)}</div></div>
+      <button class="btn sm" data-revok="${l.id}">راجعتها</button>
+      <button class="btn sm ghost" data-revhard="${l.id}">صعبة</button></div>`).join('')}</div>
+    <p class="tiny mut" style="margin:8px 0 0">المراجعة بتتباعد: ١ ← ٣ ← ٧ ← ١٤ ← ٣٠ يوم.</p></div>`:''}
+
+  <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>الإنجازات</h2><a class="tiny mut" href="#/achwall">الكل ${icon('back')}</a></div>
+    <div class="chips">${BADGES.map(b=>{ const got=badges.includes(b.id);
+      return `<span class="chip ${got?'ok':''}" style="opacity:${got?1:.45}">${got?'✓ ':'🔒 '}${esc(b.name)}</span>`; }).join('')}</div>
+    <p class="tiny mut" style="margin:8px 0 0">الإنجازات بتتفتح لوحدها من مذاكرتك — دروس، واجبات، امتحانات، ومواظبة.</p>
+  </div>
+
+  ${pomoCard()}
+  <button class="fab" data-newsubj>${icon('plus')}</button>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      const pst=e.target.closest('[data-pomostart]');
+      if(pst){ const sel=q('#pomoSubj'); startPomo(sel? sel.value : '', 25); render(); toast('يلا نبدأ ٢٥ دقيقة'); return; }
+      if(e.target.closest('[data-pomostop]')){ stopPomo(); render(); toast('اتوقف'); return; }
+      const hw=e.target.closest('[data-acadhw]'); if(hw){ const cur=acadHwFind(hw.dataset.acadhw); acadSetHw(hw.dataset.acadhw, !(cur&&cur.done)); return; }
+      if(e.target.closest('[data-importbank]')){ if(typeof importBank==='function') importBank(); return; }
+      if(e.target.closest('[data-newsubj]')){ subjectForm(null); return; }
+      if(e.target.closest('[data-logsession]')){ sessionForm(); return; }
+      const ro=e.target.closest('[data-revok]');
+      if(ro){ const f=allLessons().find(x=>x.id===ro.dataset.revok); if(f){ const ls=f._u.lessons.find(x=>x.id===f.id); scheduleReview(ls,true); addXP(6,'مراجعة'); save(); render(); } return; }
+      const rh=e.target.closest('[data-revhard]');
+      if(rh){ const f=allLessons().find(x=>x.id===rh.dataset.revhard); if(f){ const ls=f._u.lessons.find(x=>x.id===f.id); ls.status='review'; scheduleReview(ls,false); save(); render(); } return; }
+    };
+    try{ checkBadges(); }catch(_e){}
+  });
+  return html;
+}
+
+/* كارت مادة — مستخدم في اللوحة وصفحة تالتة ثانوي */
+function acadSubjectCard(s){
+  const p=subjectPct(s), nx=acadSubjectNext(s);
+  const hw=acadHwAll(s.id).filter(h=>!h.done).length;
+  const isC=acadIsCourse(s);
+  return `<a class="card tap ad-sc" href="#/academy/${s.id}">
+    <div class="row" style="gap:12px">
+      ${ring(p)}
+      <div class="grow">
+        <div class="row between"><b>${esc(s.name)}</b><span class="tiny mut">${arNum(nx.items.length)} ${isC?'محاضرة':'درس'}</span></div>
+        <div class="tiny mut" style="margin-top:2px">${esc(s.teacher|| (s.mode==='offline'?'أوفلاين':(isC?'كورس':'(مدرس غير مسجّل)')))}</div>
+        <div class="chips" style="margin-top:7px">
+          ${hw?`<span class="chip warn">${arNum(hw)} واجب</span>`:''}
+          ${nx.ex?`<span class="chip bad">امتحان ${esc(relDay(nx.ex.date))}</span>`:''}
+          ${nx.nxt?`<span class="chip">${esc(nx.nxt.name).slice(0,18)}</span>`:(nx.items.length?`<span class="chip ok">خلصتيها ✓</span>`:`<span class="chip">فاضية</span>`)}
+        </div>
+      </div>
+    </div></a>`;
+}
+
+/* ---------- ٢) تالتة ثانوي (هرمي) ---------- */
+function viewYear3(){
+  const subs=acadS();
+  const t=acadTotals();
+  const unread=acadHwAll().filter(h=>!h.done).length;
+  const html=`
+  <div class="ad-hero ad-hero-sm">
+    <div class="ad-aur"><i></i><i></i></div>
+    ${acadBread([['الرئيسية','/'],['الأكاديمية','/academy'],['تالتة ثانوي',null]])}
+    <h1 class="ad-h1">تالتة ثانوي</h1>
+    <p class="ad-sub">${arNum(subs.length)} مواد · ${arNum(t.n)} عنصر · ${arNum(t.done)} خلصتيهم · ${arNum(t.p)}٪</p>
+    <div class="ad-tiles">
+      <div class="ad-tile"><b>${arNum(subs.length)}</b><s>مادة</s></div>
+      <div class="ad-tile"><b>${arNum(subs.reduce((a,s)=>a+(s.units||[]).length,0))}</b><s>وحدة</s></div>
+      <div class="ad-tile"><b>${arNum(t.n)}</b><s>درس</s></div>
+      <div class="ad-tile"><b>${arNum(unread)}</b><s>واجب</s></div>
+    </div>
+  </div>
+  <div class="sec-head"><h2>المواد</h2><a class="tiny mut" href="#/academy">لوحة الأكاديمية ${icon('back')}</a></div>
+  <div class="ad-subj-grid" style="margin-bottom:14px">${subs.map(s=>acadSubjectCard(s)).join('')||'<div class="card"><p class="small mut" style="margin:0">مفيش مواد — ضيفي مادة من + تحت.</p></div>'}</div>
+  <div class="card"><div class="sec-head"><h2>الطريق</h2></div>
+    <div class="ad-path">
+      <span class="on">تالتة ثانوي</span><i>←</i><span>المادة</span><i>←</i><span>المدرس/الكورس</span><i>←</i><span>الوحدات</span><i>←</i><span>الدروس</span>
+    </div>
+    <p class="tiny mut" style="margin:10px 0 0">كل مادة صفحة لوحدها فيها المدرس والوحدات والدروس والواجبات والامتحانات والملفات.</p></div>
+  <button class="fab" data-newsubj>${icon('plus')}</button>`;
+  after(()=>{
+    q('#view').onclick=e=>{ if(e.target.closest('[data-newsubj]')){ subjectForm(null); return; } };
+  });
+  return html;
+}
+
+/* ---------- ٣) تقويم الأكاديمية ---------- */
+function acadMonthKey(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+function acadMonthLabel(k){
+  const M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const [y,m]=k.split('-'); return M[(+m)-1]+' '+arNum(+y);
+}
+function acadCalEvents(){
+  const out=[];
+  acadS().forEach(s=>{
+    (s.exams||[]).forEach(e=>{ if(e.date) out.push({date:e.date,kind:'exam',title:e.title||'امتحان',s}); });
+  });
+  acadHwAll().forEach(h=>{ if(h.due) out.push({date:h.due,kind:'hw',title:h.title,s:h.s,done:h.done}); });
+  (S.sessions||[]).forEach(x=>{ if(x.date) out.push({date:x.date,kind:'study',title:arNum(x.minutes||0)+' دقيقة مذاكرة',s:subj(x.subjectId)}); });
+  (S.schedule||[]).forEach(b=>{ const s=subj(b.subjectId); if(s) out.push({date:'',kind:'slot',title:(b.from||'')+'-'+(b.to||'')+' '+(b.note||''),s,day:b.day}); });
+  return out;
+}
+function viewAcadCalendar(){
+  const now=new Date();
+  const mk=ACAD.month||acadMonthKey(now);
+  const [Y,M]=mk.split('-').map(Number);
+  const first=new Date(Y,M-1,1), days=new Date(Y,M,0).getDate(), off=first.getDay();
+  const evs=acadCalEvents();
+  const byDay={};
+  evs.filter(e=>e.date).forEach(e=>{ const k=e.date; (byDay[k]=byDay[k]||[]).push(e); });
+  const cells=[];
+  for(let i=0;i<off;i++) cells.push('<div class="ad-cd pad"></div>');
+  for(let d=1;d<=days;d++){
+    const iso=`${Y}-${String(M).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const list=byDay[iso]||[];
+    const ex=list.filter(x=>x.kind==='exam').length, hw=list.filter(x=>x.kind==='hw'&&!x.done).length, st=list.filter(x=>x.kind==='study').length;
+    cells.push(`<button class="ad-cd ${iso===todayISO()?'today':''} ${ACAD.day===iso?'sel':''}" data-cday="${iso}">
+      <b>${arNum(d)}</b>
+      <span class="ad-dots">${ex?`<i class="ex"></i>`:''}${hw?`<i class="hw"></i>`:''}${st?`<i class="st"></i>`:''}</span></button>`);
+  }
+  const dayList=ACAD.day? (byDay[ACAD.day]||[]) : [];
+  const up=acadUpExams();
+  const html=`
+  ${acadBread([['الرئيسية','/'],['الأكاديمية','/academy'],['التقويم',null]])}
+  <div class="h1" style="margin-top:8px">تقويم الأكاديمية</div>
+  <p class="sub">الامتحانات والواجبات وجلسات المذاكرة — كله من نفس بيانات المواد</p>
+  <div class="card">
+    <div class="row between" style="margin-bottom:10px">
+      <button class="btn sm ghost" data-cprev>${icon('back')}</button>
+      <b>${acadMonthLabel(mk)}</b>
+      <button class="btn sm ghost" data-cnext>${icon('back')}</button>
+    </div>
+    <div class="ad-cal">${['أحد','اتنين','تلات','أربع','خميس','جمعة','سبت'].map(d=>`<div class="ad-ch">${d}</div>`).join('')}${cells.join('')}</div>
+    <div class="chips" style="margin-top:12px">
+      <span class="chip bad">امتحان</span><span class="chip warn">واجب</span><span class="chip ok">مذاكرة</span>
+    </div>
+  </div>
+  ${ACAD.day? `<div class="card pad0" style="margin-bottom:12px"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)">
+      <b class="small">${esc(fmtFull(ACAD.day))}</b><button class="btn sm ghost" data-cclose>إغلاق</button></div>
+    <div class="list">${dayList.map(x=>`<div class="item">
+      <span class="chip ${x.kind==='exam'?'bad':x.kind==='hw'?'warn':'ok'}">${x.kind==='exam'?'امتحان':x.kind==='hw'?(x.done?'واجب ✓':'واجب'):'مذاكرة'}</span>
+      <div class="grow"><div class="t">${esc(x.title)}</div><div class="d">${esc(x.s?x.s.name:'')}</div></div>
+      ${x.s?`<a class="icon-btn" href="#/academy/${x.s.id}">${icon('back')}</a>`:''}</div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش حاجة اليوم ده</p>'}</div></div>`:''}
+  <div class="card pad0"><div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)"><b class="small">امتحانات قادمة</b><span class="chip">${arNum(up.length)}</span></div>
+    <div class="list">${up.map(e=>`<div class="item"><span class="chip bad">${esc(relDay(e.date))}</span>
+      <div class="grow"><div class="t">${esc(e.title)}</div><div class="d">${esc(e.s.name)}</div></div>
+      <a class="icon-btn" href="#/academy/${e.s.id}">${icon('back')}</a></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش امتحانات متسجّلة</p>'}</div></div>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      const pv=e.target.closest('[data-cprev]'), nx=e.target.closest('[data-cnext]');
+      if(pv||nx){ const d=new Date(Y,M-1,1); d.setMonth(d.getMonth()+(pv?-1:1)); ACAD.month=acadMonthKey(d); ACAD.day=null; render(); return; }
+      const cd=e.target.closest('[data-cday]'); if(cd){ ACAD.day = ACAD.day===cd.dataset.cday? null : cd.dataset.cday; render(); return; }
+      if(e.target.closest('[data-cclose]')){ ACAD.day=null; render(); return; }
+    };
+  });
+  return html;
+}
+
+/* ---------- ٤) جدول الأسبوع في اللوحة ---------- */
+function acadWeekStrip(){
+  const DAYS_AR=['الأحد','الاتنين','التلات','الأربع','الخميس','الجمعة','السبت'];
+  const today=new Date().getDay();
+  const mins={}, slots={};
+  (S.sessions||[]).forEach(x=>{ if(!x.date) return; const d=new Date(x.date+'T00:00:00'); if(isNaN(d)) return;
+    const diff=Math.round((Date.now()-d.getTime())/86400000); if(diff>=0&&diff<7) mins[d.getDay()]=(mins[d.getDay()]||0)+(+x.minutes||0); });
+  (S.schedule||[]).forEach(b=>{ slots[b.day]=(slots[b.day]||[]).concat([b]); });
+  return [0,1,2,3,4,5,6].map(d=>({n:DAYS_AR[d], mins:mins[d]||0, slots:slots[d]||[], today:d===today}));
+}
+
+/* ---------- ٥) واجب الدرس ---------- */
+function lessonHwForm(s,u,ls){
+  formModal({title:'واجب على الدرس', values:{title:'',due:''},
+    fields:[{k:'title',label:'الواجب',ph:'مثلاً: تمارين صفحة ٤٢'},{k:'due',label:'مستحق إمتى',type:'date'}],
+    submit:d=>{ if(!d.title||!d.title.trim()){ toast('اكتبي الواجب'); return false; }
+      ls.hw=ls.hw||[]; ls.hw.push({id:uid(),title:d.title.trim(),due:d.due||'',done:false});
+      save(); render(); toast('اتضاف — هيظهر في المادة والمهام'); }});
+}
+
+/* ---------- إنجازات الأكاديمية ---------- */
+try{
+  if(typeof BADGES!=='undefined' && !BADGES.some(b=>b.id==='acad-first')){
+    BADGES.push(
+      {id:'acad-first', name:'أول درس', test:()=>acadS().some(s=>acadItemsOf(s).some(i=>i.p>=100))},
+      {id:'acad-unit', name:'وحدة كاملة', test:()=>acadS().some(s=>(s.units||[]).some(u=>{ const it=(u.lessons||[]).concat([]); const l=(u.lectures||[]); const all=it.length?it.map(x=>acadLessonPct(x)):l.map(x=>lecturePct(x).p); return all.length&&all.every(p=>p>=100); }))},
+      {id:'acad-subject', name:'مادة كاملة', test:()=>acadS().some(s=>subjectPct(s)===100)},
+      {id:'acad-week5', name:'أسبوع مذاكرة', test:()=>{ const set=new Set((S.sessions||[]).map(x=>x.date).filter(Boolean)); return set.size>=5; }},
+      {id:'acad-exam', name:'أول درجة', test:()=>acadS().some(s=>(s.exams||[]).some(e=>e.score!=null))}
+    );
+  }
+}catch(e){}
+
+/* ---------- ٦) كارت الواجبات في صفحة المهام (نفس المصدر) ---------- */
+function acadHwCard(){
+  const all=acadHwAll();
+  const open=all.filter(h=>!h.done);
+  if(!all.length) return '';
+  return `<div class="card pad0" style="margin-bottom:12px">
+    <div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)">
+      <div class="grow"><b class="small">واجبات الأكاديمية</b>
+        <div class="tiny mut" style="margin-top:3px">${arNum(open.length)} مستنية من ${arNum(all.length)} — نفس واجبات المواد</div></div>
+      <a class="tiny mut" href="#/academy">الأكاديمية ${icon('back')}</a></div>
+    <div class="list">${open.slice(0,10).map(h=>`<div class="item">
+      <button class="check" data-acadhw="${h.id}">${icon('check')}</button>
+      <div class="grow"><div class="t">${esc(h.title)}</div><div class="d">${esc(h.s.name)}${h.ls?' · '+esc(h.ls.name):''}${h.due? ' · '+esc(relDay(h.due)):' · بدون موعد'}</div></div>
+      <a class="icon-btn" href="#/academy/${h.s.id}">${icon('back')}</a></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش واجبات مستنية ✓</p>'}
+      ${open.length>10?`<a class="item" href="#/academy" style="justify-content:center"><span class="small mut">و ${arNum(open.length-10)} كمان في الأكاديمية ←</span></a>`:''}</div></div>`;
+}
+
+/* ---------- ٧) ملخص الأكاديمية في الرئيسية ---------- */
+function h2Academy(){
+  const t=acadTotals(), last=acadLast(), ex=t.ex[0];
+  return `<div class="h2-card h2-acad">
+    <div class="h2-chead"><b>الأكاديمية</b><a href="#/academy/3">تالتة ثانوي ${icon('back')}</a></div>
+    <div class="h2-acad-row">
+      ${h2Ring(t.p, 58, arNum(t.p)+'٪')}
+      <div class="grow">
+        <div class="h2-acad-t">${arNum(t.subs)} مواد · ${arNum(t.done)}/${arNum(t.n)} عنصر</div>
+        <div class="h2-acad-s">${last? 'آخر درس: '+esc(last.item? last.item.name : last.s.name) : 'لسه مفيش درس اتذاكر'}</div>
+        <div class="h2-acad-chips">
+          ${ex?`<a class="h2-acad-chip bad" href="#/academy/calendar">${esc(relDay(ex.date))} · ${esc(ex.title)}</a>`:''}
+          ${t.hw.length?`<a class="h2-acad-chip warn" href="#/academy">${arNum(t.hw.length)} واجب</a>`:`<span class="h2-acad-chip ok">مفيش واجبات ✓</span>`}
+        </div>
+      </div>
+    </div>
+    <div class="h2-acad-links">
+      <a href="#/academy">لوحة الأكاديمية</a>
+      <a href="#/academy/3">المواد</a>
+      <a href="#/academy/calendar">التقويم</a>
+      <a href="#/courses">الكورسات</a>
+    </div></div>`;
+}
+
+/* ---------- ٨) لوحات المادة (واجبات + امتحانات + جدول) — بتتستخدم في صفحة المادة ---------- */
+function acadHwExBlocks(s){
+  const hw=acadHwAll(s.id);
+  const ex=acadExamsAll(s.id);
+  return `<div class="card pad0" style="margin-bottom:12px">
+    <div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)">
+      <b class="small">الواجبات</b><button class="btn sm" data-addhw>${icon('plus')}</button></div>
+    <div class="list">${hw.map(h=>`<div class="item ${h.done?'done':''}">
+      <button class="check ${h.done?'on':''}" data-hwdone="${h.id}">${icon('check')}</button>
+      <div class="grow"><div class="t">${esc(h.title)}</div><div class="d">${h.where==='lesson'&&h.ls?esc(h.ls.name)+' · ':''}${h.where==='lecture'&&h.l?'محاضرة '+arNum(h.l.n||'')+' · ':''}${h.due?esc(relDay(h.due)):'بدون موعد'}</div></div>
+      ${h.where==='lecture'?'':`<button class="icon-btn" data-delhw="${h.id}">${icon('trash')}</button>`}</div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش واجبات — ضيفي واجب للمادة أو للدرس.</p>'}</div></div>
+  <div class="card pad0" style="margin-bottom:12px">
+    <div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)">
+      <div class="grow"><b class="small">الامتحانات والدرجات</b>
+        <div class="tiny mut" style="margin-top:3px">${arNum(ex.length)} امتحان · ${arNum(ex.filter(e=>e.score!=null).length)} بدرجة</div></div>
+      <button class="btn sm" data-addexam>${icon('plus')}</button></div>
+    <div class="list">${ex.map(x=>`<div class="item">
+      <span class="chip ${x.score!=null?'ok':'bad'}">${x.date?esc(relDay(x.date)):'—'}</span>
+      <div class="grow"><div class="t">${esc(x.title)}</div><div class="d">${x.score!=null? 'درجة '+arNum(x.score)+'/'+arNum(x.max):'لسه من غير درجة'}</div></div>
+      <button class="btn sm" data-score="${x.id}">${x.score!=null?'تعديل':'درجة'}</button>
+      <button class="icon-btn" data-delexam="${x.id}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش امتحانات متسجّلة</p>'}</div>
+    <div class="row between" style="padding:9px 16px;border-top:1px solid var(--line)">
+      <span class="tiny mut">الامتحانات دي نفسها ظاهرة في تقويم الأكاديمية</span>
+      <a class="tiny mut" href="#/academy/calendar">التقويم ${icon('back')}</a></div></div>
+  <div class="card pad0" style="margin-bottom:12px">
+    <div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)">
+      <b class="small">المذكرات والملفات</b><button class="btn sm" data-addfile>${icon('upload')}</button></div>
+    <div class="list">${(s.files||[]).map(f=>`<div class="item"><span class="chip pri">${esc((f.name||'').split('.').pop().slice(0,4))}</span>
+      <div class="grow"><div class="t nowrap">${esc(f.name)}</div><div class="d">${Math.round((f.size||0)/1024)} ك.ب</div></div>
+      <button class="icon-btn" data-openfile="${f.id}">${icon('link')}</button>
+      <button class="icon-btn" data-delfile="${f.id}">${icon('trash')}</button></div>`).join('')||'<p class="small mut" style="padding:16px;margin:0">ارفعي مذكرة PDF أو صورة</p>'}</div></div>`;
+}
+function acadHwExWire(e, s){
+  const hd=e.target.closest('[data-hwdone]');
+  if(hd){ const x=acadHwFind(hd.dataset.hwdone); if(x) acadSetHw(hd.dataset.hwdone, !x.done); return true; }
+  const dh=e.target.closest('[data-delhw]');
+  if(dh){ const x=acadHwFind(dh.dataset.delhw);
+    if(x&&x.where==='lesson'&&x.ls) x.ls.hw=(x.ls.hw||[]).filter(y=>y.id!==x.id);
+    else s.homework=(s.homework||[]).filter(y=>y.id!==dh.dataset.delhw);
+    save(); render(); return true; }
+  if(e.target.closest('[data-addhw]')){ hwForm(s); return true; }
+  if(e.target.closest('[data-addexam]')){ examForm(s); return true; }
+  const sc=e.target.closest('[data-score]');
+  if(sc){ const x=(s.exams||[]).find(y=>y.id===sc.dataset.score); if(x) scoreForm(s,x); return true; }
+  const de=e.target.closest('[data-delexam]');
+  if(de){ s.exams=(s.exams||[]).filter(y=>y.id!==de.dataset.delexam); save(); render(); return true; }
+  if(e.target.closest('[data-addfile]')){ fileForm(s); return true; }
+  const of=e.target.closest('[data-openfile]');
+  if(of){ const f=(s.files||[]).find(y=>y.id===of.dataset.openfile); if(f) openStoredFile(f); return true; }
+  const df=e.target.closest('[data-delfile]');
+  if(df){ s.files=(s.files||[]).filter(y=>y.id!==df.dataset.delfile); save(); render(); return true; }
+  const as=e.target.closest('[data-addslot]');
+  if(as){ slotForm(s.id); return true; }
+  const ds=e.target.closest('[data-delslot]');
+  if(ds){ S.schedule=(S.schedule||[]).filter(y=>y.id!==ds.dataset.delslot); save(); render(); return true; }
+  const lg=e.target.closest('[data-logsession2]');
+  if(lg){ sessionForm(s.id); return true; }
+  return false;
 }
 
 /* ---- view-chem.js ---- */
@@ -6549,6 +7163,7 @@ function viewCourse(s){
     ${offline?`<span class="chip warn">أوفلاين</span>`:`<span class="chip">${esc(s.teacher||'')}</span>`}</div>
   <div class="h1" style="margin-top:10px">${esc(s.name)}</div>
   <p class="sub">${esc(s.course|| (offline?'مادة أوفلاين — مش منزّلة على التطبيق':'لسه مفيش محتوى'))}</p>
+  ${typeof acadBread==='function'? acadBread([['الرئيسية','/'],['الأكاديمية','/academy'],['تالتة ثانوي','/academy/3'],[s.name,null]]):''}
 
   ${offline?`<div class="card" style="margin-bottom:12px"><div class="row" style="gap:12px">
       <span style="font-size:24px">📕</span>
@@ -6625,12 +7240,16 @@ function viewCourse(s){
       <div class="row" style="padding:4px 12px 12px"><button class="btn sm ghost" data-addlec="${u.id}">${icon('plus')} محاضرة في الباب ده</button></div>
     </div>`;}).join('') : `<div class="card" style="margin-bottom:12px"><p class="small mut" style="margin:0">لسه مفيش أبواب. اضغطي «+ باب» وتضيفي أول باب ومحاضراته.</p></div>`}
 
+  ${typeof acadHwExBlocks==='function'? acadHwExBlocks(s):''}
+  ${typeof weekSchedule==='function'? weekSchedule(s.id):''}
+
   <p class="tiny mut" style="text-align:center;margin:4px 0 8px;line-height:1.7">
     الأسماء والترتيب زي ما هما على منصة ${esc(s.source||'MAG Academy')}.<br>
     الفيديوهات مش مفتوحة من هنا — محتاجة حسابها على المنصة.</p>`;
 
   after(()=>{
     q('#view').onclick = e=>{
+      if(typeof acadHwExWire==='function' && acadHwExWire(e,s)) return;
       const ac=e.target.closest('[data-addchapter]'); if(ac){ chapterForm(s); return; }
       const al=e.target.closest('[data-addlec]'); if(al){ const u=(s.units||[]).find(x=>x.id===al.dataset.addlec); if(u) courseLectureForm(s,u); return; }
       const sy=e.target.closest('[data-sync]'); if(sy){ syncProgress(); return; }
@@ -16612,7 +17231,9 @@ const WORLDS = [
   {k:'academy', sh:'الأكاديمية', n:'عالم الأكاديمية', en:'ACADEMY', ic:'🎓', c:'#7dd3fc', c2:'#38bdf8', tag:'منصة تعليمية',
    desc:'تالتة ثانوي، الكورسات، الامتحانات، المراجعة، وكل حاجة دراسية.',
    secs:[
-    ['الأكاديمية والمذاكرة','/academy','المواد، الوحدات، الدروس'],
+    ['الأكاديمية والمذاكرة','/academy','لوحة الدراسة والتقدم'],
+    ['تالتة ثانوي','/academy/3','المواد والوحدات والدروس'],
+    ['تقويم الأكاديمية','/academy/calendar','امتحانات وواجبات'],
     ['عالم الكورسات','/courses','مسجلة/جارية/مكتملة'],
     ['المنهج','/curriculum','الفصول والمنهج الكامل'],
     ['المذاكرة','/study','جلسات ومؤقت'],
@@ -17725,7 +18346,7 @@ function crsTimerStop(c){
 }
 function crsTotalSec(){ return sum(crsAll(), c=>+c.sec||0); }
 function viewCoursesRoute(){ return viewCourses(); }
-function viewCourseRoute(id){ return viewCourse(id); }
+function viewCourseRoute(id){ return crsView(id); }
 
 function viewCourses(){
   const list = crsAll(); list.forEach(crsEnsure);
@@ -17850,7 +18471,7 @@ function crsNewLesson(c, uidv){
   }});
 }
 
-function viewCourse(id){
+function crsView(id){
   const c = crsFind(id);
   if(!c) return `<div class="cw-empty"><span>🔍</span><b>الكورس مش موجود</b><p>ممكن يكون اتحذف.</p><a class="cw-add big" href="#/courses">رجوع للكورسات</a></div>`;
   crsEnsure(c);
@@ -21307,7 +21928,9 @@ function viewReview(sid){
 function lifeEntry(){ try{ return (S.settings.lifeMode==='classic')? viewLife() : viewUniverseRoute(null); }catch(e){ return viewLife(); } }
 function registerRoutes(){
   route('/', viewHome);
-  route('/academy', viewAcademy);
+  route('/academy', viewAcademyDash);
+  route('/academy/3', viewYear3);
+  route('/academy/calendar', viewAcadCalendar);
   route('/academy/:id', viewSubject);
   route('/academy/:id/:lid', viewLecture);
   route('/study', viewStudyHub);
