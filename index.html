@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202612311945">
+<meta name="amool-build" content="202701010015">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2797,6 +2797,28 @@ body.reduce .h2-aurora i,body.reduce .h2-star{animation:none}
 .ps-table th{text-align:right;font-weight:700;color:#222;padding:7px 4px;border-bottom:1px solid #d8d8d8;width:42%}
 .ps-table td{text-align:right;color:#111;padding:7px 4px;border-bottom:1px solid #e6e6e6}
 body.printing .print-sheet{display:block}
+
+/* ===== COURSES 2 — وقت التعلّم الحقيقي + الأهداف + الربط ===== */
+.cw-timer{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:0 0 12px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(46,230,196,.12),rgba(124,107,255,.10));border:1px solid rgba(46,230,196,.28)}
+.cw-timer.on{background:linear-gradient(135deg,rgba(46,230,196,.24),rgba(124,107,255,.16));border-color:rgba(46,230,196,.55);box-shadow:0 0 0 1px rgba(46,230,196,.15)}
+.cw-timer-l{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.cw-timer-l b{font-size:.9em}
+.cw-timer-clock{font-size:1.6em;font-weight:800;color:#2ee6c4;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.cw-timer-l s{font-size:.72em;color:var(--mut);text-decoration:none}
+.cw-timer-b{white-space:nowrap;border-radius:14px;padding:10px 14px;font-weight:700;font-size:.82em;background:var(--pri);color:#fff}
+.cw-timer.on .cw-timer-b{background:#ff5fa2}
+.cw-goal,.cw-link{padding:14px 16px;margin:0 0 12px;border-radius:18px;background:var(--card-2);border:1px solid var(--line)}
+.cw-goal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cw-goal-row,.cw-link-row{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:.82em}
+.cw-goal-row span,.cw-link-row span{color:var(--mut);min-width:48px}
+.cw-goal-row b,.cw-link-row b{font-weight:700;white-space:nowrap}
+.cw-goal-row .cw-track{flex:1}
+.cw-link-row .cw-mini{margin-inline-start:auto}
+.cw-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cw-chip2{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:.76em;
+  background:rgba(124,107,255,.16);color:#c7bcff;border:1px solid rgba(124,107,255,.3)}
+.cw-chip2 button{color:#ff9cc4;font-weight:800;line-height:1}
 
 </style>
 </head>
@@ -15326,11 +15348,50 @@ function crsDoneMin(c){ return sum(crsLessons(c).filter(x=>x.l.done), x=>+x.l.mi
 function crsTotalMin(c){ return sum(crsLessons(c), x=>+x.l.min||0); }
 function crsTouch(c){ if(crsPct(c)===100 && !c.certAt){ c.certAt=todayISO(); save(); } }
 
+/* ---------- تعلّم حقيقي: منصات · أنواع دروس · وقت فعلي · مهارات · ربط ---------- */
+const CRS_PLATFORMS=[{k:'youtube',n:'YouTube'},{k:'udemy',n:'Udemy'},{k:'coursera',n:'Coursera'},{k:'edx',n:'edX'},{k:'skillshare',n:'Skillshare'},{k:'arabic',n:'منصة عربية'},{k:'school',n:'مدرسة / جامعة'},{k:'other',n:'تاني'}];
+const CRS_LKIND=[{k:'video',n:'فيديو',e:'🎬'},{k:'file',n:'ملف',e:'📄'},{k:'quiz',n:'اختبار',e:'📝'}];
+function crsKind(k){ return CRS_LKIND.find(x=>x.k===k)||CRS_LKIND[0]; }
+function crsPlatform(k){ return CRS_PLATFORMS.find(x=>x.k===k)||null; }
+function crsEnsure(c){
+  if(!c) return c;
+  c.platform=c.platform||''; c.link=c.link||'';
+  c.skills=Array.isArray(c.skills)?c.skills:[];
+  c.projectId=c.projectId||''; c.goalId=c.goalId||'';
+  c.weekLessons=+c.weekLessons||0; c.weekMin=+c.weekMin||0;
+  c.sec=+c.sec||0; c.sessions=Array.isArray(c.sessions)?c.sessions:[];
+  (c.units||[]).forEach(u=>(u.lessons||[]).forEach(l=>{ l.kind=l.kind||'video'; }));
+  return c;
+}
+function crsFmt(sec){ sec=Math.max(0,Math.round(sec));
+  const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), ss=sec%60;
+  const p2=n=>String(n).padStart(2,'0');
+  return h? arNum(h)+':'+arNum(p2(m))+':'+arNum(p2(ss)) : arNum(m)+':'+arNum(p2(ss));
+}
+function crsWeekStart(){ const n=new Date(); const dow=n.getDay(); return addDays(todayISO(), -(dow===0?6:dow-1)); }
+function crsWeekStats(c){ crsEnsure(c); const ws=crsWeekStart();
+  const doneL=crsLessons(c).filter(x=>x.l.done && x.l.doneAt && x.l.doneAt>=ws).length;
+  const sec=(c.sessions||[]).filter(x=>(x.date||'')>=ws).reduce((t,x)=>t+(+x.sec||0),0);
+  return {doneL, sec};
+}
+function crsTodaySec(c){ crsEnsure(c); const d=todayISO(); return (c.sessions||[]).filter(x=>x.date===d).reduce((t,x)=>t+(+x.sec||0),0); }
+function crsTimerGet(){ return (S.acadTimer && S.acadTimer.cid && S.acadTimer.start)? S.acadTimer : null; }
+function crsTimerElapsed(){ const t=crsTimerGet(); return t? Math.max(0,Math.round((Date.now()-t.start)/1000)) : 0; }
+function crsTimerStart(c){ S.acadTimer={cid:c.id, start:Date.now()}; save(); render(); }
+function crsTimerStop(c){
+  const t=crsTimerGet(); if(!t || t.cid!==c.id){ S.acadTimer=null; save(); render(); return; }
+  const sec=Math.max(0,Math.round((Date.now()-t.start)/1000));
+  crsEnsure(c);
+  if(sec>=5){ c.sec=(+c.sec||0)+sec; c.sessions.push({date:todayISO(), sec}); addXP(Math.min(20,Math.max(1,Math.round(sec/300))),'تعلّم'); }
+  S.acadTimer=null; save(); render();
+  toast(sec>=5? 'اتسجلت '+crsFmt(sec)+' تعلّم حقيقي' : 'الجلسة قصيرة جدًا — مسجلناش');
+}
+function crsTotalSec(){ return sum(crsAll(), c=>+c.sec||0); }
 function viewCoursesRoute(){ return viewCourses(); }
 function viewCourseRoute(id){ return viewCourse(id); }
 
 function viewCourses(){
-  const list = crsAll();
+  const list = crsAll(); list.forEach(crsEnsure);
   const f = S.settings.crsFilter || 'all';
   const shown = list.filter(c=> f==='all' ? true : (c.status||'active')===f)
     .slice().sort((a,b)=>{
@@ -15351,11 +15412,18 @@ function viewCourses(){
     <div class="cw-stats">
       <div><b>${arNum(list.length)}</b><s>كورس</s></div>
       <div><b>${arNum(doneN)}</b><s>خلص</s></div>
-      <div><b>${arNum(Math.round(mins/60))}</b><s>ساعة تعلّم</s></div>
+      <div><b>${arNum(Math.round(crsTotalSec()/3600))}</b><s>ساعة تعلّم حقيقية</s></div>
       <div><b>${arNum(avg)}٪</b><s>متوسط الإنجاز</s></div>
     </div>
   </div>
 
+  ${(()=>{ const ws=crsWeekStart(); let wl=0, wsec=0, gl=0, gm=0;
+      list.forEach(c=>{ crsEnsure(c); const st2=crsWeekStats(c); wl+=st2.doneL; wsec+=st2.sec; gl+=(+c.weekLessons||0); gm+=(+c.weekMin||0); });
+      if(!gl && !gm) return '';
+      return `<div class="cw-goal" style="margin-bottom:12px"><div class="cw-goal-h"><b>هدف الأسبوع (كل الكورسات)</b><span class="chip tiny">${esc(fmtD(ws))} →</span></div>
+        <div class="cw-goal-row"><span>دروس</span><div class="cw-track"><i style="width:${gl? Math.min(100,Math.round(wl/gl*100)):0}%"></i></div><b>${arNum(wl)} / ${arNum(gl)}</b></div>
+        <div class="cw-goal-row"><span>وقت</span><div class="cw-track"><i style="width:${gm? Math.min(100,Math.round((wsec/60)/gm*100)):0}%"></i></div><b>${arNum(Math.round(wsec/60))} / ${arNum(gm)} د</b></div></div>`;
+    })()}
   <div class="cw-bar">
     <div class="cw-filters">${[{k:'all',n:'الكل'},...CRS_STATES.map(s=>({k:s.k,n:s.n}))].map(x=>
       `<button class="cw-f ${f===x.k?'on':''}" data-cf="${x.k}">${x.n}</button>`).join('')}</div>
@@ -15363,6 +15431,7 @@ function viewCourses(){
   </div>
 
   ${shown.length? `<div class="cw-grid">${shown.map(c=>{
+    crsEnsure(c);
     const p=crsPct(c), st=crsState(c.status||'active'), cat=crsCat(c.cat);
     const l=crsLessons(c), dn=l.filter(x=>x.l.done).length;
     return `<a class="cw-card" href="#/courses/${c.id}" style="--cov:${c.cover||CRS_COVERS[0]}">
@@ -15371,7 +15440,7 @@ function viewCourses(){
         <b>${esc(c.name)}</b>
         <s>${esc(cat.n)}${c.provider? ' · '+esc(c.provider):''}</s>
         <div class="cw-track"><i style="width:${p}%"></i></div>
-        <div class="cw-meta"><span>${arNum(p)}٪</span><span>${arNum(dn)}/${arNum(l.length)} درس</span>${c.paid? `<span class="cw-paid">مدفوع</span>`:''}</div>
+        <div class="cw-meta"><span>${arNum(p)}٪</span><span>${arNum(dn)}/${arNum(l.length)} درس</span>${(+c.sec)? `<span>⏱ ${crsFmt(c.sec)}</span>`:''}${c.paid? `<span class="cw-paid">مدفوع</span>`:''}</div>
       </div>
     </a>`;
   }).join('')}</div>`
@@ -15398,6 +15467,7 @@ function crsNewCourse(){
   formModal({title:'كورس جديد', fields:[
     {k:'name', label:'اسم الكورس'},
     {k:'cat', label:'المجال', type:'select', options:CRS_CATS.map(c=>({v:c.k,n:c.n}))},
+    {k:'platform', label:'المنصة', type:'select', options:[{v:'',n:'بدون'},...CRS_PLATFORMS.map(x=>({v:x.k,n:x.n}))]},
     {k:'provider', label:'المنصة أو المحاضر'},
     {k:'instructor', label:'اسم المحاضر (اختياري)'},
     {k:'status', label:'الحالة', type:'select', options:CRS_STATES.map(s=>({v:s.k,n:s.n}))},
@@ -15430,12 +15500,13 @@ function crsNewLesson(c, uidv){
   const u=(c.units||[]).find(x=>x.id===uidv); if(!u) return;
   formModal({title:'درس جديد', fields:[
     {k:'title', label:'اسم الدرس'},
+    {k:'kind', label:'النوع', type:'select', options:CRS_LKIND.map(k=>({v:k.k,n:k.e+' '+k.n}))},
     {k:'min', label:'المدة بالدقايق', type:'number'},
-    {k:'url', label:'رابط الفيديو أو المحاضرة (اختياري)'}
+    {k:'url', label:'رابط الفيديو أو المحاضر (اختياري)'}
   ], submit:d=>{
     if(!d.title) return false;
     u.lessons=u.lessons||[];
-    u.lessons.push({id:uid(), title:d.title.trim(), min:d.min||0, url:(d.url||'').trim(), done:false, notes:''});
+    u.lessons.push({id:uid(), title:d.title.trim(), kind:d.kind||'video', min:d.min||0, url:(d.url||'').trim(), done:false, notes:''});
     save(); render();
   }});
 }
@@ -15443,9 +15514,17 @@ function crsNewLesson(c, uidv){
 function viewCourse(id){
   const c = crsFind(id);
   if(!c) return `<div class="cw-empty"><span>🔍</span><b>الكورس مش موجود</b><p>ممكن يكون اتحذف.</p><a class="cw-add big" href="#/courses">رجوع للكورسات</a></div>`;
+  crsEnsure(c);
   const p=crsPct(c), st=crsState(c.status||'active'), cat=crsCat(c.cat);
   const lessons=crsLessons(c), dn=lessons.filter(x=>x.l.done).length;
   const dm=crsDoneMin(c), tm=crsTotalMin(c);
+  const timer=crsTimerGet(), running=!!(timer && timer.cid===c.id), liveSec=running? crsTimerElapsed():0;
+  const totalSec=+c.sec||0, todaySec=crsTodaySec(c), wk=crsWeekStats(c);
+  const wkLessonsPct=c.weekLessons? Math.min(100, Math.round(wk.doneL/c.weekLessons*100)) : 0;
+  const wkMinPct=c.weekMin? Math.min(100, Math.round((wk.sec/60)/c.weekMin*100)) : 0;
+  const projList=(acad().projects||[]);
+  const projName=(projList.find(x=>x.id===c.projectId)||{}).name||'';
+  const goalName=((S.goals||[]).find(x=>x.id===c.goalId)||{}).title||'';
 
   const html = `<div class="cw-hero" style="--cov:${c.cover||CRS_COVERS[0]}">
     <a class="cw-back" href="#/courses">← الكورسات</a>
@@ -15475,6 +15554,31 @@ function viewCourse(id){
     <button class="cw-a" data-cunit>+ وحدة</button>
     <button class="cw-a" data-crate>⭐ تقييمي${c.rating? ' · '+arNum(c.rating)+'/٥':''}</button>
     <button class="cw-a" data-cnote>📝 ملاحظات الكورس</button>
+    <button class="cw-a" data-cedit>✏️ بيانات الكورس</button>
+  </div>
+
+  <div class="cw-timer ${running? 'on':''}">
+    <div class="cw-timer-l">
+      <b>${running? 'بتتعلمي دلوقتي' : 'وقت التعلّم الحقيقي'}</b>
+      <span class="cw-timer-clock" id="cwClock">${running? crsFmt(totalSec+liveSec) : crsFmt(totalSec)}</span>
+      <s>${running? 'بيتحسب من لحظة الضغط — هيتسجل لما توقفي' : 'إجمالي '+arNum(c.sessions.length)+' جلسة · النهاردة '+crsFmt(todaySec)}</s>
+    </div>
+    <button class="cw-timer-b" data-ctimer>${running? '⏹ وقّفي وسجّلي' : '▶️ ابدأي تعلّم'}</button>
+  </div>
+
+  <div class="cw-goal">
+    <div class="cw-goal-h"><b>هدف الأسبوع</b><button class="cw-mini" data-cweek>تعديل</button></div>
+    <div class="cw-goal-row"><span>دروس</span><div class="cw-track"><i style="width:${wkLessonsPct}%"></i></div><b>${arNum(wk.doneL)}${c.weekLessons? ' / '+arNum(c.weekLessons):''}</b></div>
+    <div class="cw-goal-row"><span>وقت</span><div class="cw-track"><i style="width:${wkMinPct}%"></i></div><b>${arNum(Math.round(wk.sec/60))}${c.weekMin? ' / '+arNum(c.weekMin):''} د</b></div>
+    ${(!c.weekLessons && !c.weekMin)? '<p class="cw-hint">حددي هدف أسبوعي (دروس أو دقايق) عشان أمووول يتابعك.</p>':''}
+  </div>
+
+  <div class="cw-link">
+    <div class="cw-goal-h"><b>المهارات والربط</b></div>
+    <div class="cw-chips">${(c.skills||[]).map(sk=>`<span class="cw-chip2">${esc(sk)}<button data-cskilldel="${esc(sk)}">×</button></span>`).join('')||'<s class="cw-hint">لسه مفيش مهارات مسجلة</s>'}<button class="cw-mini" data-cskilladd>+ مهارة</button></div>
+    <div class="cw-link-row"><span>مشروع</span><b>${esc(projName||'مش مربوط')}</b><button class="cw-mini" data-cproj>تغيير</button></div>
+    <div class="cw-link-row"><span>هدف</span><b>${esc(goalName||'مش مربوط')}</b><button class="cw-mini" data-cgoal>تغيير</button></div>
+    <div class="cw-link-row"><span>المنصة</span><b>${esc(crsPlatform(c.platform)? crsPlatform(c.platform).n : 'مش محددة')}</b>${c.link? `<a class="cw-mini" href="${esc(c.link)}" target="_blank" rel="noopener">فتح الكورس</a>`:''}</div>
   </div>
 
   ${(c.units||[]).length? (c.units).map((u,ui)=>{
@@ -15486,12 +15590,13 @@ function viewCourse(id){
         <div class="cw-lesson ${l.done?'done':''}">
           <button class="cw-check" data-cdone="${u.id}:${l.id}">${l.done? '✓':''}</button>
           <div class="cw-lbody">
-            <b>${esc(l.title)}</b>
-            <s>${l.min? arNum(l.min)+' دقيقة':''}${l.notes? ' · فيها ملاحظة':''}</s>
+            <b>${crsKind(l.kind).e} ${esc(l.title)}</b>
+            <s>${esc(crsKind(l.kind).n)}${l.min? ' · '+arNum(l.min)+' دقيقة':''}${l.doneAt? ' · خلص '+esc(fmtD(l.doneAt)):''}${l.notes? ' · فيها ملاحظة':''}</s>
             ${l.notes? `<p class="cw-lnote">${esc(l.notes)}</p>`:''}
           </div>
           <div class="cw-lacts">
             ${l.url? `<a class="cw-mini" href="${esc(l.url)}" target="_blank" rel="noopener">فتح</a>`:''}
+            <button class="cw-mini" data-ctype="${u.id}:${l.id}">${esc(crsKind(l.kind).n)}</button>
             <button class="cw-mini" data-clnote="${u.id}:${l.id}">ملاحظة</button>
             <button class="cw-mini del" data-cldel="${u.id}:${l.id}">حذف</button>
           </div>
@@ -15509,6 +15614,13 @@ function viewCourse(id){
   <div style="height:18px"></div>`;
 
   after(()=>{
+    if(typeof clearInterval==='function' && window.__cwTick){ clearInterval(window.__cwTick); window.__cwTick=null; }
+    if(running){
+      window.__cwTick=setInterval(()=>{
+        const el=document.getElementById('cwClock'); if(!el){ clearInterval(window.__cwTick); window.__cwTick=null; return; }
+        el.textContent=crsFmt(totalSec+crsTimerElapsed());
+      },1000);
+    }
     q('#view').onclick = e=>{
       const t=e.target;
       if(t.closest('[data-cunit]')){ crsNewUnit(c); return; }
@@ -15551,6 +15663,62 @@ function viewCourse(id){
       if(t.closest('[data-cnote]')){
         formModal({title:'ملاحظات الكورس', fields:[{k:'notes',label:'ملاحظاتك',type:'textarea'}],
           values:{notes:c.notes||''}, submit:d=>{ c.notes=(d.notes||'').trim(); save(); render(); }});
+        return;
+      }
+      if(t.closest('[data-ctimer]')){
+        if(crsTimerGet() && crsTimerGet().cid===c.id) crsTimerStop(c);
+        else {
+          const other=crsTimerGet();
+          if(other && other.cid!==c.id){ const oc=crsFind(other.cid); if(oc) crsTimerStop(oc); }
+          crsTimerStart(c);
+        }
+        return;
+      }
+      if(t.closest('[data-cweek]')){
+        formModal({title:'هدف الأسبوع', fields:[
+          {k:'weekLessons',label:'عدد دروس في الأسبوع',type:'number',min:0},
+          {k:'weekMin',label:'دقايق تعلّم في الأسبوع',type:'number',min:0}],
+          values:{weekLessons:c.weekLessons||'', weekMin:c.weekMin||''},
+          submit:d=>{ c.weekLessons=Math.max(0,+d.weekLessons||0); c.weekMin=Math.max(0,+d.weekMin||0); save(); render(); toast('اتحفظ الهدف'); }});
+        return;
+      }
+      if(t.closest('[data-cskilladd]')){
+        formModal({title:'مهارة من الكورس', fields:[{k:'name',label:'المهارة',ph:'مثلاً: تحليل بيانات بـExcel'}],
+          submit:d=>{ const n=(d.name||'').trim(); if(!n) return false; c.skills=c.skills||[]; if(!c.skills.includes(n)) c.skills.push(n);
+            const sk=acad().skills; if(!sk.some(x=>x.name===n)) sk.push({id:uid(),name:n,courseId:c.id,created:todayISO()});
+            save(); render(); toast('اتضافت'); }});
+        return;
+      }
+      const skd=t.closest('[data-cskilldel]');
+      if(skd){ const n=skd.dataset.cskilldel; c.skills=(c.skills||[]).filter(x=>x!==n); save(); render(); return; }
+      if(t.closest('[data-cproj]')){
+        const opts=[{v:'',n:'بدون ربط'},...(acad().projects||[]).map(x=>({v:x.id,n:x.name}))];
+        formModal({title:'ربط بمشروع', fields:[{k:'projectId',label:'المشروع',type:'select',options:opts}],
+          values:{projectId:c.projectId||''}, submit:d=>{ c.projectId=d.projectId||''; save(); render(); toast('اتربط'); }});
+        return;
+      }
+      if(t.closest('[data-cgoal]')){
+        const opts=[{v:'',n:'بدون ربط'},...(S.goals||[]).map(x=>({v:x.id,n:x.title}))];
+        formModal({title:'ربط بهدف', fields:[{k:'goalId',label:'الهدف',type:'select',options:opts}],
+          values:{goalId:c.goalId||''}, submit:d=>{ c.goalId=d.goalId||''; save(); render(); toast('اتربط'); }});
+        return;
+      }
+      const ct=t.closest('[data-ctype]');
+      if(ct){
+        const [uId,lId]=ct.dataset.ctype.split(':');
+        const u=(c.units||[]).find(x=>x.id===uId); const l=u && (u.lessons||[]).find(x=>x.id===lId);
+        if(l) formModal({title:'نوع الدرس', fields:[{k:'kind',label:'النوع',type:'select',options:CRS_LKIND.map(k=>({v:k.k,n:k.e+' '+k.n}))}],
+          values:{kind:l.kind||'video'}, submit:d=>{ l.kind=d.kind||'video'; save(); render(); }});
+        return;
+      }
+      if(t.closest('[data-cedit]')){
+        formModal({title:'بيانات الكورس', fields:[
+          {k:'platform',label:'المنصة',type:'select',options:[{v:'',n:'بدون'},...CRS_PLATFORMS.map(x=>({v:x.k,n:x.n}))]},
+          {k:'link',label:'رابط الكورس',ph:'https://…'},
+          {k:'weekLessons',label:'هدف دروس/أسبوع',type:'number',min:0},
+          {k:'weekMin',label:'هدف دقايق/أسبوع',type:'number',min:0}],
+          values:{platform:c.platform||'', link:c.link||'', weekLessons:c.weekLessons||'', weekMin:c.weekMin||''},
+          submit:d=>{ c.platform=d.platform||''; c.link=(d.link||'').trim(); c.weekLessons=Math.max(0,+d.weekLessons||0); c.weekMin=Math.max(0,+d.weekMin||0); save(); render(); toast('اتحفظ'); }});
         return;
       }
     };
