@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101022026">
+<meta name="amool-build" content="20270101022112">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -11246,6 +11246,7 @@ function viewGoals(){
   const gs=S.goals||[];
   const html=`<div class="h1">الأهداف والأحلام</div>
   <p class="sub">${arNum(gs.filter(g=>goalPct(g)===100).length)} هدف اتحقق من ${arNum(gs.length)}</p>
+  ${monthGoalCard()}
   <div class="grid" style="gap:12px">${gs.map(g=>{
     const p=goalPct(g);
     return `<div class="card"><div class="row between"><div class="row" style="gap:8px"><span class="chip pri">${esc(g.type||'هدف')}</span><span class="chip">${esc(g.period||g.horizon||'')}</span>${g.cat?`<span class="chip">${esc(g.cat)}</span>`:''}</div>
@@ -11261,6 +11262,10 @@ function viewGoals(){
   <button class="fab" data-addgoal>${icon('plus')}</button>`;
   after(()=>{
     q('#view').onclick=e=>{
+      if(e.target.closest('[data-monthgoal]')){ const gs3=S.goals||[];
+        formModal({title:'هدف الشهر', fields:[{k:'gid',label:'اختاري الهدف',type:'select',options:[{v:'',n:'بدون هدف شهري'}].concat(gs3.map(g=>({v:g.id,n:g.title})))}],
+          submit:d=>{ S.settings.monthGoalId=d.gid||''; save(); render(); toast(d.gid? 'اتحدد هدف الشهر':'اتشال هدف الشهر'); }});
+        return; }
       if(e.target.closest('[data-addgoal]')){ formModal({title:'هدف جديد',fields:[{k:'title',label:'الهدف'},{k:'type',label:'النوع',type:'select',options:GOAL_TYPES.map(t=>({v:t,n:t}))},{k:'period',label:'المدة',type:'select',options:GOAL_PERIODS.map(t=>({v:t,n:t}))},{k:'cat',label:'التصنيف',type:'select',options:GOAL_TYPES.map(t=>({v:t,n:t}))},{k:'horizon',label:'المدى',type:'select',options:[{v:'قصير',n:'قصير'},{v:'متوسط',n:'متوسط'},{v:'طويل',n:'طويل'}]},{k:'deadline',label:'الموعد النهائي',type:'date'},{k:'note',label:'تفاصيل',type:'textarea'}],submit:d=>{if(!d.title)return false;S.goals=S.goals||[];S.goals.push({id:uid(),...d,steps:[]});save();render();}}); return; }
       const dg=e.target.closest('[data-delgoal]'); if(dg){ confirmBox('تحذفي الهدف؟',()=>{S.goals=S.goals.filter(x=>x.id!==dg.dataset.delgoal);save();render();},{danger:true}); return; }
       const gs2=e.target.closest('[data-gstep]'); if(gs2){ const [gid,i]=gs2.dataset.gstep.split(':'); const g=S.goals.find(x=>x.id===gid); g.steps[+i].done=!g.steps[+i].done; if(g.steps[+i].done) addXP(10,'خطوة هدف'); save(); render(); return; }
@@ -11435,6 +11440,26 @@ function pickFile(cb){
   inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; if(f.size>8*1024*1024){ toast('الحد ٨ م.ب'); return; }
     const r=new FileReader(); r.onload=()=>cb({name:f.name,size:f.size,type:f.type,data:r.result}); r.readAsDataURL(f); };
   inp.click();
+}
+
+/* هدف الشهر — هدف واحد واضح بنسبة إنجاز */
+function monthGoalCard(){
+  const gs=(S.goals||[]);
+  const gid=S.settings.monthGoalId;
+  const g=gs.find(x=>x.id===gid);
+  const monthName=(()=>{ try{ return new Date().toLocaleDateString('ar-EG',{month:'long',year:'numeric'}); }catch(e){ return ''; } })();
+  if(!g){
+    return `<div class="card" style="margin-bottom:12px;border-color:rgba(124,107,255,.28);background:linear-gradient(160deg,rgba(124,107,255,.12),rgba(124,107,255,.03))">
+      <div class="row between" style="gap:10px;align-items:center">
+        <div class="grow"><b class="small">هدف الشهر</b><div class="tiny mut" style="margin-top:2px">اختاري هدف واحد يبقى هو هدف ${esc(monthName||'الشهر')}</div></div>
+        <button class="btn sm pri" data-monthgoal>اختاري</button></div></div>`;
+  }
+  const p=goalPct(g);
+  return `<div class="card" style="margin-bottom:12px;border-color:rgba(46,230,196,.30);background:linear-gradient(160deg,rgba(46,230,196,.12),rgba(124,107,255,.06))">
+    <div class="row between" style="gap:10px;align-items:flex-start">
+      <div class="grow"><div class="tiny mut">هدف ${esc(monthName||'الشهر')}</div><b style="display:block;margin:4px 0 8px">${esc(g.title)}</b>
+        ${bar(p)}<div class="tiny mut" style="margin-top:6px">${arNum(p)}٪ · ${frac(arNum((g.steps||[]).filter(s=>s.done).length),arNum((g.steps||[]).length))}</div></div>
+      <button class="btn sm ghost" data-monthgoal>تغيير</button></div></div>`;
 }
 
 /* ---- view-settings.js ---- */
