@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101020829">
+<meta name="amool-build" content="20270101021746">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -4424,7 +4424,7 @@ function taskRow(t, compact){
   return `<div class="item ${t.done?'done':''}" data-task="${t.id}">
     <button class="check ${t.done?'on':''}" data-toggle="${t.id}">${icon('check')}</button>
     <div class="grow" data-open-task="${t.id}"><div class="t">${esc(t.title)}</div>
-      <div class="d">${t.due? esc(relDay(t.due)):''}${t.due&&t.prio? ' · ':''}${t.prio? esc(prioLabel(t.prio)):''}${(t.subtasks||[]).length? ' · '+arNum(t.subtasks.filter(s=>s.done).length)+'/'+arNum(t.subtasks.length):''}</div></div>
+      <div class="d">${t.due? esc(relDay(t.due)):''}${t.due&&t.prio? ' · ':''}${t.prio? esc(prioLabel(t.prio)):''}${t.est? ' · '+arNum(t.est)+' د':''}${(t.subtasks||[]).length? ' · '+arNum(t.subtasks.filter(s=>s.done).length)+'/'+arNum(t.subtasks.length):''}</div></div>
     ${!compact && t.due && taskOverdue(t)? '<span class="chip bad tiny">متأخرة</span>':''}
   </div>`;
 }
@@ -5172,6 +5172,7 @@ function taskForm(t){
       {k:'notes',label:'تفاصيل',type:'textarea',ph:'اختياري'},
       {k:'prio',label:'الأولوية',type:'select',options:[{v:'high',n:'عالية'},{v:'mid',n:'متوسطة'},{v:'low',n:'منخفضة'}]},
       {k:'due',label:'تاريخ الاستحقاق',type:'date'},
+      {k:'est',label:'هتاخد كام دقيقة؟',type:'number',ph:'مثلاً 30'},
       {k:'rec',label:'التكرار',type:'select',options:[{v:'none',n:'بدون'},{v:'daily',n:'كل يوم'},{v:'weekdays',n:'أيام الأسبوع'},{v:'weekly',n:'كل أسبوع'},{v:'monthly',n:'كل شهر'}]},
       {k:'list',label:'القائمة',type:'select',options:[{v:'',n:'بدون قائمة'}].concat(S.lists.map(l=>({v:l.id,n:l.name})))},
       {k:'subjectId',label:'مرتبطة بمادة',type:'select',options:[{v:'',n:'بدون'}].concat(S.subjects.map(x=>({v:x.id,n:x.name})))},
@@ -5219,6 +5220,16 @@ function viewTasks(){
   const html=`
   <div class="h1">المهام والتخطيط</div>
   <p class="sub">خلصتِ ${arNum(done)} من ${arNum(total)} مهمة · ${arNum(lateN)} متأخرة</p>
+  ${(()=>{ const todayList=S.tasks.filter(t=>!t.done && (t.due===todayISO()||(t.due&&t.due<todayISO())));
+      const mins=todayList.reduce((a,t)=>a+(+t.est||0),0);
+      if(!mins) return '';
+      const heavy=mins>240;
+      return `<div class="card" style="margin-bottom:12px;${heavy?'border-color:rgba(255,179,92,.35);background:linear-gradient(160deg,rgba(255,179,92,.12),rgba(255,179,92,.03))':''}">
+        <div class="row between" style="gap:10px;align-items:center">
+          <div class="grow"><b class="small">وقت مهام النهاردة</b>
+            <div class="tiny mut" style="margin-top:2px">${heavy? 'اليوم مليان — ممكن تقسّمي أو تأجّلي حاجة':'ده تقديرك إنتي لكل مهمة'}</div></div>
+          <b style="font-size:20px;font-variant-numeric:tabular-nums">${arNum(Math.floor(mins/60))}:${String(mins%60).padStart(2,'0')}</b>
+        </div></div>`; })()}
   ${lateN?`<div class="card late-banner" style="margin-bottom:12px;border-color:rgba(255,95,162,.35);background:linear-gradient(160deg,rgba(255,95,162,.14),rgba(255,95,162,.05))">
     <div class="row between" style="gap:10px;align-items:flex-start">
       <div class="grow"><b class="small">${arNum(lateN)} ${lateN===1?'مهمة متأخرة':'مهام متأخرة'} محتاجة قرار</b>
