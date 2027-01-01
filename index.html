@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101020653">
+<meta name="amool-build" content="20270101020829">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -4448,7 +4448,7 @@ function viewHome(){
   if(typeof osCard==='function' && !order.includes('os')) order=[order[0],'os',...order.slice(1)];
   const html = `<div class="sec" style="display:flex;flex-direction:column;gap:12px">
     ${typeof examCountdownHTML==='function'?examCountdownHTML():''}
-    ${order.map(k=>`<div data-card="${k}">${HOME_CARDS[k]()}${k==='hero'?homeStatsBlock():''}</div>`).join('')}
+    ${order.map(k=>`<div data-card="${k}">${HOME_CARDS[k]()}${k==='hero'?homeStatsBlock()+latePastCard():''}</div>`).join('')}
     <p class="tiny mut center" style="margin:8px 0 0">عالم أمووول — بياناتك على جهازك، بدون أي تسجيل دخول</p>
   </div>`;
   after(()=>{
@@ -4469,6 +4469,22 @@ function viewHome(){
     };
   });
   return html;
+}
+
+/* «اللي فات» — كل المتأخر في مكان واحد على الرئيسية */
+function latePastCard(){
+  const late=(S.tasks||[]).filter(taskOverdue).sort((a,b)=>String(a.due||'').localeCompare(String(b.due||'')));
+  if(!late.length) return '';
+  const shown=late.slice(0,3);
+  return `<div class="card" style="margin-top:12px;border-color:rgba(255,95,162,.30);background:linear-gradient(160deg,rgba(255,95,162,.12),rgba(255,95,162,.04))">
+    <div class="row between" style="gap:8px"><b class="small">اللي فات · ${arNum(late.length)}</b>
+      <a class="btn sm ghost" href="#/tasks">شوفيهم</a></div>
+    <div style="margin-top:8px">${shown.map(t=>`<div class="row" style="gap:8px;align-items:center;margin-top:6px">
+      <span style="width:6px;height:6px;border-radius:50%;background:#ff5fa2;flex:0 0 auto"></span>
+      <div class="grow tiny nowrap" style="font-weight:600">${esc(t.title)}</div>
+      <span class="tiny mut" style="flex:0 0 auto">${esc(t.due? relDay(t.due):'')}</span></div>`).join('')}</div>
+    ${late.length>3? `<div class="tiny mut" style="margin-top:8px">و${arNum(late.length-3)} كمان</div>`:''}
+  </div>`;
 }
 
 /* ---- view-home2.js ---- */
@@ -4687,6 +4703,7 @@ function viewHome2(){
       <div class="h2-cols">${trio}</div>
       <div class="h2-panel" id="h2panel">${h2PanelHTML(_h2open)}</div>
     </div>
+    ${typeof latePastCard==='function'? latePastCard():''}
 
     <div class="h2-stats">${h2GoalsCard()}${h2HabitsCard()}${h2WaterCard()}${h2MoodCard()}</div>
 
