@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="202701010027">
+<meta name="amool-build" content="202701010030">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -9162,7 +9162,7 @@ function viewDigital(){
       <a class="dg-a" href="${esc(l.url)}" target="_blank" rel="noopener">فتح</a>
       <button class="dg-a" data-dgedit="${l.id}">تعديل</button>
     </div>`; };
-  const TABS=`<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button><button class="${DIGI_TAB==='accounts'?'on':''}" data-dgtab="accounts">🗂️ الحسابات</button></div>`;
+  const TABS=`<div class="dg-tabs"><button class="${DIGI_TAB==='links'?'on':''}" data-dgtab="links">🔗 الروابط</button><button class="${DIGI_TAB==='sources'?'on':''}" data-dgtab="sources">📡 المصادر</button><button class="${DIGI_TAB==='accounts'?'on':''}" data-dgtab="accounts">📁 الحسابات</button></div>`;
   if(DIGI_TAB==='sources') return TABS + viewSources();
   if(DIGI_TAB==='accounts') return TABS + viewAccounts();
   return TABS + `<div class="dg-head"><span class="dg-tag">DIGITAL WORLD · المرحلة ١</span>
