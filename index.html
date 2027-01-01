@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101005357">
+<meta name="amool-build" content="20270101005656">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -2894,21 +2894,25 @@ body.printing .print-sheet{display:block}
 #view.th-calm{--pri:#a78bfa;--pri-2:#7dd3fc;--w-th:1}
 #view.th-indigo{--pri:#8b93ff;--pri-2:#5ff0d4;--w-th:1}
 #view.th-spirit{--pri:#e9c46a;--pri-2:#2ee6c4;--w-th:1}
+#view.th-play{--pri:#7dd3fc;--pri-2:#5ff0d4;--w-th:1}
+#view.th-uni{--pri:#a78bfa;--pri-2:#ff5fa2;--w-th:1}
+#view.th-corp{--pri:#9aa7ff;--pri-2:#7dd3fc;--w-th:1}
+#view.th-glass{--pri:#7ef0c4;--pri-2:#7dd3fc;--w-th:1}
 
 /* عمق 3D خفيف: طبقات بظل ناعم وحدود متدرجة */
-#view.th-digital .card,#view.th-glow .card,#view.th-calm .card,#view.th-indigo .card{
+#view.th-digital .card,#view.th-glow .card,#view.th-calm .card,#view.th-indigo .card,#view.th-spirit .card,#view.th-play .card,#view.th-uni .card,#view.th-corp .card,#view.th-glass .card{
   position:relative;
   box-shadow:0 10px 26px rgba(4,6,18,.42), 0 1px 0 rgba(255,255,255,.05) inset;
   border-color:color-mix(in srgb, var(--pri) 22%, var(--line));
   transform:translateZ(0);
   transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
-#view.th-digital .card:active,#view.th-glow .card:active,#view.th-calm .card:active,#view.th-indigo .card:active{
+#view.th-digital .card:active,#view.th-glow .card:active,#view.th-calm .card:active,#view.th-indigo .card:active,#view.th-spirit .card:active,#view.th-play .card:active,#view.th-uni .card:active,#view.th-corp .card:active,#view.th-glass .card:active{
   transform:translateY(-1px) scale(.997);
   box-shadow:0 14px 30px rgba(4,6,18,.5), 0 0 0 1px color-mix(in srgb, var(--pri) 30%, transparent);
 }
 /* توهج علوي مميز لكل عالم */
-#view.th-digital::before,#view.th-glow::before,#view.th-calm::before,#view.th-indigo::before{
+#view.th-digital::before,#view.th-glow::before,#view.th-calm::before,#view.th-indigo::before,#view.th-spirit::before,#view.th-play::before,#view.th-uni::before,#view.th-corp::before,#view.th-glass::before{
   content:'';position:absolute;inset-inline:0;top:0;height:180px;pointer-events:none;z-index:0;
   background:radial-gradient(120% 100% at 50% 0%, color-mix(in srgb,var(--pri) 16%, transparent), transparent 70%);
   opacity:.9;
@@ -2917,7 +2921,7 @@ body.printing .print-sheet{display:block}
 #view>*{position:relative;z-index:1}
 
 @media (prefers-reduced-motion: no-preference){
-  #view.th-digital .card,#view.th-glow .card,#view.th-calm .card,#view.th-indigo .card{animation:w-rise .32s ease both}
+  #view.th-digital .card,#view.th-glow .card,#view.th-calm .card,#view.th-indigo .card,#view.th-spirit .card,#view.th-play .card,#view.th-uni .card,#view.th-corp .card,#view.th-glass .card{animation:w-rise .32s ease both}
   #view.th-digital .card:nth-child(2){animation-delay:.03s}
   #view.th-digital .card:nth-child(3){animation-delay:.06s}
   #view.th-calm .card:nth-child(2){animation-delay:.04s}
@@ -2943,7 +2947,7 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 .dg-ring::after{content:'';position:absolute;inset:6px;border-radius:50%;background:#0a0b18}
 .dg-ring span{position:relative;font-size:.78em;font-weight:700;color:#5ff0d4}
 .dg-sect{font-size:.74em;font-weight:700;color:#9b8cff;margin:16px 4px 8px;letter-spacing:.2px}
-.dg-mgr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dg-mgr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:88px}
 .dg-mgrb{text-align:start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px;cursor:pointer;color:var(--txt)}
 .dg-mgrb b{display:block;font-size:.78em;margin-bottom:3px}
 .dg-mgrb s{display:block;font-size:.6em;color:var(--mut);text-decoration:none;line-height:1.5}
