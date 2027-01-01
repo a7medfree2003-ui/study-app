@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101162349">
+<meta name="amool-build" content="20270101162657">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3410,6 +3410,10 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
 .crs-player iframe,.crs-player video{position:absolute;inset:0;width:100%;height:100%;border:0}
 .crs-ans{color:var(--txt);background:rgba(125,211,252,.10);border:1px solid rgba(125,211,252,.25);
   border-radius:10px;padding:8px 10px;margin-top:6px;line-height:1.6}
+.wd-sum{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;position:relative}
+.wd-sum span{font-size:.64em;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.07);
+  border:1px solid var(--line-2);color:var(--txt-2)}
+[data-theme="light"] .wd-sum span{background:rgba(255,255,255,.75)}
 
 </style>
 </head>
@@ -12375,10 +12379,13 @@ function aiTool(kind, prefill){
 /* ================= Goals ================= */
 const GOAL_TYPES=['دراسي','تعليمي','مهني','شخصي','صحي','مالي','ديني'];
 const GOAL_PERIODS=['يومي','أسبوعي','شهري','سنوي'];
+let GOAL_TAB='personal';
 function viewGoals(){
+  if(typeof GOAL_TAB!=='undefined' && GOAL_TAB==='money' && typeof viewGoalsMoney==='function') return viewGoalsMoney();
   const gs=S.goals||[];
   const html=`<div class="h1">الأهداف والأحلام</div>
   <p class="sub">${arNum(gs.filter(g=>goalPct(g)===100).length)} هدف اتحقق من ${arNum(gs.length)}</p>
+  ${typeof goalsTabs==='function'? goalsTabs():''}
   ${monthGoalCard()}
   <div class="grid" style="gap:12px">${gs.map(g=>{
     const p=goalPct(g);
@@ -12395,6 +12402,8 @@ function viewGoals(){
   <button class="fab" data-addgoal>${icon('plus')}</button>`;
   after(()=>{
     q('#view').onclick=e=>{
+      const tb=e.target.closest('[data-goaltab]');
+      if(tb){ e.preventDefault(); GOAL_TAB=tb.dataset.goaltab; render(); return; }
       if(e.target.closest('[data-monthgoal]')){ const gs3=S.goals||[];
         formModal({title:'هدف الشهر', fields:[{k:'gid',label:'اختاري الهدف',type:'select',options:[{v:'',n:'بدون هدف شهري'}].concat(gs3.map(g=>({v:g.id,n:g.title})))}],
           submit:d=>{ S.settings.monthGoalId=d.gid||''; save(); render(); toast(d.gid? 'اتحدد هدف الشهر':'اتشال هدف الشهر'); }});
@@ -17249,7 +17258,7 @@ const WORLDS = [
     ['الصور والذكريات','/gallery','ألبومات وصندوق ذكريات'],
     ['الإنجازات والتقدم','/journey','رحلتك ومتحف إنجازاتك'],
     ['الخط الزمني','/timeline','أحداثك في خط واحد'],
-    ['الأهداف والتخطيط','/goals','أهداف شخصية وأحلام'],
+    ['الأهداف والتخطيط','/goals/personal','أهداف شخصية وأحلام'],
     ['الترفيه والمكافآت','/rewards','مكافآت وتحديات'],
     ['الألعاب','/arcade','ألعاب وتحديات سريعة'],
     ['أكل النهاردة','/kitchen','اقتراحات أكل']
@@ -17293,7 +17302,7 @@ const WORLDS = [
    desc:'دخلك ومصروفك، ميزانيتك، وادخارك وأهدافك المالية.',
    secs:[
     ['الإدارة المالية','/finance','دخل ومصروف وميزانية'],
-    ['الأهداف المالية','/goals','أهداف بمبالغ'],
+    ['الأهداف المالية','/goals/money','أهداف بمبالغ'],
     ['التقارير','/reports','تحليل شهري']
    ]},
   {k:'creative', sh:'الإبداع', n:'عالم الإبداع والمشاريع', en:'CREATIVE', ic:'🧩', c:'#c4b5fd', c2:'#a78bfa', tag:'مساحة إبداعية',
@@ -17340,11 +17349,86 @@ function viewWorld(key){
       <h1>${w.n}</h1>
       <p>${w.desc}</p>
       <div class="wd-meta">${arNum(w.secs.length)} قسم</div>
+      ${(typeof worldSummary==='function' && worldSummary(w.k).length)? `<div class="wd-sum">${worldSummary(w.k).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
     </div>
     <div class="wd-grid">
       ${w.secs.map(([n,r,d])=>`<a class="wd-card" href="#${r}"><b>${esc(n)}</b><em>${esc(d)}</em><i>←</i></a>`).join('')}
     </div>
   </div>`;
+}
+
+/* ---- view-worlds2.js ---- */
+/* ================= المرحلة ٥: الأهداف تابين + ملخصات العوالم ================= */
+function goalsTabs(){
+  const p=(S.goals||[]).length, m=(S.finance&&S.finance.savings||[]).length;
+  return `<div class="seg" style="margin-bottom:14px">
+    <a class="${GOAL_TAB==='personal'?'on':''}" href="#/goals/personal" data-goaltab="personal" style="text-decoration:none">شخصي · ${arNum(p)}</a>
+    <a class="${GOAL_TAB==='money'?'on':''}" href="#/goals/money" data-goaltab="money" style="text-decoration:none">مالي · ${arNum(m)}</a>
+  </div>`;
+}
+/* تاب الأهداف المالية — نفس أهداف الادخار اللي في المال، مفيش نسخة تانية */
+function viewGoalsMoney(){
+  const list=(S.finance.savings||[]);
+  const tot=sum(list,s=>+s.saved||0), tgt=sum(list,s=>+s.target||0);
+  const html=`<div class="h1">الأهداف والأحلام</div>
+  <p class="sub">أهداف مالية · ${arNum(list.length)} هدف · اتحصّل ${arNum(Math.round(tot))} من ${arNum(Math.round(tgt))} ج.م</p>
+  ${goalsTabs()}
+  <div class="card pad0" style="margin-bottom:12px">
+    <div class="row between" style="padding:14px 16px;border-bottom:1px solid var(--line)">
+      <div class="grow"><b class="small">أهداف الادخار</b>
+        <div class="tiny mut" style="margin-top:3px">نفس الأهداف اللي في عالم المال — بتتحدّث من المكانين</div></div>
+      <a class="tiny mut" href="#/finance">المال ${icon('back')}</a></div>
+    <div class="list">${list.map(s=>{
+      const p=pct(+s.saved||0,+s.target||1);
+      return `<div class="item"><div class="grow"><div class="row between"><span class="t">${esc(s.name)}</span>
+        <span class="chip ${p>=100?'ok':''}">${arNum(p)}٪</span></div>
+        <div class="bar sm" style="margin-top:6px"><i style="width:${p}%"></i></div>
+        <div class="tiny mut" style="margin-top:4px">${arNum(Math.round(s.saved||0))} من ${arNum(Math.round(s.target||0))} ج.م${p>=100?' · خلصتِ الهدف':''}</div></div>
+        <button class="btn sm" data-gmadd="${s.id}">+</button>
+        <button class="icon-btn" data-gmdel="${s.id}">${icon('trash')}</button></div>`;}).join('')||'<p class="small mut" style="padding:16px;margin:0">مفيش أهداف مالية — ضيفي هدف بمبلغ.</p>'}</div>
+    <div class="row" style="padding:10px 16px"><button class="btn pri block" data-gmnew>${icon('plus')} هدف مالي جديد</button></div></div>
+  <div class="card"><div class="sec-head"><h2>الميزانية</h2><a class="tiny mut" href="#/finance">افتحي المال ${icon('back')}</a></div>
+    <p class="small mut" style="margin:0">الميزانية والحركات في عالم المال — الأهداف هنا بتقرأ نفس الأرقام من غير نسخ.</p></div>`;
+  after(()=>{
+    q('#view').onclick=e=>{
+      const tb=e.target.closest('[data-goaltab]');
+      if(tb){ e.preventDefault(); GOAL_TAB=tb.dataset.goaltab; render(); return; }
+      if(e.target.closest('[data-gmnew]')){
+        formModal({title:'هدف مالي', fields:[{k:'name',label:'الهدف',ph:'مثلاً: لابتوب'},{k:'target',label:'المبلغ المطلوب',type:'number'},{k:'saved',label:'المتاح حاليًا',type:'number'}],
+          submit:d=>{ if(!(d.name||'').trim()){ toast('اكتبي اسم الهدف'); return false; }
+            S.finance.savings=S.finance.savings||[]; S.finance.savings.push({id:uid(),name:d.name.trim(),target:+d.target||0,saved:+d.saved||0});
+            save(); render(); toast('اتضاف'); }});
+        return;
+      }
+      const ad=e.target.closest('[data-gmadd]');
+      if(ad){ const s=(S.finance.savings||[]).find(x=>x.id===ad.dataset.gmadd);
+        formModal({title:'إضافة مبلغ', fields:[{k:'amt',label:'المبلغ',type:'number'}],
+          submit:d=>{ s.saved=(+s.saved||0)+(+d.amt||0); save(); render(); toast('اتضاف'); }}); return; }
+      const dl=e.target.closest('[data-gmdel]');
+      if(dl){ confirmBox('تحذفي الهدف المالي؟',()=>{ S.finance.savings=(S.finance.savings||[]).filter(x=>x.id!==dl.dataset.gmdel); save(); render(); },{danger:true}); return; }
+    };
+  });
+  return html;
+}
+/* ملخص سريع لكل عالم — أرقام من مصادرها، بدون أي نسخة */
+function worldSummary(k){
+  const t=todayISO();
+  try{
+    if(k==='life'){
+      const h=(S.habits||[]).filter(x=>(x.checks||{})[t]).length, hs=(S.habits||[]).length;
+      return [`${arNum(h)}/${arNum(hs)} عادة النهاردة`, `${arNum((S.journal||[]).length)} يومية`];
+    }
+    if(k==='academy'){ const tt=acadTotals(); return [`${arNum(tt.p)}٪ تقدم`, `${arNum(tt.hw.length)} واجب`]; }
+    if(k==='work'){ const open=(S.tasks||[]).filter(x=>!x.done).length, late=(S.tasks||[]).filter(x=>!x.done&&x.due&&x.due<t).length;
+      return [`${arNum(open)} مهمة مفتوحة`, `${arNum(late)} متأخرة`]; }
+    if(k==='money'){ const m=t.slice(0,7), tx=(S.finance.tx||[]).filter(x=>(x.date||'').slice(0,7)===m);
+      const out=sum(tx.filter(x=>x.type==='out'),x=>+x.amount||0), bal=sum(S.finance.accounts||[],a=>+a.balance||0);
+      return [`${arNum(Math.round(out))} ج مصروف الشهر`, `${arNum(Math.round(bal))} ج رصيد`]; }
+    if(k==='creative'){ const ps=(acad().projects||[]); return [`${arNum(ps.length)} مشروع`, `${arNum(ps.filter(p=>prjPct(p)===100).length)} مكتمل`]; }
+    if(k==='knowledge'){ return [`${arNum((S.notes&&S.notes.items||[]).length)} ملاحظة`, `${arNum((S.books||[]).length||0)} كتاب`]; }
+    if(k==='ai'){ return [`${arNum((S.rewards.badges||[]).length)} شارة`, 'مستشار شخصي']; }
+  }catch(e){}
+  return [];
 }
 
 /* ---- core-brain.js ---- */
@@ -22144,6 +22228,7 @@ function registerRoutes(){
   route('/academy/3', viewYear3);
   route('/academy/calendar', viewAcadCalendar);
   route('/academy/courses', viewCoursesRoute);
+  route('/goals/:kind', (k)=>{ try{ GOAL_TAB = (k==='money'?'money':'personal'); }catch(e){} return viewGoals(); });
   route('/academy/:id', viewSubject);
   route('/academy/:id/:lid', viewLecture);
   route('/study', viewStudyHub);
