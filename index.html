@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101014807">
+<meta name="amool-build" content="20270101015028">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -9578,6 +9578,23 @@ function digiUnified(q){
     const t=[u.name,u.plan,u.email,u.notes].join(' ');
     if(t.toLowerCase().includes(q)) out.push({type:'sub',ic:'💳',label:'اشتراك',title:u.name,sub:(u.cost? arNum(u.cost)+' ج':'')+(u.renew? ' · '+fmtD(u.renew):''),href:u.url,tab:'subs'});
   });
+  /* توسيع البحث: المهام والعادات والكورسات كمان */
+  (S.tasks||[]).forEach(t2=>{
+    const t=[t2.title,t2.notes,(t2.subtasks||[]).map(s3=>s3.title).join(' ')].join(' ');
+    if(t.toLowerCase().includes(q)) out.push({type:'task',ic:'✅',label:t2.done?'مهمة خلصت':'مهمة',title:t2.title||'',sub:(t2.due? relDay(t2.due):'بدون تاريخ')+(t2.prio? ' · '+prioLabel(t2.prio):''),route:'#/tasks'});
+  });
+  (S.habits||[]).forEach(h=>{
+    const t=[h.name,h.title,h.note].join(' ');
+    if(t.toLowerCase().includes(q)) out.push({type:'habit',ic:'🔥',label:'عادة',title:h.name||h.title||'',sub:'في صفحة المهام · تاب العادات',route:'#/tasks'});
+  });
+  try{ ((typeof acad==='function'? acad().courses:[])||[]).forEach(c=>{
+    const t=[c.name,c.teacher,c.note,c.desc].join(' ');
+    if(t.toLowerCase().includes(q)) out.push({type:'course',ic:'📚',label:'كورس',title:c.name||'',sub:c.teacher||'عالم الكورسات',route:'#/courses'});
+  }); }catch(e){}
+  (S.goals||[]).forEach(g=>{
+    const t=[g.title,g.note].join(' ');
+    if(t.toLowerCase().includes(q)) out.push({type:'goal',ic:'🎯',label:'هدف',title:g.title||'',sub:(g.due? relDay(g.due):''),route:'#/goals'});
+  });
   return out;
 }
 function digiTotals(){
@@ -9638,12 +9655,12 @@ function viewDigiSearch(){
   return `<div class="dg-head" style="background:linear-gradient(135deg,rgba(124,107,255,.16),rgba(255,95,162,.12));border-color:rgba(124,107,255,.32)">
       <span class="dg-tag">DIGITAL WORLD · المرحلة ٦</span><h1>البحث والقيادة</h1>
       <p>كل حاجة رقمية في مكان واحد — دوّري مرة واحدة.</p></div>
-  <div class="dg-quick"><input class="inp grow" id="dgQ2" placeholder="دوّري في الروابط والمصادر والحسابات والاشتراكات…" value="${esc(DIGI_SQ2)}"></div>
+  <div class="dg-quick"><input class="inp grow" id="dgQ2" placeholder="دوّري في الروابط والمصادر والحسابات والاشتراكات والمهام والعادات والكورسات…" value="${esc(DIGI_SQ2)}"></div>
   ${DIGI_SQ2.trim()? (res.length? `<div class="dg-res">${res.slice(0,40).map((r,i)=>`<div class="dg-resrow">
       <span class="dg-resic">${r.ic}</span>
       <div class="dg-rb"><b>${esc(r.title)}</b><s>${esc(r.sub||'')} · ${r.label}</s></div>
       ${r.href? `<a class="dg-a" href="${esc(r.href)}" target="_blank" rel="noopener">فتح</a>`:''}
-      <button class="dg-a" data-dgopen="${i}">القسم</button>
+      ${r.route? `<a class="dg-a" href="${esc(r.route)}">افتحي</a>`: `<button class="dg-a" data-dgopen="${i}">القسم</button>`}
     </div>`).join('')}</div>`
     : `<div class="dg-empty"><span>🔎</span><b>مفيش نتائج</b><p>جرّبي كلمة تانية أو أقل.</p></div>`)
    : ''}
