@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101200039">
+<meta name="amool-build" content="20270101222816">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -4421,6 +4421,11 @@ function printSheetHTML(title, meta, bodyHtml){
 }
 function render(){
   const raw = location.hash.replace(/^#/,'') || '/';
+  /* مكان السكرول قبل إعادة الرسم: نفس المسار = نرجع لنفس المكان، مسار جديد = أول الصفحة */
+  let _y0=0; try{ _y0 = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0; }catch(e){}
+  const _sameRoute = (window.__lastRenderRoute === raw);
+  window.__lastRenderRoute = raw;
+  const _inner=[]; try{ document.querySelectorAll('#view [id]').forEach(el=>{ if(el.scrollTop>0) _inner.push([el.id, el.scrollTop]); }); }catch(e){}
   const segs = raw.split('/').filter(Boolean);
   let view=null, params=[];
   for(const r of ROUTES){
@@ -4447,9 +4452,10 @@ function render(){
   v.classList.remove('leaving');
   try{ v.innerHTML = `<div class="page">${view.apply(null,params)||''}${xlinksHTML(raw)}</div>`; }
   catch(err){ v.innerHTML = `<div class="card" style="margin-top:20px"><b>حصل خطأ في العرض</b><p class="small mut">${esc(err.message)}</p></div>`; console.error(err); }
-  if(window.__amoolKeepY){
-    const _y=window.__amoolKeepY;
-    const _back=()=>{ try{ window.scrollTo({top:_y,behavior:'instant'}); document.documentElement.scrollTop=_y; document.body.scrollTop=_y; }catch(e){} };
+  const _restoreInner=()=>{ try{ _inner.forEach(([id,top])=>{ const el=document.getElementById(id); if(el) el.scrollTop=top; }); }catch(e){} };
+  if(window.__amoolKeepY || (_sameRoute && _y0>0)){
+    const _y = window.__amoolKeepY || _y0;
+    const _back=()=>{ try{ window.scrollTo({top:_y,behavior:'instant'}); document.documentElement.scrollTop=_y; document.body.scrollTop=_y; }catch(e){} _restoreInner(); };
     _back(); requestAnimationFrame(_back); setTimeout(_back,60); setTimeout(_back,200);
   } else { window.scrollTo({top:0,behavior:'instant'}); }
   if(typeof v._after==='function'){ const f=v._after; v._after=null; f(); }
