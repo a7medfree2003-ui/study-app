@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101123046">
+<meta name="amool-build" content="20270101123239">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3181,6 +3181,47 @@ body.reduce-motion #view .card,body.reduce-motion #view::before{animation:none!i
   padding:12px 18px;border-radius:999px;border:1px solid rgba(147,197,253,.42);
   background:linear-gradient(140deg,#93c5fd,#a78bfa);color:#0d1020;font-weight:700;box-shadow:0 10px 24px rgba(147,197,253,.22)}
 
+/* ===== العالم المهني — هوية خاصة ===== */
+.cr-wrap{--cr-1:#5eead4;--cr-2:#38bdf8;position:relative}
+.cr-hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;margin-bottom:14px;
+  background:linear-gradient(150deg,#0e1720,#0a0f14 60%,#0c1620);border:1px solid rgba(94,234,212,.20)}
+.cr-glow{position:absolute;inset:-45% -15% auto auto;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(94,234,212,.24),transparent 65%);filter:blur(4px)}
+.cr-kick{font-size:11px;letter-spacing:2px;color:#a7f3e4;opacity:.9}
+.cr-hero h1{font-size:1.5em;margin:6px 0 4px}
+.cr-hero p{font-size:.85em;color:#bcccd6}
+.cr-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cr-tabs button{flex:1;min-width:92px;padding:9px 10px;border-radius:14px;border:1px solid rgba(94,234,212,.22);
+  background:rgba(94,234,212,.06);color:#d9f7f0;font-size:.84em}
+.cr-tabs button.on{background:linear-gradient(140deg,rgba(94,234,212,.26),rgba(56,189,248,.20));border-color:rgba(94,234,212,.5);color:#fff}
+.cr-card{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);
+  border-radius:18px;padding:12px;margin-bottom:12px}
+.cr-chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.9em}
+.cr-count{font-size:.75em;background:rgba(94,234,212,.18);color:#c8fff2;border-radius:999px;padding:2px 9px}
+.cr-row{display:flex;align-items:center;gap:10px;padding:9px;border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:8px}
+.cr-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.cr-rb b{font-size:.86em}
+.cr-rb s{text-decoration:none;font-size:.72em;color:#a9bcc6}
+.cr-bar{height:6px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.cr-bar i{display:block;height:100%;background:linear-gradient(90deg,#5eead4,#38bdf8)}
+.cr-lv{font-size:.72em;color:#9fe8da;white-space:nowrap}
+.cr-x{border:none;background:transparent;color:#8fa6b0;font-size:1em;padding:4px 6px}
+.cr-note{font-size:.74em;color:#a9bcc6;margin:6px 0 0}
+.cr-empty{text-align:center;padding:22px 10px;color:#a9bcc6}
+.cr-empty span{font-size:30px;display:block;margin-bottom:8px}
+.cr-opp{display:flex;gap:8px;padding:10px;border-radius:12px;background:rgba(255,255,255,.03);margin-bottom:8px}
+.cr-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.cr-ok,.cr-gap{font-size:.68em;border-radius:999px;padding:3px 8px}
+.cr-ok{background:rgba(94,234,212,.16);color:#a7f3e4}
+.cr-gap{background:rgba(255,179,92,.16);color:#ffcf9b}
+.cr-year{margin-bottom:10px}
+.cr-ytitle{font-size:.78em;color:#9fe8da;margin-bottom:4px}
+.cr-ta{width:100%;min-height:64px;border-radius:12px;border:1px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);color:#eaf6f4;padding:10px;font-family:inherit;font-size:.84em;resize:vertical}
+.cr-fab{position:fixed;inset-inline-end:18px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;
+  padding:12px 18px;border-radius:999px;border:1px solid rgba(94,234,212,.42);
+  background:linear-gradient(140deg,#5eead4,#38bdf8);color:#062018;font-weight:700;box-shadow:0 10px 24px rgba(94,234,212,.22)}
+
 </style>
 </head>
 <body>
@@ -3237,6 +3278,7 @@ const DEFAULT_STATE = () => ({
   closet:{items:[],hijab:[]},
   beauty:{hair:[]},
   inner:{energy:[],bounds:[],lessons:[]},
+  career:{skills:[],opps:[],plan:[]},
   fitness:{plans:[],logs:[],meals:[],weight:[]},
   spirit:{prayers:{},wird:[],khatma:{pages:604,read:0,start:null,days:30},adhkar:{},qiyam:[],duha:[],fast:[],duas:[],qada:{fajr:0,dhuhr:0,asr:0,maghrib:0,isha:0}},
   finance:{accounts:[],tx:[],budgets:[],savings:[],debts:[]},
@@ -3706,6 +3748,7 @@ const SECTIONS = [
   {k:'closet', n:'الملابس والإطلالات',     ic:'wCourses', r:'/closet'},
   {k:'beauty', n:'الجمال والعناية',        ic:'wHealth',  r:'/beauty'},
   {k:'inner',  n:'الحياة الداخلية',        ic:'heart',    r:'/inner'},
+  {k:'career', n:'العالم المهني',          ic:'target',   r:'/career'},
   {k:'gallery',n:'الصور والمعرض',         ic:'image',    r:'/gallery'},
   {k:'journal',n:'اليوميات والمشاعر',     ic:'journal',  r:'/journal'},
   {k:'health',n:'الصحة والعناية',         ic:'wHealth',  r:'/health'},
@@ -16219,6 +16262,104 @@ function innerHandlers(){
   };
 }
 
+/* ---- view-career.js ---- */
+/* ================= العالم المهني ================= */
+/* هوية: خلفية #0a0f14 · أكسنت #5eead4 · ثانوي #38bdf8 · إحساس مكتب صباحي */
+function careerD(){
+  S.career = S.career || {};
+  S.career.skills = S.career.skills || [];
+  S.career.opps = S.career.opps || [];
+  S.career.plan = S.career.plan || [];
+  return S.career;
+}
+let CR_TAB='skills';
+function viewCareer(){
+  const d=careerD();
+  const tabs=[['skills','المهارات'],['opps','الفرص'],['plan','خطة ٥ سنين']];
+  const body = CR_TAB==='opps'? crOppsHTML() : CR_TAB==='plan'? crPlanHTML() : crSkillsHTML();
+  return `<div class="cr-wrap">
+   <div class="cr-hero"><div class="cr-glow"></div>
+     <span class="cr-kick">CAREER · العالم المهني</span>
+     <h1>مستقبلي المهني</h1>
+     <p>${arNum(d.skills.length)} مهارة · ${arNum(d.opps.length)} فرصة · ${arNum(d.plan.filter(p=>p.text).length)} سنة مخطط لها</p></div>
+   <div class="cr-tabs">${tabs.map(([k,n])=>`<button class="${CR_TAB===k?'on':''}" data-crtab="${k}">${n}</button>`).join('')}</div>
+   ${body}
+  </div>`;
+}
+function crSkillsHTML(){
+  const arr=careerD().skills;
+  const avg = arr.length? Math.round(arr.reduce((a,s)=>a+(+s.level||0),0)/arr.length*20) : 0;
+  return `<div class="cr-card"><div class="cr-chead"><b>🧠 مهاراتي ومستواها</b><span class="cr-count">${arNum(arr.length)}</span></div>
+    ${arr.length? arr.map(s=>`<div class="cr-row"><div class="cr-rb"><b>${esc(s.name)}</b>
+        <div class="cr-bar"><i style="width:${Math.min(100,(+s.level||1)*20)}%"></i></div></div>
+        <span class="cr-lv">${arNum(s.level||1)}/٥</span>
+        <button class="cr-x" data-crdel="skills:${s.id}" aria-label="حذف">✕</button></div>`).join('')
+      : `<div class="cr-empty"><span>🧠</span><b>لسه مفيش مهارات مسجلة</b><p>ابدئي بـ٣ مهارات بتعرفيهم فعلًا — التطبيق يحسب متوسط مستواك.</p></div>`}
+    ${arr.length? `<p class="cr-note">متوسط مستواك: ${arNum(avg)}٪ — الرقم من تقييمك إنتي، مش اختبار.</p>`:''}
+  </div><button class="cr-fab" data-cradd="skills">+ مهارة</button>`;
+}
+function crOppsHTML(){
+  const d=careerD();
+  return `<div class="cr-card"><div class="cr-chead"><b>🎯 فرص ومحتاجة إيه</b><span class="cr-count">${arNum(d.opps.length)}</span></div>
+    <p class="cr-note">كل فرصة بتربطيها بمهارات من عندك — والتطبيق يقولك ناقصك إيه.</p>
+    ${d.opps.length? d.opps.map(o=>{
+      const need=(o.need||[]).map(id=>d.skills.find(s=>s.id===id)).filter(Boolean);
+      const have=need.filter(s=>(+s.level||0)>=3);
+      const gap=need.filter(s=>(+s.level||0)<3);
+      return `<div class="cr-opp"><div class="cr-rb"><b>${esc(o.title)}</b>
+        <s>محتاجة: ${need.length? need.map(s=>esc(s.name)).join(' · ') : 'مش محددة'}</s>
+        <div class="cr-chips">${have.length? `<span class="cr-ok">جاهزة في: ${have.map(s=>esc(s.name)).join(' · ')}</span>`:''}
+          ${gap.length? `<span class="cr-gap">ناقصك: ${gap.map(s=>esc(s.name)).join(' · ')}</span>`:''}</div></div>
+        <button class="cr-x" data-crdel="opps:${o.id}" aria-label="حذف">✕</button></div>`;
+    }).join('') : `<div class="cr-empty"><span>🎯</span><b>مفيش فرص مضافة</b><p>ضيفي فرصة (وظيفة/تدريب/كورس) وحددي المهارات اللي محتاجاها.</p></div>`}
+  </div><button class="cr-fab" data-cradd="opps">+ فرصة</button>`;
+}
+function crPlanHTML(){
+  const d=careerD();
+  const years=[1,2,3,4,5];
+  const get=y=>d.plan.find(p=>+p.year===y)||{};
+  return `<div class="cr-card"><div class="cr-chead"><b>🗓️ خطة ٥ سنين</b><span class="cr-count">${arNum(d.plan.filter(p=>p.text).length)}/٥</span></div>
+    ${years.map(y=>{ const p=get(y);
+      return `<div class="cr-year"><div class="cr-ytitle">سنة ${arNum(y)}</div>
+        <textarea class="cr-ta" data-crplan="${y}" placeholder="إيه اللي عايزة توصليله في السنة دي؟">${esc(p.text||'')}</textarea></div>`; }).join('')}
+    <p class="cr-note">بيتحفظ تلقائي وانت بتكتبي — مفيش زرار حفظ.</p>
+  </div>`;
+}
+function crSkillForm(){
+  formModal({title:'مهارة', submitLabel:'أضيفي',
+    fields:[{k:'name',label:'المهارة',ph:'إنجليزي / تصميم / برمجة'},{k:'level',label:'مستواك من ٥',type:'number',ph:'1–5'}],
+    submit:v=>{ if(!(v.name||'').trim()){ toast('اكتبي المهارة'); return false; }
+      const lv=Math.max(1,Math.min(5,+v.level||1));
+      careerD().skills.push({id:uid(), name:v.name.trim(), level:lv}); save(); render(); toast('اتضافت'); }});
+}
+function crOppForm(){
+  const skills=careerD().skills;
+  if(!skills.length){ toast('ضيفي مهارة الأول'); return; }
+  formModal({title:'فرصة', submitLabel:'أضيفي',
+    fields:[{k:'title',label:'الفرصة',ph:'تدريب صيفي / وظيفة part-time'},
+      {k:'need',label:'المهارات المطلوبة (اكتبي الأسماء بفاصلة)',ph:'إنجليزي، تصميم'}],
+    submit:v=>{ if(!(v.title||'').trim()){ toast('اكتبي الفرصة'); return false; }
+      const names=String(v.need||'').split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+      const ids=[]; names.forEach(n=>{ const s=skills.find(x=>x.name===n); if(s) ids.push(s.id); else { const ns={id:uid(),name:n,level:1}; careerD().skills.push(ns); ids.push(ns.id); } });
+      careerD().opps.push({id:uid(), title:v.title.trim(), need:ids}); save(); render(); toast('اتضافت'); }});
+}
+function careerHandlers(){
+  const v=q('#view'); if(!v || v.__crBound) return; v.__crBound=true;
+  v.onclick=e=>{
+    const tb=e.target.closest('[data-crtab]'); if(tb){ CR_TAB=tb.dataset.crtab; render(); return; }
+    const ad=e.target.closest('[data-cradd]'); if(ad){ if(ad.dataset.cradd==='skills') crSkillForm(); else crOppForm(); return; }
+    const dl=e.target.closest('[data-crdel]'); if(dl){ const [b,id]=dl.dataset.crdel.split(':');
+      confirmBox('تحذفي البند؟',()=>{ const d=careerD(); d[b]=d[b].filter(x=>x.id!==id); save(); render(); toast('اتشال'); },{danger:true}); return; }
+  };
+  v.oninput=e=>{
+    const ta=e.target.closest('[data-crplan]'); if(!ta) return;
+    const y=+ta.dataset.crplan, d=careerD();
+    const row=d.plan.find(p=>+p.year===y);
+    if(row) row.text=ta.value; else d.plan.push({year:y, text:ta.value});
+    save();
+  };
+}
+
 /* ---- core-brain.js ---- */
 /* ================= AMOL BRAIN — عقل مركزي واحد لكل الأنظمة ================= */
 /* بيجمع الأرقام من الأنظمة الموجودة كلها في مكان واحد. مفيش تخزين جديد ومفيش تكرار:
@@ -20900,6 +21041,7 @@ function registerRoutes(){
   route('/closet', ()=>{ const h=viewCloset(); after(()=>closetHandlers()); return h; });
   route('/beauty', ()=>{ const h=viewBeauty(); after(()=>beautyHandlers()); return h; });
   route('/inner', ()=>{ const h=viewInner(); after(()=>innerHandlers()); return h; });
+  route('/career', ()=>{ const h=viewCareer(); after(()=>careerHandlers()); return h; });
   route('/notes/f/:fid', viewNotesFolder);
   route('/fitness', viewFitness);
   route('/spirit', viewSpirit);
