@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101195709">
+<meta name="amool-build" content="20270101200039">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3522,6 +3522,10 @@ a.card:hover,.card.tap:hover,.wd-card:hover{border-color:var(--line-2)}
 .wrap{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
 @media(max-width:420px){ .wrap{padding-bottom:calc(184px + env(safe-area-inset-bottom))} }
 @media(min-width:900px){ .wrap{padding-bottom:132px} .fab{inset-inline-start:auto;inset-inline-end:24px;bottom:24px} }
+/* مساعد أمووول العايم: فوق شريط التنقل وبعيد عن الكروت */
+#assistWrap{bottom:calc(88px + env(safe-area-inset-bottom));transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s}
+#assistWrap.as-hide{transform:translateY(96px) scale(.9);opacity:0;pointer-events:none}
+@media(min-width:900px){ #assistWrap{bottom:24px;inset-inline-start:auto;inset-inline-end:96px} }
 
 </style>
 </head>
@@ -4632,10 +4636,12 @@ function applyMoodTint(){
       ticking=false;
       const y=window.scrollY||document.documentElement.scrollTop||0;
       const fabs=document.querySelectorAll('.fab');
-      if(!fabs.length) return;
+      const orb=document.getElementById('assistWrap');
+      if(!fabs.length && !orb) return;
       const down = y>last+6, up = y<last-6;
-      if(down && y>140) fabs.forEach(f=>f.classList.add('fab-hide'));
-      else if(up || y<=140) fabs.forEach(f=>f.classList.remove('fab-hide'));
+      const hide = down && y>140, show = up || y<=140;
+      if(hide){ fabs.forEach(f=>f.classList.add('fab-hide')); if(orb) orb.classList.add('as-hide'); }
+      else if(show){ fabs.forEach(f=>f.classList.remove('fab-hide')); if(orb) orb.classList.remove('as-hide'); }
       last=y;
     };
     window.addEventListener('scroll',()=>{ if(!ticking){ ticking=true; requestAnimationFrame(apply); } },{passive:true});
