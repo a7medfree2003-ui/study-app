@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0d0b14">
 <meta name="description" content="عالم أمووول — مساحة خاصة للمذاكرة والحياة">
 <title>عالم أمووول</title>
-<meta name="amool-build" content="20270101222816">
+<meta name="amool-build" content="20270101233624">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -3527,6 +3527,120 @@ a.card:hover,.card.tap:hover,.wd-card:hover{border-color:var(--line-2)}
 #assistWrap.as-hide{transform:translateY(96px) scale(.9);opacity:0;pointer-events:none}
 @media(min-width:900px){ #assistWrap{bottom:24px;inset-inline-start:auto;inset-inline-end:96px} }
 
+/* ==================== وضع «جديد» — اختياري (كلاسيكي ما بيتغيرش) ==================== */
+/* ٢) Liquid Glass على الكروت والتبويبات وشريط التنقل */
+html[data-ui-mode="new"] .card,
+html[data-ui-mode="new"] .tile,
+html[data-ui-mode="new"] .stat,
+html[data-ui-mode="new"] .mu-card,
+html[data-ui-mode="new"] .aw-card{
+  background:rgba(255,255,255,.075);
+  border:1px solid rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);
+  backdrop-filter:blur(16px) saturate(150%);
+  box-shadow:0 18px 44px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.20);
+  border-radius:22px;
+}
+html[data-ui-mode="new"] .nav-in{
+  background:rgba(18,13,32,.72);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);
+  backdrop-filter:blur(20px) saturate(160%);
+}
+html[data-ui-mode="new"] .seg,
+html[data-ui-mode="new"] .chip{
+  background:rgba(255,255,255,.07);
+  -webkit-backdrop-filter:blur(12px) saturate(140%);
+  backdrop-filter:blur(12px) saturate(140%);
+  border-color:rgba(255,255,255,.14);
+}
+html[data-ui-mode="new"][data-theme="light"] .card,
+html[data-ui-mode="new"][data-theme="light"] .tile,
+html[data-ui-mode="new"][data-theme="light"] .stat,
+html[data-ui-mode="new"][data-theme="light"] .mu-card,
+html[data-ui-mode="new"][data-theme="light"] .aw-card{
+  background:rgba(255,255,255,.62);
+  border-color:rgba(30,18,60,.10);
+  box-shadow:0 14px 34px rgba(40,25,80,.14), inset 0 1px 0 rgba(255,255,255,.85);
+}
+html[data-ui-mode="new"][data-theme="light"] .nav-in{ background:rgba(255,255,255,.78); }
+/* fallback للأجهزة اللي مش بتدعم backdrop-filter */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))){
+  html[data-ui-mode="new"] .card,
+  html[data-ui-mode="new"] .tile,
+  html[data-ui-mode="new"] .stat,
+  html[data-ui-mode="new"] .mu-card,
+  html[data-ui-mode="new"] .aw-card{ background:rgba(31,24,50,.95); }
+  html[data-ui-mode="new"][data-theme="light"] .card,
+  html[data-ui-mode="new"][data-theme="light"] .tile,
+  html[data-ui-mode="new"][data-theme="light"] .stat{ background:rgba(255,255,255,.96); }
+  html[data-ui-mode="new"] .nav-in{ background:rgba(18,13,32,.98); }
+}
+
+/* ١) بوابة العوالم 3D — خلفية الرئيسية (CSS transforms بس، مفيش مكتبات) */
+#amGlobe{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+#amGlobe .amg-stars{position:absolute;inset:-10%;
+  background-image:radial-gradient(rgba(255,255,255,.9) 1px, transparent 1.4px);
+  background-size:58px 58px;opacity:.13;transform:translateZ(0)}
+#amGlobe .amg-ring{position:absolute;left:50%;top:38%;width:330px;height:330px;margin:-165px 0 0 -165px;border-radius:50%;
+  border:1px dashed rgba(167,139,250,.22);transform:rotate(0deg);animation:amGlobeSpin 40s linear infinite}
+#amGlobe .amg-o{position:absolute;border-radius:50%;filter:blur(20px);opacity:.5;transform:translateZ(0);
+  animation:amGlobeFloat 8s ease-in-out infinite;will-change:transform}
+@keyframes amGlobeFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-16px) scale(1.07)}}
+@keyframes amGlobeSpin{to{transform:rotate(360deg)}}
+html[data-ui-mode="new"] #view{position:relative;z-index:1}
+body.reduce-motion #amGlobe .amg-o,
+body.reduce-motion #amGlobe .amg-ring{animation:none}
+
+/* ٣) القائمة الشعاعية (ضغط مطوّل على الكارت) */
+#amRad{position:fixed;inset:0;z-index:9998}
+#amRad .bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 64%,rgba(42,27,82,.62),rgba(5,3,11,.88));
+  opacity:0;transition:opacity .22s}
+#amRad.on .bg{opacity:1}
+#amRad .rg{position:absolute;left:50%;top:64%;width:250px;height:250px;margin:-125px 0 0 -125px;border-radius:50%;
+  border:1px dashed rgba(167,139,250,.32);transform:scale(.4);opacity:0;transition:.26s}
+#amRad.on .rg{transform:scale(1);opacity:1}
+#amRad .hub{position:absolute;left:50%;top:64%;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;
+  background:linear-gradient(150deg,#7c6bff,#a78bfa);display:grid;place-items:center;font-size:26px;
+  box-shadow:0 0 44px rgba(139,92,246,.66);color:#fff;transform:scale(.7);opacity:0;transition:.26s .05s}
+#amRad.on .hub{transform:scale(1);opacity:1}
+#amRad a.it{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;
+  background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.4);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;text-decoration:none;
+  box-shadow:0 0 24px rgba(124,58,237,.33);transform:scale(.3);opacity:0;transition:.24s cubic-bezier(.2,.9,.2,1)}
+#amRad.on a.it{transform:scale(1);opacity:1}
+#amRad a.it span{font-size:19px;line-height:1}
+#amRad a.it b{font-size:8px;color:#d9ccff;font-weight:600}
+body.reduce-motion #amRad *{transition:none!important}
+
+/* ٤) الوضع السينمائي للإنجازات */
+#amCine{position:fixed;inset:0;z-index:9999;background:#000;display:grid;place-items:center;opacity:0;transition:opacity .3s;overflow:hidden}
+#amCine.on{opacity:1}
+#amCine .beam{position:absolute;inset:0;background:radial-gradient(58% 46% at 50% 40%,rgba(167,139,250,.4),transparent 72%)}
+#amCine .beam2{position:absolute;inset:-45%;filter:blur(26px);
+  background:conic-gradient(from 0deg,rgba(167,139,250,0),rgba(167,139,250,.34),rgba(167,139,250,0) 35%);
+  animation:amCineSpin 7s linear infinite}
+@keyframes amCineSpin{to{transform:rotate(360deg)}}
+#amCine .wrapx{position:relative;text-align:center;padding:0 28px;transform:scale(.94);transition:transform .4s}
+#amCine.on .wrapx{transform:scale(1)}
+#amCine .medal{width:118px;height:118px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center;font-size:44px;
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.6),#fcd34d 38%,#b45309 78%);
+  box-shadow:0 0 70px rgba(251,191,36,.53),inset -8px -10px 24px #7c2d12;animation:amMedal 2.4s ease-in-out infinite}
+@keyframes amMedal{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+#amCine h2{color:#fff;font-size:21px;margin:0 0 8px;opacity:0;transform:translateY(8px);transition:opacity .5s .18s,transform .5s .18s}
+#amCine.on h2{opacity:1;transform:none}
+#amCine p{color:#cbc3e0;font-size:11.5px;line-height:1.8;margin:0}
+#amCine .st{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+#amCine .st div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:8px 12px;
+  font-size:10px;color:#cfc7e6;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+#amCine.on .st div{opacity:1;transform:none}
+#amCine.on .st div:nth-child(1){transition-delay:.34s}
+#amCine.on .st div:nth-child(2){transition-delay:.5s}
+#amCine.on .st div:nth-child(3){transition-delay:.66s}
+#amCine .st b{display:block;font-size:15px;color:#fcd34d}
+#amCine .x{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:#9d94b8;font-size:11px;background:none;border:0}
+body.reduce-motion #amCine *{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}
+
 </style>
 </head>
 <body>
@@ -3572,7 +3686,7 @@ const DEFAULT_STATE = () => ({
     pomodoro:{work:25,short:5,long:15,rounds:4,sound:true},
     city:'القاهرة', lat:30.0444, lng:31.2357, method:'egypt', reduceMotion:false,
     waterGoal:2000, sleepGoal:8, onboarded:false, lock:null,
-    sectionThemes:true, sfx:false,
+    sectionThemes:true, sfx:false, uiMode:'classic',
     cards:{order:['hero','setup','today','study','subjects','deadlines','habits','spirit','money','health','xp','alerts','ai'],hidden:['mood']}
   },
   subjects:[], tasks:[], lists:[], habits:[], sessions:[], schedule:[],
@@ -4201,6 +4315,7 @@ function shell(){
   document.documentElement.style.setProperty('--font', (s.font==='naskh'? "'Noto Naskh Arabic','Traditional Arabic',serif" : "'Tajawal','Noto Kufi Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif")+",'AmoolEmoji',sans-serif");
   document.body.classList.toggle('dense', !!s.dense);
   document.body.classList.toggle('reduce-motion', !!s.reduceMotion);
+  try{ applyUiMode(); }catch(e){}
   try{ applyDayTint(); }catch(e){}
   try{ applyMoodTint(); }catch(e){}
   q('#app').innerHTML = `
@@ -4231,6 +4346,7 @@ function shell(){
     else if(a==='palette') openPalette();
     else if(a==='dwacc'){ const g=b.dataset.g; const accEl=b.closest('.dw-acc'); const wasOpen=!!(accEl && accEl.classList.contains('open')); S.settings.drawerGroups=S.settings.drawerGroups||{}; S.settings.drawerGroups[g]=!wasOpen; save(); renderNav(); }
     else if(a==='thmode'){ setThemeMode(b.dataset.mode); closeDrawer(); }
+    else if(a==='uimode'){ setUiMode(b.dataset.mode); closeDrawer(); }
   };
 }
 function renderNav(){
@@ -4295,6 +4411,11 @@ function renderNav(){
       <div class="th-switch">
         <button class="th-opt ${sectionThemesOn()?'':'on'}" data-act="thmode" data-mode="one"><b>ثيم واحد</b><span>زي الأصل</span></button>
         <button class="th-opt ${sectionThemesOn()?'on':''}" data-act="thmode" data-mode="each"><b>كل قسم بشخصيته</b><span>أسود-ذهبي · زجاجي · كرافت …</span></button>
+      </div>
+      <div class="dw-grp">وضع الواجهة</div>
+      <div class="th-switch">
+        <button class="th-opt ${uiModeOn()?'':'on'}" data-act="uimode" data-mode="classic"><b>كلاسيكي</b><span>زي ما هو بالحرف</span></button>
+        <button class="th-opt ${uiModeOn()?'on':''}" data-act="uimode" data-mode="new"><b>وضع جديد</b><span>عوالم 3D · زجاج · شعاعي</span></button>
       </div>`;
     if(!q('#dwFade')){
       dp.insertAdjacentHTML('afterend','<div id="dwFade" class="dw-fade"></div>');
@@ -4462,6 +4583,7 @@ function render(){
   animateMount(v);
   try{ if(typeof notifSync==='function') notifSync(); }catch(e){}
   try{ if(typeof assistMount==='function') assistMount(raw); }catch(e){}
+  try{ if(typeof modeNewAfterRender==='function') modeNewAfterRender(); }catch(e){}
 }
 window.addEventListener('hashchange', render);
 
@@ -12902,6 +13024,8 @@ function viewSettings(){
   <div class="card" style="margin-bottom:12px"><div class="sec-head"><h2>الشكل</h2></div>
     <div class="row between" style="margin-bottom:12px"><span class="small">الوضع</span>
       <div class="seg"><button class="${s.theme==='dark'?'on':''}" data-theme="dark">داكن</button><button class="${s.theme==='light'?'on':''}" data-theme="light">فاتح</button><button class="${s.theme==='auto'?'on':''}" data-theme="auto">تلقائي</button></div></div>
+    <div class="row between" style="margin-bottom:12px"><div><div class="small">وضع الواجهة</div><div class="tiny mut">الكلاسيكي زي ما هو — والجديد فيه العوالم 3D والزجاج والقائمة الشعاعية والوضع السينمائي</div></div>
+      <div class="seg"><button class="${uiModeOn()?'':'on'}" data-uimode="classic">كلاسيكي</button><button class="${uiModeOn()?'on':''}" data-uimode="new">جديد</button></div></div>
     <div class="field"><label>ثيمات جاهزة</label>
       <div class="th-grid">${THEME_PRESETS.map(t=>`<button class="th-card ${(S.settings.themePreset===t.k)?'on':''}" data-preset="${t.k}">
         <span class="th-dot" style="background:${t.accent}"></span><b>${t.n}</b><s>${t.theme==='light'?'فاتح':'داكن'}</s></button>`).join('')}</div></div>
@@ -13021,6 +13145,7 @@ function settingsClick(e){
   {
     /* مهم: <html> نفسه عليه data-theme — فلازم نستثنيه وإلا كل ضغطة تتحسب تبديل وضع */
     const pr=e.target.closest('[data-preset]'); if(pr){ themeApply(pr.dataset.preset); return; }
+    const um=e.target.closest('[data-uimode]'); if(um){ setUiMode(um.dataset.uimode); return; }
     const th=e.target.closest('[data-theme]');
     if(th && th!==document.documentElement && th.closest('#view')){ S.settings.theme=th.dataset.theme; save(); shell(); render(); return; }
     const ac=e.target.closest('[data-accent]'); if(ac){ S.settings.accent=ac.dataset.accent; save(); shell(); render(); return; }
@@ -22601,6 +22726,154 @@ function viewReview(sid){
   <div class="row" style="margin:14px 0 22px"><a class="btn ghost grow" href="#/academy">رجوع للأكاديمية</a></div>`;
   return html;
 }
+
+/* ---- mode-new.js ---- */
+/* ==================== وضع «جديد» (اختياري) ====================
+   سمة تانية أحمد بيختارها بنفسه. الكلاسيكي هو الافتراضي ويفضل زي ما هو بالحرف.
+   كل حاجة هنا مقصورة على html[data-ui-mode="new"] في CSS + guard في JS،
+   ومفيش أي تغيير في البيانات ولا في التخزين. */
+
+function uiModeOn(){ try{ return !!(S && S.settings && S.settings.uiMode==='new'); }catch(e){ return false; } }
+
+function applyUiMode(){
+  try{ document.documentElement.dataset.uiMode = uiModeOn() ? 'new' : 'classic'; }catch(e){}
+}
+
+function setUiMode(m){
+  S.settings.uiMode = (m==='new') ? 'new' : 'classic';
+  save();
+  try{ sfx('tap'); }catch(e){}
+  applyUiMode();
+  try{ if(typeof shell==='function') shell(); }catch(e){}
+  render();
+  toast(uiModeOn() ? 'الوضع الجديد اتفعّل' : 'رجعنا للوضع الكلاسيكي');
+}
+
+/* ---------- ١) بوابة العوالم 3D كخلفية للرئيسية (CSS transforms بس) ---------- */
+function amGlobePaint(){
+  try{
+    const raw = location.hash.replace(/^#/,'') || '/';
+    const app = document.getElementById('app');
+    if(!app) return;
+    let g = document.getElementById('amGlobe');
+    if(!uiModeOn() || raw!=='/'){ if(g) g.remove(); return; }
+    if(g) return;
+    const W = (typeof WORLDS!=='undefined' && WORLDS.length) ? WORLDS : [];
+    if(!W.length) return;
+    const POS=[[64,170,150],[300,210,140],[36,360,120],[326,392,126],[188,520,160],[86,650,120],[286,672,116]];
+    g = document.createElement('div');
+    g.id='amGlobe'; g.className='am-globe'; g.setAttribute('aria-hidden','true');
+    let html = '<div class="amg-stars"></div><div class="amg-ring"></div>';
+    W.forEach((w,i)=>{
+      const p = POS[i % POS.length];
+      html += `<i class="amg-o" style="left:${p[0]}px;top:${p[1]}px;width:${p[2]}px;height:${p[2]}px;`+
+              `background:radial-gradient(circle at 34% 28%,${w.c}cc,${w.c2}00 72%);animation-delay:${(i*0.6).toFixed(1)}s"></i>`;
+    });
+    g.innerHTML = html;
+    app.insertBefore(g, app.firstChild);
+  }catch(e){}
+}
+
+/* ---------- ٣) القائمة الشعاعية بالضغط المطول ---------- */
+const AM_RAD_ITEMS=[['\u2705','مهمة','/tasks'],['\ud83d\udcda','مذاكرة','/study'],['\ud83d\udcb0','مصروف','/finance'],
+                    ['\ud83d\udcdd','يوميات','/journal'],['\ud83c\udf37','حياتي','/life'],['\ud83d\udd4c','ورد','/spirit']];
+let _amRadT=null, _amRadBlock=false;
+
+function amRadialOpen(){
+  if(!uiModeOn() || document.getElementById('amRad')) return;
+  const w=document.createElement('div'); w.id='amRad'; w.className='am-rad';
+  const cx=window.innerWidth/2, cy=window.innerHeight*0.64, R=Math.min(118, window.innerWidth*0.31);
+  let html='<div class="bg"></div><div class="rg"></div>';
+  AM_RAD_ITEMS.forEach((it,i)=>{
+    const a=(i/AM_RAD_ITEMS.length)*Math.PI*2-Math.PI/2;
+    const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
+    html+=`<a class="it" href="#${it[2]}" style="left:${x}px;top:${y}px;transition-delay:${i*35}ms">`+
+          `<span style="font-family:AmoolEmoji">${it[0]}</span><b>${it[1]}</b></a>`;
+  });
+  html+='<div class="hub"><span style="font-family:AmoolEmoji">\ud83e\udde0</span></div>';
+  w.innerHTML=html; document.body.appendChild(w);
+  requestAnimationFrame(()=>w.classList.add('on'));
+  w.addEventListener('click',e=>{
+    if(e.target.closest('a')){ _amRadBlock=true; setTimeout(()=>w.remove(),60); setTimeout(()=>{_amRadBlock=false;},800); }
+    else if(e.target.closest('.bg')) w.remove();
+  });
+}
+
+function amRadialBind(){
+  if(window.__amRadBound) return; window.__amRadBound=1;
+  document.addEventListener('pointerdown',e=>{
+    if(!uiModeOn()) return;
+    if(document.getElementById('amRad')) return;
+    if(!e.target.closest || !e.target.closest('.card, .tile, [data-go]')) return;
+    if(e.target.closest('a,button,input,textarea,select,.nav,.drawer,#assistWrap')) return;
+    _amRadT=setTimeout(()=>{ _amRadT=null; amRadialOpen(); },450);
+  },{passive:true});
+  ['pointerup','pointercancel','pointermove','scroll'].forEach(ev=>{
+    document.addEventListener(ev,()=>{ if(_amRadT){ clearTimeout(_amRadT); _amRadT=null; } },{passive:true});
+  });
+  document.addEventListener('click',e=>{ if(_amRadBlock){ e.preventDefault(); e.stopPropagation(); } },true);
+}
+
+/* ---------- ٤) الوضع السينمائي للإنجازات ---------- */
+function amCineStats(){
+  try{
+    const done=(S.tasks||[]).filter(t=>t.done).length;
+    const xp=(S.rewards && S.rewards.xp)||0;
+    const hab=(S.habits||[]).length;
+    return [[arNum(done),'مهمة خلصت'],[arNum(xp),'نقطة XP'],[arNum(hab),'عادة']];
+  }catch(e){ return []; }
+}
+
+function amCine(title, stats){
+  if(!uiModeOn() || document.getElementById('amCine')) return;
+  const w=document.createElement('div'); w.id='amCine'; w.className='am-cine';
+  const st=(stats&&stats.length?stats:amCineStats()).map(s=>`<div><b>${esc(String(s[0]))}</b>${esc(String(s[1]))}</div>`).join('');
+  w.innerHTML='<div class="beam"></div><div class="beam2"></div>'+
+    '<div class="wrapx"><div class="medal" style="font-family:AmoolEmoji">\ud83c\udfc6</div>'+
+    `<h2>${esc(title||'إنجاز جديد')}</h2>`+
+    '<p>إنجاز حقيقي من بياناتك — مش شارة وهمية.<br>اتسجل من نشاطك الفعلي على الجهاز.</p>'+
+    `<div class="st">${st}</div></div>`+
+    '<button class="x">اضغطي في أي مكان للخروج</button>';
+  document.body.appendChild(w);
+  requestAnimationFrame(()=>w.classList.add('on'));
+  w.addEventListener('click',()=>w.remove());
+}
+window.amCine=amCine;
+
+function amCineBind(){
+  if(window.__amCineBound) return; window.__amCineBound=1;
+  document.addEventListener('click',e=>{
+    if(!uiModeOn()) return;
+    const a=e.target.closest('[data-achopen]'); if(!a) return;
+    setTimeout(()=>{
+      let t='إنجاز جديد';
+      try{
+        const id=a.dataset.achopen;
+        const list=(S.albums||[]).concat([]);
+        const found=(S.personal&&S.personal.memories||[]).find(x=>x.id===id)||(S.rewards&&S.rewards.badges||[]).find(x=>x.id===id);
+        if(found && (found.title||found.name)) t=found.title||found.name;
+        else { const el=a.querySelector('.aw-t,.aw-title,b'); if(el) t=el.textContent.trim().slice(0,60); }
+      }catch(e){}
+      amCine(t);
+    },320);
+  },false);
+}
+
+/* ---------- التهيئة ---------- */
+function amModeBoot(){
+  try{ applyUiMode(); }catch(e){}
+  try{ amRadialBind(); }catch(e){}
+  try{ amCineBind(); }catch(e){}
+}
+
+/* بعد كل رسم: نحدّث وضع الواجهة ونرسم/نشيل خلفية العوالم */
+function modeNewAfterRender(){
+  try{ applyUiMode(); }catch(e){}
+  try{ amGlobePaint(); }catch(e){}
+}
+
+try{ setTimeout(amModeBoot,0); }catch(e){}
+document.addEventListener('DOMContentLoaded',()=>{ try{ amModeBoot(); }catch(e){} });
 
 /* ---- boot.js ---- */
 /* ================= boot ================= */
